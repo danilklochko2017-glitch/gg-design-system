@@ -1,0 +1,48 @@
+{
+  "font": {
+    "family": {
+      "default": { "$type": "fontFamily", "$value": "{font.family.roboto}", "$description": "Figma: font-style/default (web-desktop и web-mobile = Roboto)" }
+    },
+    "weight": {
+      "$type": "fontWeight",
+      "regular": { "$value": 400 },
+      "medium": { "$value": 500 },
+      "bold": { "$value": 700 }
+    },
+    "size": {
+      "$type": "dimension",
+      "md": { "$value": "{size.16}" },
+      "base": { "$value": "{size.14}" },
+      "sm": { "$value": "{size.12}" },
+      "xs": { "$value": "{size.10}" }
+    },
+    "line-height": {
+      "$type": "dimension",
+      "md": { "$value": "{size.24}" },
+      "base": { "$value": "{size.20}" },
+      "sm": { "$value": "{size.16}" },
+      "xs": { "$value": "{size.16}" }
+    }
+  },
+  "typography": {
+    "$type": "typography",
+    "headline": {
+      "h1": { "$value": { "fontFamily": "{font.family.default}", "fontSize": "{font.size.h1}", "fontWeight": "{font.weight.bold}", "lineHeight": "{font.line-height.h1}", "letterSpacing": "0rem" }, "$description": "Figma: headline/H1" },
+      "h2": { "$value": { "fontFamily": "{font.family.default}", "fontSize": "{font.size.h2}", "fontWeight": "{font.weight.bold}", "lineHeight": "{font.line-height.h2}", "letterSpacing": "0rem" }, "$description": "Figma: headline/H2" },
+      "h3": { "$value": { "fontFamily": "{font.family.default}", "fontSize": "{font.size.h3}", "fontWeight": "{font.weight.bold}", "lineHeight": "{font.line-height.h3}", "letterSpacing": "0rem" }, "$description": "Figma: headline/H3" }
+    },
+    "text": {
+      "l-16-base": { "$value": { "fontFamily": "{font.family.default}", "fontSize": "{font.size.md}", "fontWeight": "{font.weight.regular}", "lineHeight": "{font.line-height.md}", "letterSpacing": "0rem" }, "$description": "Figma: text/L-16 base" },
+      "l-16-strong": { "$value": { "fontFamily": "{font.family.default}", "fontSize": "{font.size.md}", "fontWeight": "{font.weight.bold}", "lineHeight": "{font.line-height.md}", "letterSpacing": "0rem" }, "$description": "Figma: text/L-16 strong" },
+      "m-14-base": { "$value": { "fontFamily": "{font.family.default}", "fontSize": "{font.size.base}", "fontWeight": "{font.weight.regular}", "lineHeight": "{font.line-height.base}", "letterSpacing": "0rem" }, "$description": "Figma: text/M-14 base" },
+      "m-14-strong": { "$value": { "fontFamily": "{font.family.default}", "fontSize": "{font.size.base}", "fontWeight": "{font.weight.bold}", "lineHeight": "{font.line-height.base}", "letterSpacing": "0rem" }, "$description": "Figma: text/M-14 strong" },
+      "s-12-base": { "$value": { "fontFamily": "{font.family.default}", "fontSize": "{font.size.sm}", "fontWeight": "{font.weight.regular}", "lineHeight": "{font.line-height.sm}", "letterSpacing": "0rem" }, "$description": "Figma: text/S-12 base" },
+      "s-12-strong": { "$value": { "fontFamily": "{font.family.default}", "fontSize": "{font.size.sm}", "fontWeight": "{font.weight.bold}", "lineHeight": "{font.line-height.sm}", "letterSpacing": "0rem" }, "$description": "Figma: text/S-12 strong" }
+    },
+    "caption": {
+      "10-base": { "$value": { "fontFamily": "{font.family.default}", "fontSize": "{font.size.xs}", "fontWeight": "{font.weight.regular}", "lineHeight": "{font.line-height.xs}", "letterSpacing": "0rem" }, "$description": "Figma: caption/10 base" },
+      "10-strong": { "$value": { "fontFamily": "{font.family.default}", "fontSize": "{font.size.xs}", "fontWeight": "{font.weight.bold}", "lineHeight": "{font.line-height.xs}", "letterSpacing": "0rem" }, "$description": "Figma: caption/10 strong" }
+    },
+    "categorizer": { "$value": { "fontFamily": "{font.family.default}", "fontSize": "{categorizer.font-size}", "fontWeight": "{font.weight.regular}", "lineHeight": "{categorizer.line-height}", "letterSpacing": "0rem" }, "$description": "Figma: isolation/categorizer" }
+  }
+}

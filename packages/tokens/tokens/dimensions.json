@@ -1,0 +1,19 @@
+{
+  "rounded": {
+    "$type": "dimension",
+    "xs": { "$value": "0.125rem", "$description": "Figma: rounded/XS (2px)" },
+    "s": { "$value": "{size.4}", "$description": "Figma: rounded/S (4px)" },
+    "m": { "$value": "{size.8}", "$description": "Figma: rounded/M (8px)" },
+    "l": { "$value": "{size.12}", "$description": "Figma: rounded/L (12px)" },
+    "xl": { "$value": "{size.16}", "$description": "Figma: rounded/XL (16px)" }
+  },
+  "spacing": {
+    "box-content": {
+      "$type": "dimension",
+      "left-right": { "$value": "{size.16}" },
+      "top": {
+        "none": { "$value": "0rem" }
+      }
+    }
+  }
+}

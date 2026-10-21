@@ -1,0 +1,30 @@
+{
+  "shadow": {
+    "floating": {
+      "$type": "shadow",
+      "$value": { "color": "#0000003d", "offsetX": "0px", "offsetY": "4px", "blur": "8px", "spread": "0px" },
+      "$description": "Figma: effect style shadow-floating (переменные effects/shadow-floating/*)"
+    }
+  },
+  "blur": {
+    "element-on-image": { "$type": "dimension", "$value": "8px", "$description": "Figma: effect style element-on-image--8px, для backdrop-filter: blur()" }
+  },
+  "overlay": {
+    "$type": "color",
+    "game-img-hover": { "$value": "#1c1c1ccc", "$description": "Figma: paint style overlay/Game-img--hover (grey/900, 80%)" },
+    "bottom-sheet": { "$value": "#000c10cc", "$description": "Figma: paint style overlay/Bottom-sheet (grey/1000, 80%)" }
+  },
+  "gradient": {
+    "$description": "Figma: paint styles bottom-sheet-gradient/*. Угол пересчитан из матрицы Figma — сверить визуально.",
+    "bottom-sheet": {
+      "default": { "$value": "linear-gradient(180deg, #ff663333 0%, #26262633 100%)" },
+      "gamification": {
+        "betting": { "$value": "linear-gradient(180deg, #ff663333 0%, #26262633 100%)" },
+        "casino": { "$value": "linear-gradient(180deg, #ff1bfc33 0%, #26262633 100%)" },
+        "avatar": { "$value": "linear-gradient(180deg, #9758ff33 0%, #26262633 100%)" },
+        "frame": { "$value": "linear-gradient(180deg, #00dbff33 0%, #26262633 100%)" },
+        "bonuses-for-real": { "$value": "linear-gradient(180deg, #ffbb0033 0%, #26262633 100%)" }
+      }
+    }
+  }
+}

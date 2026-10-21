@@ -1,0 +1,35 @@
+{
+  "$description": "Figma: device-specific, режим web-mobile. Значения по умолчанию; на ≥ md (768px) их перекрывает responsive.desktop.json.",
+  "font": {
+    "size": {
+      "$type": "dimension",
+      "h1": { "$value": "{size.28}" },
+      "h2": { "$value": "{size.22}" },
+      "h3": { "$value": "{size.18}" }
+    },
+    "line-height": {
+      "$type": "dimension",
+      "h1": { "$value": "{size.32}" },
+      "h2": { "$value": "{size.28}" },
+      "h3": { "$value": "{size.24}" }
+    }
+  },
+  "spacing": {
+    "box-content": {
+      "$type": "dimension",
+      "top": {
+        "default": { "$value": "{size.12}" },
+        "large": { "$value": "{size.16}" }
+      },
+      "bottom": { "$value": "{size.16}" }
+    }
+  },
+  "categorizer": {
+    "$type": "dimension",
+    "width": { "$value": "3.5rem" },
+    "height": { "$value": "3.5rem" },
+    "padding-top": { "$value": "{size.8}" },
+    "font-size": { "$value": "{size.10}" },
+    "line-height": { "$value": "{size.16}" }
+  }
+}

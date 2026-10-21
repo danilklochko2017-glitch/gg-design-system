@@ -22,8 +22,8 @@ export default function Home() {
   }, []);
 
   return (
-    <main style={{ color: 'white', fontFamily: 'system-ui', padding: 24, maxWidth: 640 }}>
-      <h1>Прототипы</h1>
+    <main style={{ padding: 'var(--spacing-box-content-left-right)', maxWidth: '40rem' }}>
+      <h1 style={{ font: 'var(--typography-headline-h1)', color: 'var(--content-usual-accent)' }}>Прототипы</h1>
       <Divider />
       {state.status === 'loading' && <p>Загрузка…</p>}
       {state.status === 'error' && <p>Не удалось загрузить список прототипов.</p>}

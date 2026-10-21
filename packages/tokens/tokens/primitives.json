@@ -1,0 +1,110 @@
+{
+  "color": {
+    "white": { "$type": "color", "$value": "#ffffff" },
+    "black": { "$type": "color", "$value": "#000000" },
+    "palette": {
+      "grey": {
+        "0": { "$type": "color", "$value": "#f5f5f5" },
+        "100": { "$type": "color", "$value": "#f0f0f0" },
+        "200": { "$type": "color", "$value": "#e1e1e1" },
+        "300": { "$type": "color", "$value": "#d2d2d2" },
+        "400": { "$type": "color", "$value": "#9d9d9d" },
+        "450": { "$type": "color", "$value": "#797979" },
+        "500": { "$type": "color", "$value": "#606060" },
+        "550": { "$type": "color", "$value": "#3b3b3c" },
+        "600": { "$type": "color", "$value": "#333333" },
+        "650": { "$type": "color", "$value": "#2f2f2f" },
+        "700": { "$type": "color", "$value": "#2c2c2c" },
+        "750": { "$type": "color", "$value": "#292929" },
+        "800": { "$type": "color", "$value": "#262626" },
+        "850": { "$type": "color", "$value": "#212121" },
+        "900": { "$type": "color", "$value": "#1c1c1c" },
+        "950": { "$type": "color", "$value": "#141616" },
+        "1000": { "$type": "color", "$value": "#000c10" }
+      },
+      "orange": {
+        "100": { "$type": "color", "$value": "#ff6633" },
+        "200": { "$type": "color", "$value": "#ff5522" }
+      },
+      "red": {
+        "100": { "$type": "color", "$value": "#ffc0c0" },
+        "300": { "$type": "color", "$value": "#ff6262" },
+        "500": { "$type": "color", "$value": "#ff0000" },
+        "700": { "$type": "color", "$value": "#d40000" },
+        "900": { "$type": "color", "$value": "#aa0000" }
+      },
+      "yellow": {
+        "100": { "$type": "color", "$value": "#ffeebb" },
+        "300": { "$type": "color", "$value": "#ffdd77" },
+        "500": { "$type": "color", "$value": "#ffbb00" },
+        "700": { "$type": "color", "$value": "#eea600" },
+        "900": { "$type": "color", "$value": "#cc8800" }
+      },
+      "crimson": {
+        "100": { "$type": "color", "$value": "#ffd2ff" },
+        "300": { "$type": "color", "$value": "#ff8bff" },
+        "500": { "$type": "color", "$value": "#ff1bfc" },
+        "700": { "$type": "color", "$value": "#d400d1" },
+        "900": { "$type": "color", "$value": "#860d80" }
+      },
+      "violet": {
+        "100": { "$type": "color", "$value": "#decfff" },
+        "300": { "$type": "color", "$value": "#bb9bff" },
+        "500": { "$type": "color", "$value": "#9758ff" },
+        "700": { "$type": "color", "$value": "#604bce" },
+        "900": { "$type": "color", "$value": "#502f97" }
+      },
+      "turquoise": {
+        "100": { "$type": "color", "$value": "#b1f9ff" },
+        "300": { "$type": "color", "$value": "#68f6ff" },
+        "500": { "$type": "color", "$value": "#00dbff" },
+        "700": { "$type": "color", "$value": "#00acc0" },
+        "900": { "$type": "color", "$value": "#006a72" }
+      },
+      "green": {
+        "100": { "$type": "color", "$value": "#c5fcd6" },
+        "300": { "$type": "color", "$value": "#8ffbb8" },
+        "500": { "$type": "color", "$value": "#2bd06c" },
+        "700": { "$type": "color", "$value": "#39a463" },
+        "900": { "$type": "color", "$value": "#125325" }
+      },
+      "khaki": {
+        "100": { "$type": "color", "$value": "#dcfd67" },
+        "300": { "$type": "color", "$value": "#c6ff00" },
+        "500": { "$type": "color", "$value": "#abb700" },
+        "700": { "$type": "color", "$value": "#859000" },
+        "900": { "$type": "color", "$value": "#5e6900" }
+      },
+      "blue": {
+        "100": { "$type": "color", "$value": "#d3edfd" },
+        "300": { "$type": "color", "$value": "#8ac7ff" },
+        "500": { "$type": "color", "$value": "#3994ff" },
+        "700": { "$type": "color", "$value": "#2777d7" },
+        "900": { "$type": "color", "$value": "#1e52a7" }
+      }
+    }
+  },
+  "size": {
+    "$type": "dimension",
+    "$description": "Figma: primitives / size-rem. Имя = значение в px, значение в rem (1rem = 16px).",
+    "2": { "$value": "0.125rem" },
+    "4": { "$value": "0.25rem" },
+    "8": { "$value": "0.5rem" },
+    "10": { "$value": "0.625rem" },
+    "12": { "$value": "0.75rem" },
+    "14": { "$value": "0.875rem" },
+    "16": { "$value": "1rem" },
+    "18": { "$value": "1.125rem" },
+    "20": { "$value": "1.25rem" },
+    "22": { "$value": "1.375rem" },
+    "24": { "$value": "1.5rem" },
+    "28": { "$value": "1.75rem" },
+    "32": { "$value": "2rem" },
+    "40": { "$value": "2.5rem" }
+  },
+  "font": {
+    "family": {
+      "roboto": { "$type": "fontFamily", "$value": ["Roboto", "system-ui", "sans-serif"] }
+    }
+  }
+}

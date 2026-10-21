@@ -35,11 +35,11 @@ pnpm build        # сборка Storybook и прототипов
 
 ## Как это устроено
 
-**Токены.** Источник — `packages/tokens/tokens.json` в формате W3C Design Tokens (DTCG). `pnpm tokens` собирает его через Style Dictionary в:
-- `dist/tokens.css` — CSS-переменные (`--bg-surface-base`), подключаются один раз: `import '@gg/tokens/css'`;
-- `dist/theme.js` — типизированная тема, где каждое значение — ссылка на переменную (`theme.bg.surface.base` → `var(--bg-surface-base)`).
+**Токены.** Источник — `packages/tokens/tokens/*.json` в формате W3C Design Tokens (DTCG), выгружены из Figma «🧩 Components». `pnpm tokens` собирает их через Style Dictionary в:
+- `dist/tokens.css` — CSS-переменные (`--bg-surface-base: var(--color-palette-grey-800)`), подключаются один раз: `import '@gg/tokens/css'`;
+- `dist/theme.js` — типизированная тема, где каждое значение — ссылка на переменную (`theme.bg.surface.base` → `var(--bg-surface-base)`), плюс `theme.media.md` и т. п. для медиазапросов.
 
-Сейчас в `tokens.json` только два токена, прочитанных из Figma для проверки связки. Полная выгрузка — этап 3.
+Размеры — в rem. `responsive.mobile.json` задаёт значения по умолчанию, `responsive.desktop.json` перекрывает их с брейкпоинта md (768px): заголовки H1–H3, отступы контейнера, categorizer. Текстовые стили — готовые значения для `font`: `font: ${({ theme }) => theme.typography.headline.h1}`. Витрина всех токенов — Storybook → Foundations.
 
 **Компоненты.** Стили только через тему: `${({ theme }) => theme.border.usual['w-base']}`. Hex, rgb и px-литералы для цветов и отступов не используем. Каждый компонент — папка с `.tsx`, `.stories.tsx` и `.test.tsx`. `Divider` — первый пример по Figma-узлу 24823:5702.
 

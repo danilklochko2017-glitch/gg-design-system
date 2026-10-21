@@ -1,0 +1,11 @@
+{
+  "breakpoint": {
+    "$type": "dimension",
+    "$description": "Брейкпоинты прода (min-width). xs — всё, что меньше sm, отдельного значения нет.",
+    "sm": { "$value": "576px", "$description": "маленькие устройства / горизонтальные телефоны" },
+    "md": { "$value": "768px", "$description": "планшеты; с него включаются desktop-значения из Figma (web-desktop)" },
+    "lg": { "$value": "992px", "$description": "ноутбуки" },
+    "xl": { "$value": "1200px", "$description": "широкие десктопы" },
+    "xxl": { "$value": "1400px", "$description": "сверхширокие экраны" }
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "$description": "Figma: device-specific, режим web-desktop. Применяется с брейкпоинта md (768px).",
+  "font": {
+    "size": {
+      "$type": "dimension",
+      "h1": { "$value": "{size.32}" },
+      "h2": { "$value": "{size.24}" },
+      "h3": { "$value": "{size.20}" }
+    },
+    "line-height": {
+      "$type": "dimension",
+      "h1": { "$value": "{size.40}" },
+      "h2": { "$value": "{size.32}" },
+      "h3": { "$value": "{size.28}" }
+    }
+  },
+  "spacing": {
+    "box-content": {
+      "$type": "dimension",
+      "top": {
+        "default": { "$value": "{size.16}" },
+        "large": { "$value": "{size.24}" }
+      },
+      "bottom": { "$value": "{size.32}" }
+    }
+  },
+  "categorizer": {
+    "$type": "dimension",
+    "width": { "$value": "4.875rem" },
+    "height": { "$value": "4rem" },
+    "padding-top": { "$value": "{size.12}" },
+    "font-size": { "$value": "{size.12}" },
+    "line-height": { "$value": "{size.16}" }
+  }
+}
