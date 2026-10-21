@@ -19,7 +19,7 @@
 | button-group | 15178:11074 | 2 | size: lg-40/md-32 · slot | 2 | ⚪ |
 | store-badge | 9916:8082 | 32 | market: iOS/Android · localization | — (ассет) | ⚪ |
 | fab/scroll-to-top · fab/chat · fab/tournament | 9987:2590 · 9768:1441 · 9910:3289 | 2 · 2 · 2 | state · full · decoration | 2 | ⚪ |
-| inputs/text | 10103:835 | 10 | state: default/hover/focus/focus-filled/filled/disabled/error/error-filled/… · label · help-text · feedback-message | 1 | ⚪ |
+| inputs/text | 10103:835 | 10 | state: default/hover/focus/focus-filled/filled/disabled/error/error-filled/… · label · help-text · feedback-message | 1 | ✅ `Input` (status, message, helpText, кнопка очистки) |
 | inputs/password · search · promocode · amount · phone | 28724:40596 · 28470:15173 · 28471:15543 · 28851:12915 · 10749:16050 | по 10 | как inputs/text + своё (видимость пароля, выбор страны) | 1 (на базе inputs/text) | ⚪ |
 | inputs/number | 9977:265 | 4 | state: default/active/disable/filled · currency · amount | 2 | ⚪ |
 | select/global | 28485:26529 | 24 | state (8+) · label · text-help · feedback-message · dropdown | 1 | ⚪ |

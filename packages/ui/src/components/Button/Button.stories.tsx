@@ -17,8 +17,17 @@ const meta = {
   component: Button,
   args: { children: 'Button', size: 'md', variant: 'primary', disabled: false, loading: false, onClick: fn() },
   argTypes: {
-    size: { control: 'inline-radio', options: sizes },
-    variant: { control: 'select', options: variants },
+    children: { control: 'text', description: 'Текст кнопки. Figma: label' },
+    size: { control: 'inline-radio', options: sizes, description: 'Figma: size (md-32 / lg-40 / xl-48)' },
+    variant: { control: 'select', options: variants, description: 'Figma: type' },
+    disabled: { control: 'boolean', description: 'Кнопка заблокирована' },
+    loading: { control: 'boolean', description: 'Спиннер вместо содержимого, нажатие заблокировано' },
+    // Иконки — React-элементы, их показывают истории WithIcons и IconOnly.
+    leadingIcon: { table: { disable: true } },
+    trailingIcon: { table: { disable: true } },
+    icon: { table: { disable: true } },
+    // События не настраиваются в Controls — их срабатывания видны во вкладке Actions.
+    onClick: { table: { disable: true } },
   },
   parameters: { docs: { description: { component: 'Figma: Buttons → button/default (9575:14009).' } } },
 } satisfies Meta<typeof Button>;
