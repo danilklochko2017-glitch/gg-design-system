@@ -11,7 +11,7 @@
 
 | Компонент | Figma | Вар. | Свойства → props | Волна | Статус |
 | --- | --- | --- | --- | --- | --- |
-| button/default | 9575:14009 | 90 | size: md-32/lg-40/xl-48 · type: primary/secondary/tertiary/outline/outline-orange · state: default/hover/disabled · icon-only · leading/trailing-icon · label | 1 | ⚪ |
+| button/default | 9575:14009 | 90 | size: md-32/lg-40/xl-48 · type: primary/secondary/tertiary/outline/outline-orange · state: default/hover/disabled · icon-only · leading/trailing-icon · label | 1 | ✅ `Button` (+ focus-visible, loading; ⚠ контраст primary 2,9:1) |
 | button/finance | 9574:10781 | 18 | size · state · icon-only · icons · label | 2 | ⚪ |
 | button/freebet | 9575:14761 | 18 | size · state · icon-only · icons · label | 2 | ⚪ |
 | button/rounded | 9577:13584 | 14 | state: default/success/selected/disabled · icon-only · hover | 2 | ⚪ |

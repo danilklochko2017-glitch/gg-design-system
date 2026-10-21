@@ -25,7 +25,8 @@ function useResolved(ref: string) {
   return value;
 }
 
-const text: CSSProperties = { color: 'var(--content-usual-accent)', font: 'var(--typography-text-m-14-strong)', margin: 0 };
+// overflowWrap: длинные имена токенов (border/marker/feedback/success) переносятся, а не наезжают на соседние.
+const text: CSSProperties = { color: 'var(--content-usual-accent)', font: 'var(--typography-text-m-14-strong)', margin: 0, overflowWrap: 'anywhere' };
 const muted: CSSProperties = { color: 'var(--content-usual-regular)', font: 'var(--typography-caption-10-base)', margin: 0 };
 const grid: CSSProperties = { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(10rem, 1fr))', gap: 'var(--size-16)' };
 
