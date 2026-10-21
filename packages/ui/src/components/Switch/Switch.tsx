@@ -13,8 +13,8 @@ export interface SwitchProps extends Omit<InputHTMLAttributes<HTMLInputElement>,
 }
 
 const sizes = {
-  lg: { track: css`width: calc(${({ theme }) => theme.size['22']} * 2); height: ${({ theme }) => theme.size['24']};`, knob: css`${({ theme }) => theme.size['20']}`, shift: css`${({ theme }) => theme.size['20']}` },
-  md: { track: css`width: calc(${({ theme }) => theme.size['14']} * 2); height: ${({ theme }) => theme.size['16']};`, knob: css`${({ theme }) => theme.size['12']}`, shift: css`${({ theme }) => theme.size['12']}` },
+  lg: { track: css`width: calc(${({ theme }) => theme.size['22']} * 2); height: ${({ theme }) => theme.size['24']};`, knob: css`${({ theme }) => theme.size['20']}` },
+  md: { track: css`width: calc(${({ theme }) => theme.size['14']} * 2); height: ${({ theme }) => theme.size['16']};`, knob: css`${({ theme }) => theme.size['12']}` },
 };
 
 const Track = styled.span<{ $size: SwitchSize }>`
@@ -30,14 +30,16 @@ const Track = styled.span<{ $size: SwitchSize }>`
   &::after {
     content: '';
     position: absolute;
-    /* Figma: відступ повзунка від краю — 2px. */
-    top: ${({ theme }) => theme.size['2']};
+    /* Figma: відступ повзунка від краю — 2px. По вертикалі — центрування, а не top: так зазори рівні за будь-якого масштабу екрана. */
+    top: 0;
+    bottom: 0;
+    margin: auto 0;
     left: ${({ theme }) => theme.size['2']};
     width: ${({ $size }) => sizes[$size].knob};
     height: ${({ $size }) => sizes[$size].knob};
     border-radius: 50%;
     background: ${({ theme }) => theme.bg.action['raised-10']};
-    transition: transform 0.15s;
+    transition: left 0.15s;
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -69,8 +71,10 @@ const Root = styled.label<{ $size: SwitchSize; $disabled: boolean }>`
     background: ${({ theme }) => theme.bg.marker.feedback.success};
   }
 
+  /* Увімкнено — притискаємо до правого краю тим самим відступом 2px, що й ліворуч.
+     Через 100% доріжки, а не фіксований зсув: інакше за дробового масштабу (Windows 125%, 150%) повзунок з'їжджає на 1px. */
   input:checked + ${Track}::after {
-    transform: translateX(${({ $size }) => sizes[$size].shift});
+    left: calc(100% - ${({ $size }) => sizes[$size].knob} - ${({ theme }) => theme.size['2']});
   }
 
   /* Figma: tumbler size-L selected=disable — темна доріжка, сірий повзунок. */
