@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { Matrix, MatrixRow, matrixParameters } from '../../storybook/helpers';
 import { Divider } from './Divider';
 
 const meta = {
@@ -6,22 +7,40 @@ const meta = {
   component: Divider,
   args: { orientation: 'horizontal' },
   argTypes: {
-    orientation: { control: 'inline-radio', options: ['horizontal', 'vertical'] },
+    orientation: { control: 'inline-radio', options: ['horizontal', 'vertical'], description: 'Figma: orientation' },
+    className: { table: { disable: true } },
   },
   decorators: [
     (Story) => (
-      <div style={{ display: 'flex', width: 240, height: 120, alignItems: 'center' }}>
+      <div style={{ display: 'flex', width: '15rem', height: '7.5rem', alignItems: 'center' }}>
         <Story />
       </div>
     ),
   ],
+  parameters: { docs: { description: { component: 'Figma: Divider (24823:5702).' } } },
 } satisfies Meta<typeof Divider>;
 
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const Horizontal: Story = {};
+export const Playground: Story = {};
 
-export const Vertical: Story = {
-  args: { orientation: 'vertical' },
+/** Обидва варіанти з Figma. */
+export const AllStates: Story = {
+  name: 'Matrix',
+  parameters: matrixParameters,
+  render: () => (
+    <Matrix>
+      <MatrixRow label="horizontal">
+        <div style={{ width: '15rem' }}>
+          <Divider />
+        </div>
+      </MatrixRow>
+      <MatrixRow label="vertical">
+        <div style={{ display: 'flex', height: '5rem' }}>
+          <Divider orientation="vertical" />
+        </div>
+      </MatrixRow>
+    </Matrix>
+  ),
 };

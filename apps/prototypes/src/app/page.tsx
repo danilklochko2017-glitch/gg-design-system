@@ -9,8 +9,8 @@ type State =
   | { status: 'error' }
   | { status: 'ready'; items: Prototype[] };
 
-// Временный индекс прототипов: проверяет, что токены, компоненты и моки MSW работают вместе.
-// Текст и вёрстка без компонентов из packages/ui заменятся на этапе 4.
+// Тимчасовий індекс прототипів: перевіряє, що токени, компоненти і моки MSW працюють разом.
+// Текст і верстка без компонентів з packages/ui заміняться на етапі 4.
 export default function Home() {
   const [state, setState] = useState<State>({ status: 'loading' });
 
@@ -23,16 +23,16 @@ export default function Home() {
 
   return (
     <main style={{ padding: 'var(--spacing-box-content-left-right)', maxWidth: '40rem' }}>
-      <h1 style={{ font: 'var(--typography-headline-h1)', color: 'var(--content-usual-accent)' }}>Прототипы</h1>
+      <h1 style={{ font: 'var(--typography-headline-h1)', color: 'var(--content-usual-accent)' }}>Прототипи</h1>
       <Divider />
-      {state.status === 'loading' && <p>Загрузка…</p>}
-      {state.status === 'error' && <p>Не удалось загрузить список прототипов.</p>}
-      {state.status === 'ready' && state.items.length === 0 && <p>Прототипов пока нет.</p>}
+      {state.status === 'loading' && <p>Завантаження…</p>}
+      {state.status === 'error' && <p>Не вдалося завантажити список прототипів.</p>}
+      {state.status === 'ready' && state.items.length === 0 && <p>Прототипів поки немає.</p>}
       {state.status === 'ready' && state.items.length > 0 && (
         <ul>
           {state.items.map((item) => (
             <li key={item.slug}>
-              {item.title} · экранов: {item.screens} · обновлён {item.updatedAt}
+              {item.title} · екранів: {item.screens} · оновлено {item.updatedAt}
             </li>
           ))}
         </ul>

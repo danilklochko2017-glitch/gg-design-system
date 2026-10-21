@@ -1,5 +1,5 @@
 {
-  "$description": "Figma: device-specific, режим web-mobile. Значения по умолчанию; на ≥ md (768px) их перекрывает responsive.desktop.json.",
+  "$description": "Figma: device-specific, режим web-mobile. Типові значення; на ≥ md (768px) їх перекриває responsive.desktop.json.",
   "font": {
     "size": {
       "$type": "dimension",

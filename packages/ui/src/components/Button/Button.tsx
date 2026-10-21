@@ -4,14 +4,17 @@ import { forwardRef, type ButtonHTMLAttributes, type ReactNode } from 'react';
 import styled, { css, keyframes, type DefaultTheme } from 'styled-components';
 
 export type ButtonSize = 'md' | 'lg' | 'xl';
-export type ButtonVariant = 'primary' | 'secondary' | 'tertiary' | 'outline' | 'outline-orange';
+export type ButtonVariant = 'primary' | 'secondary' | 'tertiary' | 'outline' | 'outline-orange' | 'finance' | 'freebet';
 
 interface BaseProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'children'> {
   /** Figma: `size` (md-32 / lg-40 / xl-48). */
   size?: ButtonSize;
-  /** Figma: `type`. В коде `variant`, потому что `type` — атрибут кнопки (button/submit). */
+  /**
+   * Figma: `type` у button/default; finance і freebet — окремі компоненти button/finance і button/freebet.
+   * У коді `variant`, бо `type` — атрибут кнопки (button/submit).
+   */
   variant?: ButtonVariant;
-  /** Показывает спиннер и блокирует нажатие. В Figma нет — добавлено по требованиям к состояниям. */
+  /** Показує спінер і блокує натискання. У Figma немає — додано за вимогами до станів. */
   loading?: boolean;
 }
 
@@ -25,7 +28,7 @@ interface LabelProps extends BaseProps {
 }
 
 interface IconOnlyProps extends BaseProps {
-  /** Figma: `icon-only: on`. Кнопка без текста обязана иметь aria-label. */
+  /** Figma: `icon-only: on`. Кнопка без тексту мусить мати aria-label. */
   icon: ReactNode;
   'aria-label': string;
   children?: never;
@@ -52,7 +55,7 @@ const sizes = {
     icon: ({ theme }: T) => theme.size['24'],
     font: ({ theme }: T) => theme.typography.text['s-12-strong'],
   },
-  // 48px нет в шкале size, поэтому высота считается от токена.
+  // 48px немає в шкалі size, тому висота рахується від токена.
   xl: {
     height: ({ theme }: T) => `calc(${theme.size['24']} * 2)`,
     paddingInline: ({ theme }: T) => theme.size['16'],
@@ -62,7 +65,7 @@ const sizes = {
   },
 } satisfies Record<ButtonSize, Record<string, (p: T) => string>>;
 
-// Обводка через inset box-shadow: не меняет размер кнопки (в Figma stroke внутри).
+// Обводка через inset box-shadow: не змінює розмір кнопки (у Figma stroke усередині).
 const stroke = (color: (p: T) => string) => css`
   box-shadow: inset 0 0 0 1px ${color};
 `;
@@ -122,6 +125,30 @@ const variants = {
       ${stroke(({ theme }) => theme.border.usual['w-raised-2'])}
     }
   `,
+  // Figma: button/finance (9574:10781) — поповнення і виведення.
+  finance: css`
+    background: ${({ theme }) => theme.bg.marker.global.finance};
+    color: ${({ theme }) => theme.content.usual.accent};
+    &:hover:not(:disabled),
+    &:active:not(:disabled) {
+      background: ${({ theme }) => theme.bg.marker.global['finance-hover']};
+    }
+    &:disabled {
+      background: ${({ theme }) => theme.bg.action.base};
+    }
+  `,
+  // Figma: button/freebet (9575:14761) — ставка фрібетом.
+  freebet: css`
+    background: ${({ theme }) => theme.bg.marker.bet.freebet};
+    color: ${({ theme }) => theme.content.usual.accent};
+    &:hover:not(:disabled),
+    &:active:not(:disabled) {
+      background: ${({ theme }) => theme.bg.marker.bet['freebet-hover']};
+    }
+    &:disabled {
+      background: ${({ theme }) => theme.bg.action.base};
+    }
+  `,
 } satisfies Record<ButtonVariant, ReturnType<typeof css>>;
 
 const spin = keyframes`
@@ -151,7 +178,7 @@ const Root = styled.button<{ $size: ButtonSize; $variant: ButtonVariant; $iconOn
     cursor: not-allowed;
   }
 
-  /* В Figma нет — видимый фокус для клавиатуры (WCAG 2.4.7). */
+  /* У Figma немає — видимий фокус для клавіатури (WCAG 2.4.7). */
   &:focus-visible {
     outline: 2px solid ${({ theme }) => theme.border.usual.accent};
     outline-offset: 2px;
@@ -197,7 +224,7 @@ const Spinner = styled.span`
 
 /**
  * Кнопка. Figma: «🧩 Components» → Buttons → button/default (9575:14009).
- * Состояния default / hover / disabled — из Figma; active = hover, focus-visible и loading — добавлены в коде.
+ * Стани default / hover / disabled — з Figma; active = hover, focus-visible і loading — додані в коді.
  */
 export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button(
   { size = 'md', variant = 'primary', loading = false, type = 'button', disabled, icon, leadingIcon, trailingIcon, children, onClick, ...rest },

@@ -1,0 +1,43 @@
+import type { ReactNode } from 'react';
+
+// Спільні помічники історій — щоб усі сторінки Storybook були влаштовані однаково.
+// Стандартний набір історій компонента (у такому порядку):
+//   Playground (усі Controls) → With icons / Icon only (якщо є іконки) → Long label (якщо є текст)
+//   → особливі сценарії (лише де потрібні) → Matrix (усі варіанти й стани з Figma, завжди остання, без Controls).
+// Булеві властивості Figma (👀 label, 👀 help-text …) — перемикачі show*, текстове поле з'являється лише коли перемикач увімкнено.
+
+/** Заглушка іконки, як icon-template у Figma. */
+export const IconTemplate = () => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+    <path d="M12 5v14M5 12h14" />
+  </svg>
+);
+
+/** Рядок матриці: підпис варіанта і всі його стани в ряд. */
+export function MatrixRow({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <div style={{ display: 'grid', gap: 'var(--size-8)' }}>
+      <p style={{ margin: 0, color: 'var(--content-usual-regular)', font: 'var(--typography-caption-10-base)' }}>{label}</p>
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--size-16)', alignItems: 'center' }}>{children}</div>
+    </div>
+  );
+}
+
+export function Matrix({ children }: { children: ReactNode }) {
+  return <div style={{ display: 'grid', gap: 'var(--size-24)' }}>{children}</div>;
+}
+
+/** Параметри історії Matrix: у ній нічого не налаштовується, тому вкладку Controls вимкнено. */
+export const matrixParameters = { controls: { disable: true }, actions: { disable: true } };
+
+/** Перемикач «показати» для булевої властивості Figma (👀) і текстове поле, видиме лише коли перемикач увімкнено. */
+export function toggleArg(toggle: string, description: string) {
+  return { control: 'text' as const, description, if: { arg: toggle } };
+}
+
+/**
+ * Рядок під полем залежить від статусу: без статусу — підказка (helpText), зі статусом — повідомлення (message).
+ * Тому в Controls пара «перемикач + текст» підказки видна лише без статусу, а пара повідомлення — лише зі статусом.
+ */
+export const neutralOnly = { if: { arg: 'status', eq: 'none' } };
+export const withStatusOnly = { if: { arg: 'status', neq: 'none' } };

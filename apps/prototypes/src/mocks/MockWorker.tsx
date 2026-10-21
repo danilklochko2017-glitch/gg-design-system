@@ -3,10 +3,10 @@
 import { useEffect } from 'react';
 import { worker } from './browser';
 
-// React в dev запускает эффекты дважды, а повторный worker.start() падает — стартуем один раз.
+// React у dev запускає ефекти двічі, а повторний worker.start() падає — стартуємо один раз.
 let started: Promise<unknown> | undefined;
 
-/** Стартует MSW. Грузится только в браузере: msw/browser не существует на сервере. */
+/** Стартує MSW. Вантажиться лише в браузері: msw/browser не існує на сервері. */
 export default function MockWorker({ onReady }: { onReady: () => void }) {
   useEffect(() => {
     started ??= worker.start();

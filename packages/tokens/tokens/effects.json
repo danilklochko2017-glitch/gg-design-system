@@ -3,7 +3,7 @@
     "floating": {
       "$type": "shadow",
       "$value": { "color": "#0000003d", "offsetX": "0px", "offsetY": "4px", "blur": "8px", "spread": "0px" },
-      "$description": "Figma: effect style shadow-floating (переменные effects/shadow-floating/*)"
+      "$description": "Figma: effect style shadow-floating (змінні effects/shadow-floating/*)"
     }
   },
   "blur": {
@@ -15,7 +15,7 @@
     "bottom-sheet": { "$value": "#000c10cc", "$description": "Figma: paint style overlay/Bottom-sheet (grey/1000, 80%)" }
   },
   "gradient": {
-    "$description": "Figma: paint styles bottom-sheet-gradient/*. Угол пересчитан из матрицы Figma — сверить визуально.",
+    "$description": "Figma: paint styles bottom-sheet-gradient/*. Кут перераховано з матриці Figma — звірити візуально.",
     "bottom-sheet": {
       "default": { "$value": "linear-gradient(180deg, #ff663333 0%, #26262633 100%)" },
       "gamification": {

@@ -1,16 +1,28 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import type { ComponentType } from 'react';
 import { useState } from 'react';
 import { fn } from 'storybook/test';
-import { Input } from './Input';
+import { matrixParameters, neutralOnly, toggleArg, withStatusOnly } from '../../storybook/helpers';
+import { Input, type InputProps, type InputStatus } from './Input';
+
+type Args = Omit<InputProps, 'status'> & { status: InputStatus | 'none'; showLabel: boolean; showHelpText: boolean; showMessage: boolean };
 
 const meta = {
   title: 'Components/Input',
-  component: Input,
+  // status у Controls має значення 'none' — render перетворює його на undefined, тому тип компонента звужуємо явно.
+  component: Input as unknown as ComponentType<Args>,
   args: {
+    showLabel: true,
     label: 'Електронна пошта',
     placeholder: 'name@example.com',
+    // Поле заповнене, щоб у Playground було видно хрестик очищення (clearable).
+    defaultValue: 'danylo@example.com',
+    showHelpText: true,
     helpText: 'На цю адресу прийде лист для підтвердження',
-    message: '',
+    status: 'none',
+    showMessage: true,
+    // Нейтральний текст: підходить до будь-якого статусу (error / warning / success).
+    message: 'Повідомлення до статусу поля',
     disabled: false,
     clearable: true,
     clearLabel: 'Очистити',
@@ -18,24 +30,34 @@ const meta = {
     onClear: fn(),
   },
   argTypes: {
-    label: { control: 'text', description: 'Подпись над полем. Figma: 👀 label' },
-    placeholder: { control: 'text', description: 'Текст-подсказка внутри пустого поля' },
-    helpText: { control: 'text', description: 'Подсказка под полем. Скрывается, пока показан message. Figma: 👀 help-text' },
-    // undefined в списке options сдвигает варианты в Storybook — поэтому «none» с маппингом.
+    showLabel: { control: 'boolean', description: 'Підпис над полем. Figma: 👀 label' },
+    label: toggleArg('showLabel', 'Текст підпису'),
+    placeholder: { control: 'text', description: 'Текст-підказка всередині порожнього поля' },
     status: {
       control: 'inline-radio',
       options: ['none', 'error', 'warning', 'success'],
-      mapping: { none: undefined },
-      description: 'Статус поля: цвет обводки и сообщения',
+      description: 'Статус поля: колір обводки. none — під полем підказка, інакше — повідомлення в колір статусу',
     },
-    message: { control: 'text', description: 'Сообщение к статусу, показывается вместо helpText. Figma: 👀 feedback-message' },
-    disabled: { control: 'boolean', description: 'Поле заблокировано' },
-    clearable: { control: 'boolean', description: 'Крестик очистки у заполненного поля' },
-    clearLabel: { control: 'text', description: 'Подпись крестика для скринридера (на экране не видна)' },
-    // События не настраиваются в Controls — их срабатывания видны во вкладке Actions.
+    showHelpText: { control: 'boolean', description: 'Підказка під полем (лише без статусу). Figma: 👀 help-text', ...neutralOnly },
+    helpText: { control: 'text', description: 'Текст підказки', ...neutralOnly },
+    showMessage: { control: 'boolean', description: 'Повідомлення під полем у колір статусу (лише зі статусом). Figma: 👀 feedback-message', ...withStatusOnly },
+    message: { control: 'text', description: 'Текст повідомлення', ...withStatusOnly },
+    disabled: { control: 'boolean', description: 'Поле заблоковане' },
+    clearable: { control: 'boolean', description: 'Хрестик очищення в заповненому полі' },
+    clearLabel: { control: 'text', description: 'Назва хрестика для скринрідера (на екрані не видно)' },
+    defaultValue: { table: { disable: true } },
     onChange: { table: { disable: true } },
     onClear: { table: { disable: true } },
   },
+  render: ({ status, showLabel, showHelpText, showMessage, label, helpText, message, ...args }) => (
+    <Input
+      {...args}
+      status={status === 'none' ? undefined : status}
+      label={showLabel ? label : undefined}
+      helpText={showHelpText ? helpText : undefined}
+      message={showMessage ? message : undefined}
+    />
+  ),
   decorators: [
     (Story) => (
       <div style={{ maxWidth: '20.625rem' }}>
@@ -44,24 +66,15 @@ const meta = {
     ),
   ],
   parameters: { docs: { description: { component: 'Figma: Inputs → inputs/text (10103:835).' } } },
-} satisfies Meta<typeof Input>;
+} satisfies Meta<Args>;
 
 export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Playground: Story = {};
 
-export const Filled: Story = { args: { defaultValue: 'danylo@example.com' } };
-
-export const Disabled: Story = { args: { defaultValue: 'danylo@example.com', disabled: true } };
-
-export const Error: Story = { args: { status: 'error', message: 'Невірний формат адреси', defaultValue: 'danylo@' } };
-
-export const Warning: Story = { args: { status: 'warning', message: 'Ця адреса вже використовувалась раніше', defaultValue: 'danylo@example.com' } };
-
-export const Success: Story = { args: { status: 'success', message: 'Адресу підтверджено', defaultValue: 'danylo@example.com' } };
-
-export const LongText: Story = {
+export const LongLabel: Story = {
+  name: 'Long label',
   args: {
     label: 'Дуже довга назва поля, яка може не вміститися в один рядок на мобільному екрані',
     defaultValue: 'дуже-довга-адреса-електронної-пошти-для-перевірки-обрізання@example.com',
@@ -69,18 +82,20 @@ export const LongText: Story = {
   },
 };
 
-/** Управляемый режим: значение в состоянии родителя, очистка проходит через onChange. */
-function ControlledInput(args: Story['args']) {
+/** Керований режим: значення у стані батьківського компонента, очищення проходить через onChange. */
+function ControlledInput({ label }: { label?: InputProps['label'] }) {
   const [value, setValue] = useState('Текст');
-  return <Input {...args} value={value} onChange={(e) => setValue(e.target.value)} helpText={`value: "${value}"`} />;
+  return <Input label={label} value={value} onChange={(e) => setValue(e.target.value)} helpText={`value: "${value}"`} />;
 }
 
 export const Controlled: Story = {
-  render: (args) => <ControlledInput {...args} />,
+  render: (args) => <ControlledInput label={args.label} />,
 };
 
-/** Все состояния из Figma рядом — для сверки. Hover и focus проверяются мышью и Tab. */
-export const States: Story = {
+/** Усі стани з Figma: default, filled, disabled, error, warning, success. Hover і focus — мишею і Tab. */
+export const AllStates: Story = {
+  name: 'Matrix',
+  parameters: matrixParameters,
   render: () => (
     <div style={{ display: 'grid', gap: 'var(--size-24)' }}>
       <Input label="Label" placeholder="Placeholder" helpText="Help text" />

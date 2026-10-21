@@ -108,9 +108,9 @@
     "$type": "color",
     "usual": {
       "base": { "$value": "{color.palette.grey.700}", "$description": "Figma: border/usual/base (700)" },
-      "raised-1": { "$value": "{color.palette.grey.650}", "$description": "Figma: border/usual/w-raised-1 (650) — в коде без w-, чтобы не конфликтовать с w-raised-1 (16)" },
-      "raised-2": { "$value": "{color.palette.grey.600}", "$description": "Figma: border/usual/w-raised-2 (600) — в коде без w-" },
-      "raised-5": { "$value": "{color.palette.grey.600}", "$description": "Figma: border/usual/w-raised-5 (500). ВНИМАНИЕ: в Figma ссылка на grey/600, по имени ожидается grey/500" },
+      "raised-1": { "$value": "{color.palette.grey.650}", "$description": "Figma: border/usual/w-raised-1 (650) — у коді без w-, щоб не конфліктувати з w-raised-1 (16)" },
+      "raised-2": { "$value": "{color.palette.grey.600}", "$description": "Figma: border/usual/w-raised-2 (600) — у коді без w-" },
+      "raised-5": { "$value": "{color.palette.grey.600}", "$description": "Figma: border/usual/w-raised-5 (500). УВАГА: у Figma посилання на grey/600, за назвою очікується grey/500" },
       "w-sunken": { "$value": "#ffffff0a", "$description": "Figma: border/usual/w-sunken (4)", "$extensions": { "figma": { "alias": "{color.white}", "opacity": 4 } } },
       "w-base": { "$value": "#ffffff14", "$description": "Figma: border/usual/w-base (8)", "$extensions": { "figma": { "alias": "{color.white}", "opacity": 8 } } },
       "w-raised-1": { "$value": "#ffffff29", "$description": "Figma: border/usual/w-raised-1 (16)", "$extensions": { "figma": { "alias": "{color.white}", "opacity": 16 } } },

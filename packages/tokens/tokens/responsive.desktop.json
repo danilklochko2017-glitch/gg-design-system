@@ -1,5 +1,5 @@
 {
-  "$description": "Figma: device-specific, режим web-desktop. Применяется с брейкпоинта md (768px).",
+  "$description": "Figma: device-specific, режим web-desktop. Застосовується з брейкпоінта md (768px).",
   "font": {
     "size": {
       "$type": "dimension",

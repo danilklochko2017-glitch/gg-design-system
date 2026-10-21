@@ -1,0 +1,14 @@
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+<rect width="24" height="24" fill="#EBEDF5"/>
+<g id="language-flag">
+<rect x="-375.5" y="-135.5" width="415" height="215" rx="4.5" fill="#1C1C1C"/>
+<rect x="-375.5" y="-135.5" width="415" height="215" rx="4.5" stroke="#9747FF" stroke-dasharray="10 5"/>
+<g id="country=spain">
+<path id="shape" d="M20 7H4V16.9994H20V7Z" fill="#FFDA44"/>
+<g id="shape_2">
+<path d="M20 13.6665V17.0005H4V13.6665H20Z" fill="#D80027"/>
+<path d="M20 7.00244V10.3354H4V7.00244H20Z" fill="#D80027"/>
+</g>
+</g>
+</g>
+</svg>

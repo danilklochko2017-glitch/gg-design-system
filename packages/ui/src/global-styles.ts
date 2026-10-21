@@ -2,7 +2,7 @@
 
 import { createGlobalStyle } from 'styled-components';
 
-/** Базовые стили страницы. Подключается один раз рядом с DSProvider. */
+/** Базові стилі сторінки. Підключається один раз поруч із DSProvider. */
 export const GlobalStyles = createGlobalStyle`
   *,
   *::before,

@@ -1,7 +1,7 @@
 {
   "font": {
     "family": {
-      "default": { "$type": "fontFamily", "$value": "{font.family.roboto}", "$description": "Figma: font-style/default (web-desktop и web-mobile = Roboto)" }
+      "default": { "$type": "fontFamily", "$value": "{font.family.roboto}", "$description": "Figma: font-style/default (web-desktop і web-mobile = Roboto)" }
     },
     "weight": {
       "$type": "fontWeight",

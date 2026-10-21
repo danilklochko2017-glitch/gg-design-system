@@ -1,11 +1,11 @@
 {
   "breakpoint": {
     "$type": "dimension",
-    "$description": "Брейкпоинты прода (min-width). xs — всё, что меньше sm, отдельного значения нет.",
-    "sm": { "$value": "576px", "$description": "маленькие устройства / горизонтальные телефоны" },
-    "md": { "$value": "768px", "$description": "планшеты; с него включаются desktop-значения из Figma (web-desktop)" },
+    "$description": "Брейкпоінти прода (min-width). xs — усе, що менше за sm, окремого значення немає.",
+    "sm": { "$value": "576px", "$description": "малі пристрої / горизонтальні телефони" },
+    "md": { "$value": "768px", "$description": "планшети; з нього вмикаються desktop-значення з Figma (web-desktop)" },
     "lg": { "$value": "992px", "$description": "ноутбуки" },
-    "xl": { "$value": "1200px", "$description": "широкие десктопы" },
-    "xxl": { "$value": "1400px", "$description": "сверхширокие экраны" }
+    "xl": { "$value": "1200px", "$description": "широкі десктопи" },
+    "xxl": { "$value": "1400px", "$description": "надширокі екрани" }
   }
 }

@@ -18,7 +18,7 @@ const Line = styled.div<{ $orientation: DividerOrientation }>`
 `;
 
 /**
- * Разделитель для itemView, itemGroup, NavigationBar и т. п.
+ * Роздільник для itemView, itemGroup, NavigationBar тощо.
  * Figma: «🧩 Components» → Divider (24823:5702).
  */
 export function Divider({ orientation = 'horizontal', className }: DividerProps) {

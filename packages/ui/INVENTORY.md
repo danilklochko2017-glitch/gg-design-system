@@ -1,37 +1,37 @@
-# Инвентаризация компонентов Figma
+# Інвентаризація компонентів Figma
 
-Источник: «🧩 Components» (`5lw0DZK6Jv4fhnss4n7j5f`), разделы ❖ 01 - Components, 📐 LAYOUT, Assets. Снято 21.10.2026.
+Джерело: «🧩 Components» (`5lw0DZK6Jv4fhnss4n7j5f`), розділи ❖ 01 - Components, 📐 LAYOUT, Assets. Знято 21.10.2026.
 
-**Волна:** 1 — нужно первым (база для любых экранов), 2 — по мере пилотной фичи, — не переносим в код как компонент.
-**Статус:** ✅ в коде · ⚪ нет.
+**Хвиля:** 1 — потрібно першим (база для будь-яких екранів), 2 — у міру пілотної фічі, — не переносимо в код як компонент.
+**Статус:** ✅ у коді · 🟡 частково · ⚪ немає.
 
-Колонка «Варианты» — свойства Figma, которые станут props. `👀` в Figma = булево «показать/скрыть», в коде — необязательный prop.
+Колонка «Варіанти» — властивості Figma, які стануть props. `👀` у Figma = булеве «показати/сховати», у коді — необов'язковий prop.
 
 ## ❖ 01 - Components
 
-| Компонент | Figma | Вар. | Свойства → props | Волна | Статус |
+| Компонент | Figma | Вар. | Властивості → props | Хвиля | Статус |
 | --- | --- | --- | --- | --- | --- |
 | button/default | 9575:14009 | 90 | size: md-32/lg-40/xl-48 · type: primary/secondary/tertiary/outline/outline-orange · state: default/hover/disabled · icon-only · leading/trailing-icon · label | 1 | ✅ `Button` (+ focus-visible, loading; ⚠ контраст primary 2,9:1) |
-| button/finance | 9574:10781 | 18 | size · state · icon-only · icons · label | 2 | ⚪ |
-| button/freebet | 9575:14761 | 18 | size · state · icon-only · icons · label | 2 | ⚪ |
-| button/rounded | 9577:13584 | 14 | state: default/success/selected/disabled · icon-only · hover | 2 | ⚪ |
-| button/rounded-secondary | 15312:21070 | 5 | state: default/selected/disabled · hover · icon | 2 | ⚪ |
+| button/finance | 9574:10781 | 18 | size · state · icon-only · icons · label | 2 | ✅ `Button variant="finance"` |
+| button/freebet | 9575:14761 | 18 | size · state · icon-only · icons · label | 2 | ✅ `Button variant="freebet"` |
+| button/rounded | 9577:13584 | 14 | state: default/success/selected/disabled · icon-only · hover | 2 | ✅ `RoundedButton` |
+| button/rounded-secondary | 15312:21070 | 5 | state: default/selected/disabled · hover · icon | 2 | ✅ `RoundedIconButton` |
 | button-group | 15178:11074 | 2 | size: lg-40/md-32 · slot | 2 | ⚪ |
-| store-badge | 9916:8082 | 32 | market: iOS/Android · localization | — (ассет) | ⚪ |
-| fab/scroll-to-top · fab/chat · fab/tournament | 9987:2590 · 9768:1441 · 9910:3289 | 2 · 2 · 2 | state · full · decoration | 2 | ⚪ |
-| inputs/text | 10103:835 | 10 | state: default/hover/focus/focus-filled/filled/disabled/error/error-filled/… · label · help-text · feedback-message | 1 | ✅ `Input` (status, message, helpText, кнопка очистки) |
-| inputs/password · search · promocode · amount · phone | 28724:40596 · 28470:15173 · 28471:15543 · 28851:12915 · 10749:16050 | по 10 | как inputs/text + своё (видимость пароля, выбор страны) | 1 (на базе inputs/text) | ⚪ |
+| store-badge | 9916:8082 | 32 | market: iOS/Android · localization (16 мов) | 2 | ✅ `StoreBadge` (EN, UK; інші мови — `pnpm assets`) |
+| fab/scroll-to-top · fab/chat · fab/tournament | 9987:2590 · 9768:1441 · 9910:3289 | 2 · 2 · 2 | state · full · decoration | 2 | ✅ `ScrollToTopFab` · `ChatFab` · `TournamentFab` |
+| inputs/text | 10103:835 | 10 | state: default/hover/focus/focus-filled/filled/disabled/error/error-filled/… · label · help-text · feedback-message | 1 | ✅ `Input` (status, message, helpText, кнопка очищення; ⚠ контраст placeholder 4,38:1) |
+| inputs/password · search · promocode · amount · phone | 28724:40596 · 28470:15173 · 28471:15543 · 28851:12915 · 10749:16050 | по 10 | як inputs/text + своє (видимість пароля, вибір країни) | 1 (на базі inputs/text) | ⚪ |
 | inputs/number | 9977:265 | 4 | state: default/active/disable/filled · currency · amount | 2 | ⚪ |
-| select/global | 28485:26529 | 24 | state (8+) · label · text-help · feedback-message · dropdown | 1 | ⚪ |
-| select/country | 28487:28240 | 12 | state: default/hover/focus/disabled/error/warning · size: lg-40/md-32 | 2 | ⚪ |
-| select-dropdown · dropdown/global-dropdown | 29131:28815 · 10846:34727 | 2 · 10 | search · empty · direction · size: S/M · opened | 1 (часть select) | ⚪ |
-| selection-controls/checkbox | 9023:555 | 8 | selected · state: default/disable/error/hover | 1 | ⚪ |
-| selection-controls/radio | 8480:5497 | 6 | selected · state: default/hover/disabled | 1 | ⚪ |
-| selection-controls/tumbler size-L · size-M | 9125:216 · 9125:217 | 3 · 2 | selected: on/off/disable | 1 (Switch) | ⚪ |
-| selection-controls/checkbox-widget · radio-widget | 9934:2595 · 9865:1165 | 4 · 5 | title · description · state | 2 | ⚪ |
+| select/global | 28485:26529 | 24 | state (8+) · label · text-help · feedback-message · dropdown | 1 | ✅ `Select` (single) · `MultiSelect` (multi: чекбокси, «Застосувати»/«Скинути») |
+| select/country | 28487:28240 | 12 | state: default/hover/focus/disabled/error/warning · size: lg-40/md-32 | 2 | ✅ `CountrySelect` (прапор + підказка праворуч) |
+| select-dropdown · dropdown/global-dropdown | 29131:28815 · 10846:34727 | 2 · 10 | search · empty · direction · size: S/M · opened | 1 (частина select) | 🟡 список усередині `Select`; пошук, empty — пізніше |
+| selection-controls/checkbox | 9023:555 | 8 | selected · state: default/disable/error/hover | 1 | ✅ `Checkbox` (+ `CheckboxBox` для списків) |
+| selection-controls/radio | 8480:5497 | 6 | selected · state: default/hover/disabled | 1 | ✅ `Radio` |
+| selection-controls/tumbler size-L · size-M | 9125:216 · 9125:217 | 3 · 2 | selected: on/off/disable | 1 (Switch) | ✅ `Switch size="lg" / "md"` |
+| selection-controls/checkbox-widget · radio-widget | 9934:2595 · 9865:1165 | 4 · 5 | title · description · state | 2 | ✅ `Checkbox label + description` · `RadioCard` |
 | badge/default | 13811:4818 | 26 | size: xxs-16/sm-24 · type: info/success/warning/brand/neutral/error/dark · low-contrast · leading-icon · label | 1 | ⚪ |
 | badge/custom | 8384:596 | 8 | type: live-casino/new/tournament/exclusive/pre-release/early-payout/hot/bonus | 2 | ⚪ |
-| counter | 15866:2512 | 6 | size: xxs-16/xs-20 · state: light/dark/ghost · value | 1 | ⚪ |
+| counter | 15866:2512 | 6 | size: xxs-16/xs-20 · state: light/dark/ghost · value | 1 | ✅ `Counter` |
 | indicator/notification-indicator · icon-notification | 8409:2353 · 9888:74 | 1 · 1 | icon · indicator | 1 | ⚪ |
 | chips | 8409:2388 (дубль 30425:64373) | 32 | size: sm-24/md-32 · state: default/selected/disabled/effect · hover · icon-only · counter · notification | 1 | ⚪ |
 | chipgroup/desktop · chipgroup/mobile | 15151:16498 · 15151:16566 | 4 · 5 | type: scroll-left/right/both/short/fill | 2 | ⚪ |
@@ -40,24 +40,24 @@
 | tooltip | 9850:17 | 9 | position (9) · icon · text | 1 | ⚪ |
 | alert/inline · callout · callout-mini | 23148:1037 · 23202:2273 · 23135:14170 | 2 · 2 · 6 | layout: simple/detailed · type: info/warning/error/success/brand/neutral · close-button | 1 | ⚪ |
 | alert/toast | 23135:13946 | 1 | title · description · action-button · icon | 1 (Toast) | ⚪ |
-| modal | 16403:394 | 16 | type: simple/large-image/image/custom · size: mobile/desk-S/desk-L · fullscreen · header · buttons · слоты | 1 | ⚪ |
-| bottom-sheet | 14301:6848 | 8 | type: simple/image/large-image/custom · fullscreen · drag-handle · buttons | 1 (мобильная пара modal) | ⚪ |
+| modal | 16403:394 | 16 | type: simple/large-image/image/custom · size: mobile/desk-S/desk-L · fullscreen · header · buttons · слоти | 1 | ⚪ |
+| bottom-sheet | 14301:6848 | 8 | type: simple/image/large-image/custom · fullscreen · drag-handle · buttons | 1 (мобільна пара modal) | ⚪ |
 | tab/secondary · underline · horizontal · horizontal-stacked | 8826:878 · 25151:1602 · 16429:7317 · 23906:1124 | 8 · 4 · 4 · 4 | state: default/selected/disabled/hover · size · counter · icon | 1 | ⚪ |
 | tab-group/default · underline | 8827:270 · 25165:3524 | 1 · 1 | slot | 1 | ⚪ |
 | segment-control/horizontal · horizontal-stacked | 16429:7348 · 23906:1116 | 1 · 1 | slot | 2 | ⚪ |
 | empty-state | 20815:7518 | 2 | size: large/small · image · title · subtitle · buttons | 1 | ⚪ |
-| list-cell/common | 14064:6565 | 4 | state: default/hover/selected/disabled · 11 слотов-флагов (icon, badge, counter, tumbler, check…) | 1 | ⚪ |
-| list-cell/common-without-bg · context-menu · support · vertical | 21222:875 · 15198:11261 · 16396:2406 · 16245:563 | 4 · 3 · 2 · 3 | state · флаги | 2 | ⚪ |
+| list-cell/common | 14064:6565 | 4 | state: default/hover/selected/disabled · 11 слотів-прапорців (icon, badge, counter, tumbler, check…) | 1 | ⚪ |
+| list-cell/common-without-bg · context-menu · support · vertical | 21222:875 · 15198:11261 · 16396:2406 · 16245:563 | 4 · 3 · 2 · 3 | state · прапорці | 2 | ⚪ |
 | list/common · vertical · support | 15465:1147 · 16245:579 · 16428:5361 | 1 | slot | 2 | ⚪ |
 | context-menu | 21593:212 | 2 | state: -/state2 · slot | 2 | ⚪ |
 | accordion-box | 16328:94847 (дубль 31165:155294) | 4 | content: off/on · background: default/ghost | 2 | ⚪ |
-| list-cell/accordion · accordion-widget | 16358:259 · 19434:5689 | 6 · 1 | state · hover · флаги | 2 | ⚪ |
-| action-group | 26644:43020 | 3 | type: 0-639/640-767/768-more · кнопки | 2 | ⚪ |
-| content-box | 21617:11802 | 2 | width: default/fill · маски · пагинация | 2 | ⚪ |
+| list-cell/accordion · accordion-widget | 16358:259 · 19434:5689 | 6 · 1 | state · hover · прапорці | 2 | ⚪ |
+| action-group | 26644:43020 | 3 | type: 0-639/640-767/768-more · кнопки | 2 | 🟡 вигляд 0-639 усередині `MultiSelect` |
+| content-box | 21617:11802 | 2 | width: default/fill · маски · пагінація | 2 | ⚪ |
 | layout/title-field · header-area-main-mobile/desktop · header-area-sub-desktop · tournament-title | 17798:77264 · 22640:6131 · 21640:65 · 21723:1042 · 9853:1885 | 1–3 | title · subtitle · counter · кнопки | 2 | ⚪ |
 | categorizer · categorizer/item · all-button | 29394:1265 · 8416:1400 · 24588:1229 | 4 · 3 · 2 | scroll · state: default/selected/hover | 2 | ⚪ |
-| divider | 24823:5702 | 2 | orientation: horizontal/vertical | 1 | ✅ |
-| loader-animation · loader-universal | 13334:16644 · 122:68 | 5 · 1 | frame (кадры анимации) | 1 (Spinner) | ⚪ |
+| divider | 24823:5702 | 2 | orientation: horizontal/vertical | 1 | ✅ `Divider` |
+| loader-animation · loader-universal | 13334:16644 · 122:68 | 5 · 1 | frame (кадри анімації) | 1 (Spinner) | ⚪ |
 | skeleton-frame | 27838:34136 | 2 | Animation: state-1/state-2 | 1 | ⚪ |
 | progress-bar · progress-widget · progress-mini | 9921:12820 · 9882:27 · 23135:16555 | 10 · 1 · 1 | progress-percentage · title · description | 2 | ⚪ |
 | scroll | 30329:24408 | 3 | position: start/centre/end | 2 | ⚪ |
@@ -69,24 +69,24 @@
 
 ## 📐 LAYOUT
 
-| Компонент | Figma | Вар. | Свойства → props | Волна | Статус |
+| Компонент | Figma | Вар. | Властивості → props | Хвиля | Статус |
 | --- | --- | --- | --- | --- | --- |
 | global-navigation/header-desktop+tablet | 18279:1743 | 2 | states: no-login/login · tablet-version · sub-logo | 2 | ⚪ |
 | global-navigation/header-mobile | 18315:6850 | 2 | login: no-login/login | 2 | ⚪ |
 | global-navigation/tab-bar | 9032:2511 | 1 | — | 2 | ⚪ |
 | sidemenu-main · sidemenu/casino | 16248:7611 · 18252:16422 | 4 · 4 | state: casino-collapsed/casino-full/betting-full/betting-hug · variant: casino/live | 2 | ⚪ |
 | footer · list-cell/footer | 19876:10501 · 19360:3591 | 18 · 5 | device: desk/mob · type (5) · geo: UA/.bet | 2 | ⚪ |
-| status-bar · keyboards | 12715:1546 · 12675:4965 | 2 · 2 | — | — (макеты устройств, не код) | — |
+| status-bar · keyboards | 12715:1546 · 12675:4965 | 2 · 2 | — | — (макети пристроїв, не код) | — |
 
 ## Assets
 
-| Раздел | Что | В коде |
+| Розділ | Що | У коді |
 | --- | --- | --- |
-| ❖ System icons | 373 иконки + 31 набор состояний, 20 и 24 px, имена `icon/core/<группа>/<имя>-icon` | Иконки → SVG-компоненты (`packages/icons`), выгрузка скриптом |
-| ❖ Logos | флаги (50), лого спорта/киберспорта/турниров, провайдеры казино (180+18), соцсети (36), платёжки (7), сторы, Logo-GG | Статические ассеты (SVG/PNG), не компоненты |
-| ❖ Images | img/casino-game (22), img/system-message (27) | Статические ассеты (иллюстрации для empty state и сообщений) |
-| ❖ App icon | пусто | — |
+| ❖ System icons | 373 іконки + 31 набір станів, 20 і 24 px, назви `icon/core/<група>/<назва>-icon` | Іконки → SVG-компоненти; зараз у `src/icons` лише ті, що потрібні компонентам |
+| ❖ Logos | прапори (50), лого спорту/кіберспорту/турнірів, провайдери казино (180+18), соцмережі (36), платіжки (7), стори, Logo-GG | Статичні ассети. Прапори: 8 з 50 у `src/flags/svg` → `pnpm assets` → `<Flag>` |
+| ❖ Images | img/casino-game (22), img/system-message (27) | Статичні ассети (ілюстрації для empty state і повідомлень) |
+| ❖ App icon | порожньо | — |
 
-## Итого
+## Разом
 
-~95 компонентов и наборов вариантов в Components + LAYOUT, ~400 иконок и ~400 логотипов/изображений в Assets. Первая волна — 22 позиции, после неё можно собирать типовые экраны: формы, списки, модалки, состояния loading/empty/error.
+~95 компонентів і наборів варіантів у Components + LAYOUT, ~400 іконок і ~400 логотипів/зображень в Assets. Перша хвиля — 22 позиції, після неї можна збирати типові екрани: форми, списки, модалки, стани loading/empty/error.

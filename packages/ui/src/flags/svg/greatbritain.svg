@@ -1,0 +1,29 @@
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+<rect width="24" height="24" fill="#EBEDF5"/>
+<g id="language-flag">
+<rect x="-55.5" y="-15.5" width="415" height="215" rx="4.5" fill="#1C1C1C"/>
+<rect x="-55.5" y="-15.5" width="415" height="215" rx="4.5" stroke="#9747FF" stroke-dasharray="10 5"/>
+<g id="country=greatbritain">
+<path id="shape" d="M20 7H4V16.9999H20V7Z" fill="#F0F0F0"/>
+<g id="shape_2">
+<path d="M10.2607 17H4.79688L10.2607 14.1533V17Z" fill="#0052B4"/>
+<path d="M18.332 17H13.7393V14.6074L18.332 17Z" fill="#0052B4"/>
+<path d="M20 16.0781V17L13.7393 13.7393H15.5098L20 16.0781Z" fill="#0052B4"/>
+<path d="M20 15.6631L16.3057 13.7393H20V15.6631Z" fill="#0052B4"/>
+<path d="M4 15.209V13.7393H6.82324L4 15.209Z" fill="#0052B4"/>
+<path d="M7.69434 10.2607H4V8.33691L7.69434 10.2607Z" fill="#0052B4"/>
+<path d="M10.2607 10.2607H8.49023L4 7.92188V7L10.2607 10.2607Z" fill="#0052B4"/>
+<path d="M20 10.2607H17.1768L20 8.79004V10.2607Z" fill="#0052B4"/>
+<path d="M13.7393 9.8457V7H19.2031L13.7393 9.8457Z" fill="#0052B4"/>
+<path d="M10.2607 9.39258L5.66797 7H10.2607V9.39258Z" fill="#0052B4"/>
+</g>
+<g id="shape_3">
+<path d="M4 17V16.0771L8.49023 13.7393H10.2607L4 17Z" fill="#D80027"/>
+<path d="M13 11.0625H20V12.9375H13V17H11V12.9375H4V11.0625H11V7H13V11.0625Z" fill="#D80027"/>
+<path d="M20 16.0771V17L13.7393 13.7393H15.5098L20 16.0771Z" fill="#D80027"/>
+<path d="M10.2607 10.2607H8.49023L4 7.92188V7L10.2607 10.2607Z" fill="#D80027"/>
+<path d="M20 7.92188L15.5098 10.2607H13.7393L20 7V7.92188Z" fill="#D80027"/>
+</g>
+</g>
+</g>
+</svg>

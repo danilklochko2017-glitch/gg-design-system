@@ -8,6 +8,7 @@
   },
   "scripts": {
     "storybook": "storybook dev -p 6006",
+    "assets": "node scripts/build-assets.mjs",
     "build": "storybook build",
     "typecheck": "tsc --noEmit",
     "test": "vitest run"

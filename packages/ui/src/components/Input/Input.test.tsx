@@ -4,17 +4,17 @@ import { DSProvider } from '../../provider';
 import { Input } from './Input';
 
 describe('Input', () => {
-  it('подпись связана с полем', () => {
+  it('підпис пов\'язаний з полем', () => {
     render(<Input label="Пошта" />, { wrapper: DSProvider });
     expect(screen.getByLabelText('Пошта')).toBeInstanceOf(HTMLInputElement);
   });
 
-  it('подсказка читается скринридером через aria-describedby', () => {
+  it('підказку зачитує скринрідер через aria-describedby', () => {
     render(<Input label="Пошта" helpText="Підказка" />, { wrapper: DSProvider });
     expect(screen.getByLabelText('Пошта')).toHaveAccessibleDescription('Підказка');
   });
 
-  it('сообщение к статусу заменяет подсказку', () => {
+  it('повідомлення до статусу замінює підказку', () => {
     render(<Input label="Пошта" status="error" message="Невірний формат" helpText="Підказка" />, { wrapper: DSProvider });
     const input = screen.getByLabelText('Пошта');
     expect(input).toHaveAttribute('aria-invalid', 'true');
@@ -23,14 +23,20 @@ describe('Input', () => {
     expect(screen.queryByText('Підказка')).toBeNull();
   });
 
-  it('у success зелёная обводка и сообщение', () => {
+  it('без статусу показується підказка, а message ігнорується', () => {
+    render(<Input label="Пошта" message="Повідомлення" helpText="Підказка" />, { wrapper: DSProvider });
+    expect(screen.getByLabelText('Пошта')).toHaveAccessibleDescription('Підказка');
+    expect(screen.queryByText('Повідомлення')).toBeNull();
+  });
+
+  it('у success зелена обводка і повідомлення', () => {
     render(<Input label="Пошта" status="success" message="Готово" />, { wrapper: DSProvider });
     const css = Array.from(document.querySelectorAll('style'), (s) => s.textContent).join('');
     expect(css).toContain('--stroke:var(--border-marker-feedback-success)');
     expect(css).toContain('color:var(--content-marker-feedback-success)');
   });
 
-  it('кнопка очистки появляется после ввода и очищает неуправляемое поле', () => {
+  it('кнопка очищення з\'являється після введення і очищає некероване поле', () => {
     const onChange = vi.fn();
     render(<Input label="Пошта" onChange={onChange} />, { wrapper: DSProvider });
     const input = screen.getByLabelText('Пошта') as HTMLInputElement;
@@ -44,7 +50,7 @@ describe('Input', () => {
     expect(screen.queryByRole('button', { name: 'Очистити' })).toBeNull();
   });
 
-  it('очистка в управляемом режиме идёт через onChange', () => {
+  it('очищення в керованому режимі йде через onChange', () => {
     function Controlled() {
       const [value, setValue] = useState('abc');
       return <Input label="Пошта" value={value} onChange={(e) => setValue(e.target.value)} />;
@@ -54,7 +60,7 @@ describe('Input', () => {
     expect(screen.getByLabelText('Пошта')).toHaveValue('');
   });
 
-  it('у disabled нет кнопки очистки', () => {
+  it('у disabled немає кнопки очищення', () => {
     render(<Input label="Пошта" defaultValue="abc" disabled />, { wrapper: DSProvider });
     expect(screen.getByLabelText('Пошта')).toBeDisabled();
     expect(screen.queryByRole('button')).toBeNull();

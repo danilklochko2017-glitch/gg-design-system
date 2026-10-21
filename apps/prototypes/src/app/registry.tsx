@@ -4,7 +4,7 @@ import { useServerInsertedHTML } from 'next/navigation';
 import { useState, type ReactNode } from 'react';
 import { ServerStyleSheet, StyleSheetManager } from 'styled-components';
 
-/** SSR для styled-components в App Router: стили попадают в HTML без мигания. */
+/** SSR для styled-components в App Router: стилі потрапляють у HTML без мерехтіння. */
 export function StyledComponentsRegistry({ children }: { children: ReactNode }) {
   const [sheet] = useState(() => new ServerStyleSheet());
 

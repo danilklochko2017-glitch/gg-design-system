@@ -2,8 +2,8 @@ import { readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import StyleDictionary from 'style-dictionary';
 import { formattedVariables } from 'style-dictionary/utils';
 
-// Источник — tokens/*.json (выгрузка из Figma, формат DTCG).
-// responsive.mobile.json — значения по умолчанию, responsive.desktop.json перекрывает их с брейкпоинта md.
+// Джерело — tokens/*.json (вивантаження з Figma, формат DTCG).
+// responsive.mobile.json — типові значення, responsive.desktop.json перекриває їх з брейкпоінта md.
 const DESKTOP_FROM = 'md';
 const all = (await readdir('tokens')).filter((f) => f.endsWith('.json')).map((f) => `tokens/${f}`);
 const base = all.filter((f) => !f.endsWith('responsive.desktop.json'));
@@ -11,7 +11,7 @@ const desktop = all.filter((f) => !f.endsWith('responsive.mobile.json'));
 
 StyleDictionary.registerTransformGroup({
   name: 'gg/css',
-  // Цвета не трансформируем: hex с альфой (#ffffff14) — как в Figma и короче rgba().
+  // Кольори не трансформуємо: hex з альфою (#ffffff14) — як у Figma і коротше за rgba().
   transforms: ['name/kebab', 'fontFamily/css', 'typography/css/shorthand', 'shadow/css/shorthand'],
 });
 
@@ -26,9 +26,9 @@ StyleDictionary.registerFormat({
   },
 });
 
-// Тема для styled-components: путь токена → ссылка на CSS-переменную.
-// Брейкпоинты нельзя использовать через var() в @media, поэтому они идут значениями,
-// а theme.media даёт готовые медиазапросы в em (уважают пользовательский размер шрифта).
+// Тема для styled-components: шлях токена → посилання на CSS-змінну.
+// Брейкпоінти не можна використати через var() в @media, тому вони йдуть значеннями,
+// а theme.media дає готові медіазапити в em (враховують користувацький розмір шрифту).
 function toThemeTree(tokens) {
   const tree = { media: {} };
   for (const token of tokens) {
@@ -50,7 +50,7 @@ function toTypeLiteral(node, indent = '  ') {
   return `{\n${lines.join('\n')}\n${indent.slice(2)}}`;
 }
 
-const header = '// Сгенерировано из tokens/*.json, не редактировать вручную.\n';
+const header = '// Згенеровано з tokens/*.json, не редагувати вручну.\n';
 
 StyleDictionary.registerFormat({
   name: 'gg/theme-js',
@@ -105,7 +105,7 @@ await new StyleDictionary({
   },
 }).buildAllPlatforms();
 
-const css = `/* Сгенерировано из tokens/*.json, не редактировать вручную. */\n${await readFile('dist/base.css', 'utf8')}\n${await readFile('dist/desktop.css', 'utf8')}`;
+const css = `/* Згенеровано з tokens/*.json, не редагувати вручну. */\n${await readFile('dist/base.css', 'utf8')}\n${await readFile('dist/desktop.css', 'utf8')}`;
 await writeFile('dist/tokens.css', css);
 await rm('dist/base.css');
 await rm('dist/desktop.css');

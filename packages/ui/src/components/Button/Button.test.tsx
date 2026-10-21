@@ -5,26 +5,26 @@ import { Button } from './Button';
 const css = () => Array.from(document.querySelectorAll('style'), (s) => s.textContent).join('');
 
 describe('Button', () => {
-  it('по умолчанию type="button", чтобы не отправлять форму', () => {
+  it('типово type="button", щоб не відправляти форму', () => {
     render(<Button>Ок</Button>, { wrapper: DSProvider });
     expect(screen.getByRole('button', { name: 'Ок' })).toHaveAttribute('type', 'button');
   });
 
-  it('вызывает onClick', () => {
+  it('викликає onClick', () => {
     const onClick = vi.fn();
     render(<Button onClick={onClick}>Ок</Button>, { wrapper: DSProvider });
     fireEvent.click(screen.getByRole('button'));
     expect(onClick).toHaveBeenCalledOnce();
   });
 
-  it('disabled не вызывает onClick', () => {
+  it('disabled не викликає onClick', () => {
     const onClick = vi.fn();
     render(<Button disabled onClick={onClick}>Ок</Button>, { wrapper: DSProvider });
     fireEvent.click(screen.getByRole('button'));
     expect(onClick).not.toHaveBeenCalled();
   });
 
-  it('loading помечен aria-busy и не вызывает onClick', () => {
+  it('loading позначений aria-busy і не викликає onClick', () => {
     const onClick = vi.fn();
     render(<Button loading onClick={onClick}>Ок</Button>, { wrapper: DSProvider });
     const button = screen.getByRole('button');
@@ -33,12 +33,12 @@ describe('Button', () => {
     expect(onClick).not.toHaveBeenCalled();
   });
 
-  it('кнопка-иконка доступна по aria-label', () => {
-    render(<Button icon={<svg />} aria-label="Закрыть" />, { wrapper: DSProvider });
-    expect(screen.getByRole('button', { name: 'Закрыть' })).toBeInTheDocument();
+  it('кнопка-іконка доступна за aria-label', () => {
+    render(<Button icon={<svg />} aria-label="Закрити" />, { wrapper: DSProvider });
+    expect(screen.getByRole('button', { name: 'Закрити' })).toBeInTheDocument();
   });
 
-  it('цвета берутся из токенов', () => {
+  it('кольори беруться з токенів', () => {
     render(<Button variant="outline-orange">Ок</Button>, { wrapper: DSProvider });
     expect(css()).toContain('box-shadow:inset 0 0 0 1px var(--border-usual-brand)');
     expect(css()).toContain('color:var(--content-usual-brand)');

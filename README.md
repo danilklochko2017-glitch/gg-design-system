@@ -1,46 +1,52 @@
 # GG Design System
 
-Токены, компоненты и прототипы экранов в одном репозитории. Всё, что уходит в разработку, делается здесь, а не в Figma.
+Токени, компоненти і прототипи екранів в одному репозиторії. Усе, що йде в розробку, робиться тут, а не у Figma.
 
-Стек совпадает с продом: **React 19 · Next.js 16 · TypeScript · styled-components**, моки — **MSW**, витрина компонентов — **Storybook**.
+Стек збігається з продом: **React 19 · Next.js 16 · TypeScript · styled-components**, моки — **MSW**, вітрина компонентів — **Storybook**.
+
+Мова репозиторію — **українська**: коментарі, документація, тексти в Storybook і повідомлення комітів.
 
 ## Структура
 
 ```
 /
-├─ packages/tokens/     tokens.json → CSS-переменные + тема styled-components
-├─ packages/ui/         компоненты + stories + тесты
-├─ apps/prototypes/     экраны фич на Next.js, данные из моков MSW
-└─ .github/CODEOWNERS   tokens и ui ревьюит owner дизайн-системы
+├─ packages/tokens/     tokens/*.json → CSS-змінні + тема styled-components
+├─ packages/ui/         компоненти + stories + тести
+├─ apps/prototypes/     екрани фіч на Next.js, дані з моків MSW
+└─ .github/CODEOWNERS   tokens і ui рев'юїть owner дизайн-системи
 ```
 
 ## Запуск
 
-Нужны Node.js 24+ и pnpm (`npm install -g pnpm`).
+Потрібні Node.js 24+ і pnpm (`npm install -g pnpm`).
 
 ```bash
-pnpm install      # ставит зависимости и собирает токены
-pnpm dev          # прототипы → http://localhost:3000
-pnpm storybook    # компоненты → http://localhost:6006
+pnpm install      # ставить залежності і збирає токени
+pnpm dev          # прототипи → http://localhost:3000
+pnpm storybook    # компоненти → http://localhost:6006
 ```
 
-## Проверки
+## Перевірки
 
 ```bash
-pnpm lint         # ESLint на весь репозиторий
-pnpm typecheck    # TypeScript во всех пакетах
-pnpm test         # тесты компонентов (Vitest)
-pnpm build        # сборка Storybook и прототипов
+pnpm lint         # ESLint на весь репозиторій
+pnpm typecheck    # TypeScript у всіх пакетах
+pnpm test         # тести компонентів (Vitest)
+pnpm build        # збирання Storybook і прототипів
 ```
 
-## Как это устроено
+## Як це влаштовано
 
-**Токены.** Источник — `packages/tokens/tokens/*.json` в формате W3C Design Tokens (DTCG), выгружены из Figma «🧩 Components». `pnpm tokens` собирает их через Style Dictionary в:
-- `dist/tokens.css` — CSS-переменные (`--bg-surface-base: var(--color-palette-grey-800)`), подключаются один раз: `import '@gg/tokens/css'`;
-- `dist/theme.js` — типизированная тема, где каждое значение — ссылка на переменную (`theme.bg.surface.base` → `var(--bg-surface-base)`), плюс `theme.media.md` и т. п. для медиазапросов.
+**Токени.** Джерело — `packages/tokens/tokens/*.json` у форматі W3C Design Tokens (DTCG), вивантажені з Figma «🧩 Components». `pnpm tokens` збирає їх через Style Dictionary у:
+- `dist/tokens.css` — CSS-змінні (`--bg-surface-base: var(--color-palette-grey-800)`), підключаються один раз: `import '@gg/tokens/css'`;
+- `dist/theme.js` — типізована тема, де кожне значення — посилання на змінну (`theme.bg.surface.base` → `var(--bg-surface-base)`), плюс `theme.media.md` тощо для медіазапитів.
 
-Размеры — в rem. `responsive.mobile.json` задаёт значения по умолчанию, `responsive.desktop.json` перекрывает их с брейкпоинта md (768px): заголовки H1–H3, отступы контейнера, categorizer. Текстовые стили — готовые значения для `font`: `font: ${({ theme }) => theme.typography.headline.h1}`. Витрина всех токенов — Storybook → Foundations.
+Розміри — у rem. `responsive.mobile.json` задає типові значення, `responsive.desktop.json` перекриває їх з брейкпоінта md (768px): заголовки H1–H3, відступи контейнера, categorizer. Текстові стилі — готові значення для `font`: `font: ${({ theme }) => theme.typography.headline.h1}`. Вітрина всіх токенів — Storybook → Foundations.
 
-**Компоненты.** Стили только через тему: `${({ theme }) => theme.border.usual['w-base']}`. Hex, rgb и px-литералы для цветов и отступов не используем. Каждый компонент — папка с `.tsx`, `.stories.tsx` и `.test.tsx`. `Divider` — первый пример по Figma-узлу 24823:5702.
+**Компоненти.** Стилі лише через тему: `${({ theme }) => theme.border.usual['w-base']}`. Hex, rgb і px-літерали для кольорів і відступів не використовуємо. Кожен компонент — тека з `.tsx`, `.stories.tsx` і `.test.tsx`.
 
-**Прототипы.** `DSProvider` из `@gg/ui` подключает тему, `StyledComponentsRegistry` отдаёт стили при SSR. Моки лежат в `apps/prototypes/src/mocks`, включаются переменной `NEXT_PUBLIC_API_MOCKING=enabled` (уже стоит в `.env.development`).
+**Історії Storybook** — однаковий набір на кожній сторінці: Playground (усі Controls) → With icons / Icon only → Long label → особливі сценарії → **Matrix** (усі стани з Figma, завжди остання, без Controls, іконка-сітка в списку). Булеві властивості Figma (`👀 label`, `👀 help-text`…) — перемикачі `show*`. Помічники — `packages/ui/src/storybook/helpers.tsx`.
+
+**Ассети.** Прапори (`src/flags/svg`) і бейджі сторів, декор FAB (`src/assets/<група>`) — SVG з Figma. `pnpm --filter @gg/ui assets` очищає їх і збирає в TypeScript-модулі.
+
+**Прототипи.** `DSProvider` з `@gg/ui` підключає тему, `StyledComponentsRegistry` віддає стилі під час SSR. Моки лежать у `apps/prototypes/src/mocks`, вмикаються змінною `NEXT_PUBLIC_API_MOCKING=enabled` (уже стоїть у `.env.development`).

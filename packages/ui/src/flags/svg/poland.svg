@@ -1,0 +1,11 @@
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+<rect width="24" height="24" fill="#EBEDF5"/>
+<g id="language-flag">
+<rect x="-15.5" y="-135.5" width="415" height="215" rx="4.5" fill="#1C1C1C"/>
+<rect x="-15.5" y="-135.5" width="415" height="215" rx="4.5" stroke="#9747FF" stroke-dasharray="10 5"/>
+<g id="country=poland">
+<path id="shape" d="M20 7H4V12H20V7Z" fill="#F0F0F0"/>
+<path id="shape_2" d="M20 12H4V17H20V12Z" fill="#D80027"/>
+</g>
+</g>
+</svg>
