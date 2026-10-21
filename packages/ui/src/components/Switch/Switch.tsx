@@ -13,38 +13,42 @@ export interface SwitchProps extends Omit<InputHTMLAttributes<HTMLInputElement>,
 }
 
 const sizes = {
-  lg: { track: css`width: calc(${({ theme }) => theme.size['22']} * 2); height: ${({ theme }) => theme.size['24']};`, knob: css`${({ theme }) => theme.size['20']}` },
-  md: { track: css`width: calc(${({ theme }) => theme.size['14']} * 2); height: ${({ theme }) => theme.size['16']};`, knob: css`${({ theme }) => theme.size['12']}` },
+  lg: css`width: calc(${({ theme }) => theme.size['22']} * 2); height: ${({ theme }) => theme.size['24']};`,
+  md: css`width: calc(${({ theme }) => theme.size['14']} * 2); height: ${({ theme }) => theme.size['16']};`,
+};
+
+// Figma: доріжка 44×24 / 28×16, повзунок 20 / 12, відступ від краю 2px. Значення — у пікселях макета (viewBox).
+const geometry = {
+  lg: { width: 44, height: 24, r: 10 },
+  md: { width: 28, height: 16, r: 6 },
 };
 
 const Track = styled.span<{ $size: SwitchSize }>`
   position: relative;
   display: inline-flex;
   flex-shrink: 0;
-  ${({ $size }) => sizes[$size].track}
+  ${({ $size }) => sizes[$size]}
   border-radius: ${({ theme }) => theme.size['12']};
   /* Figma: «➕ request/elev/500» — у код не вивантажували, це та сама палітра grey/500. */
   background: ${({ theme }) => theme.color.palette.grey['500']};
   transition: background 0.15s;
 
-  &::after {
-    content: '';
-    position: absolute;
-    /* Figma: відступ повзунка від краю — 2px. По вертикалі — центрування, а не top: так зазори рівні за будь-якого масштабу екрана. */
-    top: 0;
-    bottom: 0;
-    margin: auto 0;
-    left: ${({ theme }) => theme.size['2']};
-    width: ${({ $size }) => sizes[$size].knob};
-    height: ${({ $size }) => sizes[$size].knob};
-    border-radius: 50%;
-    background: ${({ theme }) => theme.bg.action['raised-10']};
-    transition: left 0.15s;
+  /* Повзунок — коло в SVG на всю доріжку. Браузер округлює до пікселів лише рамку SVG, яка збігається з доріжкою,
+     а саме коло малюється з субпіксельною точністю — тож за дробового масштабу (Windows 125%, 150%) воно не з'їжджає. */
+  svg {
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+
+  circle {
+    fill: ${({ theme }) => theme.bg.action['raised-10']};
+    transition: cx 0.15s;
   }
 
   @media (prefers-reduced-motion: reduce) {
     &,
-    &::after {
+    circle {
       transition: none;
     }
   }
@@ -71,10 +75,10 @@ const Root = styled.label<{ $size: SwitchSize; $disabled: boolean }>`
     background: ${({ theme }) => theme.bg.marker.feedback.success};
   }
 
-  /* Увімкнено — притискаємо до правого краю тим самим відступом 2px, що й ліворуч.
-     Через 100% доріжки, а не фіксований зсув: інакше за дробового масштабу (Windows 125%, 150%) повзунок з'їжджає на 1px. */
-  input:checked + ${Track}::after {
-    left: calc(100% - ${({ $size }) => sizes[$size].knob} - ${({ theme }) => theme.size['2']});
+  /* Увімкнено — коло біля правого краю з тим самим відступом 2px. Рухаємо центр (cx), а не transform:
+     transform виносить коло в окремий шар, який браузер за дробового масштабу (90%, 125%) округлює інакше, ніж доріжку, — коло з'їжджає вниз. */
+  input:checked + ${Track} circle {
+    cx: ${({ $size }) => geometry[$size].width - geometry[$size].r - 2}px;
   }
 
   /* Figma: tumbler size-L selected=disable — темна доріжка, сірий повзунок. */
@@ -82,8 +86,8 @@ const Root = styled.label<{ $size: SwitchSize; $disabled: boolean }>`
     background: ${({ theme }) => theme.bg.action['raised-3']};
   }
 
-  input:disabled + ${Track}::after {
-    background: ${({ theme }) => theme.color.palette.grey['500']};
+  input:disabled + ${Track} circle {
+    fill: ${({ theme }) => theme.color.palette.grey['500']};
   }
 
   /* У Figma немає — видимий фокус для клавіатури. */
@@ -98,10 +102,15 @@ const Root = styled.label<{ $size: SwitchSize; $disabled: boolean }>`
  * Нативний checkbox з role="switch": клавіатура (Space) і скринрідер працюють як слід.
  */
 export const Switch = forwardRef<HTMLInputElement, SwitchProps>(function Switch({ size = 'lg', label, disabled = false, className, ...rest }, ref) {
+  const { width, height, r } = geometry[size];
   return (
     <Root $size={size} $disabled={disabled} className={className}>
       <input ref={ref} type="checkbox" role="switch" disabled={disabled} {...rest} />
-      <Track $size={size} aria-hidden />
+      <Track $size={size} aria-hidden>
+        <svg viewBox={`0 0 ${width} ${height}`}>
+          <circle cx={r + 2} cy={height / 2} r={r} />
+        </svg>
+      </Track>
       {label}
     </Root>
   );
