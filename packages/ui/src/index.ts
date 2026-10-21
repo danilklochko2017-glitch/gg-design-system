@@ -17,6 +17,8 @@ export { Radio, RadioCard } from './components/Radio/Radio';
 export type { RadioCardProps, RadioProps } from './components/Radio/Radio';
 export { Switch } from './components/Switch/Switch';
 export type { SwitchProps, SwitchSize } from './components/Switch/Switch';
+export { Badge } from './components/Badge/Badge';
+export type { BadgeProps, BadgeSize, BadgeVariant } from './components/Badge/Badge';
 export { Counter } from './components/Counter/Counter';
 export type { CounterProps, CounterSize, CounterVariant } from './components/Counter/Counter';
 export { RoundedButton, RoundedIconButton } from './components/RoundedButton/RoundedButton';

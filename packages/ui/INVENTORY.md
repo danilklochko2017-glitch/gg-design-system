@@ -29,7 +29,7 @@
 | selection-controls/radio | 8480:5497 | 6 | selected · state: default/hover/disabled | 1 | ✅ `Radio` |
 | selection-controls/tumbler size-L · size-M | 9125:216 · 9125:217 | 3 · 2 | selected: on/off/disable | 1 (Switch) | ✅ `Switch size="lg" / "md"` |
 | selection-controls/checkbox-widget · radio-widget | 9934:2595 · 9865:1165 | 4 · 5 | title · description · state | 2 | ✅ `Checkbox label + description` · `RadioCard` |
-| badge/default | 13811:4818 | 26 | size: xxs-16/sm-24 · type: info/success/warning/brand/neutral/error/dark · low-contrast · leading-icon · label | 1 | ⚪ |
+| badge/default | 13811:4818 | 26 | size: xxs-16/sm-24 · type: info/success/warning/brand/neutral/error/dark · low-contrast · leading-icon · label | 1 | ✅ `Badge` (⚠ контраст тексту 10px нижче 4,5:1: info 3,1, error 4,0, low-contrast info 4,1 / brand 4,4 / error 3,8) |
 | badge/custom | 8384:596 | 8 | type: live-casino/new/tournament/exclusive/pre-release/early-payout/hot/bonus | 2 | ⚪ |
 | counter | 15866:2512 | 6 | size: xxs-16/xs-20 · state: light/dark/ghost · value | 1 | ✅ `Counter` |
 | indicator/notification-indicator · icon-notification | 8409:2353 · 9888:74 | 1 · 1 | icon · indicator | 1 | ⚪ |
