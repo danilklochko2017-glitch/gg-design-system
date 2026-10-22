@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import * as libraryIcons from '../icons/icons.generated';
+import * as libraryIllustrations from '../illustrations/illustrations.generated';
 
 // Спільні помічники історій — щоб усі сторінки Storybook були влаштовані однаково.
 // Стандартний набір історій компонента (у такому порядку):
@@ -32,6 +33,22 @@ export function iconArg(description: string) {
     description: `${description}. Іконки з Figma «❖ System icons»`,
   };
 }
+
+/**
+ * Вибір ілюстрації в Controls: бібліотека Figma img/system-message (src/illustrations/illustrations.generated.ts).
+ * У args лежить назва константи, наприклад `image: 'ConnectionErrorIllustration'`; адресу картинки дає illustrationSrc.
+ * `extra` — додаткові варіанти на початку списку (наприклад сіра заглушка зі слота Figma).
+ */
+export function illustrationArg(description: string, extra: string[] = []) {
+  return {
+    control: 'select' as const,
+    options: [...extra, ...Object.keys(libraryIllustrations).sort()],
+    description: `${description}. Ілюстрації з Figma img/system-message (див. Foundations → Illustrations)`,
+  };
+}
+
+/** Адреса ілюстрації за назвою константи з illustrationArg. */
+export const illustrationSrc = (name: string) => (libraryIllustrations as Record<string, string>)[name];
 
 /** Рядок матриці: підпис варіанта і всі його стани в ряд. */
 export function MatrixRow({ label, children }: { label: string; children: ReactNode }) {

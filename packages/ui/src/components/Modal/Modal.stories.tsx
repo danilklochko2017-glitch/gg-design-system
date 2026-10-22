@@ -1,9 +1,9 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import type { ComponentType } from 'react';
 import { fn } from 'storybook/test';
-import { Matrix, MatrixRow, matrixParameters, toggleArg } from '../../storybook/helpers';
+import { illustrationArg, Matrix, MatrixRow, matrixParameters, toggleArg } from '../../storybook/helpers';
 import { Modal } from './Modal';
-import { Demo, TEXT, type Args } from './stories-shared';
+import { Demo, PLACEHOLDER, TEXT, type Args } from './stories-shared';
 
 const meta = {
   title: 'Components/Modal/Modal',
@@ -15,6 +15,7 @@ const meta = {
     headerAlign: 'leading',
     showBack: false,
     mediaType: 'none',
+    image: 'ConnectionErrorIllustration',
     text: TEXT,
     showActions: true,
     size: 'sm',
@@ -28,6 +29,7 @@ const meta = {
     headerAlign: { control: 'inline-radio', options: ['leading', 'centered'], description: 'Figma: _bottomsheet-header type' },
     showBack: { control: 'boolean', description: 'Figma: leading-button — «назад» (у коді — коли передано onBack)' },
     mediaType: { name: 'type', control: 'inline-radio', options: ['none', 'image', 'large-image'], description: 'Figma: type — simple (none), image (зображення 120px), large-image (328px на градієнті, заголовок по центру)' },
+    image: { ...illustrationArg('Зображення в слоті type=image / large-image; placeholder — сіра заглушка з Figma', [PLACEHOLDER]), if: { arg: 'mediaType', neq: 'none' } },
     text: { name: 'content', control: 'text', description: 'Figma: content slot; у коді — children' },
     showActions: { control: 'boolean', description: 'Figma: 👀 buttons — action-group унизу (у коді — проп actions)' },
     size: { control: 'inline-radio', options: ['sm', 'lg'], description: 'Figma: size desk-S (430px) / desk-L (760px), з md' },
@@ -37,7 +39,7 @@ const meta = {
   render: (args) => <Demo {...args} />,
   parameters: {
     // Лише властивості з Figma (за назвами в Controls); решту пропсів компонента (open, children, actions…) Storybook показав би сам — вони тут зайві.
-    controls: { include: ['title', 'showSubtitle', 'subtitle', 'headerAlign', 'showBack', 'type', 'content', 'showActions', 'size', 'fullscreen'] },
+    controls: { include: ['title', 'showSubtitle', 'subtitle', 'headerAlign', 'showBack', 'type', 'image', 'content', 'showActions', 'size', 'fullscreen'] },
     docs: {
       description: {
         component:

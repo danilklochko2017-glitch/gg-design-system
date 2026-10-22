@@ -33,6 +33,10 @@ export type { EmptyStateProps, EmptyStateSize } from './components/EmptyState/Em
 export * from './illustrations/illustrations.generated';
 export { ListCell } from './components/ListCell/ListCell';
 export type { ListCellProps } from './components/ListCell/ListCell';
+export { Loader } from './components/Loader/Loader';
+export type { LoaderProps, LoaderSize } from './components/Loader/Loader';
+export { Skeleton } from './components/Skeleton/Skeleton';
+export type { SkeletonProps, SkeletonRadius } from './components/Skeleton/Skeleton';
 export { Tabs } from './components/Tabs/Tabs';
 export type { TabItem, TabsProps, TabsSize, TabsVariant } from './components/Tabs/Tabs';
 export { Tooltip } from './components/Tooltip/Tooltip';

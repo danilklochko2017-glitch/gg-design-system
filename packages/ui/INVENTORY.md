@@ -57,8 +57,8 @@
 | layout/title-field · header-area-main-mobile/desktop · header-area-sub-desktop · tournament-title | 17798:77264 · 22640:6131 · 21640:65 · 21723:1042 · 9853:1885 | 1–3 | title · subtitle · counter · кнопки | 2 | ⚪ |
 | categorizer · categorizer/item · all-button | 29394:1265 · 8416:1400 · 24588:1229 | 4 · 3 · 2 | scroll · state: default/selected/hover | 2 | ⚪ |
 | divider | 24823:5702 | 2 | orientation: horizontal/vertical | 1 | ✅ `Divider` |
-| loader-animation · loader-universal | 13334:16644 · 122:68 | 5 · 1 | frame (кадри анімації) | 1 (Spinner) | ⚪ |
-| skeleton-frame | 27838:34136 | 2 | Animation: state-1/state-2 | 1 | ⚪ |
+| loader-animation · loader-universal | 13334:16644 · 122:68 | 5 · 1 | frame (кадри анімації) | 1 (Spinner) | ✅ `Loader` (обертання 0.8s, currentColor, розміри 16–40; спінер у `Button` поки свій) |
+| skeleton-frame | 27838:34136 | 2 | Animation: state-1/state-2 | 1 | ✅ `Skeleton` (width/height/radius з коду; без смуги при prefers-reduced-motion) |
 | progress-bar · progress-widget · progress-mini | 9921:12820 · 9882:27 · 23135:16555 | 10 · 1 · 1 | progress-percentage · title · description | 2 | ⚪ |
 | scroll | 30329:24408 | 3 | position: start/centre/end | 2 | ⚪ |
 | mask-gradient/horizontal · vertical · mask-slot · arrows | 22743:3445 · 23532:23862 · 25343:1514 · 24242:1926 | 3 · 2 · 2 · 1 | size · direction | 2 | ⚪ |
