@@ -47,6 +47,8 @@ export type { EmptyStateProps, EmptyStateSize } from './components/EmptyState/Em
 export * from './illustrations/illustrations.generated';
 export { ListCell } from './components/ListCell/ListCell';
 export type { ListCellProps } from './components/ListCell/ListCell';
+export { IconNotification, NotificationIndicator } from './components/NotificationIndicator/NotificationIndicator';
+export type { IconNotificationProps, NotificationIndicatorProps } from './components/NotificationIndicator/NotificationIndicator';
 export { Loader } from './components/Loader/Loader';
 export type { LoaderProps, LoaderSize } from './components/Loader/Loader';
 export { Skeleton } from './components/Skeleton/Skeleton';

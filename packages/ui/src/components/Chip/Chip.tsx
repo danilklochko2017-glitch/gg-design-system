@@ -4,6 +4,7 @@ import type { ButtonHTMLAttributes, ReactNode } from 'react';
 import styled, { css, keyframes } from 'styled-components';
 import { ChevronBottomIcon } from '../../icons/icons.generated';
 import { Counter } from '../Counter/Counter';
+import { NotificationIndicator } from '../NotificationIndicator/NotificationIndicator';
 
 export type ChipSize = 'md' | 'sm';
 export type ChipEffect = 'live' | 'brand';
@@ -134,14 +135,10 @@ const Root = styled.button<{ $size: ChipSize; $iconOnly: boolean; $selected: boo
 `;
 
 /** Figma: indicator/notification-indicator — 8px у правому верхньому куті чипа. */
-const Notification = styled.span`
+const Notification = styled(NotificationIndicator)`
   position: absolute;
   top: 0;
   right: 0;
-  width: ${({ theme }) => theme.size['8']};
-  height: ${({ theme }) => theme.size['8']};
-  border-radius: 50%;
-  background: ${({ theme }) => theme.content.marker.feedback.notification};
 `;
 
 const orbit = keyframes`
@@ -250,7 +247,7 @@ export function Chip({
       )}
       {label}
       {!iconOnly && counter !== undefined && <Counter value={counter} size="xxs" variant={selected && !rest.disabled ? 'dark' : 'light'} />}
-      {notification && <Notification aria-hidden />}
+      {notification && <Notification />}
     </Root>
   );
 }

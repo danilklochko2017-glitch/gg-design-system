@@ -74,6 +74,19 @@
       "syncedAt": "2026-10-22",
       "figmaVersion": "2413144813399472306"
     },
+    "8409:2353": {
+      "name": "indicator/notification-indicator",
+      "type": "COMPONENT",
+      "properties": {},
+      "variants": {
+        "indicator/notification-indicator": {
+          "hash": "9909a7a7d8c7",
+          "size": "8×8"
+        }
+      },
+      "syncedAt": "2026-10-22",
+      "figmaVersion": "2413153999773589266"
+    },
     "8409:2388": {
       "name": "chips",
       "type": "COMPONENT_SET",
@@ -1406,6 +1419,28 @@
       },
       "syncedAt": "2026-10-22",
       "figmaVersion": "2413144813399472306"
+    },
+    "9888:74": {
+      "name": "indicator/icon-notification",
+      "type": "COMPONENT",
+      "properties": {
+        "  ↳ icon": {
+          "type": "INSTANCE_SWAP",
+          "default": "9575:14018"
+        },
+        "👀 indicator": {
+          "type": "BOOLEAN",
+          "default": true
+        }
+      },
+      "variants": {
+        "indicator/icon-notification": {
+          "hash": "06e2a28c3977",
+          "size": "32×32"
+        }
+      },
+      "syncedAt": "2026-10-22",
+      "figmaVersion": "2413153999773589266"
     },
     "9910:3289": {
       "name": "fab/tournament",

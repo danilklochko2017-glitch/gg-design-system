@@ -65,10 +65,14 @@ const Control = styled.input`
   font: ${({ theme }) => theme.typography.text['m-14-base']};
   color: ${({ theme }) => theme.content.usual.accent};
   caret-color: ${({ theme }) => theme.content.usual.accent};
+  /* Figma: довгий текст і placeholder обрізаються трикрапкою. appearance: none — інакше type="search" у Chrome її не показує. */
+  appearance: none;
+  text-overflow: ellipsis;
 
   &::placeholder {
     color: ${({ theme }) => theme.content.usual.regular};
     opacity: 1;
+    text-overflow: ellipsis;
   }
 
   &:disabled {

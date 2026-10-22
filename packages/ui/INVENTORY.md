@@ -32,7 +32,7 @@
 | badge/default | 13811:4818 | 26 | size: xxs-16/sm-24 · type: info/success/warning/brand/neutral/error/dark · low-contrast · leading-icon · label | 1 | ✅ `Badge` (⚠ контраст тексту 10px нижче 4,5:1: info 3,1, error 4,0, low-contrast info 4,1 / brand 4,4 / error 3,8) |
 | badge/custom | 8384:596 | 8 | type: live-casino/new/tournament/exclusive/pre-release/early-payout/hot/bonus | 2 | ✅ `CustomBadge` (⚠ hot: кольори #d40e00, #eaa22c, #e51102 у Figma не прив'язані до токенів) |
 | counter | 15866:2512 | 6 | size: xxs-16/xs-20 · state: light/dark/ghost · value | 1 | ✅ `Counter` |
-| indicator/notification-indicator · icon-notification | 8409:2353 · 9888:74 | 1 · 1 | icon · indicator | 1 | ⚪ |
+| indicator/notification-indicator · icon-notification | 8409:2353 · 9888:74 | 1 · 1 | icon · indicator | 1 | ✅ `NotificationIndicator` · `IconNotification` (декоративні, доки не передано label; крапку використовує `Chip`. Крапка в ListCell — інший елемент Figma: 6px brand) |
 | chips | 8409:2388 (дубль 30425:64373) | 32 | size: sm-24/md-32 · state: default/selected/disabled/effect · hover · icon-only · counter · notification | 1 | ✅ `Chip` (aria-pressed; effect live — з токена bg/marker/global/live, brand — літерал #ffd9be 24% з Figma, токена немає; без руху при prefers-reduced-motion) |
 | chipgroup/desktop · chipgroup/mobile | 15151:16498 · 15151:16566 | 4 · 5 | type: scroll-left/right/both/short/fill | 2 | ✅ `ChipGroup` (type визначається сам за прокруткою; затухання 16px; fill — проп) |
 | split chip | 29006:10046 | 16 | state: default/selected/disabled/state4 · hover · size | 2 | ✅ `SplitChip` (state4 = effect live; aria-expanded для меню) |
