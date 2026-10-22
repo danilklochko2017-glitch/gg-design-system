@@ -34,8 +34,8 @@
 | counter | 15866:2512 | 6 | size: xxs-16/xs-20 · state: light/dark/ghost · value | 1 | ✅ `Counter` |
 | indicator/notification-indicator · icon-notification | 8409:2353 · 9888:74 | 1 · 1 | icon · indicator | 1 | ⚪ |
 | chips | 8409:2388 (дубль 30425:64373) | 32 | size: sm-24/md-32 · state: default/selected/disabled/effect · hover · icon-only · counter · notification | 1 | ✅ `Chip` (aria-pressed; effect live — з токена bg/marker/global/live, brand — літерал #ffd9be 24% з Figma, токена немає; без руху при prefers-reduced-motion) |
-| chipgroup/desktop · chipgroup/mobile | 15151:16498 · 15151:16566 | 4 · 5 | type: scroll-left/right/both/short/fill | 2 | ⚪ |
-| split chip | 29006:10046 | 16 | state: default/selected/disabled/state4 · hover · size | 2 | ⚪ |
+| chipgroup/desktop · chipgroup/mobile | 15151:16498 · 15151:16566 | 4 · 5 | type: scroll-left/right/both/short/fill | 2 | ✅ `ChipGroup` (type визначається сам за прокруткою; затухання 16px; fill — проп) |
+| split chip | 29006:10046 | 16 | state: default/selected/disabled/state4 · hover · size | 2 | ✅ `SplitChip` (state4 = effect live; aria-expanded для меню) |
 | chip-effect (animation/fill/gradient) | 26635:46469 · 26650:47113 · 26650:47115 | 8 · 2 · 2 | effect: live/brand | 2 | ⚪ |
 | tooltip | 9850:17 | 9 | position (9) · icon · text | 1 | ✅ `Tooltip` (position → `side` + `align`; наведення, фокус, Escape; біля краю екрана перевертається — @floating-ui) |
 | alert/inline · callout · callout-mini | 23148:1037 · 23202:2273 · 23135:14170 | 2 · 2 · 6 | layout: simple/detailed · type: info/warning/error/success/brand/neutral · close-button | 1 | ✅ `InlineAlert` · `Callout` · `CalloutMini` (⚠ контраст тексту callout-mini 12px: info 4,1:1, error 3,8:1) |

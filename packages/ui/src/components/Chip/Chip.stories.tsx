@@ -28,7 +28,7 @@ const chipProps = (state: State, effect: ChipEffect = 'live') => ({
 });
 
 const meta = {
-  title: 'Components/Chip',
+  title: 'Components/Chip/Chip',
   component: Chip as unknown as ComponentType<Args>,
   args: {
     size: 'md',

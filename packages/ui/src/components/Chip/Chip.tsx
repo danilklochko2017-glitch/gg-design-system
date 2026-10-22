@@ -2,6 +2,7 @@
 
 import type { ButtonHTMLAttributes, ReactNode } from 'react';
 import styled, { css, keyframes } from 'styled-components';
+import { ChevronBottomIcon } from '../../icons/icons.generated';
 import { Counter } from '../Counter/Counter';
 
 export type ChipSize = 'md' | 'sm';
@@ -52,7 +53,13 @@ const iconOnlySizes = {
   `,
 };
 
-const Root = styled.button<{ $size: ChipSize; $iconOnly: boolean; $selected: boolean }>`
+/** Figma split chip: між текстом і шевроном 8px, мінімальної ширини немає. */
+const splitStyles = css`
+  gap: ${({ theme }) => theme.size['8']};
+  min-width: 0;
+`;
+
+const Root = styled.button<{ $size: ChipSize; $iconOnly: boolean; $selected: boolean; $split?: boolean }>`
   position: relative;
   display: inline-flex;
   flex-shrink: 0;
@@ -67,6 +74,7 @@ const Root = styled.button<{ $size: ChipSize; $iconOnly: boolean; $selected: boo
   cursor: pointer;
   ${({ $size }) => sizes[$size]}
   ${({ $size, $iconOnly }) => $iconOnly && iconOnlySizes[$size]}
+  ${({ $split }) => $split && splitStyles}
 
   /* Figma: default — w-base, hover — w-active; selected — світлий, текст on-light. */
   ${({ $selected, theme }) =>
@@ -107,6 +115,19 @@ const Root = styled.button<{ $size: ChipSize; $iconOnly: boolean; $selected: boo
   }
 
   [data-icon] > svg {
+    width: 100%;
+    height: 100%;
+  }
+
+  /* Figma split chip: шеврон 20px в обох розмірах. */
+  [data-chevron] {
+    display: inline-flex;
+    flex-shrink: 0;
+    width: ${({ theme }) => theme.size['20']};
+    height: ${({ theme }) => theme.size['20']};
+  }
+
+  [data-chevron] > svg {
     width: 100%;
     height: 100%;
   }
@@ -221,11 +242,7 @@ export function Chip({
   const iconOnly = !label;
   return (
     <Root type={type} aria-pressed={selected} $size={size} $iconOnly={iconOnly} $selected={selected} {...rest}>
-      {effect && !selected && !rest.disabled && (
-        <Effect $effect={effect} aria-hidden>
-          <EffectStroke />
-        </Effect>
-      )}
+      <EffectLayer effect={effect} selected={selected} disabled={rest.disabled} />
       {icon && (
         <span data-icon aria-hidden>
           {icon}
@@ -234,6 +251,45 @@ export function Chip({
       {label}
       {!iconOnly && counter !== undefined && <Counter value={counter} size="xxs" variant={selected && !rest.disabled ? 'dark' : 'light'} />}
       {notification && <Notification aria-hidden />}
+    </Root>
+  );
+}
+
+/** Ефект малюється лише у звичайному стані: у Figma його немає на selected і disabled. */
+function EffectLayer({ effect, selected, disabled }: { effect?: ChipEffect; selected: boolean; disabled?: boolean }) {
+  if (!effect || selected || disabled) return null;
+  return (
+    <Effect $effect={effect} aria-hidden>
+      <EffectStroke />
+    </Effect>
+  );
+}
+
+export interface SplitChipProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'children'> {
+  /** Figma: label — зазвичай вибране значення фільтра. */
+  label: ReactNode;
+  /** Figma: size — md-32 або sm-24. */
+  size?: ChipSize;
+  /** Figma: state=selected — значення вибрано, чип світлий. */
+  selected?: boolean;
+  /** Figma: state=state4 — ефект live (та сама дуга, що в Chip). */
+  effect?: ChipEffect;
+  /** Чи відкрите меню, яке відкриває чип (aria-expanded). */
+  open?: boolean;
+}
+
+/**
+ * Чип з шевроном, що відкриває список значень. Figma: «🧩 Components» → split chip (29006:10046).
+ * Меню підключає застосунок; чип лише повідомляє стан через aria-expanded.
+ */
+export function SplitChip({ label, size = 'md', selected = false, effect, open = false, type = 'button', ...rest }: SplitChipProps) {
+  return (
+    <Root type={type} aria-haspopup="true" aria-expanded={open} $size={size} $iconOnly={false} $selected={selected} $split {...rest}>
+      <EffectLayer effect={effect} selected={selected} disabled={rest.disabled} />
+      {label}
+      <span data-chevron aria-hidden>
+        <ChevronBottomIcon />
+      </span>
     </Root>
   );
 }

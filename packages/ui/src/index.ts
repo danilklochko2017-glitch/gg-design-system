@@ -27,8 +27,10 @@ export { ActionGroup } from './components/ActionGroup/ActionGroup';
 export type { ActionGroupAction, ActionGroupProps } from './components/ActionGroup/ActionGroup';
 export { BottomSheet, Modal } from './components/Modal/Modal';
 export type { BottomSheetProps, ModalHeaderAlign, ModalMediaSize, ModalProps, ModalSize } from './components/Modal/Modal';
-export { Chip } from './components/Chip/Chip';
-export type { ChipEffect, ChipProps, ChipSize } from './components/Chip/Chip';
+export { Chip, SplitChip } from './components/Chip/Chip';
+export type { ChipEffect, ChipProps, ChipSize, SplitChipProps } from './components/Chip/Chip';
+export { ChipGroup } from './components/ChipGroup/ChipGroup';
+export type { ChipGroupProps } from './components/ChipGroup/ChipGroup';
 export { EmptyState } from './components/EmptyState/EmptyState';
 export type { EmptyStateProps, EmptyStateSize } from './components/EmptyState/EmptyState';
 // Ілюстрації img/system-message з Figma: import { ConnectionErrorIllustration } from '@gg/ui'.
