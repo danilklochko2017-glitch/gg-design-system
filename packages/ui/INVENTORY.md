@@ -16,7 +16,7 @@
 | button/freebet | 9575:14761 | 18 | size · state · icon-only · icons · label | 2 | ✅ `Button variant="freebet"` |
 | button/rounded | 9577:13584 | 14 | state: default/success/selected/disabled · icon-only · hover | 2 | ✅ `RoundedButton` |
 | button/rounded-secondary | 15312:21070 | 5 | state: default/selected/disabled · hover · icon | 2 | ✅ `RoundedIconButton` |
-| button-group | 15178:11074 | 2 | size: lg-40/md-32 · slot | 2 | ⚪ |
+| button-group | 15178:11074 | 2 | size: lg-40/md-32 · slot | 2 | ✅ `ButtonGroup` (items: іконка + label для скринрідера; кнопки — Button secondary icon-only) |
 | store-badge | 9916:8082 | 32 | market: iOS/Android · localization (16 мов) | 2 | ✅ `StoreBadge` (EN, UK; інші мови — `pnpm assets`) |
 | fab/scroll-to-top · fab/chat · fab/tournament | 9987:2590 · 9768:1441 · 9910:3289 | 2 · 2 · 2 | state · full · decoration | 2 | ✅ `ScrollToTopFab` · `ChatFab` · `TournamentFab` |
 | inputs/text | 10103:835 | 10 | state: default/hover/focus/focus-filled/filled/disabled/error/error-filled/… · label · help-text · feedback-message | 1 | ✅ `Input` (status, message, helpText, кнопка очищення; disabled — кнопка копіювання, `copyable` (Figma 22.10.2026); ⚠ контраст placeholder 4,38:1) |

@@ -2503,6 +2503,57 @@
       "syncedAt": "2026-10-22",
       "figmaVersion": "2413144813399472306"
     },
+    "15178:11074": {
+      "name": "button-group",
+      "type": "COMPONENT_SET",
+      "properties": {
+        "size": {
+          "type": "VARIANT",
+          "default": "md-32",
+          "options": [
+            "lg-40",
+            "md-32"
+          ]
+        },
+        "slot": {
+          "type": "SLOT",
+          "default": {
+            "guid": {
+              "sessionID": -1,
+              "localID": -1
+            }
+          }
+        },
+        "👀 button-3": {
+          "type": "BOOLEAN",
+          "default": true
+        },
+        "👀 button-4": {
+          "type": "BOOLEAN",
+          "default": true
+        },
+        "👀 button-5": {
+          "type": "BOOLEAN",
+          "default": true
+        },
+        "👀 button-6": {
+          "type": "BOOLEAN",
+          "default": true
+        }
+      },
+      "variants": {
+        "size=md-32": {
+          "hash": "b30d2f02a138",
+          "size": "197×32"
+        },
+        "size=lg-40": {
+          "hash": "c85fb2e10c61",
+          "size": "245×40"
+        }
+      },
+      "syncedAt": "2026-10-22",
+      "figmaVersion": "2413153999773589266"
+    },
     "15312:21070": {
       "name": "button/rounded-secondary",
       "type": "COMPONENT_SET",
