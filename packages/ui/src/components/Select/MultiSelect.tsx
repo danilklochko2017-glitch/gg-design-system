@@ -1,13 +1,12 @@
 'use client';
 
-import { useId, useState, type ReactNode } from 'react';
-import styled from 'styled-components';
+import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { ExpandBottomIcon } from '../../icons/icons.generated';
-import { Button } from '../Button/Button';
+import { ActionGroup } from '../ActionGroup/ActionGroup';
 import { CheckboxBox } from '../Checkbox/Checkbox';
 import { Counter } from '../Counter/Counter';
 import { FieldCaption, FieldLabel, FieldRoot, FieldTrailing } from '../Field/field-styles';
-import { Anchor, Chevron, ListBox, OptionRow, Popup, Trigger, useListbox, Value, type ListOption } from './listbox';
+import { Anchor, Chevron, ListBox, ListEmpty, ListSearch, matchOption, OptionRow, Popup, Trigger, useListbox, Value, type ListOption } from './listbox';
 import type { SelectStatus } from './Select';
 
 export interface MultiSelectProps {
@@ -31,25 +30,24 @@ export interface MultiSelectProps {
   /** Текст другої кнопки — знімає всі позначки (Figma: action-group, secondary). */
   resetLabel?: string;
   /** Ім'я для форми: кожне значення йде окремим прихованим input. */
+  /** Figma: select-dropdown `👀 search` — поле пошуку вгорі списку. */
+  searchable?: boolean;
+  searchPlaceholder?: string;
+  /** Назва поля пошуку для скринрідера. */
+  searchLabel?: string;
+  /** Figma: select-dropdown `👀 additional-text` — підпис під пошуком, наприклад «Виберіть до 3 провайдерів». */
+  hint?: ReactNode;
+  /** Figma: select-dropdown empty=on — заголовок і текст, коли за запитом нічого немає. */
+  emptyTitle?: ReactNode;
+  emptySubtitle?: ReactNode;
+  /** Свій пошук; типово — за входженням у назву без урахування регістру. */
+  filter?: (option: ListOption, query: string) => boolean;
   name?: string;
   id?: string;
   className?: string;
 }
 
 const VISIBLE_ROWS = 12;
-
-// Figma: action-group type=0-639 усередині select-dropdown — кнопки одна під одною, згори роздільник.
-const Actions = styled.div`
-  display: flex;
-  flex-direction: column;
-  gap: ${({ theme }) => theme.size['8']};
-  padding: ${({ theme }) => `${theme.size['12']} ${theme.size['16']}`};
-  box-shadow: inset 0 1px 0 ${({ theme }) => theme.border.usual['w-base']};
-
-  & > button {
-    width: 100%;
-  }
-`;
 
 /**
  * Випадний список з кількома варіантами. Figma: select/global state=focus-multi / focus-multi-filled (28487:27408),
@@ -69,6 +67,13 @@ export function MultiSelect({
   disabled = false,
   applyLabel = 'Застосувати',
   resetLabel = 'Скинути',
+  searchable = false,
+  searchPlaceholder = 'Пошук',
+  searchLabel = 'Пошук у списку',
+  hint,
+  emptyTitle = 'Нічого не знайдено',
+  emptySubtitle = 'Спробуйте інший запит.',
+  filter = matchOption,
   name,
   id,
   className,
@@ -83,17 +88,25 @@ export function MultiSelect({
   const committed = controlled ? value : inner;
   const [draft, setDraft] = useState<string[]>(committed);
 
-  const { open, active, flip, listId, triggerRef, popupRef, close, comboboxProps, optionProps, popupBlur } = useListbox({
-    options,
+  // Пошук: список показує лише рядки, що відповідають запиту; запит скидається під час кожного відкриття.
+  const [query, setQuery] = useState('');
+  const searchRef = useRef<HTMLInputElement>(null);
+  const visible = searchable && query ? options.filter((o) => filter(o, query)) : options;
+
+  const { open, active, flip, listId, triggerRef, popupRef, close, comboboxProps, optionProps, searchProps, resetActive, popupBlur } = useListbox({
+    options: visible,
     disabled,
     keepOpenOnPick: true,
-    onOpen: () => setDraft(committed),
+    onOpen: () => {
+      setDraft(committed);
+      setQuery('');
+    },
     initialIndex: () => {
       const first = options.findIndex((o) => committed.includes(o.value));
       return first >= 0 ? first : options.findIndex((o) => !o.disabled);
     },
     onPick: (i) => {
-      const v = options[i]?.value;
+      const v = visible[i]?.value;
       if (v === undefined) return;
       setDraft((d) => (d.includes(v) ? d.filter((x) => x !== v) : [...d, v]));
     },
@@ -106,6 +119,10 @@ export function MultiSelect({
     onChange?.(next);
     close();
   };
+
+  useEffect(() => {
+    if (open && searchable) searchRef.current?.focus();
+  }, [open, searchable]);
 
   const selectedLabels = options.filter((o) => committed.includes(o.value)).map((o) => o.label);
   // Під полем один рядок: без статусу — підказка (сіра), зі статусом — повідомлення в колір статусу.
@@ -143,8 +160,24 @@ export function MultiSelect({
         </Trigger>
         {open && (
           <Popup ref={popupRef} $flip={flip} onBlur={popupBlur}>
+            {searchable && (
+              <ListSearch
+                inputRef={searchRef}
+                query={query}
+                onQueryChange={(q) => {
+                  setQuery(q);
+                  resetActive(q ? options.filter((o) => filter(o, q)) : options);
+                }}
+                comboboxProps={searchProps()}
+                placeholder={searchPlaceholder}
+                label={searchLabel}
+                hint={hint}
+                divider={visible.length > 0}
+              />
+            )}
+            {visible.length === 0 && <ListEmpty title={emptyTitle} subtitle={emptySubtitle} />}
             <ListBox id={listId} role="listbox" aria-multiselectable aria-labelledby={label ? labelId : undefined} $rows={VISIBLE_ROWS}>
-              {options.map((option, i) => {
+              {visible.map((option, i) => {
                 const checked = draft.includes(option.value);
                 return (
                   <OptionRow
@@ -165,14 +198,11 @@ export function MultiSelect({
                 );
               })}
             </ListBox>
-            <Actions>
-              <Button size="lg" variant="primary" onClick={apply}>
-                {applyLabel}
-              </Button>
-              <Button size="lg" variant="secondary" onClick={() => setDraft([])} disabled={draft.length === 0}>
-                {resetLabel}
-              </Button>
-            </Actions>
+            <ActionGroup
+              size="lg"
+              primary={{ label: applyLabel, onClick: apply }}
+              secondary={{ label: resetLabel, onClick: () => setDraft([]), disabled: draft.length === 0 }}
+            />
           </Popup>
         )}
       </Anchor>

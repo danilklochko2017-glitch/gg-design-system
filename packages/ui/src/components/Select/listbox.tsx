@@ -1,8 +1,10 @@
 'use client';
 
-import { useEffect, useId, useLayoutEffect, useRef, useState, type FocusEvent, type KeyboardEvent } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef, useState, type FocusEvent, type KeyboardEvent, type MouseEvent as ReactMouseEvent, type ReactNode, type RefObject } from 'react';
 import styled, { css } from 'styled-components';
+import { EmptyState } from '../EmptyState/EmptyState';
 import { FieldBox } from '../Field/field-styles';
+import { SearchInput } from '../Input/SearchInput';
 
 // Спільна основа випадних списків (Select, MultiSelect, CountrySelect):
 // поведінка за шаблоном WAI-ARIA «select-only combobox» і вигляд з Figma (select-dropdown, _select-list-cell).
@@ -50,6 +52,8 @@ export function useListbox({ options, disabled, initialIndex, onPick, keepOpenOn
   };
 
   const close = () => {
+    // Фокус був у пошуку всередині списку — повертаємо його на поле, щоб не загубився.
+    if (popupRef.current?.contains(document.activeElement)) triggerRef.current?.focus();
     setOpen(false);
     setActive(-1);
   };
@@ -168,6 +172,28 @@ export function useListbox({ options, disabled, initialIndex, onPick, keepOpenOn
     }
   };
 
+  // Пошук у списку: літери й пробіл ідуть у поле, стрілки й Enter керують списком.
+  const onSearchKeyDown = (e: KeyboardEvent<HTMLElement>) => {
+    switch (e.key) {
+      case 'ArrowDown':
+        e.preventDefault();
+        setActive((a) => move(a, 1) ?? a);
+        break;
+      case 'ArrowUp':
+        e.preventDefault();
+        setActive((a) => move(a, -1) ?? a);
+        break;
+      case 'Enter':
+        e.preventDefault();
+        pick(active);
+        break;
+      case 'Escape':
+        e.preventDefault();
+        dismiss();
+        break;
+    }
+  };
+
   const onBlur = (e: FocusEvent<HTMLElement>) => {
     const next = e.relatedTarget as Node | null;
     if (!triggerRef.current?.contains(next) && !popupRef.current?.contains(next)) dismiss();
@@ -198,7 +224,21 @@ export function useListbox({ options, disabled, initialIndex, onPick, keepOpenOn
     onClick: () => pick(i),
   });
 
-  return { open, active, flip, listId, triggerRef, popupRef, close, comboboxProps, optionProps, popupBlur: onBlur };
+  /** Поле пошуку в списку — теж combobox: підсвічений рядок через aria-activedescendant, як у самого поля. */
+  const searchProps = () => ({
+    role: 'combobox' as const,
+    'aria-expanded': true,
+    'aria-controls': listId,
+    'aria-autocomplete': 'list' as const,
+    'aria-activedescendant': active >= 0 ? optionId(active) : undefined,
+    onKeyDown: onSearchKeyDown,
+    onBlur,
+  });
+
+  /** Після зміни запиту підсвічуємо перший доступний рядок нового списку. */
+  const resetActive = (list: ListOption[]) => setActive(list.findIndex((o) => !o.disabled));
+
+  return { open, active, flip, listId, triggerRef, popupRef, close, comboboxProps, optionProps, searchProps, resetActive, popupBlur: onBlur };
 }
 
 // ——— Вигляд ———
@@ -331,6 +371,66 @@ export const OptionRow = styled.li<{ $active: boolean; $selected: boolean; $disa
     color: ${({ theme, $disabled }) => ($disabled ? theme.content.usual.disabled : theme.content.usual.regular)};
   }
 `;
+
+/** Типовий пошук: без урахування регістру, за входженням у назву. */
+export const matchOption = (option: ListOption, query: string) => option.label.toLowerCase().includes(query.trim().toLowerCase());
+
+/**
+ * Figma: select-dropdown header — пошук (px 12, згори 12), під ним additional-text, між ними 12px.
+ * Під шапкою лінія, якщо далі список; над порожнім станом — без лінії, відступ 12px.
+ */
+const Header = styled.div<{ $divider: boolean }>`
+  display: grid;
+  gap: ${({ theme }) => theme.size['12']};
+  padding: ${({ theme }) => `${theme.size['12']} ${theme.size['12']}`};
+  ${({ $divider, theme }) => $divider && css`box-shadow: inset 0 -1px 0 ${theme.border.usual['w-base']};`}
+`;
+
+/** Figma: additional-text — text/S-12 base, accent. */
+const Hint = styled.p`
+  margin: 0;
+  font: ${({ theme }) => theme.typography.text['s-12-base']};
+  color: ${({ theme }) => theme.content.usual.accent};
+`;
+
+interface ListSearchProps {
+  inputRef: RefObject<HTMLInputElement | null>;
+  query: string;
+  onQueryChange: (query: string) => void;
+  /** Пропси з useListbox().searchProps(). */
+  comboboxProps: ReturnType<ReturnType<typeof useListbox>['searchProps']>;
+  placeholder: string;
+  label: string;
+  hint?: ReactNode;
+  /** Є рядки під шапкою — тоді лінія. */
+  divider: boolean;
+}
+
+/** Шапка списку: пошук і підпис. Figma: select-dropdown `👀 search`, `👀 additional-text`. */
+export function ListSearch({ inputRef, query, onQueryChange, comboboxProps, placeholder, label, hint, divider }: ListSearchProps) {
+  // Клік по порожньому місцю шапки не забирає фокус з пошуку — інакше список закрився б.
+  const keepFocus = (e: ReactMouseEvent<HTMLElement>) => {
+    if (!(e.target as HTMLElement).closest('input, button')) e.preventDefault();
+  };
+  return (
+    <Header $divider={divider} onMouseDown={keepFocus}>
+      <SearchInput
+        ref={inputRef}
+        {...comboboxProps}
+        aria-label={label}
+        placeholder={placeholder}
+        value={query}
+        onChange={(e) => onQueryChange(e.target.value)}
+      />
+      {hint && <Hint>{hint}</Hint>}
+    </Header>
+  );
+}
+
+/** Figma: select-dropdown empty=on — empty-state size=small замість списку. role="status" — скринрідер почує, що нічого не знайдено. */
+export function ListEmpty({ title, subtitle }: { title: ReactNode; subtitle?: ReactNode }) {
+  return <EmptyState size="small" role="status" title={title} subtitle={subtitle} onMouseDown={(e) => e.preventDefault()} />;
+}
 
 export const VisuallyHidden = styled.span`
   position: absolute;

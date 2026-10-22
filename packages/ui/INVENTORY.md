@@ -24,7 +24,7 @@
 | inputs/number | 9977:265 | 4 | state: default/active/disable/filled · currency · amount | 2 | ⚪ |
 | select/global | 28485:26529 | 24 | state (8+) · label · text-help · feedback-message · dropdown | 1 | ✅ `Select` (single) · `MultiSelect` (multi: чекбокси, «Застосувати»/«Скинути») |
 | select/country | 28487:28240 | 12 | state: default/hover/focus/disabled/error/warning · size: lg-40/md-32 | 2 | ✅ `CountrySelect` (прапор + підказка праворуч) |
-| select-dropdown · dropdown/global-dropdown | 29131:28815 · 10846:34727 | 2 · 10 | search · empty · direction · size: S/M · opened | 1 (частина select) | 🟡 список усередині `Select`; пошук, empty — пізніше |
+| select-dropdown · dropdown/global-dropdown | 29131:28815 · 10846:34727 | 2 · 10 | search · empty · direction · size: S/M · opened | 1 (частина select) | ✅ список усередині `Select` / `MultiSelect`: `searchable` (пошук), `hint` (additional-text), порожній стан (empty=on) — `EmptyState` small |
 | selection-controls/checkbox | 9023:555 | 8 | selected · state: default/disable/error/hover | 1 | ✅ `Checkbox` (+ `CheckboxBox` для списків) |
 | selection-controls/radio | 8480:5497 | 6 | selected · state: default/hover/disabled | 1 | ✅ `Radio` |
 | selection-controls/tumbler size-L · size-M | 9125:216 · 9125:217 | 3 · 2 | selected: on/off/disable | 1 (Switch) | ✅ `Switch size="lg" / "md"` |
@@ -52,7 +52,7 @@
 | context-menu | 21593:212 | 2 | state: -/state2 · slot | 2 | ⚪ |
 | accordion-box | 16328:94847 (дубль 31165:155294) | 4 | content: off/on · background: default/ghost | 2 | ⚪ |
 | list-cell/accordion · accordion-widget | 16358:259 · 19434:5689 | 6 · 1 | state · hover · прапорці | 2 | ⚪ |
-| action-group | 26644:43020 | 3 | type: 0-639/640-767/768-more · кнопки | 2 | ✅ `ActionGroup` (розкладка за шириною контейнера; у `MultiSelect` поки своя копія) |
+| action-group | 26644:43020 | 3 | type: 0-639/640-767/768-more · кнопки | 2 | ✅ `ActionGroup` (розкладка за шириною контейнера; також у списку `MultiSelect`) |
 | content-box | 21617:11802 | 2 | width: default/fill · маски · пагінація | 2 | ⚪ |
 | layout/title-field · header-area-main-mobile/desktop · header-area-sub-desktop · tournament-title | 17798:77264 · 22640:6131 · 21640:65 · 21723:1042 · 9853:1885 | 1–3 | title · subtitle · counter · кнопки | 2 | ⚪ |
 | categorizer · categorizer/item · all-button | 29394:1265 · 8416:1400 · 24588:1229 | 4 · 3 · 2 | scroll · state: default/selected/hover | 2 | ⚪ |

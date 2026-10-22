@@ -20,11 +20,10 @@ export const FieldLabel = styled.label<{ $disabled: boolean }>`
   color: ${({ theme, $disabled }) => ($disabled ? theme.content.usual.disabled : theme.content.usual.accent)};
 `;
 
-// У Figma в success звичайна обводка w-base (8%) — її майже не видно. За рішенням дизайну обводка зелена, як у error/warning.
-const statusStroke = {
+// Кольорова обводка — лише в error і warning. Figma: у success обводка звичайна, зелені лише повідомлення під полем і галочка.
+const statusStroke: Partial<Record<FieldStatus, ReturnType<typeof css>>> = {
   error: css`${({ theme }) => theme.border.marker.feedback.error}`,
   warning: css`${({ theme }) => theme.border.marker.feedback.warning}`,
-  success: css`${({ theme }) => theme.border.marker.feedback.success}`,
 };
 
 const activeLook = css`
@@ -65,6 +64,7 @@ export const FieldBox = styled.div<{ $status?: FieldStatus; $disabled: boolean; 
 
   ${({ $status }) =>
     $status &&
+    statusStroke[$status] &&
     css`
       &,
       &:hover,

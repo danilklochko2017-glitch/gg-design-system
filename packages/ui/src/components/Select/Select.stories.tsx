@@ -19,7 +19,7 @@ const countries: SelectOption[] = [
   'Угорщина', 'Україна', 'Фінляндія', 'Франція', 'Хорватія', 'Чехія', 'Швеція',
 ].map((label, i) => ({ value: String(i), label }));
 
-type Args = Omit<SelectProps, 'status'> & { status: SelectStatus | 'none'; showLabel: boolean; showHelpText: boolean; showMessage: boolean };
+type Args = Omit<SelectProps, 'status'> & { status: SelectStatus | 'none'; showLabel: boolean; showHelpText: boolean; showMessage: boolean; showHint: boolean };
 
 const meta = {
   title: 'Components/Select/Single',
@@ -36,6 +36,12 @@ const meta = {
     showMessage: true,
     message: 'Оберіть валюту рахунку',
     disabled: false,
+    searchable: false,
+    searchPlaceholder: 'Пошук',
+    showHint: false,
+    hint: 'Країна, де ви живете зараз',
+    emptyTitle: 'Нічого не знайдено',
+    emptySubtitle: 'Спробуйте інший запит.',
     onChange: fn(),
   },
   argTypes: {
@@ -52,6 +58,14 @@ const meta = {
     showMessage: { control: 'boolean', description: 'Повідомлення під полем у колір статусу (лише зі статусом). Figma: 👀 feedback-message', ...withStatusOnly },
     message: { control: 'text', description: 'Текст повідомлення', ...withStatusOnly },
     disabled: { control: 'boolean', description: 'Поле заблоковане' },
+    searchable: { name: 'search', control: 'boolean', description: 'Figma: select-dropdown 👀 search — пошук угорі списку' },
+    searchPlaceholder: { name: 'search placeholder', control: 'text', description: 'Текст у порожньому полі пошуку', if: { arg: 'searchable' } },
+    showHint: { name: 'additional-text', control: 'boolean', description: 'Figma: select-dropdown 👀 additional-text — підпис під пошуком', if: { arg: 'searchable' } },
+    hint: { ...toggleArg('showHint', 'Текст підпису під пошуком'), name: 'additional-text text' },
+    emptyTitle: { name: 'empty title', control: 'text', description: 'Figma: select-dropdown empty=on — заголовок, коли нічого не знайдено', if: { arg: 'searchable' } },
+    emptySubtitle: { name: 'empty subtitle', control: 'text', description: 'Figma: select-dropdown empty=on — текст під заголовком', if: { arg: 'searchable' } },
+    searchLabel: { table: { disable: true } },
+    filter: { table: { disable: true } },
     options: { table: { disable: true } },
     value: { table: { disable: true } },
     defaultValue: { table: { disable: true } },
@@ -60,9 +74,10 @@ const meta = {
     className: { table: { disable: true } },
     onChange: { table: { disable: true } },
   },
-  render: ({ status, showLabel, showHelpText, showMessage, label, helpText, message, ...args }) => (
+  render: ({ status, showLabel, showHelpText, showMessage, showHint, label, helpText, message, hint, ...args }) => (
     <Select
       {...args}
+      hint={showHint ? hint : undefined}
       status={status === 'none' ? undefined : status}
       label={showLabel ? label : undefined}
       helpText={showHelpText ? helpText : undefined}
@@ -114,6 +129,19 @@ function ControlledSelect() {
 
 /** Керований режим: значення зберігає батьківський компонент. */
 export const Controlled: Story = { render: () => <ControlledSelect /> };
+
+/** Figma: select-dropdown з пошуком і підписом. Введіть запит, якого немає в списку, — з'явиться порожній стан (empty=on). */
+export const WithSearch: Story = {
+  name: 'With search',
+  args: { options: countries, searchable: true, showHint: true },
+  decorators: [
+    (Story) => (
+      <div style={{ minHeight: '40rem' }}>
+        <Story />
+      </div>
+    ),
+  ],
+};
 
 /** Усі стани з Figma: default, filled, disabled, error, warning. Hover і focus — мишею і Tab, відкритий список — кліком. */
 export const AllStates: Story = {

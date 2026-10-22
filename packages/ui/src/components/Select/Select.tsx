@@ -1,9 +1,9 @@
 'use client';
 
-import { useId, useState, type ReactNode } from 'react';
+import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { CheckMarkIcon, ExpandBottomIcon } from '../../icons/icons.generated';
 import { FieldCaption, FieldLabel, FieldRoot, FieldTrailing } from '../Field/field-styles';
-import { Anchor, Chevron, ListBox, OptionRow, Popup, Trigger, useListbox, Value, type ListOption } from './listbox';
+import { Anchor, Chevron, ListBox, ListEmpty, ListSearch, matchOption, OptionRow, Popup, Trigger, useListbox, Value, type ListOption } from './listbox';
 
 export type SelectStatus = 'error' | 'warning';
 export type SelectOption = ListOption;
@@ -26,6 +26,18 @@ export interface SelectProps {
   message?: ReactNode;
   disabled?: boolean;
   /** Ім'я для відправлення у формі — значення йде через прихований input. */
+  /** Figma: select-dropdown `👀 search` — поле пошуку вгорі списку. */
+  searchable?: boolean;
+  searchPlaceholder?: string;
+  /** Назва поля пошуку для скринрідера. */
+  searchLabel?: string;
+  /** Figma: select-dropdown `👀 additional-text` — підпис під пошуком, наприклад «Виберіть до 3 провайдерів». */
+  hint?: ReactNode;
+  /** Figma: select-dropdown empty=on — заголовок і текст, коли за запитом нічого немає. */
+  emptyTitle?: ReactNode;
+  emptySubtitle?: ReactNode;
+  /** Свій пошук; типово — за входженням у назву без урахування регістру. */
+  filter?: (option: ListOption, query: string) => boolean;
   name?: string;
   id?: string;
   className?: string;
@@ -50,6 +62,13 @@ export function Select({
   status,
   message,
   disabled = false,
+  searchable = false,
+  searchPlaceholder = 'Пошук',
+  searchLabel = 'Пошук у списку',
+  hint,
+  emptyTitle = 'Нічого не знайдено',
+  emptySubtitle = 'Спробуйте інший запит.',
+  filter = matchOption,
   name,
   id,
   className,
@@ -62,14 +81,22 @@ export function Select({
   const controlled = value !== undefined;
   const [inner, setInner] = useState<string | null>(defaultValue);
   const selected = controlled ? value : inner;
-  const selectedIndex = options.findIndex((o) => o.value === selected);
+  // Пошук: список показує лише рядки, що відповідають запиту; запит скидається під час кожного відкриття.
+  const [query, setQuery] = useState('');
+  const searchRef = useRef<HTMLInputElement>(null);
+  const visible = searchable && query ? options.filter((o) => filter(o, query)) : options;
+  const selectedIndex = visible.findIndex((o) => o.value === selected);
 
-  const { open, active, flip, listId, triggerRef, popupRef, comboboxProps, optionProps } = useListbox({
-    options,
+  const { open, active, flip, listId, triggerRef, popupRef, comboboxProps, optionProps, searchProps, resetActive } = useListbox({
+    options: visible,
     disabled,
-    initialIndex: () => (selectedIndex >= 0 ? selectedIndex : options.findIndex((o) => !o.disabled)),
+    onOpen: () => setQuery(''),
+    initialIndex: () => {
+      const current = options.findIndex((o) => o.value === selected);
+      return current >= 0 ? current : options.findIndex((o) => !o.disabled);
+    },
     onPick: (i) => {
-      const option = options[i];
+      const option = visible[i];
       if (!option) return;
       if (!controlled) setInner(option.value);
       if (option.value !== selected) onChange?.(option.value);
@@ -79,7 +106,11 @@ export function Select({
   // Під полем один рядок: без статусу — підказка (сіра), зі статусом — повідомлення в колір статусу.
   // Якщо статус є, а повідомлення немає — показуємо підказку в колір статусу.
   const caption = status ? message || helpText : helpText;
-  const selectedOption = selectedIndex >= 0 ? options[selectedIndex] : undefined;
+  const selectedOption = options.find((o) => o.value === selected);
+
+  useEffect(() => {
+    if (open && searchable) searchRef.current?.focus();
+  }, [open, searchable]);
 
   return (
     <FieldRoot className={className}>
@@ -110,8 +141,24 @@ export function Select({
         </Trigger>
         {open && (
           <Popup ref={popupRef} $flip={flip}>
+            {searchable && (
+              <ListSearch
+                inputRef={searchRef}
+                query={query}
+                onQueryChange={(q) => {
+                  setQuery(q);
+                  resetActive(q ? options.filter((o) => filter(o, q)) : options);
+                }}
+                comboboxProps={searchProps()}
+                placeholder={searchPlaceholder}
+                label={searchLabel}
+                hint={hint}
+                divider={visible.length > 0}
+              />
+            )}
+            {visible.length === 0 && <ListEmpty title={emptyTitle} subtitle={emptySubtitle} />}
             <ListBox id={listId} role="listbox" aria-labelledby={label ? labelId : undefined} $rows={VISIBLE_ROWS}>
-              {options.map((option, i) => (
+              {visible.map((option, i) => (
                 <OptionRow
                   key={option.value}
                   {...optionProps(i)}

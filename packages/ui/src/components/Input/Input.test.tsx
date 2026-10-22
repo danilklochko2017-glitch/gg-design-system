@@ -29,10 +29,10 @@ describe('Input', () => {
     expect(screen.queryByText('Повідомлення')).toBeNull();
   });
 
-  it('у success зелена обводка і повідомлення', () => {
+  it('у success обводка звичайна, зелене лише повідомлення', () => {
     render(<Input label="Пошта" status="success" message="Готово" />, { wrapper: DSProvider });
     const css = Array.from(document.querySelectorAll('style'), (s) => s.textContent).join('');
-    expect(css).toContain('--stroke:var(--border-marker-feedback-success)');
+    expect(css).not.toContain('--stroke:var(--border-marker-feedback-success)');
     expect(css).toContain('color:var(--content-marker-feedback-success)');
   });
 

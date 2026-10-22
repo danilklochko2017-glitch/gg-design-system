@@ -16,7 +16,7 @@ const sports: ListOption[] = [
   { value: 'esports', label: 'Кіберспорт' },
 ];
 
-type Args = Omit<MultiSelectProps, 'status'> & { status: SelectStatus | 'none'; showLabel: boolean; showHelpText: boolean; showMessage: boolean };
+type Args = Omit<MultiSelectProps, 'status'> & { status: SelectStatus | 'none'; showLabel: boolean; showHelpText: boolean; showMessage: boolean; showHint: boolean };
 
 const meta = {
   title: 'Components/Select/Multi',
@@ -33,6 +33,12 @@ const meta = {
     showMessage: true,
     message: 'Оберіть хоча б один вид спорту',
     disabled: false,
+    searchable: false,
+    searchPlaceholder: 'Пошук',
+    showHint: false,
+    hint: 'Виберіть до 3 видів спорту',
+    emptyTitle: 'Нічого не знайдено',
+    emptySubtitle: 'Спробуйте інший запит.',
     applyLabel: 'Застосувати',
     resetLabel: 'Скинути',
     onChange: fn(),
@@ -51,6 +57,14 @@ const meta = {
     showMessage: { control: 'boolean', description: 'Повідомлення під полем у колір статусу (лише зі статусом). Figma: 👀 feedback-message', ...withStatusOnly },
     message: { control: 'text', description: 'Текст повідомлення', ...withStatusOnly },
     disabled: { control: 'boolean', description: 'Поле заблоковане' },
+    searchable: { name: 'search', control: 'boolean', description: 'Figma: select-dropdown 👀 search — пошук угорі списку' },
+    searchPlaceholder: { name: 'search placeholder', control: 'text', description: 'Текст у порожньому полі пошуку', if: { arg: 'searchable' } },
+    showHint: { name: 'additional-text', control: 'boolean', description: 'Figma: select-dropdown 👀 additional-text — підпис під пошуком', if: { arg: 'searchable' } },
+    hint: { ...toggleArg('showHint', 'Текст підпису під пошуком'), name: 'additional-text text' },
+    emptyTitle: { name: 'empty title', control: 'text', description: 'Figma: select-dropdown empty=on — заголовок, коли нічого не знайдено', if: { arg: 'searchable' } },
+    emptySubtitle: { name: 'empty subtitle', control: 'text', description: 'Figma: select-dropdown empty=on — текст під заголовком', if: { arg: 'searchable' } },
+    searchLabel: { table: { disable: true } },
+    filter: { table: { disable: true } },
     applyLabel: { control: 'text', description: 'Текст основної кнопки — зберігає позначки' },
     resetLabel: { control: 'text', description: 'Текст другої кнопки — знімає всі позначки' },
     options: { table: { disable: true } },
@@ -61,9 +75,10 @@ const meta = {
     className: { table: { disable: true } },
     onChange: { table: { disable: true } },
   },
-  render: ({ status, showLabel, showHelpText, showMessage, label, helpText, message, ...args }) => (
+  render: ({ status, showLabel, showHelpText, showMessage, showHint, label, helpText, message, hint, ...args }) => (
     <MultiSelect
       {...args}
+      hint={showHint ? hint : undefined}
       status={status === 'none' ? undefined : status}
       label={showLabel ? label : undefined}
       helpText={showHelpText ? helpText : undefined}
@@ -89,6 +104,19 @@ export const Playground: Story = {};
 export const LongLabel: Story = {
   name: 'Long label',
   args: { defaultValue: ['football', 'tennis', 'basketball', 'hockey', 'volleyball', 'esports'] },
+};
+
+/** Figma: select-dropdown з пошуком і підписом. Введіть запит, якого немає в списку, — з'явиться порожній стан (empty=on). */
+export const WithSearch: Story = {
+  name: 'With search',
+  args: { options: sports, searchable: true, showHint: true },
+  decorators: [
+    (Story) => (
+      <div style={{ minHeight: '40rem' }}>
+        <Story />
+      </div>
+    ),
+  ],
 };
 
 /** Усі стани з Figma: default, multi-filled, disabled, error, warning. Відкритий список — кліком. */

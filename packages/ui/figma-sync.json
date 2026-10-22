@@ -1994,7 +1994,7 @@
         }
       },
       "syncedAt": "2026-10-22",
-      "figmaVersion": "2413144813399472306"
+      "figmaVersion": "2413153999773589266"
     },
     "13334:16644": {
       "name": "loader-animation",
@@ -3979,16 +3979,16 @@
       },
       "variants": {
         "empty=off": {
-          "hash": "6e0d1471eb21",
+          "hash": "21622940f7d5",
           "size": "424×685"
         },
         "empty=on": {
-          "hash": "ced787db8e91",
+          "hash": "6c833c37da25",
           "size": "424×272"
         }
       },
       "syncedAt": "2026-10-22",
-      "figmaVersion": "2413144813399472306"
+      "figmaVersion": "2413153999773589266"
     }
   }
 }
