@@ -1,6 +1,7 @@
 import { theme } from '@gg/tokens';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useEffect, useState, type CSSProperties, type ReactNode } from 'react';
+import { IconGallery } from './IconGallery';
 
 // Вітрина токенів для звірки з Figma. Значення читаються з CSS-змінних у браузері,
 // тому показують саме те, що бачить користувач (зокрема desktop-значення на ≥ md).
@@ -169,4 +170,9 @@ export const Breakpoints: Story = {
       <p style={{ ...muted, marginTop: 'var(--size-16)' }}>Desktop-значення з Figma (H1–H3, відступи контейнера, categorizer) вмикаються з md.</p>
     </Section>
   ),
+};
+
+/** Бібліотека іконок з Figma «❖ System icons» (pnpm icons:sync). Пошук, групи як у Figma, клік копіює JSX. */
+export const Icons: Story = {
+  render: () => <IconGallery />,
 };
