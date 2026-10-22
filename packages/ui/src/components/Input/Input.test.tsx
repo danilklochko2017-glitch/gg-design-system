@@ -60,6 +60,16 @@ describe('Input', () => {
     expect(screen.getByLabelText('Пошта')).toHaveValue('');
   });
 
+  it('copyable: кнопка копіювання лише в заблокованому заповненому полі', () => {
+    const onCopyValue = vi.fn();
+    const { rerender } = render(<Input label="ID" defaultValue="GG-1024" copyable onCopyValue={onCopyValue} />, { wrapper: DSProvider });
+    expect(screen.queryByRole('button', { name: 'Копіювати' })).toBeNull();
+
+    rerender(<Input label="ID" defaultValue="GG-1024" copyable onCopyValue={onCopyValue} disabled />);
+    fireEvent.click(screen.getByRole('button', { name: 'Копіювати' }));
+    expect(onCopyValue).toHaveBeenCalledWith('GG-1024');
+  });
+
   it('у disabled немає кнопки очищення', () => {
     render(<Input label="Пошта" defaultValue="abc" disabled />, { wrapper: DSProvider });
     expect(screen.getByLabelText('Пошта')).toBeDisabled();

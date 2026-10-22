@@ -1,0 +1,3569 @@
+{
+  "file": "5lw0DZK6Jv4fhnss4n7j5f",
+  "nodes": {
+    "122:68": {
+      "name": "loader-universal",
+      "type": "COMPONENT",
+      "properties": {},
+      "variants": {
+        "loader-universal": {
+          "hash": "f702368677ae",
+          "size": "24×24"
+        }
+      },
+      "syncedAt": "2026-10-22",
+      "figmaVersion": "2413144813399472306"
+    },
+    "8384:596": {
+      "name": "badge/custom",
+      "type": "COMPONENT_SET",
+      "properties": {
+        "type": {
+          "type": "VARIANT",
+          "default": "live-casino",
+          "options": [
+            "live-casino",
+            "new",
+            "tournament",
+            "exclusive",
+            "pre-release",
+            "early-payout",
+            "hot",
+            "bonus"
+          ]
+        },
+        "👀 icon-new": {
+          "type": "BOOLEAN",
+          "default": true
+        }
+      },
+      "variants": {
+        "type=live-casino": {
+          "hash": "b4ba30c82fb1",
+          "size": "83×16"
+        },
+        "type=new": {
+          "hash": "87c8d1aeb9a1",
+          "size": "42×16"
+        },
+        "type=tournament": {
+          "hash": "a8ffdab3167b",
+          "size": "77×16"
+        },
+        "type=exclusive": {
+          "hash": "923f793d8d21",
+          "size": "65×16"
+        },
+        "type=pre-release": {
+          "hash": "3ed050711a0c",
+          "size": "75×16"
+        },
+        "type=early-payout": {
+          "hash": "5767b4880839",
+          "size": "92×16"
+        },
+        "type=hot": {
+          "hash": "6480baf56ed1",
+          "size": "39×16"
+        },
+        "type=bonus": {
+          "hash": "7f0dbdaf31b5",
+          "size": "62×16"
+        }
+      },
+      "syncedAt": "2026-10-22",
+      "figmaVersion": "2413144813399472306"
+    },
+    "8409:2388": {
+      "name": "chips",
+      "type": "COMPONENT_SET",
+      "properties": {
+        "  ↳ icon": {
+          "type": "INSTANCE_SWAP",
+          "default": "9575:14018"
+        },
+        "hover": {
+          "type": "VARIANT",
+          "default": "no",
+          "options": [
+            "yes",
+            "no"
+          ]
+        },
+        "icon-only": {
+          "type": "VARIANT",
+          "default": "off",
+          "options": [
+            "off",
+            "on"
+          ]
+        },
+        "label": {
+          "type": "TEXT",
+          "default": "Label"
+        },
+        "size": {
+          "type": "VARIANT",
+          "default": "md-32",
+          "options": [
+            "sm-24",
+            "md-32"
+          ]
+        },
+        "state": {
+          "type": "VARIANT",
+          "default": "default",
+          "options": [
+            "default",
+            "selected",
+            "disabled",
+            "effect"
+          ]
+        },
+        "👀 counter": {
+          "type": "BOOLEAN",
+          "default": true
+        },
+        "👀 leading-icon": {
+          "type": "BOOLEAN",
+          "default": true
+        },
+        "👀 notification": {
+          "type": "BOOLEAN",
+          "default": true
+        }
+      },
+      "variants": {
+        "size=sm-24, icon-only=off, state=default, hover=no": {
+          "hash": "c3b7d427bc88",
+          "size": "95×24"
+        },
+        "size=sm-24, icon-only=off, state=effect, hover=no": {
+          "hash": "8dfe444bbd05",
+          "size": "95×24"
+        },
+        "size=sm-24, icon-only=on, state=default, hover=no": {
+          "hash": "f0b1b092c675",
+          "size": "32×24"
+        },
+        "size=sm-24, icon-only=on, state=effect, hover=no": {
+          "hash": "c414d083175d",
+          "size": "32×24"
+        },
+        "size=sm-24, icon-only=off, state=selected, hover=no": {
+          "hash": "37499a54eadd",
+          "size": "95×24"
+        },
+        "size=sm-24, icon-only=off, state=selected, hover=yes": {
+          "hash": "8d500128fe90",
+          "size": "95×24"
+        },
+        "size=sm-24, icon-only=on, state=selected, hover=no": {
+          "hash": "f738d20805cb",
+          "size": "32×24"
+        },
+        "size=sm-24, icon-only=on, state=selected, hover=yes": {
+          "hash": "8374755b3795",
+          "size": "32×24"
+        },
+        "size=sm-24, icon-only=off, state=default, hover=yes": {
+          "hash": "61f5dd963c8f",
+          "size": "95×24"
+        },
+        "size=sm-24, icon-only=off, state=effect, hover=yes": {
+          "hash": "428fe0450a47",
+          "size": "95×24"
+        },
+        "size=sm-24, icon-only=on, state=default, hover=yes": {
+          "hash": "0908bd529433",
+          "size": "32×24"
+        },
+        "size=sm-24, icon-only=on, state=effect, hover=yes": {
+          "hash": "c274785b9227",
+          "size": "32×24"
+        },
+        "size=sm-24, icon-only=off, state=disabled, hover=no": {
+          "hash": "a6a7dfe9a966",
+          "size": "95×24"
+        },
+        "size=sm-24, icon-only=off, state=disabled, hover=yes": {
+          "hash": "3cb098fb6464",
+          "size": "95×24"
+        },
+        "size=sm-24, icon-only=on, state=disabled, hover=no": {
+          "hash": "0bb03326e7f3",
+          "size": "32×24"
+        },
+        "size=sm-24, icon-only=on, state=disabled, hover=yes": {
+          "hash": "e5a5ffa5c246",
+          "size": "32×24"
+        },
+        "size=md-32, icon-only=off, state=default, hover=no": {
+          "hash": "bfd050325806",
+          "size": "107×32"
+        },
+        "size=md-32, icon-only=off, state=effect, hover=no": {
+          "hash": "820c07f18cc8",
+          "size": "107×32"
+        },
+        "size=md-32, icon-only=on, state=default, hover=no": {
+          "hash": "03ae32792977",
+          "size": "40×32"
+        },
+        "size=md-32, icon-only=on, state=effect, hover=no": {
+          "hash": "e21e9b6eb2d7",
+          "size": "40×32"
+        },
+        "size=md-32, icon-only=off, state=selected, hover=no": {
+          "hash": "053a99419390",
+          "size": "107×32"
+        },
+        "size=md-32, icon-only=off, state=selected, hover=yes": {
+          "hash": "5011b09cb168",
+          "size": "107×32"
+        },
+        "size=md-32, icon-only=on, state=selected, hover=no": {
+          "hash": "c7f3cc4990cf",
+          "size": "40×32"
+        },
+        "size=md-32, icon-only=on, state=selected, hover=yes": {
+          "hash": "62b6311080fa",
+          "size": "40×32"
+        },
+        "size=md-32, icon-only=off, state=default, hover=yes": {
+          "hash": "fc71c79d3f18",
+          "size": "107×32"
+        },
+        "size=md-32, icon-only=off, state=effect, hover=yes": {
+          "hash": "a55b3b11720f",
+          "size": "107×32"
+        },
+        "size=md-32, icon-only=on, state=default, hover=yes": {
+          "hash": "454cdbe70678",
+          "size": "40×32"
+        },
+        "size=md-32, icon-only=on, state=effect, hover=yes": {
+          "hash": "7192c0d2a46c",
+          "size": "40×32"
+        },
+        "size=md-32, icon-only=off, state=disabled, hover=no": {
+          "hash": "e62ea823c11a",
+          "size": "107×32"
+        },
+        "size=md-32, icon-only=off, state=disabled, hover=yes": {
+          "hash": "25cd97cd80aa",
+          "size": "107×32"
+        },
+        "size=md-32, icon-only=on, state=disabled, hover=no": {
+          "hash": "363dd77619bb",
+          "size": "40×32"
+        },
+        "size=md-32, icon-only=on, state=disabled, hover=yes": {
+          "hash": "265624f2c829",
+          "size": "40×32"
+        }
+      },
+      "syncedAt": "2026-10-22",
+      "figmaVersion": "2413144813399472306"
+    },
+    "8480:5497": {
+      "name": "selection-controls/radio",
+      "type": "COMPONENT_SET",
+      "properties": {
+        "selected": {
+          "type": "VARIANT",
+          "default": "off",
+          "options": [
+            "off",
+            "on"
+          ]
+        },
+        "state": {
+          "type": "VARIANT",
+          "default": "default",
+          "options": [
+            "default",
+            "hover",
+            "disabled"
+          ]
+        }
+      },
+      "variants": {
+        "selected=off, state=default": {
+          "hash": "8da44338a25c",
+          "size": "16×16"
+        },
+        "selected=on, state=default": {
+          "hash": "970c4fd67ade",
+          "size": "16×16"
+        },
+        "selected=off, state=hover": {
+          "hash": "97b3de7fadd1",
+          "size": "16×16"
+        },
+        "selected=on, state=hover": {
+          "hash": "40d50aac8712",
+          "size": "16×16"
+        },
+        "selected=off, state=disabled": {
+          "hash": "38ab14b50087",
+          "size": "16×16"
+        },
+        "selected=on, state=disabled": {
+          "hash": "3d1da6daff84",
+          "size": "16×16"
+        }
+      },
+      "syncedAt": "2026-10-22",
+      "figmaVersion": "2413144813399472306"
+    },
+    "8826:878": {
+      "name": "tab/secondary",
+      "type": "COMPONENT_SET",
+      "properties": {
+        "size": {
+          "type": "VARIANT",
+          "default": "medium",
+          "options": [
+            "medium",
+            "small"
+          ]
+        },
+        "state": {
+          "type": "VARIANT",
+          "default": "default",
+          "options": [
+            "default",
+            "selected",
+            "disabled",
+            "hover"
+          ]
+        },
+        "text": {
+          "type": "TEXT",
+          "default": "Tab"
+        },
+        "👀 counter": {
+          "type": "BOOLEAN",
+          "default": true
+        }
+      },
+      "variants": {
+        "size=medium, state=default": {
+          "hash": "45fb73bfe8d7",
+          "size": "73×36"
+        },
+        "size=small, state=default": {
+          "hash": "64bf0579e626",
+          "size": "65×28"
+        },
+        "size=medium, state=selected": {
+          "hash": "77348c78bfdf",
+          "size": "73×36"
+        },
+        "size=small, state=selected": {
+          "hash": "56ff608db462",
+          "size": "65×28"
+        },
+        "size=medium, state=hover": {
+          "hash": "75b15f715f4c",
+          "size": "73×36"
+        },
+        "size=small, state=hover": {
+          "hash": "f7edc05434c3",
+          "size": "65×28"
+        },
+        "size=medium, state=disabled": {
+          "hash": "e093faa22eb2",
+          "size": "73×36"
+        },
+        "size=small, state=disabled": {
+          "hash": "61dbc753dfbe",
+          "size": "65×28"
+        }
+      },
+      "syncedAt": "2026-10-22",
+      "figmaVersion": "2413144813399472306"
+    },
+    "8827:270": {
+      "name": "tab-group/default",
+      "type": "COMPONENT",
+      "properties": {
+        "slot": {
+          "type": "SLOT",
+          "default": {
+            "guid": {
+              "sessionID": -1,
+              "localID": -1
+            }
+          }
+        }
+      },
+      "variants": {
+        "tab-group/default": {
+          "hash": "7d442968ab25",
+          "size": "424×40"
+        }
+      },
+      "syncedAt": "2026-10-22",
+      "figmaVersion": "2413144813399472306"
+    },
+    "9023:555": {
+      "name": "selection-controls/checkbox",
+      "type": "COMPONENT_SET",
+      "properties": {
+        "selected": {
+          "type": "VARIANT",
+          "default": "off",
+          "options": [
+            "off",
+            "on"
+          ]
+        },
+        "state": {
+          "type": "VARIANT",
+          "default": "default",
+          "options": [
+            "default",
+            "disable",
+            "error",
+            "hover"
+          ]
+        }
+      },
+      "variants": {
+        "selected=off, state=default": {
+          "hash": "66f0280abcb0",
+          "size": "16×16"
+        },
+        "selected=on, state=default": {
+          "hash": "3c04e0562f1f",
+          "size": "16×16"
+        },
+        "selected=off, state=hover": {
+          "hash": "37c69d43f01a",
+          "size": "16×16"
+        },
+        "selected=on, state=hover": {
+          "hash": "a2881a3ee6be",
+          "size": "16×16"
+        },
+        "selected=off, state=disable": {
+          "hash": "de8f24acc021",
+          "size": "16×16"
+        },
+        "selected=on, state=disable": {
+          "hash": "53930ec22233",
+          "size": "16×16"
+        },
+        "selected=off, state=error": {
+          "hash": "2c2daa7be636",
+          "size": "16×16"
+        },
+        "selected=on, state=error": {
+          "hash": "3dea5c7cb4a0",
+          "size": "16×16"
+        }
+      },
+      "syncedAt": "2026-10-22",
+      "figmaVersion": "2413144813399472306"
+    },
+    "9125:216": {
+      "name": "selection-controls/tumbler/size-L",
+      "type": "COMPONENT_SET",
+      "properties": {
+        "selected": {
+          "type": "VARIANT",
+          "default": "off",
+          "options": [
+            "on",
+            "off",
+            "disable"
+          ]
+        }
+      },
+      "variants": {
+        "selected=off": {
+          "hash": "a3e42fe5574b",
+          "size": "44×24"
+        },
+        "selected=on": {
+          "hash": "3eabe8e74bb9",
+          "size": "44×24"
+        },
+        "selected=disable": {
+          "hash": "c5e9d0f19c22",
+          "size": "44×24"
+        }
+      },
+      "syncedAt": "2026-10-22",
+      "figmaVersion": "2413144813399472306"
+    },
+    "9125:217": {
+      "name": "selection-controls/tumbler/size-M",
+      "type": "COMPONENT_SET",
+      "properties": {
+        "selected": {
+          "type": "VARIANT",
+          "default": "off",
+          "options": [
+            "on",
+            "off"
+          ]
+        }
+      },
+      "variants": {
+        "selected=off": {
+          "hash": "11e0b6b3dc7a",
+          "size": "28×16"
+        },
+        "selected=on": {
+          "hash": "930810b48fc6",
+          "size": "28×16"
+        }
+      },
+      "syncedAt": "2026-10-22",
+      "figmaVersion": "2413144813399472306"
+    },
+    "9574:10781": {
+      "name": "button/finance",
+      "type": "COMPONENT_SET",
+      "properties": {},
+      "variants": {
+        "size=md-32, state=default, icon-only=off": {
+          "hash": "f4fbdf666fef",
+          "size": "108×32"
+        },
+        "size=md-32, state=default, icon-only=on": {
+          "hash": "1011fb5dfe0e",
+          "size": "32×32"
+        },
+        "size=md-32, state=hover, icon-only=off": {
+          "hash": "57f90b672554",
+          "size": "108×32"
+        },
+        "size=md-32, state=hover, icon-only=on": {
+          "hash": "72a574f3da3a",
+          "size": "32×32"
+        },
+        "size=md-32, state=disabled, icon-only=off": {
+          "hash": "b28180776902",
+          "size": "108×32"
+        },
+        "size=md-32, state=disabled, icon-only=on": {
+          "hash": "a82f4a5151e0",
+          "size": "32×32"
+        },
+        "size=xl-48, state=default, icon-only=off": {
+          "hash": "63b33ce8c0d6",
+          "size": "146×48"
+        },
+        "size=lg-40, state=default, icon-only=off": {
+          "hash": "0fb91ccb1c5a",
+          "size": "124×40"
+        },
+        "size=xl-48, state=default, icon-only=on": {
+          "hash": "139f2905f700",
+          "size": "48×48"
+        },
+        "size=lg-40, state=default, icon-only=on": {
+          "hash": "22db626415bd",
+          "size": "40×40"
+        },
+        "size=xl-48, state=hover, icon-only=off": {
+          "hash": "1ff16a1700b6",
+          "size": "146×48"
+        },
+        "size=lg-40, state=hover, icon-only=off": {
+          "hash": "b62c7b538712",
+          "size": "124×40"
+        },
+        "size=xl-48, state=hover, icon-only=on": {
+          "hash": "2a7087a3e90f",
+          "size": "48×48"
+        },
+        "size=lg-40, state=hover, icon-only=on": {
+          "hash": "bc23360e55f8",
+          "size": "40×40"
+        },
+        "size=xl-48, state=disabled, icon-only=off": {
+          "hash": "a2bb2e27ae95",
+          "size": "146×48"
+        },
+        "size=lg-40, state=disabled, icon-only=off": {
+          "hash": "c8bbd18d5f52",
+          "size": "124×40"
+        },
+        "size=xl-48, state=disabled, icon-only=on": {
+          "hash": "e9fb633d4e3d",
+          "size": "48×48"
+        },
+        "size=lg-40, state=disabled, icon-only=on": {
+          "hash": "197fb10025d9",
+          "size": "40×40"
+        }
+      },
+      "syncedAt": "2026-10-22",
+      "figmaVersion": "2413144813399472306"
+    },
+    "9575:14009": {
+      "name": "button/default",
+      "type": "COMPONENT_SET",
+      "properties": {
+        "  ↳ icon": {
+          "type": "INSTANCE_SWAP",
+          "default": "9575:14018"
+        },
+        "icon-only": {
+          "type": "VARIANT",
+          "default": "off",
+          "options": [
+            "off",
+            "on"
+          ]
+        },
+        "label": {
+          "type": "TEXT",
+          "default": "Button"
+        },
+        "size": {
+          "type": "VARIANT",
+          "default": "md-32",
+          "options": [
+            "md-32",
+            "lg-40",
+            "xl-48"
+          ]
+        },
+        "state": {
+          "type": "VARIANT",
+          "default": "default",
+          "options": [
+            "default",
+            "hover",
+            "disabled"
+          ]
+        },
+        "type": {
+          "type": "VARIANT",
+          "default": "primary",
+          "options": [
+            "primary",
+            "secondary",
+            "tertiary",
+            "outline",
+            "outline-orange"
+          ]
+        },
+        "👀 leading-icon": {
+          "type": "BOOLEAN",
+          "default": true
+        },
+        "👀 trailing-icon": {
+          "type": "BOOLEAN",
+          "default": true
+        }
+      },
+      "variants": {
+        "size=md-32, type=primary, state=default, icon-only=off": {
+          "hash": "bfe965fc4fca",
+          "size": "108×32"
+        },
+        "size=md-32, type=primary, state=default, icon-only=on": {
+          "hash": "ae7dff139eca",
+          "size": "32×32"
+        },
+        "size=md-32, type=primary, state=hover, icon-only=off": {
+          "hash": "dc59772e0888",
+          "size": "108×32"
+        },
+        "size=md-32, type=primary, state=hover, icon-only=on": {
+          "hash": "3e370f35af2b",
+          "size": "32×32"
+        },
+        "size=md-32, type=primary, state=disabled, icon-only=off": {
+          "hash": "7fc6be10607e",
+          "size": "108×32"
+        },
+        "size=md-32, type=primary, state=disabled, icon-only=on": {
+          "hash": "2a4eb4d54cdd",
+          "size": "32×32"
+        },
+        "size=xl-48, type=primary, state=default, icon-only=off": {
+          "hash": "ce7273a9c6bd",
+          "size": "146×48"
+        },
+        "size=lg-40, type=primary, state=default, icon-only=off": {
+          "hash": "8ba4022f2272",
+          "size": "124×40"
+        },
+        "size=xl-48, type=primary, state=default, icon-only=on": {
+          "hash": "59b408938ead",
+          "size": "48×48"
+        },
+        "size=lg-40, type=primary, state=default, icon-only=on": {
+          "hash": "f860bd8002a0",
+          "size": "40×40"
+        },
+        "size=xl-48, type=primary, state=hover, icon-only=off": {
+          "hash": "81227f856377",
+          "size": "146×48"
+        },
+        "size=lg-40, type=primary, state=hover, icon-only=off": {
+          "hash": "0a3ee4cdeedb",
+          "size": "124×40"
+        },
+        "size=xl-48, type=primary, state=hover, icon-only=on": {
+          "hash": "30523bac98e4",
+          "size": "48×48"
+        },
+        "size=lg-40, type=primary, state=hover, icon-only=on": {
+          "hash": "028c853a239e",
+          "size": "40×40"
+        },
+        "size=xl-48, type=primary, state=disabled, icon-only=off": {
+          "hash": "4202ebd18970",
+          "size": "146×48"
+        },
+        "size=lg-40, type=primary, state=disabled, icon-only=off": {
+          "hash": "bc2fc7525450",
+          "size": "124×40"
+        },
+        "size=xl-48, type=primary, state=disabled, icon-only=on": {
+          "hash": "b7decf832ecf",
+          "size": "48×48"
+        },
+        "size=lg-40, type=primary, state=disabled, icon-only=on": {
+          "hash": "18793acac37e",
+          "size": "40×40"
+        },
+        "size=md-32, type=outline, state=default, icon-only=off": {
+          "hash": "d095107a128b",
+          "size": "108×32"
+        },
+        "size=md-32, type=outline, state=default, icon-only=on": {
+          "hash": "eff7ddab21da",
+          "size": "32×32"
+        },
+        "size=md-32, type=outline, state=hover, icon-only=off": {
+          "hash": "07e6339cad7e",
+          "size": "108×32"
+        },
+        "size=md-32, type=outline, state=hover, icon-only=on": {
+          "hash": "c7ef597c8ce6",
+          "size": "32×32"
+        },
+        "size=md-32, type=outline, state=disabled, icon-only=off": {
+          "hash": "05fb6d928b38",
+          "size": "108×32"
+        },
+        "size=md-32, type=outline, state=disabled, icon-only=on": {
+          "hash": "8936ece2fb10",
+          "size": "32×32"
+        },
+        "size=xl-48, type=outline, state=default, icon-only=off": {
+          "hash": "680a98942e0b",
+          "size": "146×48"
+        },
+        "size=lg-40, type=outline, state=default, icon-only=off": {
+          "hash": "7b7d5718614a",
+          "size": "124×40"
+        },
+        "size=xl-48, type=outline, state=default, icon-only=on": {
+          "hash": "50f7045b5d3a",
+          "size": "48×48"
+        },
+        "size=lg-40, type=outline, state=default, icon-only=on": {
+          "hash": "465036fe7593",
+          "size": "40×40"
+        },
+        "size=xl-48, type=outline, state=hover, icon-only=off": {
+          "hash": "67d8ccb9d286",
+          "size": "146×48"
+        },
+        "size=lg-40, type=outline, state=hover, icon-only=off": {
+          "hash": "c3cd992fd98e",
+          "size": "124×40"
+        },
+        "size=xl-48, type=outline, state=hover, icon-only=on": {
+          "hash": "6b5fe348c70c",
+          "size": "48×48"
+        },
+        "size=lg-40, type=outline, state=hover, icon-only=on": {
+          "hash": "0f85af2a0608",
+          "size": "40×40"
+        },
+        "size=xl-48, type=outline, state=disabled, icon-only=off": {
+          "hash": "c23de988dbee",
+          "size": "146×48"
+        },
+        "size=lg-40, type=outline, state=disabled, icon-only=off": {
+          "hash": "0537ceba03da",
+          "size": "124×40"
+        },
+        "size=xl-48, type=outline, state=disabled, icon-only=on": {
+          "hash": "0ed3b8fd20cd",
+          "size": "48×48"
+        },
+        "size=lg-40, type=outline, state=disabled, icon-only=on": {
+          "hash": "71eab84059a3",
+          "size": "40×40"
+        },
+        "size=md-32, type=outline-orange, state=default, icon-only=off": {
+          "hash": "3ad206542114",
+          "size": "108×32"
+        },
+        "size=md-32, type=outline-orange, state=default, icon-only=on": {
+          "hash": "a70be8dbb13d",
+          "size": "32×32"
+        },
+        "size=md-32, type=outline-orange, state=hover, icon-only=off": {
+          "hash": "8694005d696c",
+          "size": "108×32"
+        },
+        "size=md-32, type=outline-orange, state=hover, icon-only=on": {
+          "hash": "4d6c034732d4",
+          "size": "32×32"
+        },
+        "size=md-32, type=outline-orange, state=disabled, icon-only=off": {
+          "hash": "d9e3d8b061f9",
+          "size": "108×32"
+        },
+        "size=md-32, type=outline-orange, state=disabled, icon-only=on": {
+          "hash": "af274a57e769",
+          "size": "32×32"
+        },
+        "size=xl-48, type=outline-orange, state=default, icon-only=off": {
+          "hash": "e42be9fabe00",
+          "size": "146×48"
+        },
+        "size=lg-40, type=outline-orange, state=default, icon-only=off": {
+          "hash": "aeb86fa1c9c7",
+          "size": "124×40"
+        },
+        "size=xl-48, type=outline-orange, state=default, icon-only=on": {
+          "hash": "5b52d80411d5",
+          "size": "48×48"
+        },
+        "size=lg-40, type=outline-orange, state=default, icon-only=on": {
+          "hash": "7f82dfd57b38",
+          "size": "40×40"
+        },
+        "size=xl-48, type=outline-orange, state=hover, icon-only=off": {
+          "hash": "c999b038653a",
+          "size": "146×48"
+        },
+        "size=lg-40, type=outline-orange, state=hover, icon-only=off": {
+          "hash": "e86d1daae664",
+          "size": "124×40"
+        },
+        "size=xl-48, type=outline-orange, state=hover, icon-only=on": {
+          "hash": "3047e62b1f4a",
+          "size": "48×48"
+        },
+        "size=lg-40, type=outline-orange, state=hover, icon-only=on": {
+          "hash": "e8571c7053c6",
+          "size": "40×40"
+        },
+        "size=xl-48, type=outline-orange, state=disabled, icon-only=off": {
+          "hash": "721977338cf2",
+          "size": "146×48"
+        },
+        "size=lg-40, type=outline-orange, state=disabled, icon-only=off": {
+          "hash": "0dfe0d6da9ed",
+          "size": "124×40"
+        },
+        "size=xl-48, type=outline-orange, state=disabled, icon-only=on": {
+          "hash": "f07a180e4736",
+          "size": "48×48"
+        },
+        "size=lg-40, type=outline-orange, state=disabled, icon-only=on": {
+          "hash": "f01c386a5d56",
+          "size": "40×40"
+        },
+        "size=md-32, type=secondary, state=default, icon-only=off": {
+          "hash": "78a974045596",
+          "size": "108×32"
+        },
+        "size=md-32, type=secondary, state=default, icon-only=on": {
+          "hash": "622702d3e0ca",
+          "size": "32×32"
+        },
+        "size=md-32, type=secondary, state=hover, icon-only=off": {
+          "hash": "f270a77d1642",
+          "size": "108×32"
+        },
+        "size=md-32, type=secondary, state=hover, icon-only=on": {
+          "hash": "a14210a04c00",
+          "size": "32×32"
+        },
+        "size=md-32, type=secondary, state=disabled, icon-only=off": {
+          "hash": "2da3b04ba3c5",
+          "size": "108×32"
+        },
+        "size=md-32, type=secondary, state=disabled, icon-only=on": {
+          "hash": "7b8e69f54f3a",
+          "size": "32×32"
+        },
+        "size=xl-48, type=secondary, state=default, icon-only=off": {
+          "hash": "9fc7a67f039e",
+          "size": "146×48"
+        },
+        "size=lg-40, type=secondary, state=default, icon-only=off": {
+          "hash": "e15cefe94a62",
+          "size": "124×40"
+        },
+        "size=xl-48, type=secondary, state=default, icon-only=on": {
+          "hash": "0dcb7a4c8816",
+          "size": "48×48"
+        },
+        "size=lg-40, type=secondary, state=default, icon-only=on": {
+          "hash": "d617f1c98c8e",
+          "size": "40×40"
+        },
+        "size=xl-48, type=secondary, state=hover, icon-only=off": {
+          "hash": "0131fb1fdcd8",
+          "size": "146×48"
+        },
+        "size=lg-40, type=secondary, state=hover, icon-only=off": {
+          "hash": "94a0b4966af6",
+          "size": "124×40"
+        },
+        "size=xl-48, type=secondary, state=hover, icon-only=on": {
+          "hash": "5b7ca7996058",
+          "size": "48×48"
+        },
+        "size=lg-40, type=secondary, state=hover, icon-only=on": {
+          "hash": "f99388184d16",
+          "size": "40×40"
+        },
+        "size=xl-48, type=secondary, state=disabled, icon-only=off": {
+          "hash": "d2243d1505c5",
+          "size": "146×48"
+        },
+        "size=lg-40, type=secondary, state=disabled, icon-only=off": {
+          "hash": "aa42840ccc4f",
+          "size": "124×40"
+        },
+        "size=xl-48, type=secondary, state=disabled, icon-only=on": {
+          "hash": "8eadc2ba2964",
+          "size": "48×48"
+        },
+        "size=lg-40, type=secondary, state=disabled, icon-only=on": {
+          "hash": "cf7d601639f9",
+          "size": "40×40"
+        },
+        "size=md-32, type=tertiary, state=default, icon-only=off": {
+          "hash": "cb5766fbc822",
+          "size": "108×32"
+        },
+        "size=md-32, type=tertiary, state=default, icon-only=on": {
+          "hash": "0cda410acc7f",
+          "size": "32×32"
+        },
+        "size=md-32, type=tertiary, state=hover, icon-only=off": {
+          "hash": "b4a8e815999f",
+          "size": "108×32"
+        },
+        "size=md-32, type=tertiary, state=hover, icon-only=on": {
+          "hash": "b41cc85a6615",
+          "size": "32×32"
+        },
+        "size=md-32, type=tertiary, state=disabled, icon-only=off": {
+          "hash": "6fdbecd667a4",
+          "size": "108×32"
+        },
+        "size=md-32, type=tertiary, state=disabled, icon-only=on": {
+          "hash": "ad420326eb26",
+          "size": "32×32"
+        },
+        "size=xl-48, type=tertiary, state=default, icon-only=off": {
+          "hash": "a4ea481fae57",
+          "size": "146×48"
+        },
+        "size=lg-40, type=tertiary, state=default, icon-only=off": {
+          "hash": "c7032a5f8f1c",
+          "size": "124×40"
+        },
+        "size=xl-48, type=tertiary, state=default, icon-only=on": {
+          "hash": "5950a856e1b5",
+          "size": "48×48"
+        },
+        "size=lg-40, type=tertiary, state=default, icon-only=on": {
+          "hash": "6237aedb32af",
+          "size": "40×40"
+        },
+        "size=xl-48, type=tertiary, state=hover, icon-only=off": {
+          "hash": "b5d26ea509f7",
+          "size": "146×48"
+        },
+        "size=lg-40, type=tertiary, state=hover, icon-only=off": {
+          "hash": "35b92f363585",
+          "size": "124×40"
+        },
+        "size=xl-48, type=tertiary, state=hover, icon-only=on": {
+          "hash": "29a0c56520e9",
+          "size": "48×48"
+        },
+        "size=lg-40, type=tertiary, state=hover, icon-only=on": {
+          "hash": "41ce9908a7ba",
+          "size": "40×40"
+        },
+        "size=xl-48, type=tertiary, state=disabled, icon-only=off": {
+          "hash": "4f2cf84b48fe",
+          "size": "146×48"
+        },
+        "size=lg-40, type=tertiary, state=disabled, icon-only=off": {
+          "hash": "6ab6096f93a7",
+          "size": "124×40"
+        },
+        "size=xl-48, type=tertiary, state=disabled, icon-only=on": {
+          "hash": "ab607005961b",
+          "size": "48×48"
+        },
+        "size=lg-40, type=tertiary, state=disabled, icon-only=on": {
+          "hash": "b31423f509c8",
+          "size": "40×40"
+        }
+      },
+      "syncedAt": "2026-10-22",
+      "figmaVersion": "2413144813399472306"
+    },
+    "9575:14761": {
+      "name": "button/freebet",
+      "type": "COMPONENT_SET",
+      "properties": {
+        "  ↳ icon": {
+          "type": "INSTANCE_SWAP",
+          "default": "9575:14018"
+        },
+        "icon-only": {
+          "type": "VARIANT",
+          "default": "off",
+          "options": [
+            "off",
+            "on"
+          ]
+        },
+        "label": {
+          "type": "TEXT",
+          "default": "Button"
+        },
+        "size": {
+          "type": "VARIANT",
+          "default": "md-32",
+          "options": [
+            "xl-48",
+            "lg-40",
+            "md-32"
+          ]
+        },
+        "state": {
+          "type": "VARIANT",
+          "default": "default",
+          "options": [
+            "default",
+            "hover",
+            "disabled"
+          ]
+        },
+        "👀 leading-icon": {
+          "type": "BOOLEAN",
+          "default": true
+        },
+        "👀 trailing-icon": {
+          "type": "BOOLEAN",
+          "default": true
+        }
+      },
+      "variants": {
+        "size=md-32, state=default, icon-only=off": {
+          "hash": "c8f87969eb65",
+          "size": "108×32"
+        },
+        "size=md-32, state=default, icon-only=on": {
+          "hash": "f6d4f2b35876",
+          "size": "32×32"
+        },
+        "size=md-32, state=hover, icon-only=off": {
+          "hash": "b0337b9fe22c",
+          "size": "108×32"
+        },
+        "size=md-32, state=hover, icon-only=on": {
+          "hash": "9bb156d0761c",
+          "size": "32×32"
+        },
+        "size=md-32, state=disabled, icon-only=off": {
+          "hash": "8fcf6f79eab5",
+          "size": "108×32"
+        },
+        "size=md-32, state=disabled, icon-only=on": {
+          "hash": "c6eb7a0aa7ab",
+          "size": "32×32"
+        },
+        "size=xl-48, state=default, icon-only=off": {
+          "hash": "9692e61ed5c1",
+          "size": "146×48"
+        },
+        "size=lg-40, state=default, icon-only=off": {
+          "hash": "81272601b8e1",
+          "size": "124×40"
+        },
+        "size=xl-48, state=default, icon-only=on": {
+          "hash": "edc430cd0e7f",
+          "size": "48×48"
+        },
+        "size=lg-40, state=default, icon-only=on": {
+          "hash": "ed2f6d3398fc",
+          "size": "40×40"
+        },
+        "size=xl-48, state=hover, icon-only=off": {
+          "hash": "c59640f6e167",
+          "size": "146×48"
+        },
+        "size=lg-40, state=hover, icon-only=off": {
+          "hash": "3475e7621ae1",
+          "size": "124×40"
+        },
+        "size=xl-48, state=hover, icon-only=on": {
+          "hash": "6c34f0cdfb42",
+          "size": "48×48"
+        },
+        "size=lg-40, state=hover, icon-only=on": {
+          "hash": "4ec2caa9cf8d",
+          "size": "40×40"
+        },
+        "size=xl-48, state=disabled, icon-only=off": {
+          "hash": "0bcf1f521b78",
+          "size": "146×48"
+        },
+        "size=lg-40, state=disabled, icon-only=off": {
+          "hash": "8b5e66693139",
+          "size": "124×40"
+        },
+        "size=xl-48, state=disabled, icon-only=on": {
+          "hash": "7eed108eadac",
+          "size": "48×48"
+        },
+        "size=lg-40, state=disabled, icon-only=on": {
+          "hash": "1831c95a8a1d",
+          "size": "40×40"
+        }
+      },
+      "syncedAt": "2026-10-22",
+      "figmaVersion": "2413144813399472306"
+    },
+    "9577:13584": {
+      "name": "button/rounded",
+      "type": "COMPONENT_SET",
+      "properties": {
+        "  ↳ icon": {
+          "type": "INSTANCE_SWAP",
+          "default": "9575:14018"
+        },
+        "hover": {
+          "type": "VARIANT",
+          "default": "off",
+          "options": [
+            "off",
+            "on"
+          ]
+        },
+        "icon-only": {
+          "type": "VARIANT",
+          "default": "off",
+          "options": [
+            "off",
+            "on"
+          ]
+        },
+        "label": {
+          "type": "TEXT",
+          "default": "Button"
+        },
+        "state": {
+          "type": "VARIANT",
+          "default": "default",
+          "options": [
+            "default",
+            "success",
+            "selected",
+            "disabled"
+          ]
+        },
+        "👀 leading-icon": {
+          "type": "BOOLEAN",
+          "default": true
+        },
+        "👀 trailing-icon": {
+          "type": "BOOLEAN",
+          "default": true
+        }
+      },
+      "variants": {
+        "state=default, icon-only=off, hover=off": {
+          "hash": "eb975f43d2fc",
+          "size": "92×24"
+        },
+        "state=default, icon-only=on, hover=off": {
+          "hash": "41abce864e2c",
+          "size": "24×24"
+        },
+        "state=default, icon-only=off, hover=on": {
+          "hash": "f341974abd7b",
+          "size": "92×24"
+        },
+        "state=default, icon-only=on, hover=on": {
+          "hash": "b43026aa718c",
+          "size": "24×24"
+        },
+        "state=selected, icon-only=off, hover=off": {
+          "hash": "83ed98e289b9",
+          "size": "92×24"
+        },
+        "state=selected, icon-only=off, hover=on": {
+          "hash": "7b6871b1d536",
+          "size": "92×24"
+        },
+        "state=selected, icon-only=on, hover=off": {
+          "hash": "a7bc6c1df6ad",
+          "size": "24×24"
+        },
+        "state=selected, icon-only=on, hover=on": {
+          "hash": "870202a57de8",
+          "size": "24×24"
+        },
+        "state=disabled, icon-only=off, hover=off": {
+          "hash": "e56ac66698d9",
+          "size": "92×24"
+        },
+        "state=disabled, icon-only=on, hover=off": {
+          "hash": "9a22b1afbba2",
+          "size": "24×24"
+        },
+        "state=success, icon-only=off, hover=off": {
+          "hash": "8b87957ac8f6",
+          "size": "92×24"
+        },
+        "state=success, icon-only=off, hover=on": {
+          "hash": "bce031117d81",
+          "size": "92×24"
+        },
+        "state=success, icon-only=on, hover=off": {
+          "hash": "e9d71bfc445a",
+          "size": "24×24"
+        },
+        "state=success, icon-only=on, hover=on": {
+          "hash": "0bf2511a2493",
+          "size": "24×24"
+        }
+      },
+      "syncedAt": "2026-10-22",
+      "figmaVersion": "2413144813399472306"
+    },
+    "9768:1441": {
+      "name": "fab/chat",
+      "type": "COMPONENT_SET",
+      "properties": {
+        "state": {
+          "type": "VARIANT",
+          "default": "default",
+          "options": [
+            "default",
+            "open"
+          ]
+        }
+      },
+      "variants": {
+        "state=default": {
+          "hash": "26203e300d90",
+          "size": "56×56"
+        },
+        "state=open": {
+          "hash": "6e8c673f337c",
+          "size": "56×56"
+        }
+      },
+      "syncedAt": "2026-10-22",
+      "figmaVersion": "2413144813399472306"
+    },
+    "9850:17": {
+      "name": "tooltip",
+      "type": "COMPONENT_SET",
+      "properties": {
+        "position": {
+          "type": "VARIANT",
+          "default": "right-bottom",
+          "options": [
+            "right-bottom",
+            "right-top",
+            "left",
+            "center-bottom",
+            "left-bottom",
+            "center-top",
+            "left-top",
+            "right",
+            "top-right"
+          ]
+        },
+        "text": {
+          "type": "TEXT",
+          "default": "Please, remove the uploaded files to choose another type"
+        },
+        "👀 icon": {
+          "type": "BOOLEAN",
+          "default": true
+        }
+      },
+      "variants": {
+        "position=right-bottom": {
+          "hash": "89687c272997",
+          "size": "248×56"
+        },
+        "position=top-right": {
+          "hash": "d95a11f87a51",
+          "size": "248×56"
+        },
+        "position=center-bottom": {
+          "hash": "62a35d8586fd",
+          "size": "248×56"
+        },
+        "position=left-bottom": {
+          "hash": "e393582bc11f",
+          "size": "248×56"
+        },
+        "position=right-top": {
+          "hash": "1548bf4209f4",
+          "size": "248×56"
+        },
+        "position=center-top": {
+          "hash": "87bd99445da8",
+          "size": "248×56"
+        },
+        "position=left-top": {
+          "hash": "1995fb45463b",
+          "size": "248×56"
+        },
+        "position=left": {
+          "hash": "0d1511fcb56f",
+          "size": "248×48"
+        },
+        "position=right": {
+          "hash": "ab6a6cfd9481",
+          "size": "248×48"
+        }
+      },
+      "syncedAt": "2026-10-22",
+      "figmaVersion": "2413144813399472306"
+    },
+    "9865:1165": {
+      "name": "selection-controls/radio-widget",
+      "type": "COMPONENT_SET",
+      "properties": {
+        "hover": {
+          "type": "VARIANT",
+          "default": "off",
+          "options": [
+            "off",
+            "on"
+          ]
+        },
+        "label": {
+          "type": "TEXT",
+          "default": "Button"
+        },
+        "state": {
+          "type": "VARIANT",
+          "default": "default",
+          "options": [
+            "default",
+            "selected",
+            "disabled"
+          ]
+        }
+      },
+      "variants": {
+        "state=default, hover=off": {
+          "hash": "2e162e948a69",
+          "size": "118×44"
+        },
+        "state=default, hover=on": {
+          "hash": "064823ba1e6a",
+          "size": "118×44"
+        },
+        "state=selected, hover=off": {
+          "hash": "27a6fd157fdf",
+          "size": "118×44"
+        },
+        "state=selected, hover=on": {
+          "hash": "659f66432d01",
+          "size": "118×44"
+        },
+        "state=disabled, hover=off": {
+          "hash": "354f213493aa",
+          "size": "118×44"
+        }
+      },
+      "syncedAt": "2026-10-22",
+      "figmaVersion": "2413144813399472306"
+    },
+    "9910:3289": {
+      "name": "fab/tournament",
+      "type": "COMPONENT_SET",
+      "properties": {
+        "decoration": {
+          "type": "BOOLEAN",
+          "default": true
+        },
+        "full": {
+          "type": "VARIANT",
+          "default": "on",
+          "options": [
+            "on",
+            "off"
+          ]
+        }
+      },
+      "variants": {
+        "full=off": {
+          "hash": "db6836015b88",
+          "size": "40×40"
+        },
+        "full=on": {
+          "hash": "8c34fd449cd0",
+          "size": "103×36"
+        }
+      },
+      "syncedAt": "2026-10-22",
+      "figmaVersion": "2413144813399472306"
+    },
+    "9916:8082": {
+      "name": "store-badge",
+      "type": "COMPONENT_SET",
+      "properties": {
+        "localization": {
+          "type": "VARIANT",
+          "default": "EN",
+          "options": [
+            "EN",
+            "FIL",
+            "FR CA",
+            "DE",
+            "HI",
+            "HU",
+            "JA",
+            "PL",
+            "PT BR",
+            "RO",
+            "RU",
+            "ES MX",
+            "TH",
+            "UK",
+            "VI",
+            "ZH CN"
+          ]
+        },
+        "market": {
+          "type": "VARIANT",
+          "default": "Android",
+          "options": [
+            "iOS",
+            "Android"
+          ]
+        }
+      },
+      "variants": {
+        "market=Android, localization=EN": {
+          "hash": "dcb5dc866a78",
+          "size": "162×48"
+        },
+        "market=iOS, localization=EN": {
+          "hash": "fac6d4477e47",
+          "size": "162×48"
+        },
+        "market=Android, localization=DE": {
+          "hash": "629eea212801",
+          "size": "162×48"
+        },
+        "market=iOS, localization=DE": {
+          "hash": "fb138ae04dfc",
+          "size": "162×48"
+        },
+        "market=Android, localization=ES MX": {
+          "hash": "ca0bbc0a36d1",
+          "size": "162×48"
+        },
+        "market=iOS, localization=ES MX": {
+          "hash": "8aa3ee23edca",
+          "size": "162×48"
+        },
+        "market=Android, localization=FIL": {
+          "hash": "5838ffd77323",
+          "size": "162×48"
+        },
+        "market=iOS, localization=FIL": {
+          "hash": "8b70ee312adf",
+          "size": "162×48"
+        },
+        "market=Android, localization=FR CA": {
+          "hash": "7010565ae4c1",
+          "size": "162×48"
+        },
+        "market=iOS, localization=FR CA": {
+          "hash": "65760aedb116",
+          "size": "162×48"
+        },
+        "market=Android, localization=HI": {
+          "hash": "69e67949b537",
+          "size": "162×48"
+        },
+        "market=iOS, localization=HI": {
+          "hash": "2d47bd1cc08a",
+          "size": "162×48"
+        },
+        "market=Android, localization=HU": {
+          "hash": "f0c204fedcaa",
+          "size": "162×48"
+        },
+        "market=iOS, localization=HU": {
+          "hash": "61aa980e9894",
+          "size": "162×48"
+        },
+        "market=Android, localization=JA": {
+          "hash": "4cc48a5834bc",
+          "size": "162×48"
+        },
+        "market=iOS, localization=JA": {
+          "hash": "38612bc39c1b",
+          "size": "162×48"
+        },
+        "market=Android, localization=PL": {
+          "hash": "c571bb341296",
+          "size": "162×48"
+        },
+        "market=iOS, localization=PL": {
+          "hash": "47180f99d54b",
+          "size": "162×48"
+        },
+        "market=Android, localization=PT BR": {
+          "hash": "7bc8eff8a748",
+          "size": "162×48"
+        },
+        "market=iOS, localization=PT BR": {
+          "hash": "39c8a7733b62",
+          "size": "162×48"
+        },
+        "market=Android, localization=RO": {
+          "hash": "700b04713e8e",
+          "size": "162×48"
+        },
+        "market=iOS, localization=RO": {
+          "hash": "06d017d52390",
+          "size": "162×48"
+        },
+        "market=Android, localization=RU": {
+          "hash": "4c0a007a1e3d",
+          "size": "162×48"
+        },
+        "market=iOS, localization=RU": {
+          "hash": "e9f494954fd6",
+          "size": "162×48"
+        },
+        "market=Android, localization=TH": {
+          "hash": "3151b2bd947a",
+          "size": "162×48"
+        },
+        "market=iOS, localization=TH": {
+          "hash": "f1fd149191a9",
+          "size": "162×48"
+        },
+        "market=Android, localization=UK": {
+          "hash": "52b2d851366a",
+          "size": "162×48"
+        },
+        "market=iOS, localization=UK": {
+          "hash": "c50e4184dc47",
+          "size": "162×48"
+        },
+        "market=Android, localization=VI": {
+          "hash": "477218c9c197",
+          "size": "162×48"
+        },
+        "market=iOS, localization=VI": {
+          "hash": "f091a9e6720f",
+          "size": "162×48"
+        },
+        "market=Android, localization=ZH CN": {
+          "hash": "2a58eb5a648c",
+          "size": "162×48"
+        },
+        "market=iOS, localization=ZH CN": {
+          "hash": "79c823533068",
+          "size": "162×48"
+        }
+      },
+      "syncedAt": "2026-10-22",
+      "figmaVersion": "2413144813399472306"
+    },
+    "9934:2595": {
+      "name": "selection-controls/checkbox-widget",
+      "type": "COMPONENT_SET",
+      "properties": {
+        "description": {
+          "type": "TEXT",
+          "default": "Description"
+        },
+        "state": {
+          "type": "VARIANT",
+          "default": "default",
+          "options": [
+            "default",
+            "error",
+            "selected",
+            "disabled"
+          ]
+        },
+        "title": {
+          "type": "TEXT",
+          "default": "Title"
+        },
+        "👀 description": {
+          "type": "BOOLEAN",
+          "default": true
+        }
+      },
+      "variants": {
+        "state=default": {
+          "hash": "7db8d19e8649",
+          "size": "96×42"
+        },
+        "state=selected": {
+          "hash": "ae638b0e63df",
+          "size": "96×42"
+        },
+        "state=disabled": {
+          "hash": "74e1400ab094",
+          "size": "96×42"
+        },
+        "state=error": {
+          "hash": "083bafcc5372",
+          "size": "96×42"
+        }
+      },
+      "syncedAt": "2026-10-22",
+      "figmaVersion": "2413144813399472306"
+    },
+    "9987:2590": {
+      "name": "fab/scroll-to-top",
+      "type": "COMPONENT_SET",
+      "properties": {
+        "state": {
+          "type": "VARIANT",
+          "default": "default",
+          "options": [
+            "default",
+            "hover"
+          ]
+        }
+      },
+      "variants": {
+        "state=default": {
+          "hash": "7342e838abe4",
+          "size": "108×32"
+        },
+        "state=hover": {
+          "hash": "3c1de3649c31",
+          "size": "108×32"
+        }
+      },
+      "syncedAt": "2026-10-22",
+      "figmaVersion": "2413144813399472306"
+    },
+    "10103:835": {
+      "name": "inputs/text",
+      "type": "COMPONENT_SET",
+      "properties": {
+        "state": {
+          "type": "VARIANT",
+          "default": "default",
+          "options": [
+            "default",
+            "hover",
+            "focus",
+            "focus-filled",
+            "filled",
+            "disabled",
+            "error",
+            "error-filled",
+            "success",
+            "warning"
+          ]
+        },
+        "👀 feedback-message": {
+          "type": "BOOLEAN",
+          "default": true
+        },
+        "👀 help-text": {
+          "type": "BOOLEAN",
+          "default": true
+        },
+        "👀 label": {
+          "type": "BOOLEAN",
+          "default": true
+        }
+      },
+      "variants": {
+        "state=default": {
+          "hash": "6d9daefae602",
+          "size": "330×80"
+        },
+        "state=hover": {
+          "hash": "967f43f044f2",
+          "size": "330×80"
+        },
+        "state=focus": {
+          "hash": "4944319cb732",
+          "size": "330×80"
+        },
+        "state=filled": {
+          "hash": "d90c8aec0d67",
+          "size": "330×80"
+        },
+        "state=disabled": {
+          "hash": "5004a00c6ef6",
+          "size": "330×80"
+        },
+        "state=focus-filled": {
+          "hash": "697158940a85",
+          "size": "330×80"
+        },
+        "state=error": {
+          "hash": "5dae5442eb8c",
+          "size": "330×100"
+        },
+        "state=error-filled": {
+          "hash": "2ccf949cc1ae",
+          "size": "330×100"
+        },
+        "state=warning": {
+          "hash": "7041b7444539",
+          "size": "330×100"
+        },
+        "state=success": {
+          "hash": "20ae07956276",
+          "size": "330×100"
+        }
+      },
+      "syncedAt": "2026-10-22",
+      "figmaVersion": "2413147686697412028"
+    },
+    "10846:34727": {
+      "name": "dropdown/global-dropdown",
+      "type": "COMPONENT_SET",
+      "properties": {
+        "direction": {
+          "type": "VARIANT",
+          "default": "none",
+          "options": [
+            "none",
+            "standart",
+            "flip"
+          ]
+        },
+        "help-text": {
+          "type": "BOOLEAN",
+          "default": true
+        },
+        "info": {
+          "type": "VARIANT",
+          "default": "no",
+          "options": [
+            "list",
+            "empty",
+            "no"
+          ]
+        },
+        "opened": {
+          "type": "VARIANT",
+          "default": "no",
+          "options": [
+            "yes",
+            "no"
+          ]
+        },
+        "scroll-container": {
+          "type": "SLOT",
+          "default": {
+            "guid": {
+              "sessionID": -1,
+              "localID": -1
+            }
+          }
+        },
+        "scroll-container2": {
+          "type": "SLOT",
+          "default": {
+            "guid": {
+              "sessionID": -1,
+              "localID": -1
+            }
+          }
+        },
+        "search": {
+          "type": "BOOLEAN",
+          "default": true
+        },
+        "size": {
+          "type": "VARIANT",
+          "default": "M",
+          "options": [
+            "S",
+            "M"
+          ]
+        },
+        "top": {
+          "type": "BOOLEAN",
+          "default": false
+        },
+        "👀 buttons": {
+          "type": "BOOLEAN",
+          "default": false
+        },
+        "👀 title": {
+          "type": "BOOLEAN",
+          "default": true
+        }
+      },
+      "variants": {
+        "direction=none, size=M, opened=no, info=no": {
+          "hash": "a560d9081355",
+          "size": "240×60"
+        },
+        "direction=standart, size=M, opened=yes, info=list": {
+          "hash": "f3acf8db6713",
+          "size": "240×60"
+        },
+        "size=M, opened=yes, info=list, direction=flip": {
+          "hash": "1a29500aee8f",
+          "size": "240×60"
+        },
+        "size=S, opened=yes, info=list, direction=flip": {
+          "hash": "c3707db207cb",
+          "size": "240×52"
+        },
+        "size=M, opened=yes, info=empty, direction=flip": {
+          "hash": "8a08f6977ea7",
+          "size": "240×60"
+        },
+        "size=S, opened=yes, info=empty, direction=flip": {
+          "hash": "61270b72e48c",
+          "size": "240×52"
+        },
+        "direction=standart, size=M, opened=yes, info=empty": {
+          "hash": "d7b84ea893e2",
+          "size": "240×60"
+        },
+        "direction=none, size=S, opened=no, info=no": {
+          "hash": "71c737be345c",
+          "size": "240×52"
+        },
+        "direction=standart, size=S, opened=yes, info=list": {
+          "hash": "e87f1711b05d",
+          "size": "240×52"
+        },
+        "direction=standart, size=S, opened=yes, info=empty": {
+          "hash": "d94001723c6f",
+          "size": "240×52"
+        }
+      },
+      "syncedAt": "2026-10-22",
+      "figmaVersion": "2413144813399472306"
+    },
+    "13334:16644": {
+      "name": "loader-animation",
+      "type": "COMPONENT_SET",
+      "properties": {
+        "frame": {
+          "type": "VARIANT",
+          "default": "1",
+          "options": [
+            "1",
+            "2",
+            "3",
+            "4",
+            "repeat"
+          ]
+        }
+      },
+      "variants": {
+        "frame=1": {
+          "hash": "2ede93b76b89",
+          "size": "24×24"
+        },
+        "frame=2": {
+          "hash": "bb6f0ad4b652",
+          "size": "24×24"
+        },
+        "frame=3": {
+          "hash": "34e4e3496bc2",
+          "size": "24×24"
+        },
+        "frame=4": {
+          "hash": "e76474428b0e",
+          "size": "24×24"
+        },
+        "frame=repeat": {
+          "hash": "3cc5481a5c75",
+          "size": "24×24"
+        }
+      },
+      "syncedAt": "2026-10-22",
+      "figmaVersion": "2413144813399472306"
+    },
+    "13811:4818": {
+      "name": "badge/default",
+      "type": "COMPONENT_SET",
+      "properties": {
+        "label": {
+          "type": "TEXT",
+          "default": "Label"
+        },
+        "low-contrast": {
+          "type": "VARIANT",
+          "default": "off",
+          "options": [
+            "off",
+            "on"
+          ]
+        },
+        "size": {
+          "type": "VARIANT",
+          "default": "xxs-16",
+          "options": [
+            "xxs-16",
+            "sm-24"
+          ]
+        },
+        "type": {
+          "type": "VARIANT",
+          "default": "info",
+          "options": [
+            "info",
+            "success",
+            "warning",
+            "brand",
+            "neutral",
+            "error",
+            "dark"
+          ]
+        },
+        "👀 label": {
+          "type": "BOOLEAN",
+          "default": true
+        },
+        "👀 leading-icon": {
+          "type": "BOOLEAN",
+          "default": true
+        }
+      },
+      "variants": {
+        "size=sm-24, type=info, low-contrast=off": {
+          "hash": "d2ccce1ae8ac",
+          "size": "55×24"
+        },
+        "size=sm-24, type=success, low-contrast=off": {
+          "hash": "799ac4da8b76",
+          "size": "55×24"
+        },
+        "size=sm-24, type=warning, low-contrast=off": {
+          "hash": "c5690e8e74f1",
+          "size": "55×24"
+        },
+        "size=sm-24, type=brand, low-contrast=off": {
+          "hash": "6fb331710ef7",
+          "size": "55×24"
+        },
+        "size=sm-24, type=neutral, low-contrast=off": {
+          "hash": "57f971bd783f",
+          "size": "55×24"
+        },
+        "size=sm-24, type=info, low-contrast=on": {
+          "hash": "be8c1cefa9db",
+          "size": "55×24"
+        },
+        "size=sm-24, type=neutral, low-contrast=on": {
+          "hash": "c35d8bbcec39",
+          "size": "55×24"
+        },
+        "size=sm-24, type=brand, low-contrast=on": {
+          "hash": "9b71e4299546",
+          "size": "55×24"
+        },
+        "size=sm-24, type=warning, low-contrast=on": {
+          "hash": "fef060abc970",
+          "size": "55×24"
+        },
+        "size=sm-24, type=success, low-contrast=on": {
+          "hash": "21f384047a14",
+          "size": "55×24"
+        },
+        "size=xxs-16, type=success, low-contrast=on": {
+          "hash": "fd56efd66282",
+          "size": "47×16"
+        },
+        "size=xxs-16, type=info, low-contrast=on": {
+          "hash": "7ff11e7534db",
+          "size": "47×16"
+        },
+        "size=xxs-16, type=brand, low-contrast=on": {
+          "hash": "5a1e1a52a29a",
+          "size": "47×16"
+        },
+        "size=xxs-16, type=dark, low-contrast=on": {
+          "hash": "d67df95d3889",
+          "size": "47×16"
+        },
+        "size=xxs-16, type=neutral, low-contrast=on": {
+          "hash": "36276d204629",
+          "size": "47×16"
+        },
+        "size=xxs-16, type=error, low-contrast=on": {
+          "hash": "c1fdc79faf47",
+          "size": "47×16"
+        },
+        "size=xxs-16, type=warning, low-contrast=on": {
+          "hash": "fd7232ec6d13",
+          "size": "47×16"
+        },
+        "size=xxs-16, type=info, low-contrast=off": {
+          "hash": "40787812f219",
+          "size": "47×16"
+        },
+        "size=xxs-16, type=success, low-contrast=off": {
+          "hash": "fe725c3b87a4",
+          "size": "47×16"
+        },
+        "size=sm-24, type=error, low-contrast=on": {
+          "hash": "9125f4373160",
+          "size": "55×24"
+        },
+        "size=xxs-16, type=warning, low-contrast=off": {
+          "hash": "faab1a3f250d",
+          "size": "47×16"
+        },
+        "size=xxs-16, type=brand, low-contrast=off": {
+          "hash": "3ae758eebaf5",
+          "size": "47×16"
+        },
+        "size=xxs-16, type=neutral, low-contrast=off": {
+          "hash": "2b9012338677",
+          "size": "47×16"
+        },
+        "size=sm-24, type=dark, low-contrast=on": {
+          "hash": "5cc40dd2ce1a",
+          "size": "55×24"
+        },
+        "size=xxs-16, type=error, low-contrast=off": {
+          "hash": "3058d4706ce9",
+          "size": "47×16"
+        },
+        "size=sm-24, type=error, low-contrast=off": {
+          "hash": "ac135cdf126b",
+          "size": "55×24"
+        }
+      },
+      "syncedAt": "2026-10-22",
+      "figmaVersion": "2413144813399472306"
+    },
+    "14064:6565": {
+      "name": "list-cell/common",
+      "type": "COMPONENT_SET",
+      "properties": {
+        "state": {
+          "type": "VARIANT",
+          "default": "default",
+          "options": [
+            "default",
+            "hover",
+            "selected",
+            "disabled"
+          ]
+        },
+        "title": {
+          "type": "TEXT",
+          "default": "Title"
+        },
+        "👀 action": {
+          "type": "BOOLEAN",
+          "default": true
+        },
+        "👀 badge": {
+          "type": "BOOLEAN",
+          "default": true
+        },
+        "👀 check": {
+          "type": "BOOLEAN",
+          "default": true
+        },
+        "👀 counter": {
+          "type": "BOOLEAN",
+          "default": true
+        },
+        "👀 description-m": {
+          "type": "BOOLEAN",
+          "default": false
+        },
+        "👀 icon-left": {
+          "type": "BOOLEAN",
+          "default": true
+        },
+        "👀 icon-right": {
+          "type": "BOOLEAN",
+          "default": true
+        },
+        "👀 indicator": {
+          "type": "BOOLEAN",
+          "default": true
+        },
+        "👀 label": {
+          "type": "BOOLEAN",
+          "default": true
+        },
+        "👀 tumbler": {
+          "type": "BOOLEAN",
+          "default": true
+        }
+      },
+      "variants": {
+        "state=default": {
+          "hash": "86e576e34b3d",
+          "size": "348×40"
+        },
+        "state=hover": {
+          "hash": "03810f703b14",
+          "size": "348×40"
+        },
+        "state=selected": {
+          "hash": "686642b8bd39",
+          "size": "348×40"
+        },
+        "state=disabled": {
+          "hash": "543480507a59",
+          "size": "348×40"
+        }
+      },
+      "syncedAt": "2026-10-22",
+      "figmaVersion": "2413144813399472306"
+    },
+    "14301:6848": {
+      "name": "bottom-sheet",
+      "type": "COMPONENT_SET",
+      "properties": {
+        "  ↳ content-slot": {
+          "type": "SLOT",
+          "default": {
+            "guid": {
+              "sessionID": -1,
+              "localID": -1
+            }
+          }
+        },
+        "  ↳ 👀 background": {
+          "type": "BOOLEAN",
+          "default": true
+        },
+        "  ↳ 👀 bg-gradient": {
+          "type": "BOOLEAN",
+          "default": true
+        },
+        "fullscreen": {
+          "type": "VARIANT",
+          "default": "off",
+          "options": [
+            "off",
+            "on"
+          ]
+        },
+        "slot-bg": {
+          "type": "SLOT",
+          "default": {
+            "guid": {
+              "sessionID": -1,
+              "localID": -1
+            }
+          }
+        },
+        "slot-img-default": {
+          "type": "SLOT",
+          "default": {
+            "guid": {
+              "sessionID": -1,
+              "localID": -1
+            }
+          }
+        },
+        "slot-img-large": {
+          "type": "SLOT",
+          "default": {
+            "guid": {
+              "sessionID": -1,
+              "localID": -1
+            }
+          }
+        },
+        "type": {
+          "type": "VARIANT",
+          "default": "simple",
+          "options": [
+            "simple",
+            "image",
+            "large-image",
+            "custom"
+          ]
+        },
+        "👀 buttons": {
+          "type": "BOOLEAN",
+          "default": true
+        },
+        "👀 content": {
+          "type": "BOOLEAN",
+          "default": true
+        },
+        "👀 drag-handle": {
+          "type": "BOOLEAN",
+          "default": true
+        },
+        "👀 scrollbar": {
+          "type": "BOOLEAN",
+          "default": true
+        }
+      },
+      "variants": {
+        "type=simple, fullscreen=off": {
+          "hash": "fb60b16e5237",
+          "size": "360×800"
+        },
+        "type=image, fullscreen=off": {
+          "hash": "4d6b0bb4d089",
+          "size": "360×800"
+        },
+        "type=large-image, fullscreen=off": {
+          "hash": "615c0af3a680",
+          "size": "360×800"
+        },
+        "type=custom, fullscreen=off": {
+          "hash": "e2bd3bd12d1c",
+          "size": "360×800"
+        },
+        "type=simple, fullscreen=on": {
+          "hash": "c600c7e1c20d",
+          "size": "360×800"
+        },
+        "type=image, fullscreen=on": {
+          "hash": "d4b3d9703523",
+          "size": "360×800"
+        },
+        "type=large-image, fullscreen=on": {
+          "hash": "5b3c6dc4cc91",
+          "size": "360×800"
+        },
+        "type=custom, fullscreen=on": {
+          "hash": "7b7f6d369968",
+          "size": "360×800"
+        }
+      },
+      "syncedAt": "2026-10-22",
+      "figmaVersion": "2413144813399472306"
+    },
+    "15151:16498": {
+      "name": "chipgroup/desktop",
+      "type": "COMPONENT_SET",
+      "properties": {
+        "slot": {
+          "type": "SLOT",
+          "default": {
+            "guid": {
+              "sessionID": -1,
+              "localID": -1
+            }
+          }
+        },
+        "type": {
+          "type": "VARIANT",
+          "default": "short",
+          "options": [
+            "short",
+            "scroll-left",
+            "scroll-right",
+            "scroll-both"
+          ]
+        }
+      },
+      "variants": {
+        "type=short": {
+          "hash": "e1682b778b4b",
+          "size": "768×32"
+        },
+        "type=scroll-left": {
+          "hash": "35f4bb0984e2",
+          "size": "768×32"
+        },
+        "type=scroll-both": {
+          "hash": "ebe01bc7c7c1",
+          "size": "768×32"
+        },
+        "type=scroll-right": {
+          "hash": "9c2c32ea35a5",
+          "size": "768×32"
+        }
+      },
+      "syncedAt": "2026-10-22",
+      "figmaVersion": "2413144813399472306"
+    },
+    "15151:16566": {
+      "name": "chipgroup/mobile",
+      "type": "COMPONENT_SET",
+      "properties": {
+        "slot": {
+          "type": "SLOT",
+          "default": {
+            "guid": {
+              "sessionID": -1,
+              "localID": -1
+            }
+          }
+        },
+        "type": {
+          "type": "VARIANT",
+          "default": "fill",
+          "options": [
+            "scroll-left",
+            "scroll-right",
+            "short",
+            "fill",
+            "scroll-both"
+          ]
+        },
+        "👀 button-more": {
+          "type": "BOOLEAN",
+          "default": true
+        },
+        "👀 tab-3": {
+          "type": "BOOLEAN",
+          "default": true
+        },
+        "👀 tab-4": {
+          "type": "BOOLEAN",
+          "default": true
+        },
+        "👀 tab-5": {
+          "type": "BOOLEAN",
+          "default": true
+        }
+      },
+      "variants": {
+        "type=fill": {
+          "hash": "5ac81f47fcf0",
+          "size": "280×32"
+        },
+        "type=short": {
+          "hash": "dbcaebdf629b",
+          "size": "280×32"
+        },
+        "type=scroll-left": {
+          "hash": "f5a83c09dca5",
+          "size": "280×32"
+        },
+        "type=scroll-right": {
+          "hash": "b33e3cc71adf",
+          "size": "280×32"
+        },
+        "type=scroll-both": {
+          "hash": "ef3869078a6c",
+          "size": "280×32"
+        }
+      },
+      "syncedAt": "2026-10-22",
+      "figmaVersion": "2413144813399472306"
+    },
+    "15312:21070": {
+      "name": "button/rounded-secondary",
+      "type": "COMPONENT_SET",
+      "properties": {
+        "  ↳ icon": {
+          "type": "INSTANCE_SWAP",
+          "default": "9575:14018"
+        },
+        "hover": {
+          "type": "VARIANT",
+          "default": "no",
+          "options": [
+            "no",
+            "yes"
+          ]
+        },
+        "state": {
+          "type": "VARIANT",
+          "default": "default",
+          "options": [
+            "default",
+            "selected",
+            "disabled"
+          ]
+        }
+      },
+      "variants": {
+        "state=default, hover=no": {
+          "hash": "78b465c2c7be",
+          "size": "24×24"
+        },
+        "state=default, hover=yes": {
+          "hash": "95a1b1e0f58e",
+          "size": "24×24"
+        },
+        "state=selected, hover=no": {
+          "hash": "da75a99101e4",
+          "size": "24×24"
+        },
+        "state=selected, hover=yes": {
+          "hash": "0c1cc4475df9",
+          "size": "24×24"
+        },
+        "state=disabled, hover=no": {
+          "hash": "9a2890f2bf93",
+          "size": "24×24"
+        }
+      },
+      "syncedAt": "2026-10-22",
+      "figmaVersion": "2413144813399472306"
+    },
+    "15866:2512": {
+      "name": "counter",
+      "type": "COMPONENT_SET",
+      "properties": {
+        "size": {
+          "type": "VARIANT",
+          "default": "xxs-16",
+          "options": [
+            "xxs-16",
+            "xs-20"
+          ]
+        },
+        "state": {
+          "type": "VARIANT",
+          "default": "light",
+          "options": [
+            "light",
+            "dark",
+            "ghost"
+          ]
+        },
+        "value": {
+          "type": "TEXT",
+          "default": "999"
+        }
+      },
+      "variants": {
+        "size=xxs-16, state=light": {
+          "hash": "f6b041743f7d",
+          "size": "25×16"
+        },
+        "size=xs-20, state=light": {
+          "hash": "d1b7fd4a88b4",
+          "size": "29×20"
+        },
+        "size=xxs-16, state=dark": {
+          "hash": "8cc5dce288a3",
+          "size": "25×16"
+        },
+        "size=xs-20, state=dark": {
+          "hash": "290607837b46",
+          "size": "29×20"
+        },
+        "size=xs-20, state=ghost": {
+          "hash": "b207326883ea",
+          "size": "29×20"
+        },
+        "size=xxs-16, state=ghost": {
+          "hash": "40923304351c",
+          "size": "25×16"
+        }
+      },
+      "syncedAt": "2026-10-22",
+      "figmaVersion": "2413144813399472306"
+    },
+    "16403:394": {
+      "name": "modal",
+      "type": "COMPONENT_SET",
+      "properties": {
+        "  ↳ content slot": {
+          "type": "SLOT",
+          "default": {
+            "guid": {
+              "sessionID": -1,
+              "localID": -1
+            }
+          }
+        },
+        "  ↳ 👀 bg-gradient": {
+          "type": "BOOLEAN",
+          "default": true
+        },
+        "  ↳ 👀 bg-image": {
+          "type": "BOOLEAN",
+          "default": true
+        },
+        "content-slot": {
+          "type": "SLOT",
+          "default": {
+            "guid": {
+              "sessionID": -1,
+              "localID": -1
+            }
+          }
+        },
+        "fullscreen": {
+          "type": "VARIANT",
+          "default": "off",
+          "options": [
+            "off",
+            "on"
+          ]
+        },
+        "size": {
+          "type": "VARIANT",
+          "default": "mobile",
+          "options": [
+            "mobile",
+            "desk-S",
+            "desk-L"
+          ]
+        },
+        "slot--img default": {
+          "type": "SLOT",
+          "default": {
+            "guid": {
+              "sessionID": -1,
+              "localID": -1
+            }
+          }
+        },
+        "slot--img-default": {
+          "type": "SLOT",
+          "default": {
+            "guid": {
+              "sessionID": -1,
+              "localID": -1
+            }
+          }
+        },
+        "slot-bg-large": {
+          "type": "SLOT",
+          "default": {
+            "guid": {
+              "sessionID": -1,
+              "localID": -1
+            }
+          }
+        },
+        "slot-bg-large2": {
+          "type": "SLOT",
+          "default": {
+            "guid": {
+              "sessionID": -1,
+              "localID": -1
+            }
+          }
+        },
+        "type": {
+          "type": "VARIANT",
+          "default": "simple",
+          "options": [
+            "simple",
+            "large-image",
+            "image",
+            "custom"
+          ]
+        },
+        "👀 background": {
+          "type": "BOOLEAN",
+          "default": true
+        },
+        "👀 buttons": {
+          "type": "BOOLEAN",
+          "default": true
+        },
+        "👀 content": {
+          "type": "BOOLEAN",
+          "default": true
+        },
+        "👀 header": {
+          "type": "BOOLEAN",
+          "default": true
+        },
+        "👀 scrollbar": {
+          "type": "BOOLEAN",
+          "default": true
+        }
+      },
+      "variants": {
+        "type=simple, size=mobile, fullscreen=off": {
+          "hash": "6d094c8a07d5",
+          "size": "360×800"
+        },
+        "type=image, size=mobile, fullscreen=off": {
+          "hash": "af0b53095e9a",
+          "size": "360×800"
+        },
+        "type=large-image, size=mobile, fullscreen=off": {
+          "hash": "e038bef08520",
+          "size": "360×800"
+        },
+        "type=custom, size=mobile, fullscreen=off": {
+          "hash": "ce261e7825b8",
+          "size": "360×800"
+        },
+        "type=simple, size=mobile, fullscreen=on": {
+          "hash": "405a67714bd0",
+          "size": "360×800"
+        },
+        "type=image, size=mobile, fullscreen=on": {
+          "hash": "6b3442243d14",
+          "size": "360×800"
+        },
+        "type=large-image, size=mobile, fullscreen=on": {
+          "hash": "b3f7d6e296aa",
+          "size": "360×800"
+        },
+        "type=custom, size=mobile, fullscreen=on": {
+          "hash": "aa494d854e4a",
+          "size": "360×800"
+        },
+        "type=simple, size=desk-S, fullscreen=off": {
+          "hash": "4f58527149df",
+          "size": "1440×1024"
+        },
+        "type=image, size=desk-S, fullscreen=off": {
+          "hash": "6f1acb5b351a",
+          "size": "1440×1024"
+        },
+        "type=large-image, size=desk-S, fullscreen=off": {
+          "hash": "5f085198a4e0",
+          "size": "1440×1024"
+        },
+        "type=custom, size=desk-S, fullscreen=off": {
+          "hash": "8ae25ebed18d",
+          "size": "1440×1024"
+        },
+        "type=simple, size=desk-L, fullscreen=off": {
+          "hash": "d26f6e07ab49",
+          "size": "1440×1024"
+        },
+        "type=image, size=desk-L, fullscreen=off": {
+          "hash": "f0a67021634d",
+          "size": "1440×1024"
+        },
+        "type=large-image, size=desk-L, fullscreen=off": {
+          "hash": "50a9979dd2e4",
+          "size": "1440×1024"
+        },
+        "type=custom, size=desk-L, fullscreen=off": {
+          "hash": "f4144b42abc9",
+          "size": "1440×1024"
+        }
+      },
+      "syncedAt": "2026-10-22",
+      "figmaVersion": "2413144813399472306"
+    },
+    "16429:7317": {
+      "name": "tab/horizontal",
+      "type": "COMPONENT_SET",
+      "properties": {
+        "  ↳ icon": {
+          "type": "INSTANCE_SWAP",
+          "default": "9575:14018"
+        },
+        "counter": {
+          "type": "BOOLEAN",
+          "default": true
+        },
+        "state": {
+          "type": "VARIANT",
+          "default": "default",
+          "options": [
+            "default",
+            "selected",
+            "disabled",
+            "hover"
+          ]
+        },
+        "text": {
+          "type": "TEXT",
+          "default": "Tab"
+        },
+        "👀 icon-left": {
+          "type": "BOOLEAN",
+          "default": true
+        }
+      },
+      "variants": {
+        "state=default": {
+          "hash": "7d7f884f6be9",
+          "size": "99×36"
+        },
+        "state=hover": {
+          "hash": "a9c8e6b04f9a",
+          "size": "99×36"
+        },
+        "state=selected": {
+          "hash": "3219da48a6f0",
+          "size": "99×36"
+        },
+        "state=disabled": {
+          "hash": "f48abcc228b9",
+          "size": "99×36"
+        }
+      },
+      "syncedAt": "2026-10-22",
+      "figmaVersion": "2413144813399472306"
+    },
+    "16429:7348": {
+      "name": "segment-control/horizontal",
+      "type": "COMPONENT",
+      "properties": {
+        "slot": {
+          "type": "SLOT",
+          "default": {
+            "guid": {
+              "sessionID": -1,
+              "localID": -1
+            }
+          }
+        }
+      },
+      "variants": {
+        "segment-control/horizontal": {
+          "hash": "7b34b53ac63a",
+          "size": "372×40"
+        }
+      },
+      "syncedAt": "2026-10-22",
+      "figmaVersion": "2413144813399472306"
+    },
+    "20815:7518": {
+      "name": "empty-state",
+      "type": "COMPONENT_SET",
+      "properties": {
+        "  ↳ subtitle": {
+          "type": "TEXT",
+          "default": "Subtitle"
+        },
+        "  ↳ title": {
+          "type": "TEXT",
+          "default": "Title"
+        },
+        "size": {
+          "type": "VARIANT",
+          "default": "large",
+          "options": [
+            "large",
+            "small"
+          ]
+        },
+        "👀 box-buttons": {
+          "type": "BOOLEAN",
+          "default": true
+        },
+        "👀 image": {
+          "type": "BOOLEAN",
+          "default": true
+        },
+        "👀 subtitle": {
+          "type": "BOOLEAN",
+          "default": true
+        },
+        "👀 title": {
+          "type": "BOOLEAN",
+          "default": true
+        }
+      },
+      "variants": {
+        "size=large": {
+          "hash": "f494a96a497f",
+          "size": "326×340"
+        },
+        "size=small": {
+          "hash": "f3acaf4d4ad6",
+          "size": "326×68"
+        }
+      },
+      "syncedAt": "2026-10-22",
+      "figmaVersion": "2413144813399472306"
+    },
+    "23135:13946": {
+      "name": "alert/toast",
+      "type": "COMPONENT",
+      "properties": {
+        "description": {
+          "type": "TEXT",
+          "default": "It is a long established fact that a reader will be distracted by the readable content of a page when looking at its layout. "
+        },
+        "leading-icon-type": {
+          "type": "INSTANCE_SWAP",
+          "default": "23135:15308"
+        },
+        "title": {
+          "type": "TEXT",
+          "default": "This is alert toast"
+        },
+        "👀 action-button": {
+          "type": "BOOLEAN",
+          "default": true
+        },
+        "👀 description": {
+          "type": "BOOLEAN",
+          "default": true
+        }
+      },
+      "variants": {
+        "alert/toast": {
+          "hash": "1c5bf1b02259",
+          "size": "336×82"
+        }
+      },
+      "syncedAt": "2026-10-22",
+      "figmaVersion": "2413144813399472306"
+    },
+    "23135:14170": {
+      "name": "alert/callout-mini",
+      "type": "COMPONENT_SET",
+      "properties": {
+        "icon": {
+          "type": "INSTANCE_SWAP",
+          "default": "9575:14018"
+        },
+        "title": {
+          "type": "TEXT",
+          "default": "Callout mini alert label"
+        },
+        "type": {
+          "type": "VARIANT",
+          "default": "info",
+          "options": [
+            "info",
+            "warning",
+            "error",
+            "success",
+            "brand",
+            "neutral"
+          ]
+        }
+      },
+      "variants": {
+        "type=info": {
+          "hash": "864fbdcfaf67",
+          "size": "396×24"
+        },
+        "type=warning": {
+          "hash": "4cd7a2734196",
+          "size": "396×24"
+        },
+        "type=error": {
+          "hash": "45dd5fe86bc5",
+          "size": "396×24"
+        },
+        "type=success": {
+          "hash": "c3129b4fd340",
+          "size": "396×24"
+        },
+        "type=brand": {
+          "hash": "960430481418",
+          "size": "396×24"
+        },
+        "type=neutral": {
+          "hash": "40b10c12aa27",
+          "size": "396×24"
+        }
+      },
+      "syncedAt": "2026-10-22",
+      "figmaVersion": "2413144813399472306"
+    },
+    "23148:1037": {
+      "name": "alert/inline",
+      "type": "COMPONENT_SET",
+      "properties": {
+        "description": {
+          "type": "TEXT",
+          "default": "It is a long established fact that a reader will be distracted by the readable content of a page.  Link"
+        },
+        "layout": {
+          "type": "VARIANT",
+          "default": "simple",
+          "options": [
+            "simple",
+            "detailed"
+          ]
+        },
+        "leading-icon-type": {
+          "type": "INSTANCE_SWAP",
+          "default": "23135:15308"
+        },
+        "title": {
+          "type": "TEXT",
+          "default": "This is alert inline. This is alert inline. This is alert inline. This is alert inline. This is alert inline. This is alert inline. "
+        },
+        "👀 close-button": {
+          "type": "BOOLEAN",
+          "default": true
+        }
+      },
+      "variants": {
+        "layout=simple": {
+          "hash": "59d08bb9db93",
+          "size": "396×56"
+        },
+        "layout=detailed": {
+          "hash": "da2e291a8f4e",
+          "size": "396×100"
+        }
+      },
+      "syncedAt": "2026-10-22",
+      "figmaVersion": "2413144813399472306"
+    },
+    "23202:2273": {
+      "name": "alert/callout",
+      "type": "COMPONENT_SET",
+      "properties": {
+        "description": {
+          "type": "TEXT",
+          "default": "It is a long established fact that a reader will be distracted by the readable content of a page when. Link"
+        },
+        "layout": {
+          "type": "VARIANT",
+          "default": "detailed",
+          "options": [
+            "detailed",
+            "simple"
+          ]
+        },
+        "leading-icon-type": {
+          "type": "INSTANCE_SWAP",
+          "default": "23135:15308"
+        },
+        "title": {
+          "type": "TEXT",
+          "default": "This is alert callout"
+        }
+      },
+      "variants": {
+        "layout=detailed": {
+          "hash": "91c5cebe46ce",
+          "size": "396×80"
+        },
+        "layout=simple": {
+          "hash": "c9fcf33cd7f3",
+          "size": "396×48"
+        }
+      },
+      "syncedAt": "2026-10-22",
+      "figmaVersion": "2413144813399472306"
+    },
+    "23906:1116": {
+      "name": "segment-control/horizontal-stacked",
+      "type": "COMPONENT",
+      "properties": {
+        "slot": {
+          "type": "SLOT",
+          "default": {
+            "guid": {
+              "sessionID": -1,
+              "localID": -1
+            }
+          }
+        }
+      },
+      "variants": {
+        "segment-control/horizontal-stacked": {
+          "hash": "d5ae5070d579",
+          "size": "372×54"
+        }
+      },
+      "syncedAt": "2026-10-22",
+      "figmaVersion": "2413144813399472306"
+    },
+    "23906:1124": {
+      "name": "tab/horizontal-stacked",
+      "type": "COMPONENT_SET",
+      "properties": {
+        "  ↳ icon": {
+          "type": "INSTANCE_SWAP",
+          "default": "9575:14018"
+        },
+        "state": {
+          "type": "VARIANT",
+          "default": "default",
+          "options": [
+            "default",
+            "selected",
+            "disabled",
+            "hover"
+          ]
+        },
+        "text": {
+          "type": "TEXT",
+          "default": "Tab"
+        },
+        "👀 icon-left": {
+          "type": "BOOLEAN",
+          "default": true
+        }
+      },
+      "variants": {
+        "state=default": {
+          "hash": "8bd8d02d5dda",
+          "size": "99×50"
+        },
+        "state=hover": {
+          "hash": "1e7fdeb97da3",
+          "size": "99×50"
+        },
+        "state=selected": {
+          "hash": "fc72f2adc02d",
+          "size": "99×50"
+        },
+        "state=disabled": {
+          "hash": "d7adbce72056",
+          "size": "99×50"
+        }
+      },
+      "syncedAt": "2026-10-22",
+      "figmaVersion": "2413144813399472306"
+    },
+    "24823:5702": {
+      "name": "divider",
+      "type": "COMPONENT_SET",
+      "properties": {
+        "orientation": {
+          "type": "VARIANT",
+          "default": "horizontal",
+          "options": [
+            "horizontal",
+            "vertical"
+          ]
+        }
+      },
+      "variants": {
+        "orientation=horizontal": {
+          "hash": "356c0fd9fe71",
+          "size": "95×1"
+        },
+        "orientation=vertical": {
+          "hash": "00c0ed432a3f",
+          "size": "1×200"
+        }
+      },
+      "syncedAt": "2026-10-22",
+      "figmaVersion": "2413144813399472306"
+    },
+    "25151:1602": {
+      "name": "tab/underline",
+      "type": "COMPONENT_SET",
+      "properties": {
+        "state": {
+          "type": "VARIANT",
+          "default": "default",
+          "options": [
+            "default",
+            "hover",
+            "disabled",
+            "selected"
+          ]
+        },
+        "text": {
+          "type": "TEXT",
+          "default": "Tab"
+        },
+        "👀 counter": {
+          "type": "BOOLEAN",
+          "default": true
+        }
+      },
+      "variants": {
+        "state=default": {
+          "hash": "7595895a30b8",
+          "size": "73×32"
+        },
+        "state=hover": {
+          "hash": "b0999c90a1fa",
+          "size": "73×32"
+        },
+        "state=selected": {
+          "hash": "11f8fe201f05",
+          "size": "73×32"
+        },
+        "state=disabled": {
+          "hash": "9d7a13da0d17",
+          "size": "73×32"
+        }
+      },
+      "syncedAt": "2026-10-22",
+      "figmaVersion": "2413144813399472306"
+    },
+    "25165:3524": {
+      "name": "tab-group/underline",
+      "type": "COMPONENT",
+      "properties": {
+        "slot": {
+          "type": "SLOT",
+          "default": {
+            "guid": {
+              "sessionID": -1,
+              "localID": -1
+            }
+          }
+        }
+      },
+      "variants": {
+        "tab-group/underline": {
+          "hash": "496ebea4b586",
+          "size": "360×32"
+        }
+      },
+      "syncedAt": "2026-10-22",
+      "figmaVersion": "2413144813399472306"
+    },
+    "26644:43020": {
+      "name": "action-group",
+      "type": "COMPONENT_SET",
+      "properties": {
+        "type": {
+          "type": "VARIANT",
+          "default": "768-more",
+          "options": [
+            "768-more",
+            "0-639",
+            "640-767"
+          ]
+        },
+        "👀 btn-primary": {
+          "type": "BOOLEAN",
+          "default": true
+        },
+        "👀 btn-secondary": {
+          "type": "BOOLEAN",
+          "default": true
+        },
+        "👀 btn-tertiary": {
+          "type": "BOOLEAN",
+          "default": true
+        },
+        "👀 divider": {
+          "type": "BOOLEAN",
+          "default": true
+        }
+      },
+      "variants": {
+        "type=0-639": {
+          "hash": "293f03f0ff75",
+          "size": "360×184"
+        },
+        "type=640-767": {
+          "hash": "2b67b2614c78",
+          "size": "758×72"
+        },
+        "type=768-more": {
+          "hash": "dd8231fcf095",
+          "size": "768×72"
+        }
+      },
+      "syncedAt": "2026-10-22",
+      "figmaVersion": "2413144813399472306"
+    },
+    "27838:34136": {
+      "name": "skeleton-frame",
+      "type": "COMPONENT_SET",
+      "properties": {
+        "Animation": {
+          "type": "VARIANT",
+          "default": "state-1",
+          "options": [
+            "state-1",
+            "state-2"
+          ]
+        }
+      },
+      "variants": {
+        "Animation=state-1": {
+          "hash": "6bb106d6c7e1",
+          "size": "100×100"
+        },
+        "Animation=state-2": {
+          "hash": "395dda66787f",
+          "size": "100×100"
+        }
+      },
+      "syncedAt": "2026-10-22",
+      "figmaVersion": "2413144813399472306"
+    },
+    "28485:26529": {
+      "name": "select/global",
+      "type": "COMPONENT_SET",
+      "properties": {
+        "state": {
+          "type": "VARIANT",
+          "default": "default",
+          "options": [
+            "default",
+            "hover",
+            "focus-single",
+            "focus-single-filled",
+            "single-filled",
+            "disabled",
+            "error",
+            "warning",
+            "error-filled",
+            "focus-multi-filled",
+            "focus-multi",
+            "multi-filled"
+          ]
+        },
+        "👀 feedback-message": {
+          "type": "BOOLEAN",
+          "default": true
+        },
+        "👀 label": {
+          "type": "VARIANT",
+          "default": "on",
+          "options": [
+            "on",
+            "off"
+          ]
+        },
+        "👀 select-dropdown": {
+          "type": "BOOLEAN",
+          "default": true
+        },
+        "👀 text-help": {
+          "type": "BOOLEAN",
+          "default": false
+        }
+      },
+      "variants": {
+        "state=default, 👀 label=on": {
+          "hash": "e86b097e7f0b",
+          "size": "320×60"
+        },
+        "state=hover, 👀 label=on": {
+          "hash": "bca46345224b",
+          "size": "320×60"
+        },
+        "state=focus-single, 👀 label=on": {
+          "hash": "057fee57e9d8",
+          "size": "320×60"
+        },
+        "state=focus-single-filled, 👀 label=on": {
+          "hash": "cc195873157f",
+          "size": "320×60"
+        },
+        "state=single-filled, 👀 label=on": {
+          "hash": "3df96af7c2e9",
+          "size": "320×60"
+        },
+        "state=disabled, 👀 label=on": {
+          "hash": "901898e835b1",
+          "size": "320×60"
+        },
+        "state=error, 👀 label=on": {
+          "hash": "ee9a62164aa3",
+          "size": "320×80"
+        },
+        "state=warning, 👀 label=on": {
+          "hash": "81e6526caac4",
+          "size": "320×80"
+        },
+        "state=error-filled, 👀 label=on": {
+          "hash": "903ed1d9202e",
+          "size": "320×80"
+        },
+        "state=focus-multi-filled, 👀 label=on": {
+          "hash": "935731c5c00c",
+          "size": "320×60"
+        },
+        "state=focus-multi, 👀 label=on": {
+          "hash": "d6a5a2cff6a5",
+          "size": "320×60"
+        },
+        "state=multi-filled, 👀 label=on": {
+          "hash": "cb420c17b717",
+          "size": "320×60"
+        },
+        "state=default, 👀 label=off": {
+          "hash": "dec5b0c4d8a3",
+          "size": "320×40"
+        },
+        "state=hover, 👀 label=off": {
+          "hash": "67841307bf71",
+          "size": "320×40"
+        },
+        "state=focus-single, 👀 label=off": {
+          "hash": "13ac440ca112",
+          "size": "320×40"
+        },
+        "state=focus-single-filled, 👀 label=off": {
+          "hash": "248543335e9f",
+          "size": "320×40"
+        },
+        "state=single-filled, 👀 label=off": {
+          "hash": "b035ec005095",
+          "size": "320×40"
+        },
+        "state=disabled, 👀 label=off": {
+          "hash": "5134ff0af849",
+          "size": "320×40"
+        },
+        "state=error, 👀 label=off": {
+          "hash": "933b3dbd60ff",
+          "size": "320×60"
+        },
+        "state=warning, 👀 label=off": {
+          "hash": "ac7ed85457f5",
+          "size": "320×60"
+        },
+        "state=error-filled, 👀 label=off": {
+          "hash": "8b0e161144e1",
+          "size": "320×60"
+        },
+        "state=focus-multi-filled, 👀 label=off": {
+          "hash": "968ff5d0581a",
+          "size": "320×40"
+        },
+        "state=focus-multi, 👀 label=off": {
+          "hash": "ef9bea506538",
+          "size": "320×40"
+        },
+        "state=multi-filled, 👀 label=off": {
+          "hash": "797043bdd28e",
+          "size": "320×40"
+        }
+      },
+      "syncedAt": "2026-10-22",
+      "figmaVersion": "2413144813399472306"
+    },
+    "28487:28240": {
+      "name": "select/country",
+      "type": "COMPONENT_SET",
+      "properties": {
+        "size": {
+          "type": "VARIANT",
+          "default": "lg-40",
+          "options": [
+            "lg-40",
+            "md-32"
+          ]
+        },
+        "state": {
+          "type": "VARIANT",
+          "default": "default",
+          "options": [
+            "default",
+            "hover",
+            "focus",
+            "disabled",
+            "error",
+            "warning"
+          ]
+        }
+      },
+      "variants": {
+        "state=default, size=lg-40": {
+          "hash": "83183d57563a",
+          "size": "76×40"
+        },
+        "state=default, size=md-32": {
+          "hash": "4334abb22a08",
+          "size": "76×32"
+        },
+        "state=hover, size=lg-40": {
+          "hash": "d195ead16dbe",
+          "size": "76×40"
+        },
+        "state=hover, size=md-32": {
+          "hash": "c4e54562436b",
+          "size": "76×32"
+        },
+        "state=focus, size=lg-40": {
+          "hash": "d466516ee07a",
+          "size": "76×40"
+        },
+        "state=focus, size=md-32": {
+          "hash": "3976d7148457",
+          "size": "76×32"
+        },
+        "state=disabled, size=lg-40": {
+          "hash": "b7adbb131dee",
+          "size": "76×40"
+        },
+        "state=disabled, size=md-32": {
+          "hash": "5b13b6ad9789",
+          "size": "76×32"
+        },
+        "state=error, size=lg-40": {
+          "hash": "4be2d0909178",
+          "size": "76×40"
+        },
+        "state=error, size=md-32": {
+          "hash": "1bcc708a3d91",
+          "size": "76×32"
+        },
+        "state=warning, size=lg-40": {
+          "hash": "2601497b1a3d",
+          "size": "76×40"
+        },
+        "state=warning, size=md-32": {
+          "hash": "9d0ca7b6356d",
+          "size": "76×32"
+        }
+      },
+      "syncedAt": "2026-10-22",
+      "figmaVersion": "2413144813399472306"
+    },
+    "29006:10046": {
+      "name": "split chip",
+      "type": "COMPONENT_SET",
+      "properties": {
+        "hover": {
+          "type": "VARIANT",
+          "default": "no",
+          "options": [
+            "no",
+            "yes"
+          ]
+        },
+        "size": {
+          "type": "VARIANT",
+          "default": "md-32",
+          "options": [
+            "md-32",
+            "sm-24"
+          ]
+        },
+        "state": {
+          "type": "VARIANT",
+          "default": "default",
+          "options": [
+            "default",
+            "selected",
+            "disabled",
+            "state4"
+          ]
+        }
+      },
+      "variants": {
+        "state=default, hover=no, size=md-32": {
+          "hash": "29f397af48f1",
+          "size": "82×32"
+        },
+        "state=default, hover=no, size=sm-24": {
+          "hash": "bdd54ab5750a",
+          "size": "74×24"
+        },
+        "state=selected, hover=no, size=md-32": {
+          "hash": "0fd49f6dbde8",
+          "size": "82×32"
+        },
+        "state=selected, hover=no, size=sm-24": {
+          "hash": "c191e1ccfdda",
+          "size": "74×24"
+        },
+        "state=selected, hover=yes, size=md-32": {
+          "hash": "019d8c28f962",
+          "size": "82×32"
+        },
+        "state=selected, hover=yes, size=sm-24": {
+          "hash": "dc98c483f041",
+          "size": "74×24"
+        },
+        "state=disabled, hover=no, size=md-32": {
+          "hash": "7632d57077cf",
+          "size": "82×32"
+        },
+        "state=disabled, hover=no, size=sm-24": {
+          "hash": "6705d6d98d03",
+          "size": "74×24"
+        },
+        "state=disabled, hover=yes, size=md-32": {
+          "hash": "822cb2df9845",
+          "size": "82×32"
+        },
+        "state=disabled, hover=yes, size=sm-24": {
+          "hash": "f634066340d5",
+          "size": "74×24"
+        },
+        "state=state4, hover=no, size=md-32": {
+          "hash": "3f8dad52f7b5",
+          "size": "82×32"
+        },
+        "state=state4, hover=no, size=sm-24": {
+          "hash": "6d96d978693f",
+          "size": "74×24"
+        },
+        "state=state4, hover=yes, size=md-32": {
+          "hash": "10a25d254e9b",
+          "size": "82×32"
+        },
+        "state=state4, hover=yes, size=sm-24": {
+          "hash": "5748f293a7d1",
+          "size": "74×24"
+        },
+        "state=default, hover=yes, size=md-32": {
+          "hash": "0309b3d19823",
+          "size": "82×32"
+        },
+        "state=default, hover=yes, size=sm-24": {
+          "hash": "191ce844a806",
+          "size": "74×24"
+        }
+      },
+      "syncedAt": "2026-10-22",
+      "figmaVersion": "2413144813399472306"
+    },
+    "29131:28815": {
+      "name": "select-dropdown",
+      "type": "COMPONENT_SET",
+      "properties": {
+        "empty": {
+          "type": "VARIANT",
+          "default": "off",
+          "options": [
+            "off",
+            "on"
+          ]
+        },
+        "👀 action-group": {
+          "type": "BOOLEAN",
+          "default": true
+        },
+        "👀 additional-text": {
+          "type": "BOOLEAN",
+          "default": true
+        },
+        "👀 search": {
+          "type": "BOOLEAN",
+          "default": true
+        }
+      },
+      "variants": {
+        "empty=off": {
+          "hash": "6e0d1471eb21",
+          "size": "424×685"
+        },
+        "empty=on": {
+          "hash": "ced787db8e91",
+          "size": "424×272"
+        }
+      },
+      "syncedAt": "2026-10-22",
+      "figmaVersion": "2413144813399472306"
+    }
+  }
+}

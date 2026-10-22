@@ -9,6 +9,7 @@
   "scripts": {
     "postinstall": "pnpm tokens",
     "tokens": "pnpm --filter @gg/tokens build",
+    "figma:check": "pnpm --filter @gg/ui figma:check",
     "dev": "pnpm --filter @gg/prototypes dev",
     "storybook": "pnpm --filter @gg/ui storybook",
     "build": "pnpm -r build",

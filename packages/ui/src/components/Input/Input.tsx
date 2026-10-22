@@ -12,7 +12,7 @@ import {
   type ReactNode,
 } from 'react';
 import styled from 'styled-components';
-import { CheckMarkIcon, CloseIcon2Icon } from '../../icons/icons.generated';
+import { CheckMarkIcon, CloseIcon2Icon, CopyIcon } from '../../icons/icons.generated';
 import { Button } from '../Button/Button';
 import { FieldBox, FieldCaption, FieldLabel, FieldRoot, FieldTrailing, type FieldStatus } from '../Field/field-styles';
 
@@ -32,6 +32,15 @@ export interface InputProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 
   /** Назва кнопки очищення для скринрідера. */
   clearLabel?: string;
   onClear?: () => void;
+  /**
+   * Figma: state=disabled — кнопка копіювання праворуч (icon/core/action/copy-icon).
+   * Значення не можна змінити, але можна скопіювати (номер рахунку, ID). Показується лише в заблокованому (disabled / readOnly) заповненому полі.
+   */
+  copyable?: boolean;
+  /** Назва кнопки копіювання для скринрідера. */
+  copyLabel?: string;
+  /** Після копіювання — наприклад, показати Toast «Скопійовано». */
+  onCopyValue?: (value: string) => void;
 }
 
 const Control = styled.input`
@@ -56,6 +65,11 @@ const Control = styled.input`
   }
 `;
 
+/** Figma: у disabled іконка копіювання сіра (content/usual/regular), а не біла, як у звичайної tertiary-кнопки. */
+const CopyButton = styled(Button)`
+  color: ${({ theme }) => theme.content.usual.regular};
+`;
+
 const SuccessIcon = styled(CheckMarkIcon)`
   width: ${({ theme }) => theme.size['20']};
   height: ${({ theme }) => theme.size['20']};
@@ -68,7 +82,22 @@ const SuccessIcon = styled(CheckMarkIcon)`
  * Інші поля (password, search, phone…) будуються на ньому.
  */
 export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
-  { label, helpText, status, message, clearable = true, clearLabel = 'Очистити', onClear, id, disabled = false, onChange, ...rest },
+  {
+    label,
+    helpText,
+    status,
+    message,
+    clearable = true,
+    clearLabel = 'Очистити',
+    onClear,
+    copyable = false,
+    copyLabel = 'Копіювати',
+    onCopyValue,
+    id,
+    disabled = false,
+    onChange,
+    ...rest
+  },
   ref,
 ) {
   const autoId = useId();
@@ -101,6 +130,13 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
   // Якщо статус є, а повідомлення немає — показуємо підказку в колір статусу.
   const caption = status ? message || helpText : helpText;
   const showClear = clearable && filled && !disabled && !rest.readOnly;
+  const showCopy = copyable && filled && (disabled || Boolean(rest.readOnly));
+
+  const copy = () => {
+    const value = inputRef.current?.value ?? '';
+    void navigator.clipboard?.writeText(value);
+    onCopyValue?.(value);
+  };
 
   return (
     <FieldRoot>
@@ -119,10 +155,11 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
           onChange={handleChange}
           {...rest}
         />
-        {(showClear || status === 'success') && (
+        {(showClear || showCopy || status === 'success') && (
           <FieldTrailing>
             {status === 'success' && <SuccessIcon />}
             {showClear && <Button variant="tertiary" size="md" icon={<CloseIcon2Icon />} aria-label={clearLabel} onClick={clear} />}
+            {showCopy && <CopyButton variant="tertiary" size="md" icon={<CopyIcon />} aria-label={copyLabel} onClick={copy} />}
           </FieldTrailing>
         )}
       </FieldBox>

@@ -24,10 +24,12 @@ const meta = {
     // Нейтральний текст: підходить до будь-якого статусу (error / warning / success).
     message: 'Повідомлення до статусу поля',
     disabled: false,
+    copyable: true,
     clearable: true,
     clearLabel: 'Очистити',
     onChange: fn(),
     onClear: fn(),
+    onCopyValue: fn(),
   },
   argTypes: {
     showLabel: { control: 'boolean', description: 'Підпис над полем. Figma: 👀 label' },
@@ -42,12 +44,15 @@ const meta = {
     helpText: { control: 'text', description: 'Текст підказки', ...neutralOnly },
     showMessage: { control: 'boolean', description: 'Повідомлення під полем у колір статусу (лише зі статусом). Figma: 👀 feedback-message', ...withStatusOnly },
     message: { control: 'text', description: 'Текст повідомлення', ...withStatusOnly },
-    disabled: { control: 'boolean', description: 'Поле заблоковане' },
+    disabled: { control: 'boolean', description: 'Figma: state=disabled — поле заблоковане' },
+    copyable: { name: 'copy', control: 'boolean', description: 'Figma: state=disabled — кнопка копіювання праворуч (у коді copyable; лише в заблокованому полі)', if: { arg: 'disabled' } },
     clearable: { control: 'boolean', description: 'Хрестик очищення в заповненому полі' },
     clearLabel: { table: { disable: true } },
     defaultValue: { table: { disable: true } },
     onChange: { table: { disable: true } },
     onClear: { table: { disable: true } },
+    copyLabel: { table: { disable: true } },
+    onCopyValue: { table: { disable: true } },
   },
   render: ({ status, showLabel, showHelpText, showMessage, label, helpText, message, ...args }) => (
     <Input
@@ -92,7 +97,7 @@ export const Controlled: Story = {
   render: (args) => <ControlledInput label={args.label} />,
 };
 
-/** Усі стани з Figma: default, filled, disabled, error, warning, success. Hover і focus — мишею і Tab. */
+/** Усі стани з Figma: default, filled, disabled (з кнопкою копіювання), error, warning, success. Hover і focus — мишею і Tab. */
 export const AllStates: Story = {
   name: 'Matrix',
   parameters: matrixParameters,
@@ -100,7 +105,7 @@ export const AllStates: Story = {
     <div style={{ display: 'grid', gap: 'var(--size-24)' }}>
       <Input label="Label" placeholder="Placeholder" helpText="Help text" />
       <Input label="Label" defaultValue="Input text" helpText="Help text" />
-      <Input label="Label" defaultValue="Input text" helpText="Help text" disabled />
+      <Input label="Label" defaultValue="Input text" helpText="Help text" disabled copyable />
       <Input label="Label" placeholder="Placeholder" helpText="Help text" status="error" message="Feedback message" />
       <Input label="Label" defaultValue="Input text" helpText="Help text" status="warning" message="Feedback message" />
       <Input label="Label" defaultValue="Input text" helpText="Help text" status="success" message="Feedback message" />
