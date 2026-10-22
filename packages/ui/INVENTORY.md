@@ -45,7 +45,7 @@
 | tab/secondary · underline · horizontal · horizontal-stacked | 8826:878 · 25151:1602 · 16429:7317 · 23906:1124 | 8 · 4 · 4 · 4 | state: default/selected/disabled/hover · size · counter · icon | 1 | ✅ `Tabs` (variant default / underline / segment / segment-stacked) |
 | tab-group/default · underline | 8827:270 · 25165:3524 | 1 · 1 | slot | 1 | ✅ контейнер `Tabs` (WAI-ARIA tablist, стрілки, Home/End) |
 | segment-control/horizontal · horizontal-stacked | 16429:7348 · 23906:1116 | 1 · 1 | slot | 2 | ✅ `Tabs variant="segment" / "segment-stacked"` |
-| empty-state | 20815:7518 | 2 | size: large/small · image · title · subtitle · buttons | 1 | ⚪ |
+| empty-state | 20815:7518 | 2 | size: large/small · image · title · subtitle · buttons | 1 | ✅ `EmptyState` (ілюстрації img/system-message, кнопки — `ActionGroup size="lg"`) |
 | list-cell/common | 14064:6565 | 4 | state: default/hover/selected/disabled · 11 слотів-прапорців (icon, badge, counter, tumbler, check…) | 1 | ⚪ |
 | list-cell/common-without-bg · context-menu · support · vertical | 21222:875 · 15198:11261 · 16396:2406 · 16245:563 | 4 · 3 · 2 · 3 | state · прапорці | 2 | ⚪ |
 | list/common · vertical · support | 15465:1147 · 16245:579 · 16428:5361 | 1 | slot | 2 | ⚪ |
@@ -84,7 +84,7 @@
 | --- | --- | --- |
 | ❖ System icons | 373 іконки + 31 набір станів, 20 і 24 px, назви `icon/core/<група>/<назва>-icon` | ✅ 402 іконки: `pnpm --filter @gg/ui icons:sync` (Figma REST, потрібен FIGMA_TOKEN) → `src/icons/svg` → `Icons.*`; у Storybook — вибір іконки в Controls. Пропущено 7 з растром усередині (success-icon, coin-icon, gift-graphic-icon, street-fighter-5/6, nba-2k18, dota-auto-chess). ⚠ У Figma два різні компоненти з назвою `icon/casino/general/pre-release` |
 | ❖ Logos | прапори (50), лого спорту/кіберспорту/турнірів, провайдери казино (180+18), соцмережі (36), платіжки (7), стори, Logo-GG | Статичні ассети. Прапори: 8 з 50 у `src/flags/svg` → `pnpm assets` → `<Flag>` |
-| ❖ Images | img/casino-game (22), img/system-message (27) | Статичні ассети (ілюстрації для empty state і повідомлень) |
+| ❖ Images | img/casino-game (22), img/system-message (27) | system-message: ✅ 27 ілюстрацій PNG 2× — `pnpm illustrations:sync` → `*Illustration` (окрема константа на кожну); casino-game — ⚪ |
 | ❖ App icon | порожньо | — |
 
 ## Разом

@@ -1,0 +1,110 @@
+{
+  "console": {
+    "figma": "img/system-message, name=console",
+    "id": "13994:39"
+  },
+  "connection-error": {
+    "figma": "img/system-message, name=connection error",
+    "id": "11258:192"
+  },
+  "notification-empty": {
+    "figma": "img/system-message, name=notification empty",
+    "id": "11258:135"
+  },
+  "notification-empty-1": {
+    "figma": "img/system-message, name=notification empty-1",
+    "id": "11258:154"
+  },
+  "content-unavailable": {
+    "figma": "img/system-message, name=content unavailable",
+    "id": "11258:164"
+  },
+  "content-restricted": {
+    "figma": "img/system-message, name=content restricted",
+    "id": "11258:171"
+  },
+  "search-error": {
+    "figma": "img/system-message, name=search error",
+    "id": "11258:133"
+  },
+  "search-unknown": {
+    "figma": "img/system-message, name=search unknown",
+    "id": "11258:174"
+  },
+  "favorite-empty": {
+    "figma": "img/system-message, name=favorite empty",
+    "id": "11258:221"
+  },
+  "favorite-unselected": {
+    "figma": "img/system-message, name=favorite unselected",
+    "id": "11258:215"
+  },
+  "documents-unknown": {
+    "figma": "img/system-message, name=documents unknown",
+    "id": "11258:145"
+  },
+  "documents-rejected": {
+    "figma": "img/system-message, name=documents rejected",
+    "id": "11258:156"
+  },
+  "documents-approved": {
+    "figma": "img/system-message, name=documents approved",
+    "id": "11258:176"
+  },
+  "documents-search-empty": {
+    "figma": "img/system-message, name=documents search-empty",
+    "id": "11258:165"
+  },
+  "finance-transactions-empty": {
+    "figma": "img/system-message, name=finance transactions-empty",
+    "id": "11258:190"
+  },
+  "finance-transactions-no-yet": {
+    "figma": "img/system-message, name=finance transactions-no-yet",
+    "id": "11258:188"
+  },
+  "version-update-app": {
+    "figma": "img/system-message, name=version update-app",
+    "id": "11258:186"
+  },
+  "version-update-new-version": {
+    "figma": "img/system-message, name=version update-new-version",
+    "id": "11258:196"
+  },
+  "promo-coming-soon": {
+    "figma": "img/system-message, name=promo coming-soon",
+    "id": "11258:194"
+  },
+  "promo-no-promotions-yet": {
+    "figma": "img/system-message, name=promo no-promotions-yet",
+    "id": "11258:231"
+  },
+  "betting-currently-unavailable": {
+    "figma": "img/system-message, name=betting currently-unavailable",
+    "id": "11258:233"
+  },
+  "betting-inactive": {
+    "figma": "img/system-message, name=betting inactive",
+    "id": "11258:213"
+  },
+  "betting-error": {
+    "figma": "img/system-message, name=betting error",
+    "id": "11258:184"
+  },
+  "betting-no-bonus": {
+    "figma": "img/system-message, name=betting no-bonus",
+    "id": "11258:198"
+  },
+  "events-restricted": {
+    "figma": "img/system-message, name=events restricted",
+    "id": "11258:143"
+  },
+  "events-unavailable": {
+    "figma": "img/system-message, name=events unavailable",
+    "id": "11258:173"
+  },
+  "events-finished": {
+    "figma": "img/system-message, name=events finished",
+    "id": "11258:223"
+  }
+}

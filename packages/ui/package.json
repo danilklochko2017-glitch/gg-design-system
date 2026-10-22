@@ -11,6 +11,7 @@
     "assets": "node scripts/build-assets.mjs",
     "icons": "node scripts/build-icons.mjs",
     "icons:sync": "node scripts/sync-icons.mjs && node scripts/build-icons.mjs",
+    "illustrations:sync": "node scripts/sync-illustrations.mjs",
     "build": "storybook build",
     "typecheck": "tsc --noEmit",
     "test": "vitest run"

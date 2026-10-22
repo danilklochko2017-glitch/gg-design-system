@@ -21,6 +21,8 @@ export interface ActionGroupProps extends HTMLAttributes<HTMLDivElement> {
   tertiary?: ActionGroupAction;
   /** Figma: `👀 divider` — лінія над кнопками. */
   divider?: boolean;
+  /** Розмір кнопок: xl-48 (модалки, форми) або lg-40 (empty-state). */
+  size?: 'lg' | 'xl';
 }
 
 // Figma type залежить від ширини: 0-639 — кнопки стовпчиком (головна зверху), 640-767 — рядком порівну
@@ -78,24 +80,24 @@ const Inner = styled.div`
   }
 `;
 
-const render = (action: ActionGroupAction | undefined, variant: 'primary' | 'secondary' | 'tertiary') =>
+const render = (action: ActionGroupAction | undefined, variant: 'primary' | 'secondary' | 'tertiary', size: 'lg' | 'xl') =>
   action && (
-    <Button variant={variant} size="xl" onClick={action.onClick} disabled={action.disabled} loading={action.loading} type={action.type ?? 'button'}>
+    <Button variant={variant} size={size} onClick={action.onClick} disabled={action.disabled} loading={action.loading} type={action.type ?? 'button'}>
       {action.label}
     </Button>
   );
 
 /** Група кнопок дій унизу модалки, шторки чи форми. Figma: «🧩 Components» → action-group (26644:43020). */
-export function ActionGroup({ primary, secondary, tertiary, divider = true, ...rest }: ActionGroupProps) {
+export function ActionGroup({ primary, secondary, tertiary, divider = true, size = 'xl', ...rest }: ActionGroupProps) {
   return (
     <Root $divider={divider} {...rest}>
       <Inner>
         {/* Порядок у DOM — за важливістю: так його читає скринрідер і так іде Tab. */}
         <span data-slot="end">
-          {render(primary, 'primary')}
-          {render(secondary, 'secondary')}
+          {render(primary, 'primary', size)}
+          {render(secondary, 'secondary', size)}
         </span>
-        <span data-slot="start">{render(tertiary, 'tertiary')}</span>
+        <span data-slot="start">{render(tertiary, 'tertiary', size)}</span>
       </Inner>
     </Root>
   );
