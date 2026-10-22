@@ -5,6 +5,16 @@ export type { ButtonProps, ButtonSize, ButtonVariant } from './components/Button
 export { Divider } from './components/Divider/Divider';
 export { Input } from './components/Input/Input';
 export type { InputProps, InputStatus } from './components/Input/Input';
+export { AmountInput } from './components/Input/AmountInput';
+export type { AmountInputProps } from './components/Input/AmountInput';
+export { PasswordInput } from './components/Input/PasswordInput';
+export type { PasswordInputProps, PasswordRule } from './components/Input/PasswordInput';
+export { PhoneInput } from './components/Input/PhoneInput';
+export type { PhoneInputProps } from './components/Input/PhoneInput';
+export { PromocodeInput } from './components/Input/PromocodeInput';
+export type { PromocodeInputProps } from './components/Input/PromocodeInput';
+export { SearchInput } from './components/Input/SearchInput';
+export type { SearchInputProps } from './components/Input/SearchInput';
 export { Select } from './components/Select/Select';
 export type { SelectOption, SelectProps, SelectStatus } from './components/Select/Select';
 export { MultiSelect } from './components/Select/MultiSelect';

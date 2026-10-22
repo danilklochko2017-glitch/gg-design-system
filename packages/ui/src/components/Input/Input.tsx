@@ -21,6 +21,18 @@ export type InputStatus = FieldStatus;
 export interface InputProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 'size'> {
   /** Figma: `👀 label`. */
   label?: ReactNode;
+  /** Figma: _label optional — сіра позначка поруч із підписом, що поле необов'язкове. */
+  optional?: boolean;
+  /** Текст позначки optional. */
+  optionalLabel?: ReactNode;
+  /** Іконка ліворуч у полі, 20px (inputs/search — пошук). */
+  leadingIcon?: ReactNode;
+  /** Свій елемент праворуч, після кнопок поля: показ пароля, «Застосувати», валюта. */
+  trailing?: ReactNode;
+  /** Окремий елемент ліворуч від поля, у тому ж рядку (inputs/phone — вибір країни). */
+  addon?: ReactNode;
+  /** Блок під полем, після підказки (inputs/password — правила пароля). Скринрідер зачитує його разом із полем. */
+  details?: ReactNode;
   /** Figma: `👀 help-text`. Підказка під полем у нейтральному стані (без status). */
   helpText?: ReactNode;
   /** Figma: state error / warning / success. Помилка також ставить aria-invalid. */
@@ -63,11 +75,52 @@ const Control = styled.input`
     color: ${({ theme }) => theme.content.usual.disabled};
     cursor: not-allowed;
   }
+
+  /* Власні кнопки браузера (хрестик пошуку, «око» пароля в Edge) — у нас свої, з Figma. */
+  /* Окремими правилами: невідомий браузеру псевдоелемент у списку селекторів вимкнув би все правило. */
+  &::-webkit-search-cancel-button {
+    display: none;
+  }
+
+  &::-ms-reveal {
+    display: none;
+  }
 `;
 
 /** Figma: у disabled іконка копіювання сіра (content/usual/regular), а не біла, як у звичайної tertiary-кнопки. */
 const CopyButton = styled(Button)`
   color: ${({ theme }) => theme.content.usual.regular};
+`;
+
+/** Figma: inputs/search — іконка 20px, сіра; у disabled — приглушена. */
+const LeadingIcon = styled.span<{ $disabled: boolean }>`
+  display: inline-flex;
+  flex-shrink: 0;
+  width: ${({ theme }) => theme.size['20']};
+  height: ${({ theme }) => theme.size['20']};
+  color: ${({ theme, $disabled }) => ($disabled ? theme.content.usual.disabled : theme.content.usual.regular)};
+
+  svg {
+    width: 100%;
+    height: 100%;
+  }
+`;
+
+/** Figma: _label optional — сіра; у disabled — як і підпис, приглушена. */
+const Optional = styled.span<{ $disabled: boolean }>`
+  margin-left: ${({ theme }) => theme.size['4']};
+  color: ${({ theme, $disabled }) => ($disabled ? theme.content.usual.disabled : theme.content.usual.regular)};
+`;
+
+/** Figma: inputs/phone — вибір країни й поле в одному рядку, між ними 8px. */
+const Row = styled.div`
+  display: flex;
+  gap: ${({ theme }) => theme.size['8']};
+
+  & > :last-child {
+    flex: 1;
+    min-width: 0;
+  }
 `;
 
 const SuccessIcon = styled(CheckMarkIcon)`
@@ -84,6 +137,12 @@ const SuccessIcon = styled(CheckMarkIcon)`
 export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
   {
     label,
+    optional = false,
+    optionalLabel = 'Необов’язково',
+    leadingIcon,
+    trailing,
+    addon,
+    details,
     helpText,
     status,
     message,
@@ -103,6 +162,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
   const autoId = useId();
   const inputId = id ?? autoId;
   const captionId = `${inputId}-caption`;
+  const detailsId = `${inputId}-details`;
   const inputRef = useRef<HTMLInputElement>(null);
   useImperativeHandle(ref, () => inputRef.current as HTMLInputElement);
 
@@ -138,36 +198,55 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
     onCopyValue?.(value);
   };
 
+  const box = (
+    <FieldBox $status={status} $disabled={disabled} onClick={() => inputRef.current?.focus()}>
+      {leadingIcon && (
+        <LeadingIcon $disabled={disabled} aria-hidden>
+          {leadingIcon}
+        </LeadingIcon>
+      )}
+      <Control
+        ref={inputRef}
+        id={inputId}
+        disabled={disabled}
+        aria-invalid={status === 'error' || undefined}
+        aria-describedby={[caption && captionId, details && detailsId].filter(Boolean).join(' ') || undefined}
+        onChange={handleChange}
+        {...rest}
+      />
+      {(showClear || showCopy || status === 'success') && (
+        <FieldTrailing>
+          {status === 'success' && <SuccessIcon />}
+          {showClear && <Button variant="tertiary" size="md" icon={<CloseIcon2Icon />} aria-label={clearLabel} onClick={clear} />}
+          {showCopy && <CopyButton variant="tertiary" size="md" icon={<CopyIcon />} aria-label={copyLabel} onClick={copy} />}
+        </FieldTrailing>
+      )}
+      {trailing}
+    </FieldBox>
+  );
+
   return (
     <FieldRoot>
       {label && (
         <FieldLabel htmlFor={inputId} $disabled={disabled}>
           {label}
+          {optional && <Optional $disabled={disabled}>{optionalLabel}</Optional>}
         </FieldLabel>
       )}
-      <FieldBox $status={status} $disabled={disabled} onClick={() => inputRef.current?.focus()}>
-        <Control
-          ref={inputRef}
-          id={inputId}
-          disabled={disabled}
-          aria-invalid={status === 'error' || undefined}
-          aria-describedby={caption ? captionId : undefined}
-          onChange={handleChange}
-          {...rest}
-        />
-        {(showClear || showCopy || status === 'success') && (
-          <FieldTrailing>
-            {status === 'success' && <SuccessIcon />}
-            {showClear && <Button variant="tertiary" size="md" icon={<CloseIcon2Icon />} aria-label={clearLabel} onClick={clear} />}
-            {showCopy && <CopyButton variant="tertiary" size="md" icon={<CopyIcon />} aria-label={copyLabel} onClick={copy} />}
-          </FieldTrailing>
-        )}
-      </FieldBox>
+      {addon ? (
+        <Row>
+          {addon}
+          {box}
+        </Row>
+      ) : (
+        box
+      )}
       {caption && (
         <FieldCaption id={captionId} $status={status} role={status === 'error' && message ? 'alert' : undefined}>
           {caption}
         </FieldCaption>
       )}
+      {details && <div id={detailsId}>{details}</div>}
     </FieldRoot>
   );
 });
