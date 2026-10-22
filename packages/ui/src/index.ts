@@ -31,6 +31,8 @@ export { EmptyState } from './components/EmptyState/EmptyState';
 export type { EmptyStateProps, EmptyStateSize } from './components/EmptyState/EmptyState';
 // Ілюстрації img/system-message з Figma: import { ConnectionErrorIllustration } from '@gg/ui'.
 export * from './illustrations/illustrations.generated';
+export { ListCell } from './components/ListCell/ListCell';
+export type { ListCellProps } from './components/ListCell/ListCell';
 export { Tabs } from './components/Tabs/Tabs';
 export type { TabItem, TabsProps, TabsSize, TabsVariant } from './components/Tabs/Tabs';
 export { Tooltip } from './components/Tooltip/Tooltip';
