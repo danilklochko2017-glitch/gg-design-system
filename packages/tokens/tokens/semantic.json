@@ -132,5 +132,17 @@
     "$type": "color",
     "canvas": { "$value": "{color.palette.grey.950}", "$description": "Figma: layout/canvas-new" },
     "scrim": { "$value": "#000000a3", "$extensions": { "figma": { "alias": "{color.black}", "opacity": 64 } } }
+  },
+  "rainbow": {
+    "$type": "color",
+    "$description": "Figma: 🌈 rainbow/* — градієнтні пари бейджів badge/custom. Аліаси палітри.",
+    "turquoise": { "100": { "$value": "{color.palette.turquoise.100}" }, "300": { "$value": "{color.palette.turquoise.300}" }, "500": { "$value": "{color.palette.turquoise.500}" }, "700": { "$value": "{color.palette.turquoise.700}" }, "900": { "$value": "{color.palette.turquoise.900}" } },
+    "violet": { "100": { "$value": "{color.palette.violet.100}" }, "300": { "$value": "{color.palette.violet.300}" }, "500": { "$value": "{color.palette.violet.500}" }, "700": { "$value": "{color.palette.violet.700}" }, "900": { "$value": "{color.palette.violet.900}" } },
+    "crimson": { "100": { "$value": "{color.palette.crimson.100}" }, "300": { "$value": "{color.palette.crimson.300}" }, "500": { "$value": "{color.palette.crimson.500}" }, "700": { "$value": "{color.palette.crimson.700}" }, "900": { "$value": "{color.palette.crimson.900}" } },
+    "khaki": { "100": { "$value": "{color.palette.khaki.100}" }, "300": { "$value": "{color.palette.khaki.300}" }, "500": { "$value": "{color.palette.khaki.500}" }, "700": { "$value": "{color.palette.khaki.700}" }, "900": { "$value": "{color.palette.khaki.900}" } },
+    "yellow": { "100": { "$value": "{color.palette.yellow.100}" }, "300": { "$value": "{color.palette.yellow.300}" }, "500": { "$value": "{color.palette.yellow.500}" }, "700": { "$value": "{color.palette.yellow.700}" }, "900": { "$value": "{color.palette.yellow.900}" } },
+    "red": { "100": { "$value": "{color.palette.red.100}" }, "300": { "$value": "{color.palette.red.300}" }, "500": { "$value": "{color.palette.red.500}" }, "700": { "$value": "{color.palette.red.700}" }, "900": { "$value": "{color.palette.red.900}" } },
+    "green": { "100": { "$value": "{color.palette.green.100}" }, "300": { "$value": "{color.palette.green.300}" }, "500": { "$value": "{color.palette.green.500}" }, "700": { "$value": "{color.palette.green.700}" }, "900": { "$value": "{color.palette.green.900}" } },
+    "blue": { "100": { "$value": "{color.palette.blue.100}" }, "300": { "$value": "{color.palette.blue.300}" }, "500": { "$value": "{color.palette.blue.500}" }, "700": { "$value": "{color.palette.blue.700}" }, "900": { "$value": "{color.palette.blue.900}" } }
   }
 }

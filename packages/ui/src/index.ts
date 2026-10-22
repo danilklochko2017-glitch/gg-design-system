@@ -18,7 +18,11 @@ export type { RadioCardProps, RadioProps } from './components/Radio/Radio';
 export { Switch } from './components/Switch/Switch';
 export type { SwitchProps, SwitchSize } from './components/Switch/Switch';
 export { Badge } from './components/Badge/Badge';
+export { CustomBadge } from './components/Badge/CustomBadge';
+export type { CustomBadgeProps, CustomBadgeVariant } from './components/Badge/CustomBadge';
 export type { BadgeProps, BadgeSize, BadgeVariant } from './components/Badge/Badge';
+export { Tooltip } from './components/Tooltip/Tooltip';
+export type { TooltipAlign, TooltipProps, TooltipSide } from './components/Tooltip/Tooltip';
 export { Counter } from './components/Counter/Counter';
 export type { CounterProps, CounterSize, CounterVariant } from './components/Counter/Counter';
 export { RoundedButton, RoundedIconButton } from './components/RoundedButton/RoundedButton';
@@ -30,4 +34,7 @@ export type { ChatFabProps, ScrollToTopFabProps, TournamentFabProps } from './co
 export { Flag } from './flags/Flag';
 export type { FlagCountry } from './flags/Flag';
 export { ChatIcon, CheckMarkIcon, CloseIcon, CloseLargeIcon, ExpandIcon, ScrollToTopIcon, TournamentsIcon } from './icons';
+// Бібліотека іконок з Figma «❖ System icons»: import { Icons } from '@gg/ui'; <Icons.WarningIcon />.
+export * as Icons from './icons/icons.generated';
+export type { IconComponent } from './icons/create-icon';
 export type { DividerOrientation, DividerProps } from './components/Divider/Divider';

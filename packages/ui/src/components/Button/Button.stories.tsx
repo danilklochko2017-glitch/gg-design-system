@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { fn } from 'storybook/test';
-import { IconTemplate, Matrix, MatrixRow, matrixParameters } from '../../storybook/helpers';
+import { iconArg, IconTemplate, Matrix, MatrixRow, matrixParameters } from '../../storybook/helpers';
 import { Button, type ButtonSize, type ButtonVariant } from './Button';
 
 const sizes: ButtonSize[] = ['md', 'lg', 'xl'];
@@ -11,14 +11,14 @@ const meta = {
   component: Button,
   args: { children: 'Button', size: 'md', variant: 'primary', disabled: false, loading: false, onClick: fn() },
   argTypes: {
-    children: { control: 'text', description: 'Текст. Figma: label' },
+    children: { name: 'label', control: 'text', description: 'Текст. Figma: label; у коді — children' },
     variant: { control: 'select', options: variants, description: 'Figma: type; finance і freebet — button/finance і button/freebet' },
     size: { control: 'inline-radio', options: sizes, description: 'Figma: size (md-32 / lg-40 / xl-48)' },
     disabled: { control: 'boolean', description: 'Figma: state=disabled' },
     loading: { control: 'boolean', description: 'Спінер, натискання заблоковане (у Figma немає)' },
-    leadingIcon: { table: { disable: true } },
-    trailingIcon: { table: { disable: true } },
-    icon: { table: { disable: true } },
+    leadingIcon: iconArg('Іконка ліворуч. Figma: 👀 leading-icon'),
+    trailingIcon: iconArg('Іконка праворуч. Figma: 👀 trailing-icon'),
+    icon: iconArg('Іконка кнопки без тексту (історія Icon only). Figma: icon-only'),
     onClick: { table: { disable: true } },
   },
   parameters: { docs: { description: { component: 'Figma: Buttons → button/default (9575:14009), button/finance (9574:10781), button/freebet (9575:14761).' } } },
@@ -31,12 +31,13 @@ export const Playground: Story = {};
 
 export const WithIcons: Story = {
   name: 'With icons',
-  args: { leadingIcon: <IconTemplate />, trailingIcon: <IconTemplate /> },
+  args: { leadingIcon: 'IconTemplate', trailingIcon: 'IconTemplate' },
 };
 
 export const IconOnly: Story = {
   name: 'Icon only',
-  render: ({ variant, size, disabled, loading }) => <Button variant={variant} size={size} disabled={disabled} loading={loading} icon={<IconTemplate />} aria-label="Додати" />,
+  args: { icon: 'IconTemplate', 'aria-label': 'Додати' },
+  render: ({ variant, size, disabled, loading, icon }) => <Button variant={variant} size={size} disabled={disabled} loading={loading} icon={icon} aria-label="Додати" />,
 };
 
 /** Довгий текст не переноситься і не ламає висоту. */

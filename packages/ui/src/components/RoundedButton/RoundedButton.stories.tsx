@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { fn } from 'storybook/test';
-import { IconTemplate, Matrix, MatrixRow, matrixParameters } from '../../storybook/helpers';
+import { iconArg, IconTemplate, Matrix, MatrixRow, matrixParameters } from '../../storybook/helpers';
 import { RoundedButton, type RoundedButtonVariant } from './RoundedButton';
 
 const variants: RoundedButtonVariant[] = ['default', 'success'];
@@ -10,13 +10,13 @@ const meta = {
   component: RoundedButton,
   args: { children: 'Фільтр', variant: 'default', selected: false, disabled: false, onClick: fn() },
   argTypes: {
-    children: { control: 'text', description: 'Текст. Figma: label' },
+    children: { name: 'label', control: 'text', description: 'Текст. Figma: label; у коді — children' },
     variant: { control: 'inline-radio', options: variants, description: 'Figma: state=default / state=success — колір тексту' },
     selected: { control: 'boolean', description: 'Figma: state=selected — помаранчевий текст на темному фоні (aria-pressed)' },
     disabled: { control: 'boolean', description: 'Figma: state=disabled' },
-    leadingIcon: { table: { disable: true } },
-    trailingIcon: { table: { disable: true } },
-    icon: { table: { disable: true } },
+    leadingIcon: iconArg('Іконка ліворуч'),
+    trailingIcon: iconArg('Іконка праворуч'),
+    icon: iconArg('Іконка кнопки без тексту (історія Icon only). Figma: icon-only'),
     onClick: { table: { disable: true } },
   },
   parameters: { docs: { description: { component: 'Figma: Buttons → button/rounded (9577:13584).' } } },
@@ -29,13 +29,14 @@ export const Playground: Story = {};
 
 export const WithIcons: Story = {
   name: 'With icons',
-  args: { leadingIcon: <IconTemplate />, trailingIcon: <IconTemplate /> },
+  args: { leadingIcon: 'IconTemplate', trailingIcon: 'IconTemplate' },
 };
 
 export const IconOnly: Story = {
   name: 'Icon only',
-  render: ({ variant, selected, disabled }) => (
-    <RoundedButton variant={variant} selected={selected} disabled={disabled} icon={<IconTemplate />} aria-label="Додати" />
+  args: { icon: 'IconTemplate', 'aria-label': 'Додати' },
+  render: ({ variant, selected, disabled, icon }) => (
+    <RoundedButton variant={variant} selected={selected} disabled={disabled} icon={icon} aria-label="Додати" />
   ),
 };
 

@@ -2,7 +2,8 @@ import { readdir, readFile, writeFile } from 'node:fs/promises';
 
 // Збирає SVG-ассети з Figma в TypeScript-модулі з data URI для <img>:
 //   src/flags/svg/*.svg      → src/flags/flags.generated.ts   (❖ Logos → language-flag)
-//   src/assets/<group>/*.svg → src/assets/assets.generated.ts (бейджі сторів, декор FAB тощо)
+//   src/assets/<group>/*.svg|png → src/assets/assets.generated.ts (бейджі сторів, декор FAB, растрові іконки бейджів)
+// PNG — лише там, де в Figma растр (наприклад gift-graphic-icon): експортуємо в 4× від розміру показу.
 // Експорт варіанта з Figma іноді тягне фон рамки набору — ці шари вирізаємо.
 
 const clean = (svg) => {
@@ -23,6 +24,13 @@ async function svgFiles(dir) {
   return (await readdir(dir)).filter((f) => f.endsWith('.svg')).sort();
 }
 
+async function assetFiles(dir) {
+  return (await readdir(dir)).filter((f) => /\.(svg|png)$/.test(f)).sort();
+}
+
+const fileToUri = async (url, file) =>
+  file.endsWith('.png') ? `data:image/png;base64,${(await readFile(url)).toString('base64')}` : toUri(await readFile(url, 'utf8'));
+
 // Прапори
 const flagsDir = new URL('../src/flags/svg/', import.meta.url);
 const flagEntries = [];
@@ -39,8 +47,8 @@ const assetsDir = new URL('../src/assets/', import.meta.url);
 const assetEntries = [];
 for (const group of (await readdir(assetsDir, { withFileTypes: true })).filter((d) => d.isDirectory()).map((d) => d.name).sort()) {
   const dir = new URL(`${group}/`, assetsDir);
-  for (const file of await svgFiles(dir)) {
-    assetEntries.push(`  ${JSON.stringify(`${group}/${file.replace(/\.svg$/, '')}`)}: ${JSON.stringify(toUri(await readFile(new URL(file, dir), 'utf8')))},`);
+  for (const file of await assetFiles(dir)) {
+    assetEntries.push(`  ${JSON.stringify(`${group}/${file.replace(/\.(svg|png)$/, '')}`)}: ${JSON.stringify(await fileToUri(new URL(file, dir), file))},`);
   }
 }
 await writeFile(

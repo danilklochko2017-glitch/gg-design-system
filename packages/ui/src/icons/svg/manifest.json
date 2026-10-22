@@ -1,0 +1,38 @@
+{
+  "casino/general/tag-live-casino": {
+    "figma": "icon/casino/general/tag-live-casino",
+    "id": "10192:1781"
+  },
+  "casino/general/tag-live-casino-number-of-seats": {
+    "figma": "icon/casino/general/tag-live-casino-number-of-seats",
+    "id": "10192:1768"
+  },
+  "casino/categories/new-slots": {
+    "figma": "icon/casino/categories/new-slots",
+    "id": "8833:1004"
+  },
+  "core/main-navigation/tournaments": {
+    "figma": "icon/core/main-navigation/tournaments",
+    "id": "17418:810"
+  },
+  "casino/general/pre-release": {
+    "figma": "icon/casino/general/pre-release",
+    "id": "22143:7950"
+  },
+  "casino/general/pre-release-2": {
+    "figma": "icon/casino/general/pre-release",
+    "id": "22143:7948"
+  },
+  "casino/general/winning": {
+    "figma": "icon/casino/general/winning",
+    "id": "4567:921"
+  },
+  "core/feedback/warning-icon": {
+    "figma": "icon/core/feedback/warning-icon",
+    "id": "44:942"
+  },
+  "core/feedback/fire-icon--regular": {
+    "figma": "icon/core/feedback/fire-icon, Property 1=regular",
+    "id": "16703:9535"
+  }
+}

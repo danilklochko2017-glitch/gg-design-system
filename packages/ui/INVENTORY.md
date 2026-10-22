@@ -30,14 +30,14 @@
 | selection-controls/tumbler size-L · size-M | 9125:216 · 9125:217 | 3 · 2 | selected: on/off/disable | 1 (Switch) | ✅ `Switch size="lg" / "md"` |
 | selection-controls/checkbox-widget · radio-widget | 9934:2595 · 9865:1165 | 4 · 5 | title · description · state | 2 | ✅ `Checkbox label + description` · `RadioCard` |
 | badge/default | 13811:4818 | 26 | size: xxs-16/sm-24 · type: info/success/warning/brand/neutral/error/dark · low-contrast · leading-icon · label | 1 | ✅ `Badge` (⚠ контраст тексту 10px нижче 4,5:1: info 3,1, error 4,0, low-contrast info 4,1 / brand 4,4 / error 3,8) |
-| badge/custom | 8384:596 | 8 | type: live-casino/new/tournament/exclusive/pre-release/early-payout/hot/bonus | 2 | ⚪ |
+| badge/custom | 8384:596 | 8 | type: live-casino/new/tournament/exclusive/pre-release/early-payout/hot/bonus | 2 | ✅ `CustomBadge` (⚠ hot: кольори #d40e00, #eaa22c, #e51102 у Figma не прив'язані до токенів) |
 | counter | 15866:2512 | 6 | size: xxs-16/xs-20 · state: light/dark/ghost · value | 1 | ✅ `Counter` |
 | indicator/notification-indicator · icon-notification | 8409:2353 · 9888:74 | 1 · 1 | icon · indicator | 1 | ⚪ |
 | chips | 8409:2388 (дубль 30425:64373) | 32 | size: sm-24/md-32 · state: default/selected/disabled/effect · hover · icon-only · counter · notification | 1 | ⚪ |
 | chipgroup/desktop · chipgroup/mobile | 15151:16498 · 15151:16566 | 4 · 5 | type: scroll-left/right/both/short/fill | 2 | ⚪ |
 | split chip | 29006:10046 | 16 | state: default/selected/disabled/state4 · hover · size | 2 | ⚪ |
 | chip-effect (animation/fill/gradient) | 26635:46469 · 26650:47113 · 26650:47115 | 8 · 2 · 2 | effect: live/brand | 2 | ⚪ |
-| tooltip | 9850:17 | 9 | position (9) · icon · text | 1 | ⚪ |
+| tooltip | 9850:17 | 9 | position (9) · icon · text | 1 | ✅ `Tooltip` (position → `side` + `align`; наведення, фокус, Escape; біля краю екрана перевертається — @floating-ui) |
 | alert/inline · callout · callout-mini | 23148:1037 · 23202:2273 · 23135:14170 | 2 · 2 · 6 | layout: simple/detailed · type: info/warning/error/success/brand/neutral · close-button | 1 | ⚪ |
 | alert/toast | 23135:13946 | 1 | title · description · action-button · icon | 1 (Toast) | ⚪ |
 | modal | 16403:394 | 16 | type: simple/large-image/image/custom · size: mobile/desk-S/desk-L · fullscreen · header · buttons · слоти | 1 | ⚪ |
@@ -82,7 +82,7 @@
 
 | Розділ | Що | У коді |
 | --- | --- | --- |
-| ❖ System icons | 373 іконки + 31 набір станів, 20 і 24 px, назви `icon/core/<група>/<назва>-icon` | Іконки → SVG-компоненти; зараз у `src/icons` лише ті, що потрібні компонентам |
+| ❖ System icons | 373 іконки + 31 набір станів, 20 і 24 px, назви `icon/core/<група>/<назва>-icon` | 🟡 `pnpm --filter @gg/ui icons:sync` (Figma REST, потрібен FIGMA_TOKEN) → `src/icons/svg` → `Icons.*`; у Storybook — вибір іконки в Controls. Поки вивантажено 9. ⚠ У Figma два різні компоненти з назвою `icon/casino/general/pre-release` |
 | ❖ Logos | прапори (50), лого спорту/кіберспорту/турнірів, провайдери казино (180+18), соцмережі (36), платіжки (7), стори, Logo-GG | Статичні ассети. Прапори: 8 з 50 у `src/flags/svg` → `pnpm assets` → `<Flag>` |
 | ❖ Images | img/casino-game (22), img/system-message (27) | Статичні ассети (ілюстрації для empty state і повідомлень) |
 | ❖ App icon | порожньо | — |

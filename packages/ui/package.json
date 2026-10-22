@@ -9,11 +9,14 @@
   "scripts": {
     "storybook": "storybook dev -p 6006",
     "assets": "node scripts/build-assets.mjs",
+    "icons": "node scripts/build-icons.mjs",
+    "icons:sync": "node scripts/sync-icons.mjs && node scripts/build-icons.mjs",
     "build": "storybook build",
     "typecheck": "tsc --noEmit",
     "test": "vitest run"
   },
   "dependencies": {
+    "@floating-ui/react-dom": "^2.1.9",
     "@gg/tokens": "workspace:*"
   },
   "peerDependencies": {

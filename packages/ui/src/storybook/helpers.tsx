@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import * as libraryIcons from '../icons/icons.generated';
 
 // Спільні помічники історій — щоб усі сторінки Storybook були влаштовані однаково.
 // Стандартний набір історій компонента (у такому порядку):
@@ -12,6 +13,23 @@ export const IconTemplate = () => (
     <path d="M12 5v14M5 12h14" />
   </svg>
 );
+
+const iconOptions = Object.keys(libraryIcons).sort();
+const iconMapping: Record<string, ReactNode> = { none: undefined, IconTemplate: <IconTemplate /> };
+for (const [name, Icon] of Object.entries(libraryIcons)) iconMapping[name] = <Icon />;
+
+/**
+ * Вибір іконки в Controls: бібліотека Figma «❖ System icons» (src/icons/icons.generated.ts), заглушка icon-template і «none».
+ * У args пишемо назву компонента, наприклад `leadingIcon: 'WarningIcon'`, — Storybook сам підставить іконку.
+ */
+export function iconArg(description: string) {
+  return {
+    control: 'select' as const,
+    options: ['none', 'IconTemplate', ...iconOptions],
+    mapping: iconMapping,
+    description: `${description}. Іконки з Figma «❖ System icons»`,
+  };
+}
 
 /** Рядок матриці: підпис варіанта і всі його стани в ряд. */
 export function MatrixRow({ label, children }: { label: string; children: ReactNode }) {

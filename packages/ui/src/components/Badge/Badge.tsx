@@ -7,8 +7,8 @@ export type BadgeSize = 'xxs' | 'sm';
 export type BadgeVariant = 'info' | 'success' | 'warning' | 'brand' | 'neutral' | 'error' | 'dark';
 
 export interface BadgeProps extends HTMLAttributes<HTMLSpanElement> {
-  /** Figma: label. Без тексту — бейдж лише з іконкою (Figma: `👀 label` = off), тоді потрібен aria-label. */
-  children?: ReactNode;
+  /** Figma: label. Обов'язковий: бейджа без тексту в дизайн-системі немає. */
+  children: ReactNode;
   /** Figma: size (xxs-16 / sm-24). */
   size?: BadgeSize;
   /** Figma: type. */

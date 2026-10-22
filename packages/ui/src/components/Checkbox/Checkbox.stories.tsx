@@ -21,7 +21,7 @@ const meta = {
     onChange: fn(),
   },
   argTypes: {
-    label: { control: 'text', description: 'Підпис. Figma (checkbox-widget): title' },
+    label: { name: 'title', control: 'text', description: 'Підпис. Figma (checkbox-widget): title; у коді — label' },
     showDescription: { control: 'boolean', description: 'Другий рядок під підписом. Figma: 👀 description' },
     description: toggleArg('showDescription', 'Текст опису'),
     checked: { control: 'boolean', description: 'Позначений. Figma: selected on/off' },
