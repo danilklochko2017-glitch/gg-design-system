@@ -11,7 +11,7 @@ const meta = {
   argTypes: {
     market: { control: 'inline-radio', options: ['ios', 'android'], description: 'Figma: market' },
     locale: { control: 'inline-radio', options: locales, description: 'Figma: localization (вивантажено EN і UK)' },
-    href: { control: 'text', description: 'Посилання на застосунок у сторі' },
+    href: { table: { disable: true } },
   },
   parameters: { docs: { description: { component: 'Figma: Buttons → Store buttons → store-badge (9916:8082).' } } },
 } satisfies Meta<typeof StoreBadge>;

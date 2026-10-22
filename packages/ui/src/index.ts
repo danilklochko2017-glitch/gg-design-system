@@ -27,6 +27,8 @@ export { ActionGroup } from './components/ActionGroup/ActionGroup';
 export type { ActionGroupAction, ActionGroupProps } from './components/ActionGroup/ActionGroup';
 export { BottomSheet, Modal } from './components/Modal/Modal';
 export type { BottomSheetProps, ModalHeaderAlign, ModalMediaSize, ModalProps, ModalSize } from './components/Modal/Modal';
+export { Tabs } from './components/Tabs/Tabs';
+export type { TabItem, TabsProps, TabsSize, TabsVariant } from './components/Tabs/Tabs';
 export { Tooltip } from './components/Tooltip/Tooltip';
 export type { TooltipAlign, TooltipProps, TooltipSide } from './components/Tooltip/Tooltip';
 export { Counter } from './components/Counter/Counter';

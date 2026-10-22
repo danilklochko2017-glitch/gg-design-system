@@ -42,9 +42,9 @@
 | alert/toast | 23135:13946 | 1 | title · description · action-button · icon | 1 (Toast) | ✅ `Toast` (сам тост: таймер, пауза під курсором і фокусом, Escape; черга й розміщення на екрані — пізніше) |
 | modal | 16403:394 | 16 | type: simple/large-image/image/custom · size: mobile/desk-S/desk-L · fullscreen · header · buttons · слоти | 1 | ✅ `Modal` (нативний dialog; simple, image, large-image, custom; на мобільному вебі — до низу, як size=mobile) |
 | bottom-sheet | 14301:6848 | 8 | type: simple/image/large-image/custom · fullscreen · drag-handle · buttons | — (лише нативні iOS / Android) | ✅ `BottomSheet` як еталон для нативних: = `Modal` у мобільному розмірі + drag-handle (свайп униз закриває). У вебі завжди `Modal` |
-| tab/secondary · underline · horizontal · horizontal-stacked | 8826:878 · 25151:1602 · 16429:7317 · 23906:1124 | 8 · 4 · 4 · 4 | state: default/selected/disabled/hover · size · counter · icon | 1 | ⚪ |
-| tab-group/default · underline | 8827:270 · 25165:3524 | 1 · 1 | slot | 1 | ⚪ |
-| segment-control/horizontal · horizontal-stacked | 16429:7348 · 23906:1116 | 1 · 1 | slot | 2 | ⚪ |
+| tab/secondary · underline · horizontal · horizontal-stacked | 8826:878 · 25151:1602 · 16429:7317 · 23906:1124 | 8 · 4 · 4 · 4 | state: default/selected/disabled/hover · size · counter · icon | 1 | ✅ `Tabs` (variant default / underline / segment / segment-stacked) |
+| tab-group/default · underline | 8827:270 · 25165:3524 | 1 · 1 | slot | 1 | ✅ контейнер `Tabs` (WAI-ARIA tablist, стрілки, Home/End) |
+| segment-control/horizontal · horizontal-stacked | 16429:7348 · 23906:1116 | 1 · 1 | slot | 2 | ✅ `Tabs variant="segment" / "segment-stacked"` |
 | empty-state | 20815:7518 | 2 | size: large/small · image · title · subtitle · buttons | 1 | ⚪ |
 | list-cell/common | 14064:6565 | 4 | state: default/hover/selected/disabled · 11 слотів-прапорців (icon, badge, counter, tumbler, check…) | 1 | ⚪ |
 | list-cell/common-without-bg · context-menu · support · vertical | 21222:875 · 15198:11261 · 16396:2406 · 16245:563 | 4 · 3 · 2 · 3 | state · прапорці | 2 | ⚪ |

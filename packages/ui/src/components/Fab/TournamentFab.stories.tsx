@@ -10,7 +10,7 @@ const meta = {
     full: { control: 'boolean', description: 'Figma: full=on — з підписом' },
     label: { control: 'text', description: 'Підпис (при full=off — назва для скринрідера)' },
     decoration: { control: 'boolean', description: 'Значок у куті (зараз у Figma — новорічна шапка)' },
-    href: { control: 'text', description: 'Посилання на сторінку турнірів' },
+    href: { table: { disable: true } },
   },
   decorators: [
     (Story) => (

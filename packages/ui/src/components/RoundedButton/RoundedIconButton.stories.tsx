@@ -10,7 +10,7 @@ const meta = {
   argTypes: {
     selected: { control: 'boolean', description: 'Figma: state=selected — помаранчева іконка (aria-pressed)' },
     disabled: { control: 'boolean', description: 'Figma: state=disabled' },
-    'aria-label': { control: 'text', description: 'Назва для скринрідера (на екрані лише іконка)' },
+    'aria-label': { table: { disable: true } },
     icon: iconArg('Іконка. Figma: icon'),
     onClick: { table: { disable: true } },
   },

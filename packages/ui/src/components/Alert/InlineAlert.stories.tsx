@@ -27,7 +27,7 @@ const meta = {
     description: toggleArg('showDescription', 'Figma: description'),
     showCloseButton: { control: 'boolean', description: 'Figma: 👀 close-button (у коді — коли передано onClose)' },
     onClose: { table: { disable: true } },
-    closeLabel: { control: 'text', description: 'Назва кнопки закриття для скринрідера' },
+    closeLabel: { table: { disable: true } },
   },
   render: ({ showDescription, description, showCloseButton, onClose, ...args }) => (
     <InlineAlert {...args} description={showDescription ? <>{description} <a href="#verify">Пройти верифікацію</a></> : undefined} onClose={showCloseButton ? onClose : undefined} />

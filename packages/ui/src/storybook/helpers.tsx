@@ -6,6 +6,8 @@ import * as libraryIcons from '../icons/icons.generated';
 //   Playground (усі Controls) → With icons / Icon only (якщо є іконки) → Long label (якщо є текст)
 //   → особливі сценарії (лише де потрібні) → Matrix (усі варіанти й стани з Figma, завжди остання, без Controls).
 // Булеві властивості Figma (👀 label, 👀 help-text …) — перемикачі show*, текстове поле з'являється лише коли перемикач увімкнено.
+// У Controls — лише властивості з Figma, оголошені в argTypes історії (автоматичні пропси з коду вимкнено в main.ts).
+// Службові пропси (підписи для скринрідера, href, type кнопки, тривалість) у Controls не виносимо: { table: { disable: true } }.
 
 /** Заглушка іконки, як icon-template у Figma. */
 export const IconTemplate = () => (

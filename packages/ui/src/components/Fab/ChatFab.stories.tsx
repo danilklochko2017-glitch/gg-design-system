@@ -9,8 +9,8 @@ const meta = {
   args: { open: false, openLabel: 'Відкрити чат підтримки', closeLabel: 'Закрити чат', onClick: fn() },
   argTypes: {
     open: { control: 'boolean', description: 'Figma: state=open — хрестик замість іконки чату' },
-    openLabel: { control: 'text', description: 'Назва для скринрідера, коли чат закритий' },
-    closeLabel: { control: 'text', description: 'Назва для скринрідера, коли чат відкритий' },
+    openLabel: { table: { disable: true } },
+    closeLabel: { table: { disable: true } },
     onClick: { table: { disable: true } },
   },
   parameters: { docs: { description: { component: 'Figma: Buttons → FAB → fab/chat (9768:1441).' } } },

@@ -28,7 +28,7 @@ const meta = {
     status: { control: 'inline-radio', options: ['none', 'error', 'warning'], mapping: { none: undefined }, description: 'Статус поля' },
     align: { control: 'inline-radio', options: ['start', 'end'], description: 'До якого краю кнопки притиснутий список' },
     disabled: { control: 'boolean', description: 'Заблоковано' },
-    'aria-label': { control: 'text', description: 'Назва для скринрідера (на екрані лише прапор)' },
+    'aria-label': { table: { disable: true } },
     options: { table: { disable: true } },
     value: { table: { disable: true } },
     defaultValue: { table: { disable: true } },

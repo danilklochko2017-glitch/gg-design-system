@@ -44,7 +44,7 @@ const meta = {
     message: { control: 'text', description: 'Текст повідомлення', ...withStatusOnly },
     disabled: { control: 'boolean', description: 'Поле заблоковане' },
     clearable: { control: 'boolean', description: 'Хрестик очищення в заповненому полі' },
-    clearLabel: { control: 'text', description: 'Назва хрестика для скринрідера (на екрані не видно)' },
+    clearLabel: { table: { disable: true } },
     defaultValue: { table: { disable: true } },
     onChange: { table: { disable: true } },
     onClear: { table: { disable: true } },
