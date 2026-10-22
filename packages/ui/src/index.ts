@@ -23,6 +23,10 @@ export type { CustomBadgeProps, CustomBadgeVariant } from './components/Badge/Cu
 export type { BadgeProps, BadgeSize, BadgeVariant } from './components/Badge/Badge';
 export { Callout, CalloutMini, InlineAlert, Toast } from './components/Alert/Alert';
 export type { AlertVariant, CalloutMiniProps, CalloutProps, InlineAlertProps, ToastProps } from './components/Alert/Alert';
+export { ActionGroup } from './components/ActionGroup/ActionGroup';
+export type { ActionGroupAction, ActionGroupProps } from './components/ActionGroup/ActionGroup';
+export { BottomSheet, Modal } from './components/Modal/Modal';
+export type { BottomSheetProps, ModalHeaderAlign, ModalMediaSize, ModalProps, ModalSize } from './components/Modal/Modal';
 export { Tooltip } from './components/Tooltip/Tooltip';
 export type { TooltipAlign, TooltipProps, TooltipSide } from './components/Tooltip/Tooltip';
 export { Counter } from './components/Counter/Counter';

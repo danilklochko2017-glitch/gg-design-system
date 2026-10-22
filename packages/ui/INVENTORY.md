@@ -40,8 +40,8 @@
 | tooltip | 9850:17 | 9 | position (9) · icon · text | 1 | ✅ `Tooltip` (position → `side` + `align`; наведення, фокус, Escape; біля краю екрана перевертається — @floating-ui) |
 | alert/inline · callout · callout-mini | 23148:1037 · 23202:2273 · 23135:14170 | 2 · 2 · 6 | layout: simple/detailed · type: info/warning/error/success/brand/neutral · close-button | 1 | ✅ `InlineAlert` · `Callout` · `CalloutMini` (⚠ контраст тексту callout-mini 12px: info 4,1:1, error 3,8:1) |
 | alert/toast | 23135:13946 | 1 | title · description · action-button · icon | 1 (Toast) | ✅ `Toast` (сам тост: таймер, пауза під курсором і фокусом, Escape; черга й розміщення на екрані — пізніше) |
-| modal | 16403:394 | 16 | type: simple/large-image/image/custom · size: mobile/desk-S/desk-L · fullscreen · header · buttons · слоти | 1 | ⚪ |
-| bottom-sheet | 14301:6848 | 8 | type: simple/image/large-image/custom · fullscreen · drag-handle · buttons | 1 (мобільна пара modal) | ⚪ |
+| modal | 16403:394 | 16 | type: simple/large-image/image/custom · size: mobile/desk-S/desk-L · fullscreen · header · buttons · слоти | 1 | ✅ `Modal` (нативний dialog; simple, image, large-image, custom; на мобільному вебі — до низу, як size=mobile) |
+| bottom-sheet | 14301:6848 | 8 | type: simple/image/large-image/custom · fullscreen · drag-handle · buttons | — (лише нативні iOS / Android) | ✅ `BottomSheet` як еталон для нативних: = `Modal` у мобільному розмірі + drag-handle (свайп униз закриває). У вебі завжди `Modal` |
 | tab/secondary · underline · horizontal · horizontal-stacked | 8826:878 · 25151:1602 · 16429:7317 · 23906:1124 | 8 · 4 · 4 · 4 | state: default/selected/disabled/hover · size · counter · icon | 1 | ⚪ |
 | tab-group/default · underline | 8827:270 · 25165:3524 | 1 · 1 | slot | 1 | ⚪ |
 | segment-control/horizontal · horizontal-stacked | 16429:7348 · 23906:1116 | 1 · 1 | slot | 2 | ⚪ |
@@ -52,7 +52,7 @@
 | context-menu | 21593:212 | 2 | state: -/state2 · slot | 2 | ⚪ |
 | accordion-box | 16328:94847 (дубль 31165:155294) | 4 | content: off/on · background: default/ghost | 2 | ⚪ |
 | list-cell/accordion · accordion-widget | 16358:259 · 19434:5689 | 6 · 1 | state · hover · прапорці | 2 | ⚪ |
-| action-group | 26644:43020 | 3 | type: 0-639/640-767/768-more · кнопки | 2 | 🟡 вигляд 0-639 усередині `MultiSelect` |
+| action-group | 26644:43020 | 3 | type: 0-639/640-767/768-more · кнопки | 2 | ✅ `ActionGroup` (розкладка за шириною контейнера; у `MultiSelect` поки своя копія) |
 | content-box | 21617:11802 | 2 | width: default/fill · маски · пагінація | 2 | ⚪ |
 | layout/title-field · header-area-main-mobile/desktop · header-area-sub-desktop · tournament-title | 17798:77264 · 22640:6131 · 21640:65 · 21723:1042 · 9853:1885 | 1–3 | title · subtitle · counter · кнопки | 2 | ⚪ |
 | categorizer · categorizer/item · all-button | 29394:1265 · 8416:1400 · 24588:1229 | 4 · 3 · 2 | scroll · state: default/selected/hover | 2 | ⚪ |
