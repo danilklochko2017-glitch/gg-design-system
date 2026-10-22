@@ -2,7 +2,7 @@
 
 import { useId, useState, type ReactNode } from 'react';
 import styled from 'styled-components';
-import { ExpandIcon } from '../../icons';
+import { ExpandBottomIcon } from '../../icons/icons.generated';
 import { Button } from '../Button/Button';
 import { CheckboxBox } from '../Checkbox/Checkbox';
 import { Counter } from '../Counter/Counter';
@@ -137,7 +137,7 @@ export function MultiSelect({
           </Value>
           <FieldTrailing>
             <Chevron $open={open} $disabled={disabled} aria-hidden>
-              <ExpandIcon />
+              <ExpandBottomIcon />
             </Chevron>
           </FieldTrailing>
         </Trigger>

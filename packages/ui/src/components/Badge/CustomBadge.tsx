@@ -4,13 +4,13 @@ import type { HTMLAttributes, ReactNode } from 'react';
 import styled, { css, type DefaultTheme } from 'styled-components';
 import { assets } from '../../assets/assets.generated';
 import {
+  CoreMainNavigationTournamentsIcon,
   FireRegularIcon,
   NewSlotsIcon,
   PreRelease2Icon,
   PreReleaseIcon,
   TagLiveCasinoIcon,
   TagLiveCasinoNumberOfSeatsIcon,
-  TournamentsIcon,
   WarningIcon,
   WinningIcon,
 } from '../../icons/icons.generated';
@@ -110,7 +110,7 @@ const Divider = styled.span`
 
 const leading: Record<Exclude<CustomBadgeVariant, 'live-casino'>, ReactNode> = {
   new: <NewSlotsIcon />,
-  tournament: <TournamentsIcon />,
+  tournament: <CoreMainNavigationTournamentsIcon />,
   exclusive: <PreReleaseIcon />,
   'pre-release': <PreRelease2Icon />,
   'early-payout': <WinningIcon />,

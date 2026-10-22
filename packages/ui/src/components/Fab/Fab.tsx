@@ -3,7 +3,7 @@
 import { forwardRef, type AnchorHTMLAttributes, type ButtonHTMLAttributes, type MouseEvent } from 'react';
 import styled, { css } from 'styled-components';
 import { assets } from '../../assets/assets.generated';
-import { ChatIcon, CloseLargeIcon, ScrollToTopIcon, TournamentsIcon } from '../../icons';
+import { ChatIcon, CloseIcon, CoreGeneralTournamentsIcon, ScrollToTopIcon } from '../../icons/icons.generated';
 
 // Плаваючі кнопки поверх сторінки. Figma: Buttons → FAB.
 // Положення на екрані (fixed, відступи від краю) задає екран, а не кнопка.
@@ -114,7 +114,7 @@ export const ChatFab = forwardRef<HTMLButtonElement, ChatFabProps>(function Chat
 ) {
   return (
     <ChatRoot ref={ref} type={type} aria-expanded={open} aria-label={open ? closeLabel : openLabel} {...rest}>
-      {open ? <CloseLargeIcon data-close /> : <ChatIcon data-chat />}
+      {open ? <CloseIcon data-close /> : <ChatIcon data-chat />}
     </ChatRoot>
   );
 });
@@ -217,7 +217,7 @@ export const TournamentFab = forwardRef<HTMLAnchorElement, TournamentFabProps>(f
           <svg data-shape viewBox="0 0 27.7128 30.232" fill="currentColor" aria-hidden>
             <path d="M10.9993 0.765569C12.7673 -0.25519 14.9455 -0.25519 16.7135 0.765569L24.8557 5.46643C26.6237 6.48718 27.7128 8.37362 27.7128 10.4151V19.8169C27.7128 21.8584 26.6237 23.7448 24.8557 24.7656L16.7135 29.4664C14.9455 30.4872 12.7673 30.4872 10.9993 29.4664L2.85714 24.7656C1.08914 23.7448 0 21.8584 0 19.8169V10.4151C0 8.37362 1.08914 6.48718 2.85714 5.46643L10.9993 0.765569Z" />
           </svg>
-          <TournamentsIcon data-icon />
+          <CoreGeneralTournamentsIcon data-icon />
         </Hexagon>
         {full && label}
         {decoration && <Decoration src={assets['fab/decoration']} alt="" />}

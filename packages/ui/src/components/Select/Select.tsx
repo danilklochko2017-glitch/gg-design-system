@@ -1,7 +1,7 @@
 'use client';
 
 import { useId, useState, type ReactNode } from 'react';
-import { CheckMarkIcon, ExpandIcon } from '../../icons';
+import { CheckMarkIcon, ExpandBottomIcon } from '../../icons/icons.generated';
 import { FieldCaption, FieldLabel, FieldRoot, FieldTrailing } from '../Field/field-styles';
 import { Anchor, Chevron, ListBox, OptionRow, Popup, Trigger, useListbox, Value, type ListOption } from './listbox';
 
@@ -104,7 +104,7 @@ export function Select({
           </Value>
           <FieldTrailing>
             <Chevron $open={open} $disabled={disabled} aria-hidden>
-              <ExpandIcon />
+              <ExpandBottomIcon />
             </Chevron>
           </FieldTrailing>
         </Trigger>

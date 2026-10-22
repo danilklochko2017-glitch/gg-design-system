@@ -33,7 +33,6 @@ export { ChatFab, ScrollToTopFab, TournamentFab } from './components/Fab/Fab';
 export type { ChatFabProps, ScrollToTopFabProps, TournamentFabProps } from './components/Fab/Fab';
 export { Flag } from './flags/Flag';
 export type { FlagCountry } from './flags/Flag';
-export { ChatIcon, CheckMarkIcon, CloseIcon, CloseLargeIcon, ExpandIcon, ScrollToTopIcon, TournamentsIcon } from './icons';
 // Бібліотека іконок з Figma «❖ System icons»: import { Icons } from '@gg/ui'; <Icons.WarningIcon />.
 export * as Icons from './icons/icons.generated';
 export type { IconComponent } from './icons/create-icon';

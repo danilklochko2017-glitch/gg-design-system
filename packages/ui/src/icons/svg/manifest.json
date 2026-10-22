@@ -1,19 +1,1475 @@
 {
-  "casino/general/tag-live-casino": {
-    "figma": "icon/casino/general/tag-live-casino",
-    "id": "10192:1781"
+  "core/controls/arrow-mini-icon--top": {
+    "figma": "icon/core/controls/arrow-mini-icon, direction=top",
+    "id": "9953:2903"
+  },
+  "core/controls/arrow-mini-icon--right": {
+    "figma": "icon/core/controls/arrow-mini-icon, direction=right",
+    "id": "9953:2909"
+  },
+  "core/controls/arrow-mini-icon--bottom": {
+    "figma": "icon/core/controls/arrow-mini-icon, direction=bottom",
+    "id": "9953:2907"
+  },
+  "core/controls/arrow-mini-icon--left": {
+    "figma": "icon/core/controls/arrow-mini-icon, direction=left",
+    "id": "9953:2911"
+  },
+  "core/controls/chevron-icon--top": {
+    "figma": "icon/core/controls/chevron-icon, direction=top",
+    "id": "44:1006"
+  },
+  "core/controls/chevron-icon--right": {
+    "figma": "icon/core/controls/chevron-icon, direction=right",
+    "id": "44:973"
+  },
+  "core/controls/chevron-icon--bottom": {
+    "figma": "icon/core/controls/chevron-icon, direction=bottom",
+    "id": "44:1109"
+  },
+  "core/controls/chevron-icon--left": {
+    "figma": "icon/core/controls/chevron-icon, direction=left",
+    "id": "44:990"
+  },
+  "core/controls/expand-icon--top": {
+    "figma": "icon/core/controls/expand-icon, direction=top",
+    "id": "158:76"
+  },
+  "core/controls/expand-icon--right": {
+    "figma": "icon/core/controls/expand-icon, direction=right",
+    "id": "158:111"
+  },
+  "core/controls/expand-icon--bottom": {
+    "figma": "icon/core/controls/expand-icon, direction=bottom",
+    "id": "158:59"
+  },
+  "core/controls/expand-icon--left": {
+    "figma": "icon/core/controls/expand-icon, direction=left",
+    "id": "158:94"
+  },
+  "core/controls/unfold-icon--off": {
+    "figma": "icon/core/controls/unfold-icon, active=off",
+    "id": "34:361"
+  },
+  "core/controls/unfold-icon--on": {
+    "figma": "icon/core/controls/unfold-icon, active=on",
+    "id": "42:138"
+  },
+  "core/controls/scroll-to-top-icon": {
+    "figma": "icon/core/controls/scroll-to-top-icon",
+    "id": "9450:32"
+  },
+  "core/controls/external-link-icon": {
+    "figma": "icon/core/controls/external-link-icon",
+    "id": "7902:274"
+  },
+  "core/controls/close-icon": {
+    "figma": "icon/core/controls/close-icon",
+    "id": "33:318"
+  },
+  "core/controls/more-icon--horizontal": {
+    "figma": "icon/core/controls/more-icon, position=horizontal",
+    "id": "86:88"
+  },
+  "core/controls/more-icon--vertical": {
+    "figma": "icon/core/controls/more-icon, position=vertical",
+    "id": "7744:229"
+  },
+  "core/controls/fullscreen-icon--off": {
+    "figma": "icon/core/controls/fullscreen-icon, active=off",
+    "id": "34:343"
+  },
+  "core/controls/fullscreen-icon--on": {
+    "figma": "icon/core/controls/fullscreen-icon, active=on",
+    "id": "42:117"
+  },
+  "core/controls/list-icon": {
+    "figma": "icon/core/controls/list-icon",
+    "id": "15087:2277"
+  },
+  "core/controls/close-icon-2": {
+    "figma": "icon/core/controls/close-icon-2",
+    "id": "23:1581"
+  },
+  "core/action/delete-icon": {
+    "figma": "icon/core/action/delete-icon",
+    "id": "25:855"
+  },
+  "core/action/retry-icon": {
+    "figma": "icon/core/action/retry-icon",
+    "id": "7750:1682"
+  },
+  "core/action/upload-document-icon": {
+    "figma": "icon/core/action/upload-document-icon",
+    "id": "9227:63"
+  },
+  "core/action/copy-icon": {
+    "figma": "icon/core/action/copy-icon",
+    "id": "42:94"
+  },
+  "core/action/file-upload-icon": {
+    "figma": "icon/core/action/file-upload-icon",
+    "id": "42:177"
+  },
+  "core/action/file-download-icon": {
+    "figma": "icon/core/action/file-download-icon",
+    "id": "42:199"
+  },
+  "core/action/edit-icon": {
+    "figma": "icon/core/action/edit-icon",
+    "id": "42:251"
+  },
+  "core/action/add-icon": {
+    "figma": "icon/core/action/add-icon",
+    "id": "42:289"
+  },
+  "core/action/remove-icon": {
+    "figma": "icon/core/action/remove-icon",
+    "id": "42:307"
+  },
+  "core/action/insert-link-icon": {
+    "figma": "icon/core/action/insert-link-icon",
+    "id": "42:325"
+  },
+  "core/action/add-link-icon": {
+    "figma": "icon/core/action/add-link-icon",
+    "id": "42:345"
+  },
+  "core/action/mark-icon--off": {
+    "figma": "icon/core/action/mark-icon, state=off",
+    "id": "20977:1539"
+  },
+  "core/action/mark-icon--on": {
+    "figma": "icon/core/action/mark-icon, state=on",
+    "id": "20977:1541"
+  },
+  "core/action/visibility-icon--action-visibility-on": {
+    "figma": "icon/core/action/visibility-icon, state=action-visibility-on",
+    "id": "25:747"
+  },
+  "core/action/visibility-icon--action-visibility-off": {
+    "figma": "icon/core/action/visibility-icon, state=action-visibility-off",
+    "id": "25:765"
+  },
+  "core/action/setting-icon": {
+    "figma": "icon/core/action/setting-icon",
+    "id": "24:769"
+  },
+  "core/action/setting-icon-outline": {
+    "figma": "icon/core/action/setting-icon-outline",
+    "id": "24548:3540"
+  },
+  "core/action/filter-icon": {
+    "figma": "icon/core/action/filter-icon",
+    "id": "24:818"
+  },
+  "core/action/checkbox-circle-icon": {
+    "figma": "icon/core/action/checkbox-circle-icon",
+    "id": "8052:255"
+  },
+  "core/action/support-icon": {
+    "figma": "icon/core/action/support-icon",
+    "id": "4294:178"
+  },
+  "core/action/email-icon": {
+    "figma": "icon/core/action/email-icon",
+    "id": "258:98"
+  },
+  "core/action/phone-icon": {
+    "figma": "icon/core/action/phone-icon",
+    "id": "258:94"
+  },
+  "core/action/message-icon": {
+    "figma": "icon/core/action/message-icon",
+    "id": "1011:1666"
+  },
+  "core/action/invite-friends-icon": {
+    "figma": "icon/core/action/invite-friends-icon",
+    "id": "3867:167"
+  },
+  "core/action/search-icon": {
+    "figma": "icon/core/action/search-icon",
+    "id": "23:1554"
+  },
+  "core/action/show-more-icon": {
+    "figma": "icon/core/action/show-more-icon",
+    "id": "5959:241"
+  },
+  "core/action/favorite-icon--fill": {
+    "figma": "icon/core/action/favorite-icon, style=fill",
+    "id": "17385:6068"
+  },
+  "core/action/favorite-icon--outline": {
+    "figma": "icon/core/action/favorite-icon, style=outline",
+    "id": "17385:6070"
+  },
+  "core/action/check-icon": {
+    "figma": "icon/core/action/check-icon",
+    "id": "23:1559"
+  },
+  "core/action/volume-icon--on": {
+    "figma": "icon/core/action/volume-icon, state=on",
+    "id": "15671:13352"
+  },
+  "core/action/volume-icon--off": {
+    "figma": "icon/core/action/volume-icon, state=off",
+    "id": "15671:13353"
+  },
+  "core/action/timer-icon": {
+    "figma": "icon/core/action/timer-icon",
+    "id": "3681:132"
+  },
+  "core/action/history-icon": {
+    "figma": "icon/core/action/history-icon",
+    "id": "96:284"
+  },
+  "core/action/schedule-icon": {
+    "figma": "icon/core/action/schedule-icon",
+    "id": "96:260"
+  },
+  "core/account/profile/navigation-profile-icon": {
+    "figma": "icon/core/account/profile/navigation-profile-icon",
+    "id": "520:765"
+  },
+  "core/account/profile/user-icon": {
+    "figma": "icon/core/account/profile/user-icon",
+    "id": "4396:161"
+  },
+  "core/account/profile/logout-icon": {
+    "figma": "icon/core/account/profile/logout-icon",
+    "id": "540:12"
+  },
+  "core/account/kyc/id-card-icon": {
+    "figma": "icon/core/account/kyc/id-card-icon",
+    "id": "8995:110"
+  },
+  "core/account/kyc/passport-icon": {
+    "figma": "icon/core/account/kyc/passport-icon",
+    "id": "8995:134"
+  },
+  "core/account/kyc/kyc-icon": {
+    "figma": "icon/core/account/kyc/KYC-icon",
+    "id": "1009:1156"
+  },
+  "core/account/kyc/documents-icon": {
+    "figma": "icon/core/account/kyc/documents-icon",
+    "id": "7192:251"
+  },
+  "core/account/kyc/lock-open-icon--default": {
+    "figma": "icon/core/account/kyc/lock-open-icon, state=default",
+    "id": "42:365"
+  },
+  "core/account/kyc/lock-open-icon--close": {
+    "figma": "icon/core/account/kyc/lock-open-icon, state=close",
+    "id": "42:385"
+  },
+  "core/account/kyc/lock-icon": {
+    "figma": "icon/core/account/kyc/lock-icon",
+    "id": "16422:1255"
+  },
+  "core/account/kyc/face-id-android-icon": {
+    "figma": "icon/core/account/kyc/face-id-android-icon",
+    "id": "7241:347"
+  },
+  "core/account/kyc/touch-id-ios-icon": {
+    "figma": "icon/core/account/kyc/touch-id-ios-icon",
+    "id": "7241:343"
+  },
+  "core/account/kyc/touch-id-android-icon": {
+    "figma": "icon/core/account/kyc/touch-id-android-icon",
+    "id": "7241:340"
+  },
+  "core/account/finance/wallet-icon": {
+    "figma": "icon/core/account/finance/wallet-icon",
+    "id": "96:307"
+  },
+  "core/account/finance/deposit-icon": {
+    "figma": "icon/core/account/finance/deposit-icon",
+    "id": "14435:13520"
+  },
+  "core/account/finance/transaction-icon": {
+    "figma": "icon/core/account/finance/transaction-icon",
+    "id": "5299:221"
+  },
+  "core/account/finance/insurance-icon": {
+    "figma": "icon/core/account/finance/insurance-icon",
+    "id": "1009:63"
+  },
+  "core/account/finance/cashbox-icon--default": {
+    "figma": "icon/core/account/finance/cashbox-icon, state=default",
+    "id": "5396:222"
+  },
+  "core/account/finance/cashbox-icon--hold": {
+    "figma": "icon/core/account/finance/cashbox-icon, state=hold",
+    "id": "24990:155"
+  },
+  "core/account/finance/bank-icon": {
+    "figma": "icon/core/account/finance/bank-icon",
+    "id": "21267:896"
+  },
+  "core/account/finance/card-verif-icon--default": {
+    "figma": "icon/core/account/finance/card-verif-icon, state=default",
+    "id": "7727:236"
+  },
+  "core/account/finance/card-verif-icon--not-my-card": {
+    "figma": "icon/core/account/finance/card-verif-icon, state=not my card",
+    "id": "7832:256"
+  },
+  "core/account/finance/card-verif-icon--no-access-to-card": {
+    "figma": "icon/core/account/finance/card-verif-icon, state=no access to card",
+    "id": "7833:314"
+  },
+  "core/account/finance/cashback-icon--default": {
+    "figma": "icon/core/account/finance/cashback-icon, state=default",
+    "id": "1009:667"
+  },
+  "core/account/finance/cashback-icon--check": {
+    "figma": "icon/core/account/finance/cashback-icon, state=check",
+    "id": "1009:696"
+  },
+  "core/account/finance/deposit-icon--default": {
+    "figma": "icon/core/account/finance/deposit-icon, state=default",
+    "id": "1011:1373"
+  },
+  "core/account/finance/deposit-icon--error": {
+    "figma": "icon/core/account/finance/deposit-icon, state=error",
+    "id": "1011:1411"
+  },
+  "core/account/finance/plus-dep-icon--default": {
+    "figma": "icon/core/account/finance/plus-dep-icon, state=default",
+    "id": "1011:1532"
+  },
+  "core/account/finance/plus-dep-icon--time": {
+    "figma": "icon/core/account/finance/plus-dep-icon, state=time",
+    "id": "1011:1563"
+  },
+  "core/account/finance/plus-dep-icon--error": {
+    "figma": "icon/core/account/finance/plus-dep-icon, state=error",
+    "id": "1011:1598"
+  },
+  "core/account/finance/coupon-icon--default": {
+    "figma": "icon/core/account/finance/coupon-icon, state=default",
+    "id": "1011:1476"
+  },
+  "core/account/finance/coupon-icon--error": {
+    "figma": "icon/core/account/finance/coupon-icon, state=error",
+    "id": "1011:1504"
+  },
+  "core/account/finance/withdrawals-icon--withdraw": {
+    "figma": "icon/core/account/finance/withdrawals-icon, state=withdraw",
+    "id": "22141:21954"
+  },
+  "core/account/finance/withdrawals-icon--check": {
+    "figma": "icon/core/account/finance/withdrawals-icon, state=check",
+    "id": "3528:1155"
+  },
+  "core/account/finance/withdrawals-icon--info": {
+    "figma": "icon/core/account/finance/withdrawals-icon, state=info",
+    "id": "3528:1154"
+  },
+  "core/account/finance/withdrawals-icon--error": {
+    "figma": "icon/core/account/finance/withdrawals-icon, state=error",
+    "id": "3528:1153"
+  },
+  "core/account/finance/withdrawals-icon--process": {
+    "figma": "icon/core/account/finance/withdrawals-icon, state=process",
+    "id": "3528:1207"
+  },
+  "core/feedback/fire-icon--color": {
+    "figma": "icon/core/feedback/fire-icon, Property 1=color",
+    "id": "440:750"
+  },
+  "core/feedback/fire-icon--regular": {
+    "figma": "icon/core/feedback/fire-icon, Property 1=regular",
+    "id": "16703:9535"
+  },
+  "core/feedback/notification-icon": {
+    "figma": "icon/core/feedback/notification-icon",
+    "id": "86:148"
+  },
+  "core/feedback/success-icon": {
+    "figma": "icon/core/feedback/success-icon",
+    "id": "2894:141"
+  },
+  "core/feedback/error-icon": {
+    "figma": "icon/core/feedback/error-icon",
+    "id": "9987:2519"
+  },
+  "core/feedback/warning-icon": {
+    "figma": "icon/core/feedback/warning-icon",
+    "id": "44:942"
+  },
+  "core/feedback/info-icon": {
+    "figma": "icon/core/feedback/info-icon",
+    "id": "3584:130"
+  },
+  "core/feedback/help-icon": {
+    "figma": "icon/core/feedback/help-icon",
+    "id": "44:920"
+  },
+  "core/feedback/no-image-icon": {
+    "figma": "icon/core/feedback/no-image-icon",
+    "id": "6068:249"
+  },
+  "core/feedback/shield-icon": {
+    "figma": "icon/core/feedback/shield-icon",
+    "id": "4258:135"
+  },
+  "core/feedback/verified-shield-icon": {
+    "figma": "icon/core/feedback/verified-shield-icon",
+    "id": "7750:1689"
+  },
+  "core/feedback/verified-user-icon": {
+    "figma": "icon/core/feedback/verified-user-icon",
+    "id": "6980:245"
+  },
+  "core/feedback/verified-shield-user-icon": {
+    "figma": "icon/core/feedback/verified-shield-user-icon",
+    "id": "8907:345"
+  },
+  "core/feedback/check-mark-icon": {
+    "figma": "icon/core/feedback/check-mark-icon",
+    "id": "4119:143"
+  },
+  "betting/sport/alpine-skiing": {
+    "figma": "icon/betting/sport/alpine-skiing",
+    "id": "2069:617"
+  },
+  "betting/sport/bobsleigh": {
+    "figma": "icon/betting/sport/bobsleigh",
+    "id": "2069:611"
+  },
+  "betting/sport/figure-skating": {
+    "figma": "icon/betting/sport/figure-skating",
+    "id": "2069:606"
+  },
+  "betting/sport/freestyle": {
+    "figma": "icon/betting/sport/freestyle",
+    "id": "17374:538"
+  },
+  "betting/sport/freestyle-skiing": {
+    "figma": "icon/betting/sport/freestyle-skiing",
+    "id": "2069:604"
+  },
+  "betting/sport/luge": {
+    "figma": "icon/betting/sport/luge",
+    "id": "2069:599"
+  },
+  "betting/sport/nordic-combined": {
+    "figma": "icon/betting/sport/nordic-combined",
+    "id": "17089:740"
+  },
+  "betting/sport/short-track": {
+    "figma": "icon/betting/sport/short-track",
+    "id": "17089:750"
+  },
+  "betting/sport/short-track-speed-skating": {
+    "figma": "icon/betting/sport/short-track-speed-skating",
+    "id": "17089:761"
+  },
+  "betting/sport/skeleton": {
+    "figma": "icon/betting/sport/skeleton",
+    "id": "2069:595"
+  },
+  "betting/sport/ski-jumping": {
+    "figma": "icon/betting/sport/ski-jumping",
+    "id": "2069:593"
+  },
+  "betting/sport/snowboard": {
+    "figma": "icon/betting/sport/snowboard",
+    "id": "17089:770"
+  },
+  "betting/sport/snowboardcross-parallel": {
+    "figma": "icon/betting/sport/snowboardcross-parallel",
+    "id": "17091:779"
+  },
+  "betting/sport/speed-skating": {
+    "figma": "icon/betting/sport/speed-skating",
+    "id": "2420:516"
+  },
+  "betting/sport/winter-sports": {
+    "figma": "icon/betting/sport/winter-sports",
+    "id": "17374:547"
+  },
+  "betting/sport/field-hockey": {
+    "figma": "icon/betting/sport/field-hockey",
+    "id": "2420:474"
+  },
+  "betting/sport/curling": {
+    "figma": "icon/betting/sport/curling",
+    "id": "2420:347"
+  },
+  "betting/sport/bikes": {
+    "figma": "icon/betting/sport/bikes",
+    "id": "17070:678"
+  },
+  "betting/sport/bmx-freestyle": {
+    "figma": "icon/betting/sport/bmx-freestyle",
+    "id": "17070:685"
+  },
+  "betting/sport/bmx-racing": {
+    "figma": "icon/betting/sport/bmx-racing",
+    "id": "17385:1490"
+  },
+  "betting/sport/dtm": {
+    "figma": "icon/betting/sport/dtm",
+    "id": "17385:1491"
+  },
+  "betting/sport/indycar": {
+    "figma": "icon/betting/sport/indycar",
+    "id": "17070:714"
+  },
+  "betting/sport/moto-gp": {
+    "figma": "icon/betting/sport/moto-gp",
+    "id": "17385:1492"
+  },
+  "betting/sport/motorsport": {
+    "figma": "icon/betting/sport/motorsport",
+    "id": "17385:2331"
+  },
+  "betting/sport/mountain-bike": {
+    "figma": "icon/betting/sport/mountain-bike",
+    "id": "17070:728"
+  },
+  "betting/sport/nascar": {
+    "figma": "icon/betting/sport/nascar",
+    "id": "2470:148"
+  },
+  "betting/sport/nascar-all-stars": {
+    "figma": "icon/betting/sport/nascar-all-stars",
+    "id": "17070:788"
+  },
+  "betting/sport/rally": {
+    "figma": "icon/betting/sport/rally",
+    "id": "17089:596"
+  },
+  "betting/sport/speedway": {
+    "figma": "icon/betting/sport/speedway",
+    "id": "17089:595"
+  },
+  "betting/sport/superbike": {
+    "figma": "icon/betting/sport/superbike",
+    "id": "17089:594"
+  },
+  "betting/sport/supercars": {
+    "figma": "icon/betting/sport/supercars",
+    "id": "17385:1493"
+  },
+  "core/main-navigation/menu": {
+    "figma": "icon/core/main-navigation/menu",
+    "id": "17443:38594"
+  },
+  "core/main-navigation/home": {
+    "figma": "icon/core/main-navigation/home",
+    "id": "17443:38597"
+  },
+  "core/main-navigation/expanded": {
+    "figma": "icon/core/main-navigation/expanded",
+    "id": "15972:998"
+  },
+  "core/main-navigation/bets--default": {
+    "figma": "icon/core/main-navigation/bets, state=default",
+    "id": "451:761"
+  },
+  "core/main-navigation/bets--timer": {
+    "figma": "icon/core/main-navigation/bets, state=timer",
+    "id": "26317:16882"
+  },
+  "core/main-navigation/live-bets--icon": {
+    "figma": "icon/core/main-navigation/live-bets, 1:1=icon",
+    "id": "9768:1223"
+  },
+  "core/main-navigation/live-bets--badge": {
+    "figma": "icon/core/main-navigation/live-bets, 1:1=badge",
+    "id": "16050:6309"
+  },
+  "core/main-navigation/live-bets--ghost": {
+    "figma": "icon/core/main-navigation/live-bets, 1:1=ghost",
+    "id": "23669:57007"
+  },
+  "core/main-navigation/casino--default": {
+    "figma": "icon/core/main-navigation/casino, state=default",
+    "id": "17412:1188"
+  },
+  "core/main-navigation/casino--timer": {
+    "figma": "icon/core/main-navigation/casino, state=timer",
+    "id": "26315:114"
+  },
+  "core/main-navigation/live-casino": {
+    "figma": "icon/core/main-navigation/live-casino",
+    "id": "17425:36842"
+  },
+  "core/main-navigation/leagues": {
+    "figma": "icon/core/main-navigation/leagues",
+    "id": "1927:184"
+  },
+  "core/main-navigation/promotions": {
+    "figma": "icon/core/main-navigation/promotions",
+    "id": "17425:36788"
+  },
+  "core/main-navigation/tournaments": {
+    "figma": "icon/core/main-navigation/tournaments",
+    "id": "17418:810"
+  },
+  "core/main-navigation/quests": {
+    "figma": "icon/core/main-navigation/quests",
+    "id": "17418:852"
+  },
+  "core/main-navigation/bonus-shop": {
+    "figma": "icon/core/main-navigation/bonus-shop",
+    "id": "15085:12496"
+  },
+  "core/main-navigation/gg-boost": {
+    "figma": "icon/core/main-navigation/gg-boost",
+    "id": "17425:36763"
+  },
+  "core/general/bonus-icon": {
+    "figma": "icon/core/general/bonus-icon",
+    "id": "1009:417"
+  },
+  "core/general/tournaments-icon": {
+    "figma": "icon/core/general/tournaments-icon",
+    "id": "546:123"
+  },
+  "core/general/freespins-icon": {
+    "figma": "icon/core/general/freespins-icon",
+    "id": "7761:404"
+  },
+  "core/general/calendar-icon": {
+    "figma": "icon/core/general/calendar-icon",
+    "id": "1873:811"
+  },
+  "core/general/promocode-icon": {
+    "figma": "icon/core/general/promocode-icon",
+    "id": "546:101"
+  },
+  "core/general/chat-icon": {
+    "figma": "icon/core/general/chat-icon",
+    "id": "7902:347"
+  },
+  "betting/sport/aussie-rules": {
+    "figma": "icon/betting/sport/aussie-rules",
+    "id": "2069:619"
+  },
+  "betting/sport/bandy": {
+    "figma": "icon/betting/sport/bandy",
+    "id": "2069:613"
+  },
+  "betting/sport/softball": {
+    "figma": "icon/betting/sport/softball",
+    "id": "2409:343"
+  },
+  "betting/sport/rugby-souz": {
+    "figma": "icon/betting/sport/rugby- souz",
+    "id": "2069:596"
+  },
+  "betting/sport/floorball": {
+    "figma": "icon/betting/sport/floorball",
+    "id": "2069:429"
+  },
+  "betting/sport/beach-soccer": {
+    "figma": "icon/betting/sport/beach-soccer",
+    "id": "2069:615"
+  },
+  "betting/sport/inline-hockey": {
+    "figma": "icon/betting/sport/inline-hockey",
+    "id": "17380:1345"
+  },
+  "betting/sport/indoor-soccer": {
+    "figma": "icon/betting/sport/indoor-soccer",
+    "id": "4095:222"
+  },
+  "betting/sport/beach-handball": {
+    "figma": "icon/betting/sport/beach-handball",
+    "id": "16803:689"
+  },
+  "betting/sport/gaelic-football": {
+    "figma": "icon/betting/sport/gaelic-football",
+    "id": "17380:1343"
+  },
+  "betting/sport/golf": {
+    "figma": "icon/betting/sport/golf",
+    "id": "17380:1342"
+  },
+  "betting/sport/horseball": {
+    "figma": "icon/betting/sport/horseball",
+    "id": "16814:16686"
+  },
+  "betting/sport/hurling": {
+    "figma": "icon/betting/sport/hurling",
+    "id": "17380:1344"
+  },
+  "betting/sport/lacrosse": {
+    "figma": "icon/betting/sport/lacrosse",
+    "id": "17380:1346"
+  },
+  "betting/sport/netball": {
+    "figma": "icon/betting/sport/netball",
+    "id": "17323:827"
+  },
+  "betting/sport/pesapallo": {
+    "figma": "icon/betting/sport/pesapallo",
+    "id": "17374:530"
+  },
+  "betting/sport/pickleball": {
+    "figma": "icon/betting/sport/pickleball",
+    "id": "17380:1347"
+  },
+  "betting/sport/rugby-league": {
+    "figma": "icon/betting/sport/rugby-league",
+    "id": "17380:1348"
+  },
+  "betting/sport/rugby-sevens": {
+    "figma": "icon/betting/sport/rugby-sevens",
+    "id": "2069:597"
+  },
+  "betting/sport/sepak-takraw": {
+    "figma": "icon/betting/sport/sepak-takraw",
+    "id": "17380:1349"
+  },
+  "betting/sport/squash": {
+    "figma": "icon/betting/sport/squash",
+    "id": "17385:1350"
+  },
+  "betting/sport/street-hockey": {
+    "figma": "icon/betting/sport/street-hockey",
+    "id": "17385:2324"
+  },
+  "betting/sport/brazil-soccer": {
+    "figma": "icon/betting/sport/brazil-soccer",
+    "id": "4010:1174"
+  },
+  "betting/sport/football": {
+    "figma": "icon/betting/sport/football",
+    "id": "2470:175"
+  },
+  "betting/e-sport/cs": {
+    "figma": "icon/betting/e-sport/cs",
+    "id": "2069:270"
+  },
+  "betting/sport/basketball": {
+    "figma": "icon/betting/sport/basketball",
+    "id": "2069:616"
+  },
+  "betting/sport/tennis": {
+    "figma": "icon/betting/sport/tennis",
+    "id": "2069:591"
+  },
+  "betting/e-sport/dota-2": {
+    "figma": "icon/betting/e-sport/dota-2",
+    "id": "2069:280"
+  },
+  "betting/sport/table-tennis": {
+    "figma": "icon/betting/sport/table-tennis",
+    "id": "2418:316"
+  },
+  "betting/e-sport/football": {
+    "figma": "icon/betting/e-sport/football",
+    "id": "2420:433"
+  },
+  "betting/e-sport/valorant": {
+    "figma": "icon/betting/e-sport/valorant",
+    "id": "2069:383"
+  },
+  "betting/e-sport/league-of-legends": {
+    "figma": "icon/betting/e-sport/league-of-legends",
+    "id": "2069:317"
+  },
+  "betting/sport/volleyball": {
+    "figma": "icon/betting/sport/volleyball",
+    "id": "2069:590"
+  },
+  "betting/sport/ice-hockey": {
+    "figma": "icon/betting/sport/ice-hockey",
+    "id": "2069:601"
+  },
+  "betting/e-sport/basketball": {
+    "figma": "icon/betting/e-sport/basketball",
+    "id": "2418:273"
+  },
+  "betting/sport/baseball": {
+    "figma": "icon/betting/sport/baseball",
+    "id": "2420:400"
+  },
+  "betting/sport/american-football": {
+    "figma": "icon/betting/sport/american-football",
+    "id": "2069:618"
+  },
+  "betting/sport/badminton": {
+    "figma": "icon/betting/sport/badminton",
+    "id": "2069:614"
+  },
+  "betting/sport/handball": {
+    "figma": "icon/betting/sport/handball",
+    "id": "16445:1127"
+  },
+  "betting/sport/darts": {
+    "figma": "icon/betting/sport/darts",
+    "id": "6519:296"
+  },
+  "betting/e-sport/rainbow-six": {
+    "figma": "icon/betting/e-sport/rainbow-six",
+    "id": "2069:357"
+  },
+  "betting/sport/mma": {
+    "figma": "icon/betting/sport/mma",
+    "id": "2069:600"
+  },
+  "betting/sport/boxing": {
+    "figma": "icon/betting/sport/boxing",
+    "id": "17766:2006"
+  },
+  "betting/sport/futsal": {
+    "figma": "icon/betting/sport/futsal",
+    "id": "2069:603"
+  },
+  "betting/e-sport/starcraft-2": {
+    "figma": "icon/betting/e-sport/starcraft-2",
+    "id": "2069:375"
+  },
+  "betting/e-sport/mobile-legends-bang-bang": {
+    "figma": "icon/betting/e-sport/mobile-legends-bang-bang",
+    "id": "2069:333"
+  },
+  "betting/e-sport/king-of-glory": {
+    "figma": "icon/betting/e-sport/king-of-glory",
+    "id": "2069:310"
+  },
+  "betting/sport/beach-volleyball": {
+    "figma": "icon/betting/sport/beach-volleyball",
+    "id": "2420:646"
+  },
+  "betting/e-sport/ice-hockey": {
+    "figma": "icon/betting/e-sport/ice-hockey",
+    "id": "17305:605"
+  },
+  "betting/sport/basketball-3x3": {
+    "figma": "icon/betting/sport/basketball-3x3",
+    "id": "2420:662"
+  },
+  "betting/sport/cricket": {
+    "figma": "icon/betting/sport/cricket",
+    "id": "2069:607"
+  },
+  "betting/e-sport/fortnite": {
+    "figma": "icon/betting/e-sport/fortnite",
+    "id": "2069:283"
+  },
+  "betting/e-sport/hearthstone": {
+    "figma": "icon/betting/e-sport/hearthstone",
+    "id": "2204:171"
+  },
+  "betting/sport/snooker": {
+    "figma": "icon/betting/sport/snooker",
+    "id": "2069:594"
+  },
+  "betting/e-sport/call-of-duty": {
+    "figma": "icon/betting/e-sport/call-of-duty",
+    "id": "2069:277"
+  },
+  "betting/sport/biathlon": {
+    "figma": "icon/betting/sport/biathlon",
+    "id": "17089:734"
+  },
+  "betting/sport/water-polo": {
+    "figma": "icon/betting/sport/water-polo",
+    "id": "2418:128"
+  },
+  "betting/e-sport/overwatch": {
+    "figma": "icon/betting/e-sport/overwatch",
+    "id": "2069:338"
+  },
+  "betting/sport/formula-1": {
+    "figma": "icon/betting/sport/formula-1",
+    "id": "2069:605"
+  },
+  "betting/sport/greyhounds": {
+    "figma": "icon/betting/sport/greyhounds",
+    "id": "2246:105"
+  },
+  "betting/sport/horse-racing": {
+    "figma": "icon/betting/sport/horse-racing",
+    "id": "2069:602"
+  },
+  "betting/sport/trotting": {
+    "figma": "icon/betting/sport/trotting",
+    "id": "2409:325"
+  },
+  "betting/general/home": {
+    "figma": "icon/betting/general/home",
+    "id": "21375:15054"
+  },
+  "betting/general/betbuilder--sports": {
+    "figma": "icon/betting/general/betbuilder, Property 1=sports",
+    "id": "16670:540"
+  },
+  "betting/general/betbuilder--icon": {
+    "figma": "icon/betting/general/betbuilder, Property 1=icon",
+    "id": "16670:546"
+  },
+  "betting/general/betbuilder--stroke": {
+    "figma": "icon/betting/general/betbuilder, Property 1=stroke",
+    "id": "16670:552"
+  },
+  "betting/general/featured-matches": {
+    "figma": "icon/betting/general/featured-matches",
+    "id": "14900:10890"
+  },
+  "betting/general/trending-matches": {
+    "figma": "icon/betting/general/trending-matches",
+    "id": "17418:758"
+  },
+  "betting/general/fallback-placeholder": {
+    "figma": "icon/betting/general/fallback-placeholder",
+    "id": "2928:103"
+  },
+  "betting/general/freebet": {
+    "figma": "icon/betting/general/freebet",
+    "id": "7932:242"
+  },
+  "betting/general/result-icon--win": {
+    "figma": "icon/betting/general/result-icon, result=win",
+    "id": "11233:2082"
+  },
+  "betting/general/result-icon--lose": {
+    "figma": "icon/betting/general/result-icon, result=lose",
+    "id": "11233:2083"
+  },
+  "betting/general/var-icon": {
+    "figma": "icon/betting/general/var-icon",
+    "id": "818:55"
+  },
+  "betting/general/pitch-icon": {
+    "figma": "icon/betting/general/pitch-icon",
+    "id": "1983:35"
+  },
+  "betting/general/broadcast-icon": {
+    "figma": "icon/betting/general/broadcast-icon",
+    "id": "818:71"
+  },
+  "betting/general/penalty-card-icon": {
+    "figma": "icon/betting/general/penalty-card-icon",
+    "id": "1785:73"
+  },
+  "betting/general/angular-icon": {
+    "figma": "icon/betting/general/angular-icon",
+    "id": "1785:55"
+  },
+  "betting/general/live-stream-icon": {
+    "figma": "icon/betting/general/live-stream-icon",
+    "id": "7027:280"
+  },
+  "betting/general/c4-planted-icon--1": {
+    "figma": "icon/betting/general/c4-planted-icon, var=1",
+    "id": "1795:32"
+  },
+  "betting/general/c4-planted-icon--2": {
+    "figma": "icon/betting/general/c4-planted-icon, var=2",
+    "id": "21174:10153"
+  },
+  "betting/general/roshan-icon": {
+    "figma": "icon/betting/general/roshan-icon",
+    "id": "1822:37"
+  },
+  "betting/general/gold-icon": {
+    "figma": "icon/betting/general/gold-icon",
+    "id": "1822:74"
+  },
+  "betting/general/live2-icon": {
+    "figma": "icon/betting/general/live2-icon",
+    "id": "1009:1013"
+  },
+  "betting/general/coef-boost": {
+    "figma": "icon/betting/general/coef-boost",
+    "id": "2837:138"
+  },
+  "betting/general/favorite2-icon--on": {
+    "figma": "icon/betting/general/favorite2-icon, active=on",
+    "id": "9470:7387"
+  },
+  "betting/general/favorite2-icon--off": {
+    "figma": "icon/betting/general/favorite2-icon, active=off",
+    "id": "9470:7389"
+  },
+  "betting/general/for-you": {
+    "figma": "icon/betting/general/for-you",
+    "id": "24595:1474"
+  },
+  "betting/general/all-icon": {
+    "figma": "icon/betting/general/all-icon",
+    "id": "24598:2526"
+  },
+  "betting/e-sport/2xko": {
+    "figma": "icon/betting/e-sport/2xko",
+    "id": "17385:2294"
+  },
+  "betting/e-sport/mortal-kombat": {
+    "figma": "icon/betting/e-sport/mortal-kombat",
+    "id": "2205:187"
+  },
+  "betting/e-sport/tekken": {
+    "figma": "icon/betting/e-sport/tekken",
+    "id": "17305:683"
+  },
+  "betting/e-sport/ufc": {
+    "figma": "icon/betting/e-sport/ufc",
+    "id": "17385:2295"
+  },
+  "betting/e-sport/brawl-stars": {
+    "figma": "icon/betting/e-sport/brawl-stars",
+    "id": "2420:548"
+  },
+  "betting/e-sport/call-of-duty-mobile": {
+    "figma": "icon/betting/e-sport/call-of-duty-mobile",
+    "id": "17305:746"
+  },
+  "betting/e-sport/drone-racing": {
+    "figma": "icon/betting/e-sport/drone-racing",
+    "id": "17305:752"
+  },
+  "betting/e-sport/free-fire": {
+    "figma": "icon/betting/e-sport/free-fire",
+    "id": "2069:289"
+  },
+  "betting/e-sport/geoguessr": {
+    "figma": "icon/betting/e-sport/geoguessr",
+    "id": "17305:776"
+  },
+  "betting/e-sport/osu": {
+    "figma": "icon/betting/e-sport/osu",
+    "id": "5077:314"
+  },
+  "betting/e-sport/pokemon": {
+    "figma": "icon/betting/e-sport/pokemon",
+    "id": "17385:2296"
+  },
+  "betting/event/aquatics": {
+    "figma": "icon/betting/event/aquatics",
+    "id": "17305:801"
+  },
+  "betting/event/artistic-swimming": {
+    "figma": "icon/betting/event/artistic-swimming",
+    "id": "2470:467"
+  },
+  "betting/event/olympics": {
+    "figma": "icon/betting/event/olympics",
+    "id": "6085:220"
+  },
+  "betting/event/olympics-youth": {
+    "figma": "icon/betting/event/olympics-youth",
+    "id": "17385:2305"
+  },
+  "betting/event/world-lottery": {
+    "figma": "icon/betting/event/world-lottery",
+    "id": "17305:815"
+  },
+  "betting/event/specials": {
+    "figma": "icon/betting/event/specials",
+    "id": "2409:333"
+  },
+  "betting/event/olympic-games": {
+    "figma": "icon/betting/event/olympic-games",
+    "id": "2409:373"
+  },
+  "betting/event/world-championship": {
+    "figma": "icon/betting/event/world-championship",
+    "id": "17385:2306"
+  },
+  "betting/event/world-championship-2": {
+    "figma": "icon/betting/event/world-championship-2",
+    "id": "17905:2379"
+  },
+  "betting/e-sport/baseball": {
+    "figma": "icon/betting/e-sport/baseball",
+    "id": "17300:579"
+  },
+  "betting/e-sport/boxing": {
+    "figma": "icon/betting/e-sport/boxing",
+    "id": "2069:612"
+  },
+  "betting/e-sport/cricket": {
+    "figma": "icon/betting/e-sport/cricket",
+    "id": "5077:297"
+  },
+  "betting/e-sport/fifa": {
+    "figma": "icon/betting/e-sport/fifa",
+    "id": "2203:156"
+  },
+  "betting/e-sport/formula-1": {
+    "figma": "icon/betting/e-sport/formula-1",
+    "id": "17300:589"
+  },
+  "betting/e-sport/racing": {
+    "figma": "icon/betting/e-sport/racing",
+    "id": "17305:619"
+  },
+  "betting/e-sport/rennsport-r1": {
+    "figma": "icon/betting/e-sport/rennsport-r1",
+    "id": "17385:2293"
+  },
+  "betting/e-sport/rocket-league": {
+    "figma": "icon/betting/e-sport/rocket-league",
+    "id": "2069:364"
+  },
+  "betting/e-sport/soccer-mythical": {
+    "figma": "icon/betting/e-sport/soccer-mythical",
+    "id": "17305:645"
+  },
+  "betting/e-sport/streetball": {
+    "figma": "icon/betting/e-sport/streetball",
+    "id": "3934:150"
+  },
+  "betting/e-sport/tennis": {
+    "figma": "icon/betting/e-sport/tennis",
+    "id": "2418:307"
+  },
+  "betting/e-sport/volleyball": {
+    "figma": "icon/betting/e-sport/volleyball",
+    "id": "17305:638"
+  },
+  "betting/e-sport/volta-football": {
+    "figma": "icon/betting/e-sport/volta-football",
+    "id": "2420:621"
+  },
+  "betting/sport/archery": {
+    "figma": "icon/betting/sport/archery",
+    "id": "2235:369"
+  },
+  "betting/sport/athletics": {
+    "figma": "icon/betting/sport/athletics",
+    "id": "2461:111"
+  },
+  "betting/sport/cross-country": {
+    "figma": "icon/betting/sport/cross-country",
+    "id": "17064:608"
+  },
+  "betting/sport/modern-pentathlon": {
+    "figma": "icon/betting/sport/modern-pentathlon",
+    "id": "2409:362"
+  },
+  "betting/sport/shooting": {
+    "figma": "icon/betting/sport/shooting",
+    "id": "2235:399"
+  },
+  "betting/sport/triathlon": {
+    "figma": "icon/betting/sport/triathlon",
+    "id": "2409:359"
+  },
+  "betting/sport/weightlifting": {
+    "figma": "icon/betting/sport/weightlifting",
+    "id": "2235:440"
+  },
+  "betting/sport/artistic-gymnastics": {
+    "figma": "icon/betting/sport/artistic-gymnastics",
+    "id": "2237:475"
+  },
+  "betting/sport/breaking": {
+    "figma": "icon/betting/sport/breaking",
+    "id": "17064:633"
+  },
+  "betting/sport/gymnastics": {
+    "figma": "icon/betting/sport/gymnastics",
+    "id": "17385:1488"
+  },
+  "betting/sport/trampoline-gymnastics": {
+    "figma": "icon/betting/sport/trampoline-gymnastics",
+    "id": "2409:375"
+  },
+  "betting/sport/rhythmic-gymnastics": {
+    "figma": "icon/betting/sport/rhythmic-gymnastics",
+    "id": "2417:129"
+  },
+  "betting/sport/skateboarding": {
+    "figma": "icon/betting/sport/skateboarding",
+    "id": "17069:604"
+  },
+  "betting/sport/sport-climbing": {
+    "figma": "icon/betting/sport/sport-climbing",
+    "id": "2409:376"
+  },
+  "betting/sport/trampolining": {
+    "figma": "icon/betting/sport/trampolining",
+    "id": "17374:531"
+  },
+  "betting/sport/canoe-slalom": {
+    "figma": "icon/betting/sport/canoe-slalom",
+    "id": "2417:158"
+  },
+  "betting/sport/canoe-sprint": {
+    "figma": "icon/betting/sport/canoe-sprint",
+    "id": "2420:342"
+  },
+  "betting/sport/canoeing": {
+    "figma": "icon/betting/sport/canoeing",
+    "id": "17070:658"
+  },
+  "betting/sport/diving": {
+    "figma": "icon/betting/sport/diving",
+    "id": "2409:291"
+  },
+  "betting/sport/rowing": {
+    "figma": "icon/betting/sport/rowing",
+    "id": "2409:344"
+  },
+  "betting/sport/sailing": {
+    "figma": "icon/betting/sport/sailing",
+    "id": "17070:657"
+  },
+  "betting/sport/surfing": {
+    "figma": "icon/betting/sport/surfing",
+    "id": "17070:656"
+  },
+  "betting/sport/swimming": {
+    "figma": "icon/betting/sport/swimming",
+    "id": "2409:346"
+  },
+  "betting/sport/synchronized-swimming": {
+    "figma": "icon/betting/sport/synchronized-swimming",
+    "id": "17070:659"
+  },
+  "betting/sport/cycling": {
+    "figma": "icon/betting/sport/cycling",
+    "id": "2418:158"
+  },
+  "betting/sport/track-cycling": {
+    "figma": "icon/betting/sport/track-cycling",
+    "id": "17385:1494"
+  },
+  "betting/sport/velodrome": {
+    "figma": "icon/betting/sport/velodrome",
+    "id": "2409:327"
+  },
+  "betting/e-sport/apex-legends": {
+    "figma": "icon/betting/e-sport/apex-legends",
+    "id": "6169:228"
+  },
+  "betting/e-sport/battlegrounds": {
+    "figma": "icon/betting/e-sport/battlegrounds",
+    "id": "17130:617"
+  },
+  "betting/e-sport/battlefield-6": {
+    "figma": "icon/betting/e-sport/battlefield-6",
+    "id": "17130:616"
+  },
+  "betting/e-sport/call-of-duty-warzone": {
+    "figma": "icon/betting/e-sport/call-of-duty-warzone",
+    "id": "17130:615"
+  },
+  "betting/e-sport/crossfire": {
+    "figma": "icon/betting/e-sport/crossfire",
+    "id": "16971:616"
+  },
+  "betting/e-sport/deadlock": {
+    "figma": "icon/betting/e-sport/deadlock",
+    "id": "17130:614"
+  },
+  "betting/e-sport/halo": {
+    "figma": "icon/betting/e-sport/halo",
+    "id": "2069:295"
+  },
+  "betting/e-sport/marvel-rivals": {
+    "figma": "icon/betting/e-sport/marvel-rivals",
+    "id": "17130:629"
+  },
+  "betting/e-sport/quake": {
+    "figma": "icon/betting/e-sport/quake",
+    "id": "2069:352"
+  },
+  "betting/e-sport/the-finals": {
+    "figma": "icon/betting/e-sport/the-finals",
+    "id": "17130:659"
+  },
+  "betting/e-sport/damage": {
+    "figma": "icon/betting/e-sport/damage",
+    "id": "2206:320"
+  },
+  "betting/e-sport/wot": {
+    "figma": "icon/betting/e-sport/wot",
+    "id": "2206:303"
+  },
+  "betting/e-sport/pubg": {
+    "figma": "icon/betting/e-sport/pubg",
+    "id": "2069:346"
+  },
+  "betting/e-sport/eslr": {
+    "figma": "icon/betting/e-sport/eslr",
+    "id": "3719:165"
+  },
+  "betting/e-sport/navi": {
+    "figma": "icon/betting/e-sport/navi",
+    "id": "2206:208"
+  },
+  "betting/e-sport/age-of-empires": {
+    "figma": "icon/betting/e-sport/age-of-empires",
+    "id": "2069:274"
+  },
+  "betting/e-sport/artifact": {
+    "figma": "icon/betting/e-sport/artifact",
+    "id": "17130:684"
+  },
+  "betting/e-sport/clash-of-clans": {
+    "figma": "icon/betting/e-sport/clash-of-clans",
+    "id": "17385:1736"
+  },
+  "betting/e-sport/clash-royale": {
+    "figma": "icon/betting/e-sport/clash-royale",
+    "id": "2203:145"
+  },
+  "betting/e-sport/dota-underlords": {
+    "figma": "icon/betting/e-sport/dota-underlords",
+    "id": "17231:15726"
+  },
+  "betting/e-sport/heroes-of-the-storm": {
+    "figma": "icon/betting/e-sport/heroes-of-the-storm",
+    "id": "2069:300"
+  },
+  "betting/e-sport/league-of-legends-wild-rift": {
+    "figma": "icon/betting/e-sport/league-of-legends-wild-rift",
+    "id": "2069:326"
+  },
+  "betting/e-sport/smite": {
+    "figma": "icon/betting/e-sport/smite",
+    "id": "2069:380"
+  },
+  "betting/e-sport/starcraft-1": {
+    "figma": "icon/betting/e-sport/starcraft-1",
+    "id": "16971:628"
+  },
+  "betting/e-sport/stormgate": {
+    "figma": "icon/betting/e-sport/stormgate",
+    "id": "17231:15740"
+  },
+  "betting/e-sport/teamfight-tactics": {
+    "figma": "icon/betting/e-sport/teamfight-tactics",
+    "id": "2973:143"
+  },
+  "betting/e-sport/vainglory": {
+    "figma": "icon/betting/e-sport/vainglory",
+    "id": "2206:280"
+  },
+  "betting/e-sport/warcraft-3": {
+    "figma": "icon/betting/e-sport/warcraft-3",
+    "id": "17231:15748"
+  },
+  "betting/e-sport/world-of-warcraft": {
+    "figma": "icon/betting/e-sport/world-of-warcraft",
+    "id": "17240:15761"
+  },
+  "betting/sport/equestrian": {
+    "figma": "icon/betting/sport/equestrian",
+    "id": "2409:355"
+  },
+  "betting/sport/riding": {
+    "figma": "icon/betting/sport/riding",
+    "id": "17091:820"
+  },
+  "betting/sport/horses": {
+    "figma": "icon/betting/sport/horses",
+    "id": "2420:678"
+  },
+  "betting/sport/basque-pelota": {
+    "figma": "icon/betting/sport/basque-pelota",
+    "id": "17385:1495"
+  },
+  "betting/sport/bowls": {
+    "figma": "icon/betting/sport/bowls",
+    "id": "17385:1496"
+  },
+  "betting/sport/chess": {
+    "figma": "icon/betting/sport/chess",
+    "id": "2069:610"
+  },
+  "betting/sport/pool": {
+    "figma": "icon/betting/sport/pool",
+    "id": "17385:1497"
+  },
+  "betting/sport/fencing": {
+    "figma": "icon/betting/sport/fencing",
+    "id": "2409:89"
+  },
+  "betting/sport/judo": {
+    "figma": "icon/betting/sport/judo",
+    "id": "2427:153"
+  },
+  "betting/sport/karate": {
+    "figma": "icon/betting/sport/karate",
+    "id": "2427:136"
+  },
+  "betting/sport/kabaddi": {
+    "figma": "icon/betting/sport/kabaddi",
+    "id": "2420:581"
+  },
+  "betting/sport/schwingen": {
+    "figma": "icon/betting/sport/schwingen",
+    "id": "17033:591"
+  },
+  "betting/sport/sumo": {
+    "figma": "icon/betting/sport/sumo",
+    "id": "16961:602"
+  },
+  "betting/sport/taekwondo": {
+    "figma": "icon/betting/sport/taekwondo",
+    "id": "2409:300"
+  },
+  "betting/sport/wrestling": {
+    "figma": "icon/betting/sport/wrestling",
+    "id": "2409:315"
+  },
+  "betting/sport/keno": {
+    "figma": "icon/betting/sport/keno",
+    "id": "2409:341"
+  },
+  "casino/general/providers": {
+    "figma": "icon/casino/general/providers",
+    "id": "9967:1702"
+  },
+  "casino/general/wagering-slots": {
+    "figma": "icon/casino/general/wagering-slots",
+    "id": "14010:14566"
+  },
+  "casino/general/casino-calendar": {
+    "figma": "icon/casino/general/casino-calendar",
+    "id": "6313:254"
+  },
+  "casino/general/gg-treasury": {
+    "figma": "icon/casino/general/gg-treasury",
+    "id": "17120:686"
+  },
+  "casino/general/extra-drop": {
+    "figma": "icon/casino/general/extra-drop",
+    "id": "25058:10599"
+  },
+  "casino/general/shake-bonus": {
+    "figma": "icon/casino/general/shake-bonus",
+    "id": "25060:12508"
+  },
+  "casino/general/top-week": {
+    "figma": "icon/casino/general/top-week",
+    "id": "6313:236"
+  },
+  "casino/general/winning": {
+    "figma": "icon/casino/general/winning",
+    "id": "4567:921"
+  },
+  "casino/general/quests": {
+    "figma": "icon/casino/general/quests",
+    "id": "6208:211"
+  },
+  "casino/general/last-played-games": {
+    "figma": "icon/casino/general/last-played-games",
+    "id": "12898:1101"
+  },
+  "casino/general/wheel": {
+    "figma": "icon/casino/general/wheel",
+    "id": "4567:882"
   },
   "casino/general/tag-live-casino-number-of-seats": {
     "figma": "icon/casino/general/tag-live-casino-number-of-seats",
     "id": "10192:1768"
   },
-  "casino/categories/new-slots": {
-    "figma": "icon/casino/categories/new-slots",
-    "id": "8833:1004"
-  },
-  "core/main-navigation/tournaments": {
-    "figma": "icon/core/main-navigation/tournaments",
-    "id": "17418:810"
+  "casino/general/tag-live-casino": {
+    "figma": "icon/casino/general/tag-live-casino",
+    "id": "10192:1781"
   },
   "casino/general/pre-release": {
     "figma": "icon/casino/general/pre-release",
@@ -23,16 +1479,132 @@
     "figma": "icon/casino/general/pre-release",
     "id": "22143:7948"
   },
-  "casino/general/winning": {
-    "figma": "icon/casino/general/winning",
-    "id": "4567:921"
+  "gamification/stats-icon": {
+    "figma": "icon/gamification/stats-icon",
+    "id": "1816:41"
   },
-  "core/feedback/warning-icon": {
-    "figma": "icon/core/feedback/warning-icon",
-    "id": "44:942"
+  "gamification/bonus-shop-casino-icon": {
+    "figma": "icon/gamification/bonus-shop-casino-icon",
+    "id": "21274:54175"
   },
-  "core/feedback/fire-icon--regular": {
-    "figma": "icon/core/feedback/fire-icon, Property 1=regular",
-    "id": "16703:9535"
+  "gamification/bonus-shop-real-icon": {
+    "figma": "icon/gamification/bonus-shop-real-icon",
+    "id": "21274:54176"
+  },
+  "gamification/bonus-shop-avatars-icon": {
+    "figma": "icon/gamification/bonus-shop-avatars-icon",
+    "id": "21274:54177"
+  },
+  "gamification/bonus-shop-frames-icon": {
+    "figma": "icon/gamification/bonus-shop-frames-icon",
+    "id": "21274:54178"
+  },
+  "gamification/achive-icon": {
+    "figma": "icon/gamification/achive-icon",
+    "id": "22105:111"
+  },
+  "gamification/achive-icon-2": {
+    "figma": "icon/gamification/achive-icon-2",
+    "id": "1009:926"
+  },
+  "gamification/avatar-icon--avatar": {
+    "figma": "icon/gamification/avatar-icon, var=avatar",
+    "id": "14438:11039"
+  },
+  "gamification/avatar-icon--avatar-2": {
+    "figma": "icon/gamification/avatar-icon, var=avatar-2",
+    "id": "18128:12428"
+  },
+  "casino/categories/collections": {
+    "figma": "icon/casino/categories/collections",
+    "id": "16560:11144"
+  },
+  "casino/categories/popular": {
+    "figma": "icon/casino/categories/popular",
+    "id": "2928:116"
+  },
+  "casino/categories/new-slots": {
+    "figma": "icon/casino/categories/new-slots",
+    "id": "8833:1004"
+  },
+  "casino/categories/all-slots": {
+    "figma": "icon/casino/categories/all-slots",
+    "id": "2928:118"
+  },
+  "casino/categories/our-picks": {
+    "figma": "icon/casino/categories/our-picks",
+    "id": "7761:409"
+  },
+  "casino/categories/special": {
+    "figma": "icon/casino/categories/special",
+    "id": "7761:403"
+  },
+  "casino/categories/instant-games": {
+    "figma": "icon/casino/categories/instant-games",
+    "id": "2928:119"
+  },
+  "casino/categories/bonus-buy": {
+    "figma": "icon/casino/categories/bonus-buy",
+    "id": "10326:1725"
+  },
+  "casino/categories/jackpots": {
+    "figma": "icon/casino/categories/jackpots",
+    "id": "17385:6090"
+  },
+  "casino/categories/table-games": {
+    "figma": "icon/casino/categories/table-games",
+    "id": "11049:1760"
+  },
+  "casino/categories/roulette": {
+    "figma": "icon/casino/categories/roulette",
+    "id": "2928:114"
+  },
+  "casino/categories/cold-rtp": {
+    "figma": "icon/casino/categories/cold-rtp",
+    "id": "7761:406"
+  },
+  "casino/categories/hot-rtp": {
+    "figma": "icon/casino/categories/hot-rtp",
+    "id": "7761:405"
+  },
+  "casino/categories/drops-and-wins": {
+    "figma": "icon/casino/categories/drops-and-wins",
+    "id": "4567:918"
+  },
+  "casino/categories/featured-slots": {
+    "figma": "icon/casino/categories/featured-slots",
+    "id": "4673:193"
+  },
+  "casino/categories/jetx": {
+    "figma": "icon/casino/categories/jetx",
+    "id": "2928:113"
+  },
+  "casino/categories/megaways": {
+    "figma": "icon/casino/categories/megaways",
+    "id": "4567:531"
+  },
+  "casino/categories/poker": {
+    "figma": "icon/casino/categories/poker",
+    "id": "9968:1867"
+  },
+  "casino/categories/game-shows": {
+    "figma": "icon/casino/categories/game-shows",
+    "id": "9968:1866"
+  },
+  "casino/categories/blackjack": {
+    "figma": "icon/casino/categories/blackjack",
+    "id": "9968:1865"
+  },
+  "casino/categories/baccarat": {
+    "figma": "icon/casino/categories/baccarat",
+    "id": "9968:1864"
+  },
+  "casino/general/slot-machine": {
+    "figma": "icon/casino/general/slot-machine",
+    "id": "21375:24614"
+  },
+  "core/controls/layout": {
+    "figma": "icon/core/controls/layout",
+    "id": "27785:7465"
   }
 }

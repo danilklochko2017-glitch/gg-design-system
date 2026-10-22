@@ -12,7 +12,7 @@ import {
   type ReactNode,
 } from 'react';
 import styled from 'styled-components';
-import { CheckMarkIcon, CloseIcon } from '../../icons';
+import { CheckMarkIcon, CloseIcon2Icon } from '../../icons/icons.generated';
 import { Button } from '../Button/Button';
 import { FieldBox, FieldCaption, FieldLabel, FieldRoot, FieldTrailing, type FieldStatus } from '../Field/field-styles';
 
@@ -122,7 +122,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
         {(showClear || status === 'success') && (
           <FieldTrailing>
             {status === 'success' && <SuccessIcon />}
-            {showClear && <Button variant="tertiary" size="md" icon={<CloseIcon />} aria-label={clearLabel} onClick={clear} />}
+            {showClear && <Button variant="tertiary" size="md" icon={<CloseIcon2Icon />} aria-label={clearLabel} onClick={clear} />}
           </FieldTrailing>
         )}
       </FieldBox>

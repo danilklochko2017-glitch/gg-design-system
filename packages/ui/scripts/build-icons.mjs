@@ -41,8 +41,10 @@ const entries = files.map((file) => {
 });
 const counts = {};
 for (const e of entries) counts[e.short] = (counts[e.short] ?? 0) + 1;
+// Назва з цифри (наприклад 1x2) — не ідентифікатор JS, тож і їй додаємо групу.
 for (const e of entries) {
-  e.name = counts[e.short] > 1 ? `${pascal(e.key.split('/').slice(0, -1).join('-'))}${e.short}` : e.short;
+  const withGroup = counts[e.short] > 1 || /^\d/.test(e.short);
+  e.name = withGroup ? `${pascal(e.key.split('/').slice(0, -1).join('-'))}${e.short}` : e.short;
 }
 
 const lines = [];

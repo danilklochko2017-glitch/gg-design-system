@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import styled, { css } from 'styled-components';
 import { Flag, type FlagCountry } from '../../flags/Flag';
-import { CheckMarkIcon, ExpandIcon } from '../../icons';
+import { CheckMarkIcon, ExpandBottomIcon } from '../../icons/icons.generated';
 import { FieldRoot } from '../Field/field-styles';
 import { Anchor, Chevron, ListBox, OptionRow, Popup, Trigger, useListbox, VisuallyHidden, type ListOption } from './listbox';
 import type { SelectStatus } from './Select';
@@ -109,7 +109,7 @@ export function CountrySelect({
           {/* Значення для скринрідера: прапор декоративний. */}
           <VisuallyHidden>{selectedOption?.label}</VisuallyHidden>
           <Chevron $open={open} $disabled={disabled} aria-hidden>
-            <ExpandIcon />
+            <ExpandBottomIcon />
           </Chevron>
         </CompactTrigger>
         {open && (

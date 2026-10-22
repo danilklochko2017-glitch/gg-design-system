@@ -82,7 +82,7 @@
 
 | Розділ | Що | У коді |
 | --- | --- | --- |
-| ❖ System icons | 373 іконки + 31 набір станів, 20 і 24 px, назви `icon/core/<група>/<назва>-icon` | 🟡 `pnpm --filter @gg/ui icons:sync` (Figma REST, потрібен FIGMA_TOKEN) → `src/icons/svg` → `Icons.*`; у Storybook — вибір іконки в Controls. Поки вивантажено 9. ⚠ У Figma два різні компоненти з назвою `icon/casino/general/pre-release` |
+| ❖ System icons | 373 іконки + 31 набір станів, 20 і 24 px, назви `icon/core/<група>/<назва>-icon` | ✅ 402 іконки: `pnpm --filter @gg/ui icons:sync` (Figma REST, потрібен FIGMA_TOKEN) → `src/icons/svg` → `Icons.*`; у Storybook — вибір іконки в Controls. Пропущено 7 з растром усередині (success-icon, coin-icon, gift-graphic-icon, street-fighter-5/6, nba-2k18, dota-auto-chess). ⚠ У Figma два різні компоненти з назвою `icon/casino/general/pre-release` |
 | ❖ Logos | прапори (50), лого спорту/кіберспорту/турнірів, провайдери казино (180+18), соцмережі (36), платіжки (7), стори, Logo-GG | Статичні ассети. Прапори: 8 з 50 у `src/flags/svg` → `pnpm assets` → `<Flag>` |
 | ❖ Images | img/casino-game (22), img/system-message (27) | Статичні ассети (ілюстрації для empty state і повідомлень) |
 | ❖ App icon | порожньо | — |
