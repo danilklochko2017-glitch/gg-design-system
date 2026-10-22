@@ -33,7 +33,7 @@
 | badge/custom | 8384:596 | 8 | type: live-casino/new/tournament/exclusive/pre-release/early-payout/hot/bonus | 2 | ✅ `CustomBadge` (⚠ hot: кольори #d40e00, #eaa22c, #e51102 у Figma не прив'язані до токенів) |
 | counter | 15866:2512 | 6 | size: xxs-16/xs-20 · state: light/dark/ghost · value | 1 | ✅ `Counter` |
 | indicator/notification-indicator · icon-notification | 8409:2353 · 9888:74 | 1 · 1 | icon · indicator | 1 | ⚪ |
-| chips | 8409:2388 (дубль 30425:64373) | 32 | size: sm-24/md-32 · state: default/selected/disabled/effect · hover · icon-only · counter · notification | 1 | ⚪ |
+| chips | 8409:2388 (дубль 30425:64373) | 32 | size: sm-24/md-32 · state: default/selected/disabled/effect · hover · icon-only · counter · notification | 1 | ✅ `Chip` (aria-pressed; effect live — з токена bg/marker/global/live, brand — літерал #ffd9be 24% з Figma, токена немає; без руху при prefers-reduced-motion) |
 | chipgroup/desktop · chipgroup/mobile | 15151:16498 · 15151:16566 | 4 · 5 | type: scroll-left/right/both/short/fill | 2 | ⚪ |
 | split chip | 29006:10046 | 16 | state: default/selected/disabled/state4 · hover · size | 2 | ⚪ |
 | chip-effect (animation/fill/gradient) | 26635:46469 · 26650:47113 · 26650:47115 | 8 · 2 · 2 | effect: live/brand | 2 | ⚪ |
