@@ -38,8 +38,8 @@
 | split chip | 29006:10046 | 16 | state: default/selected/disabled/state4 · hover · size | 2 | ⚪ |
 | chip-effect (animation/fill/gradient) | 26635:46469 · 26650:47113 · 26650:47115 | 8 · 2 · 2 | effect: live/brand | 2 | ⚪ |
 | tooltip | 9850:17 | 9 | position (9) · icon · text | 1 | ✅ `Tooltip` (position → `side` + `align`; наведення, фокус, Escape; біля краю екрана перевертається — @floating-ui) |
-| alert/inline · callout · callout-mini | 23148:1037 · 23202:2273 · 23135:14170 | 2 · 2 · 6 | layout: simple/detailed · type: info/warning/error/success/brand/neutral · close-button | 1 | ⚪ |
-| alert/toast | 23135:13946 | 1 | title · description · action-button · icon | 1 (Toast) | ⚪ |
+| alert/inline · callout · callout-mini | 23148:1037 · 23202:2273 · 23135:14170 | 2 · 2 · 6 | layout: simple/detailed · type: info/warning/error/success/brand/neutral · close-button | 1 | ✅ `InlineAlert` · `Callout` · `CalloutMini` (⚠ контраст тексту callout-mini 12px: info 4,1:1, error 3,8:1) |
+| alert/toast | 23135:13946 | 1 | title · description · action-button · icon | 1 (Toast) | ✅ `Toast` (сам тост: таймер, пауза під курсором і фокусом, Escape; черга й розміщення на екрані — пізніше) |
 | modal | 16403:394 | 16 | type: simple/large-image/image/custom · size: mobile/desk-S/desk-L · fullscreen · header · buttons · слоти | 1 | ⚪ |
 | bottom-sheet | 14301:6848 | 8 | type: simple/image/large-image/custom · fullscreen · drag-handle · buttons | 1 (мобільна пара modal) | ⚪ |
 | tab/secondary · underline · horizontal · horizontal-stacked | 8826:878 · 25151:1602 · 16429:7317 · 23906:1124 | 8 · 4 · 4 · 4 | state: default/selected/disabled/hover · size · counter · icon | 1 | ⚪ |

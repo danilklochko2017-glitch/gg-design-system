@@ -21,6 +21,8 @@ export { Badge } from './components/Badge/Badge';
 export { CustomBadge } from './components/Badge/CustomBadge';
 export type { CustomBadgeProps, CustomBadgeVariant } from './components/Badge/CustomBadge';
 export type { BadgeProps, BadgeSize, BadgeVariant } from './components/Badge/Badge';
+export { Callout, CalloutMini, InlineAlert, Toast } from './components/Alert/Alert';
+export type { AlertVariant, CalloutMiniProps, CalloutProps, InlineAlertProps, ToastProps } from './components/Alert/Alert';
 export { Tooltip } from './components/Tooltip/Tooltip';
 export type { TooltipAlign, TooltipProps, TooltipSide } from './components/Tooltip/Tooltip';
 export { Counter } from './components/Counter/Counter';

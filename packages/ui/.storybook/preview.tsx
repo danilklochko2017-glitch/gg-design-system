@@ -17,7 +17,18 @@ const preview: Preview = {
   parameters: {
     layout: 'fullscreen',
     a11y: { test: 'error' },
-    options: { storySort: { order: ['Foundations', 'Components'] } },
+    options: {
+      // Спершу Foundations, потім Components; компоненти й папки — за алфавітом.
+      // Історії всередині компонента не сортуємо: лишається порядок з файлу (Playground … Matrix).
+      // Функцію Storybook серіалізує, тому вона не може посилатися на змінні поза собою.
+      storySort: (a, b) => {
+        const sections = ['Foundations', 'Components'];
+        const sa = sections.indexOf(a.title.split('/')[0]);
+        const sb = sections.indexOf(b.title.split('/')[0]);
+        if (sa !== sb) return sa - sb;
+        return a.title === b.title ? 0 : a.title.localeCompare(b.title, 'en', { sensitivity: 'base' });
+      },
+    },
   },
 };
 
