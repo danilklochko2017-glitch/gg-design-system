@@ -32,7 +32,7 @@ const activeLook = css`
 `;
 
 /** Поле: фон, обводка і стани hover / focus / status / disabled. `$active` — вигляд фокуса (наприклад, відкритий список). */
-export const FieldBox = styled.div<{ $status?: FieldStatus; $disabled: boolean; $active?: boolean }>`
+export const FieldBox = styled.div<{ $status?: FieldStatus; $disabled: boolean; $active?: boolean; $readOnly?: boolean }>`
   display: flex;
   align-items: center;
   gap: ${({ theme }) => theme.size['8']};
@@ -70,6 +70,19 @@ export const FieldBox = styled.div<{ $status?: FieldStatus; $disabled: boolean; 
       &:hover,
       &:focus-within {
         --stroke: ${statusStroke[$status]};
+      }
+    `}
+
+  /* Figma: state=read-only — фон як у disabled (w-disabled, без обводки), але текст звичайний; без hover і фокусу-рамки. */
+  ${({ $readOnly }) =>
+    $readOnly &&
+    css`
+      &,
+      &:hover,
+      &:focus-within {
+        background: ${({ theme }) => theme.bg.action['w-disabled']};
+        box-shadow: none;
+        cursor: default;
       }
     `}
 

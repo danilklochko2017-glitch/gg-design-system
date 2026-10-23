@@ -33,7 +33,7 @@ const meta = {
     mediaType: { name: 'type', control: 'inline-radio', options: ['none', 'image', 'large-image'], description: 'Figma: type — simple (none), image, large-image' },
     image: { ...illustrationArg('Зображення в слоті type=image / large-image; placeholder — сіра заглушка з Figma', [PLACEHOLDER]), if: { arg: 'mediaType', neq: 'none' } },
     text: { name: 'content', control: 'text', description: 'Figma: content-slot; у коді — children' },
-    showActions: { control: 'boolean', description: 'Figma: 👀 buttons — action-group унизу (у коді — проп actions)' },
+    showActions: { control: 'boolean', description: 'Figma: 👀 action-group — кнопки внизу (у коді — проп actions)' },
     dragHandle: { name: 'drag-handle', control: 'boolean', description: 'Figma: 👀 drag-handle — смужку можна потягнути вниз, щоб закрити' },
     fullscreen: { control: 'boolean', description: 'Figma: fullscreen — на всю висоту' },
     onClose: { table: { disable: true } },

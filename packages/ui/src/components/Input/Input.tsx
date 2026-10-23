@@ -190,7 +190,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
   };
 
   const box = (
-    <FieldBox $status={status} $disabled={disabled} onClick={() => inputRef.current?.focus()}>
+    <FieldBox $status={status} $disabled={disabled} $readOnly={Boolean(rest.readOnly) && !disabled} onClick={() => inputRef.current?.focus()}>
       {leadingIcon && (
         <LeadingIcon $disabled={disabled} aria-hidden>
           {leadingIcon}

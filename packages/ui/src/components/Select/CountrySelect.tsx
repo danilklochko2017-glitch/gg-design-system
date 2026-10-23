@@ -1,11 +1,11 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import styled, { css } from 'styled-components';
 import { Flag, type FlagCountry } from '../../flags/Flag';
 import { CheckMarkIcon, ExpandBottomIcon } from '../../icons/icons.generated';
 import { FieldRoot } from '../Field/field-styles';
-import { Anchor, Chevron, ListBox, OptionRow, Popup, Trigger, useListbox, VisuallyHidden, type ListOption } from './listbox';
+import { Anchor, Chevron, ListBox, ListEmpty, ListSearch, OptionRow, Popup, Trigger, useListbox, VisuallyHidden, type ListOption } from './listbox';
 import type { SelectStatus } from './Select';
 
 export interface CountryOption extends ListOption {
@@ -28,12 +28,20 @@ export interface CountrySelectProps {
   disabled?: boolean;
   /** До якого краю кнопки притиснутий список: start — лівий, end — правий (для шапки праворуч). */
   align?: 'start' | 'end';
+  /** Figma: пошук у шапці списку (select-dropdown `👀 search`) — за назвою й підказкою. */
+  searchable?: boolean;
+  searchPlaceholder?: string;
+  /** Назва поля пошуку для скринрідера. */
+  searchLabel?: string;
+  /** Порожній результат пошуку. */
+  emptyTitle?: string;
+  emptySubtitle?: string;
   name?: string;
   id?: string;
   className?: string;
 }
 
-// Figma: список завширшки 220px, 8 рядків по 40px (320px).
+// Figma: список завширшки 264px, 8 рядків по 40px (320px), над ними — пошук.
 const VISIBLE_ROWS = 8;
 
 const Root = styled(FieldRoot)`
@@ -46,9 +54,10 @@ const CompactTrigger = styled(Trigger)<{ $size: 'lg' | 'md' }>`
   ${({ $size, theme }) =>
     $size === 'md'
       ? css`
-          /* md-32: стрілка 32px займає всю висоту, тому без вертикальних відступів. */
+          /* md-32: відступи 8 / 4, прапор і стрілка через 4px (68px). Стрілка 32px займає всю висоту — без вертикальних відступів. */
+          gap: ${theme.size['4']};
           min-height: ${theme.size['32']};
-          padding: 0 0 0 ${theme.size['12']};
+          padding: 0 ${theme.size['4']} 0 ${theme.size['8']};
         `
       : css`
           min-height: ${theme.size['40']};
@@ -69,6 +78,11 @@ export function CountrySelect({
   status,
   disabled = false,
   align = 'start',
+  searchable = true,
+  searchPlaceholder = 'Пошук',
+  searchLabel = 'Пошук у списку',
+  emptyTitle = 'Нічого не знайдено',
+  emptySubtitle = 'Спробуйте інший запит.',
   name,
   id,
   className,
@@ -76,20 +90,33 @@ export function CountrySelect({
   const controlled = value !== undefined;
   const [inner, setInner] = useState<string | null>(defaultValue);
   const selected = controlled ? value : inner;
-  const selectedIndex = options.findIndex((o) => o.value === selected);
-  const selectedOption = selectedIndex >= 0 ? options[selectedIndex] : undefined;
+  // Пошук — за назвою й підказкою (UA, EN, +38); запит скидається під час кожного відкриття.
+  const [query, setQuery] = useState('');
+  const searchRef = useRef<HTMLInputElement>(null);
+  const matches = (o: CountryOption, q: string) => [o.label, o.hint ?? ''].some((t) => t.toLowerCase().includes(q.trim().toLowerCase()));
+  const visible = searchable && query ? options.filter((o) => matches(o, query)) : options;
+  const selectedIndex = visible.findIndex((o) => o.value === selected);
+  const selectedOption = options.find((o) => o.value === selected);
 
-  const { open, active, flip, listId, triggerRef, popupRef, comboboxProps, optionProps } = useListbox({
-    options,
+  const { open, active, flip, listId, triggerRef, popupRef, comboboxProps, optionProps, searchProps, resetActive } = useListbox({
+    options: visible,
     disabled,
-    initialIndex: () => (selectedIndex >= 0 ? selectedIndex : options.findIndex((o) => !o.disabled)),
+    onOpen: () => setQuery(''),
+    initialIndex: () => {
+      const current = options.findIndex((o) => o.value === selected);
+      return current >= 0 ? current : options.findIndex((o) => !o.disabled);
+    },
     onPick: (i) => {
-      const option = options[i];
+      const option = visible[i];
       if (!option) return;
       if (!controlled) setInner(option.value);
       if (option.value !== selected) onChange?.(option.value);
     },
   });
+
+  useEffect(() => {
+    if (open && searchable) searchRef.current?.focus();
+  }, [open, searchable]);
 
   return (
     <Root className={className}>
@@ -113,9 +140,24 @@ export function CountrySelect({
           </Chevron>
         </CompactTrigger>
         {open && (
-          <Popup ref={popupRef} $flip={flip} $width="calc(var(--size-20) * 11)" $align={align}>
+          <Popup ref={popupRef} $flip={flip} $width="calc(var(--size-40) * 6 + var(--size-24))" $align={align}>
+            {searchable && (
+              <ListSearch
+                inputRef={searchRef}
+                query={query}
+                onQueryChange={(q) => {
+                  setQuery(q);
+                  resetActive(q ? options.filter((o) => matches(o, q)) : options);
+                }}
+                comboboxProps={searchProps()}
+                placeholder={searchPlaceholder}
+                label={searchLabel}
+                divider={visible.length > 0}
+              />
+            )}
+            {visible.length === 0 && <ListEmpty title={emptyTitle} subtitle={emptySubtitle} />}
             <ListBox id={listId} role="listbox" aria-label={ariaLabel} $rows={VISIBLE_ROWS}>
-              {options.map((option, i) => (
+              {visible.map((option, i) => (
                 <OptionRow
                   key={option.value}
                   {...optionProps(i)}

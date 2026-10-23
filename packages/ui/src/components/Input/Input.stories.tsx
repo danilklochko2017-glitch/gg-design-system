@@ -24,6 +24,7 @@ const meta = {
     // Нейтральний текст: підходить до будь-якого статусу (error / warning / success).
     message: 'Повідомлення до статусу поля',
     disabled: false,
+    readOnly: false,
     copyable: true,
     clearable: true,
     clearLabel: 'Очистити',
@@ -45,7 +46,8 @@ const meta = {
     showMessage: { control: 'boolean', description: 'Повідомлення під полем у колір статусу (лише зі статусом). Figma: 👀 feedback-message', ...withStatusOnly },
     message: { control: 'text', description: 'Текст повідомлення', ...withStatusOnly },
     disabled: { control: 'boolean', description: 'Figma: state=disabled — поле заблоковане' },
-    copyable: { name: 'copy', control: 'boolean', description: 'Figma: state=disabled — кнопка копіювання праворуч (у коді copyable; лише в заблокованому полі)', if: { arg: 'disabled' } },
+    readOnly: { name: 'read-only', control: 'boolean', description: 'Figma: state=read-only — значення видно, але змінити не можна (номер рахунку, ID)' },
+    copyable: { name: 'copy', control: 'boolean', description: 'Кнопка копіювання праворуч у заблокованому або read-only полі (у коді copyable)' },
     clearable: { control: 'boolean', description: 'Хрестик очищення в заповненому полі' },
     clearLabel: { table: { disable: true } },
     defaultValue: { table: { disable: true } },
@@ -97,7 +99,7 @@ export const Controlled: Story = {
   render: (args) => <ControlledInput label={args.label} />,
 };
 
-/** Усі стани з Figma: default, filled, disabled (з кнопкою копіювання), error, warning, success. Hover і focus — мишею і Tab. */
+/** Усі стани з Figma: default, filled, disabled і read-only (з кнопкою копіювання), error, warning, success. Hover і focus — мишею і Tab. */
 export const AllStates: Story = {
   name: 'Matrix',
   parameters: matrixParameters,
@@ -106,6 +108,7 @@ export const AllStates: Story = {
       <Input label="Label" placeholder="Placeholder" helpText="Help text" />
       <Input label="Label" defaultValue="Input text" helpText="Help text" />
       <Input label="Label" defaultValue="Input text" helpText="Help text" disabled copyable />
+      <Input label="Label" defaultValue="Input text" helpText="Help text" readOnly copyable />
       <Input label="Label" placeholder="Placeholder" helpText="Help text" status="error" message="Feedback message" />
       <Input label="Label" defaultValue="Input text" helpText="Help text" status="warning" message="Feedback message" />
       <Input label="Label" defaultValue="Input text" helpText="Help text" status="success" message="Feedback message" />

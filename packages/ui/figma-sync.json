@@ -1909,7 +1909,8 @@
             "error",
             "error-filled",
             "success",
-            "warning"
+            "warning",
+            "read-only"
           ]
         },
         "👀 feedback-message": {
@@ -1943,7 +1944,7 @@
           "size": "330×80"
         },
         "state=disabled": {
-          "hash": "5004a00c6ef6",
+          "hash": "177fa58456b7",
           "size": "330×80"
         },
         "state=focus-filled": {
@@ -1962,13 +1963,17 @@
           "hash": "7041b7444539",
           "size": "330×100"
         },
+        "state=read-only": {
+          "hash": "98a84b2ce98d",
+          "size": "330×80"
+        },
         "state=success": {
           "hash": "20ae07956276",
           "size": "330×100"
         }
       },
-      "syncedAt": "2026-10-22",
-      "figmaVersion": "2413147686697412028"
+      "syncedAt": "2026-10-23",
+      "figmaVersion": "2413592263624712963"
     },
     "10749:16050": {
       "name": "inputs/phone",
@@ -2009,15 +2014,15 @@
       },
       "variants": {
         "state=default": {
-          "hash": "3193519d07c8",
+          "hash": "476f9b18c14e",
           "size": "330×60"
         },
         "state=hover": {
-          "hash": "09d159454701",
+          "hash": "ce93629a1cd8",
           "size": "330×60"
         },
         "state=error": {
-          "hash": "2caccc716575",
+          "hash": "58f6c3e29fbf",
           "size": "330×80"
         },
         "state=error-filled": {
@@ -2029,7 +2034,7 @@
           "size": "330×80"
         },
         "state=focus": {
-          "hash": "0b5a2c8dfe1c",
+          "hash": "b1e418340838",
           "size": "330×60"
         },
         "state=focus-filled": {
@@ -2049,8 +2054,8 @@
           "size": "330×60"
         }
       },
-      "syncedAt": "2026-10-22",
-      "figmaVersion": "2413153999773589266"
+      "syncedAt": "2026-10-23",
+      "figmaVersion": "2413592263624712963"
     },
     "10846:34727": {
       "name": "dropdown/global-dropdown",
@@ -2135,15 +2140,15 @@
           "size": "240×60"
         },
         "direction=standart, size=M, opened=yes, info=list": {
-          "hash": "f3acf8db6713",
+          "hash": "40b863e7d106",
           "size": "240×60"
         },
         "size=M, opened=yes, info=list, direction=flip": {
-          "hash": "1a29500aee8f",
+          "hash": "b412937f6959",
           "size": "240×60"
         },
         "size=S, opened=yes, info=list, direction=flip": {
-          "hash": "c3707db207cb",
+          "hash": "78936bc05dd9",
           "size": "240×52"
         },
         "size=M, opened=yes, info=empty, direction=flip": {
@@ -2163,7 +2168,7 @@
           "size": "240×52"
         },
         "direction=standart, size=S, opened=yes, info=list": {
-          "hash": "e87f1711b05d",
+          "hash": "d356365c5399",
           "size": "240×52"
         },
         "direction=standart, size=S, opened=yes, info=empty": {
@@ -2171,8 +2176,8 @@
           "size": "240×52"
         }
       },
-      "syncedAt": "2026-10-22",
-      "figmaVersion": "2413153999773589266"
+      "syncedAt": "2026-10-23",
+      "figmaVersion": "2413592263624712963"
     },
     "13334:16644": {
       "name": "loader-animation",
@@ -2516,7 +2521,7 @@
             "custom"
           ]
         },
-        "👀 buttons": {
+        "👀 action-group": {
           "type": "BOOLEAN",
           "default": true
         },
@@ -2535,40 +2540,40 @@
       },
       "variants": {
         "type=simple, fullscreen=off": {
-          "hash": "fb60b16e5237",
+          "hash": "1ec1a59778fc",
           "size": "360×800"
         },
         "type=image, fullscreen=off": {
-          "hash": "4d6b0bb4d089",
+          "hash": "3b998fb44022",
           "size": "360×800"
         },
         "type=large-image, fullscreen=off": {
-          "hash": "615c0af3a680",
+          "hash": "32a3834588f9",
           "size": "360×800"
         },
         "type=custom, fullscreen=off": {
-          "hash": "e2bd3bd12d1c",
+          "hash": "f5415509bac7",
           "size": "360×800"
         },
         "type=simple, fullscreen=on": {
-          "hash": "c600c7e1c20d",
+          "hash": "fad292766212",
           "size": "360×800"
         },
         "type=image, fullscreen=on": {
-          "hash": "d4b3d9703523",
+          "hash": "52dcc4583be5",
           "size": "360×800"
         },
         "type=large-image, fullscreen=on": {
-          "hash": "5b3c6dc4cc91",
+          "hash": "f93abca97a27",
           "size": "360×800"
         },
         "type=custom, fullscreen=on": {
-          "hash": "7b7f6d369968",
+          "hash": "6b3247ca4619",
           "size": "360×800"
         }
       },
-      "syncedAt": "2026-10-22",
-      "figmaVersion": "2413144813399472306"
+      "syncedAt": "2026-10-23",
+      "figmaVersion": "2413592263624712963"
     },
     "15151:16498": {
       "name": "chipgroup/desktop",
@@ -3429,72 +3434,72 @@
       },
       "variants": {
         "type=simple, size=mobile, fullscreen=off": {
-          "hash": "6d094c8a07d5",
+          "hash": "3bf9635d2620",
           "size": "360×800"
         },
         "type=image, size=mobile, fullscreen=off": {
-          "hash": "af0b53095e9a",
+          "hash": "cadd73c0625c",
           "size": "360×800"
         },
         "type=large-image, size=mobile, fullscreen=off": {
-          "hash": "e038bef08520",
+          "hash": "53ad3b798147",
           "size": "360×800"
         },
         "type=custom, size=mobile, fullscreen=off": {
-          "hash": "ce261e7825b8",
+          "hash": "32ad673798c6",
           "size": "360×800"
         },
         "type=simple, size=mobile, fullscreen=on": {
-          "hash": "405a67714bd0",
+          "hash": "c28b99463964",
           "size": "360×800"
         },
         "type=image, size=mobile, fullscreen=on": {
-          "hash": "6b3442243d14",
+          "hash": "87e30aefe586",
           "size": "360×800"
         },
         "type=large-image, size=mobile, fullscreen=on": {
-          "hash": "b3f7d6e296aa",
+          "hash": "668ed62ff4c4",
           "size": "360×800"
         },
         "type=custom, size=mobile, fullscreen=on": {
-          "hash": "aa494d854e4a",
+          "hash": "4a7bcf14f14d",
           "size": "360×800"
         },
         "type=simple, size=desk-S, fullscreen=off": {
-          "hash": "4f58527149df",
+          "hash": "1b203b0e0d8e",
           "size": "1440×1024"
         },
         "type=image, size=desk-S, fullscreen=off": {
-          "hash": "6f1acb5b351a",
+          "hash": "6d8750f88ded",
           "size": "1440×1024"
         },
         "type=large-image, size=desk-S, fullscreen=off": {
-          "hash": "5f085198a4e0",
+          "hash": "ba2555ae86c2",
           "size": "1440×1024"
         },
         "type=custom, size=desk-S, fullscreen=off": {
-          "hash": "8ae25ebed18d",
+          "hash": "62aa75294df4",
           "size": "1440×1024"
         },
         "type=simple, size=desk-L, fullscreen=off": {
-          "hash": "d26f6e07ab49",
+          "hash": "3803a7809ebe",
           "size": "1440×1024"
         },
         "type=image, size=desk-L, fullscreen=off": {
-          "hash": "f0a67021634d",
+          "hash": "0bd57db5c02b",
           "size": "1440×1024"
         },
         "type=large-image, size=desk-L, fullscreen=off": {
-          "hash": "50a9979dd2e4",
+          "hash": "b828c0296fa9",
           "size": "1440×1024"
         },
         "type=custom, size=desk-L, fullscreen=off": {
-          "hash": "f4144b42abc9",
+          "hash": "373b61148930",
           "size": "1440×1024"
         }
       },
-      "syncedAt": "2026-10-22",
-      "figmaVersion": "2413144813399472306"
+      "syncedAt": "2026-10-23",
+      "figmaVersion": "2413592263624712963"
     },
     "16428:5361": {
       "name": "list/support",
@@ -4097,16 +4102,16 @@
       },
       "variants": {
         "size=large": {
-          "hash": "f494a96a497f",
-          "size": "326×340"
+          "hash": "2da4b01b4346",
+          "size": "326×216"
         },
         "size=small": {
           "hash": "f3acaf4d4ad6",
           "size": "326×68"
         }
       },
-      "syncedAt": "2026-10-22",
-      "figmaVersion": "2413144813399472306"
+      "syncedAt": "2026-10-23",
+      "figmaVersion": "2413592263624712963"
     },
     "21044:1162": {
       "name": "timer/timer-big",
@@ -5145,48 +5150,100 @@
       "name": "action-group",
       "type": "COMPONENT_SET",
       "properties": {
-        "type": {
+        "align": {
           "type": "VARIANT",
-          "default": "768-more",
+          "default": "vertical-centred",
           "options": [
-            "768-more",
-            "0-639",
-            "640-767"
+            "vertical-centred",
+            "horizontal-centred",
+            "horizontal-trailed"
           ]
         },
-        "👀 btn-primary": {
-          "type": "BOOLEAN",
-          "default": true
+        "all-buttons": {
+          "type": "VARIANT",
+          "default": "on",
+          "options": [
+            "on",
+            "off"
+          ]
         },
-        "👀 btn-secondary": {
-          "type": "BOOLEAN",
-          "default": true
+        "main-button": {
+          "type": "VARIANT",
+          "default": "primary",
+          "options": [
+            "primary",
+            "secondary"
+          ]
         },
-        "👀 btn-tertiary": {
-          "type": "BOOLEAN",
-          "default": true
+        "only-main-button": {
+          "type": "VARIANT",
+          "default": "off",
+          "options": [
+            "off",
+            "on"
+          ]
         },
         "👀 divider": {
+          "type": "BOOLEAN",
+          "default": true
+        },
+        "👀 tertiary-button": {
           "type": "BOOLEAN",
           "default": true
         }
       },
       "variants": {
-        "type=0-639": {
-          "hash": "293f03f0ff75",
-          "size": "360×184"
+        "main-button=primary, align=vertical-centred, only-main-button=off, all-buttons=on": {
+          "hash": "a1f4d17f7461",
+          "size": "836×128"
         },
-        "type=640-767": {
-          "hash": "2b67b2614c78",
-          "size": "758×72"
+        "main-button=secondary, align=vertical-centred, only-main-button=off, all-buttons=on": {
+          "hash": "e6b35817a2a6",
+          "size": "836×128"
         },
-        "type=768-more": {
-          "hash": "dd8231fcf095",
-          "size": "768×72"
+        "main-button=primary, align=vertical-centred, only-main-button=on, all-buttons=off": {
+          "hash": "2298f44f28be",
+          "size": "836×72"
+        },
+        "main-button=secondary, align=vertical-centred, only-main-button=on, all-buttons=off": {
+          "hash": "1a6a41838e07",
+          "size": "836×72"
+        },
+        "main-button=primary, align=horizontal-centred, only-main-button=off, all-buttons=on": {
+          "hash": "fa324c09ac2a",
+          "size": "836×72"
+        },
+        "main-button=secondary, align=horizontal-centred, only-main-button=off, all-buttons=on": {
+          "hash": "7d9a0235ea7a",
+          "size": "836×72"
+        },
+        "main-button=primary, align=horizontal-centred, only-main-button=on, all-buttons=off": {
+          "hash": "f26adda181c1",
+          "size": "836×72"
+        },
+        "main-button=secondary, align=horizontal-centred, only-main-button=on, all-buttons=off": {
+          "hash": "f29862671410",
+          "size": "836×72"
+        },
+        "main-button=primary, align=horizontal-trailed, only-main-button=off, all-buttons=on": {
+          "hash": "2426ad0fe891",
+          "size": "836×72"
+        },
+        "main-button=secondary, align=horizontal-trailed, only-main-button=off, all-buttons=on": {
+          "hash": "a27e2c4162c6",
+          "size": "836×72"
+        },
+        "main-button=primary, align=horizontal-trailed, only-main-button=on, all-buttons=off": {
+          "hash": "dc742e8df26f",
+          "size": "836×72"
+        },
+        "main-button=secondary, align=horizontal-trailed, only-main-button=on, all-buttons=off": {
+          "hash": "09cd9b048122",
+          "size": "836×72"
         }
       },
-      "syncedAt": "2026-10-22",
-      "figmaVersion": "2413144813399472306"
+      "syncedAt": "2026-10-23",
+      "figmaVersion": "2413592263624712963"
     },
     "26650:47113": {
       "name": "chip-effect--fill",
@@ -5475,11 +5532,11 @@
           "size": "320×60"
         },
         "state=focus-single, 👀 label=on": {
-          "hash": "057fee57e9d8",
+          "hash": "0c253936476c",
           "size": "320×60"
         },
         "state=focus-single-filled, 👀 label=on": {
-          "hash": "cc195873157f",
+          "hash": "ec5e54019c10",
           "size": "320×60"
         },
         "state=single-filled, 👀 label=on": {
@@ -5503,11 +5560,11 @@
           "size": "320×80"
         },
         "state=focus-multi-filled, 👀 label=on": {
-          "hash": "935731c5c00c",
+          "hash": "d8a9dc5b4cab",
           "size": "320×60"
         },
         "state=focus-multi, 👀 label=on": {
-          "hash": "d6a5a2cff6a5",
+          "hash": "07b857738d90",
           "size": "320×60"
         },
         "state=multi-filled, 👀 label=on": {
@@ -5523,11 +5580,11 @@
           "size": "320×40"
         },
         "state=focus-single, 👀 label=off": {
-          "hash": "13ac440ca112",
+          "hash": "7108c2fd7eb8",
           "size": "320×40"
         },
         "state=focus-single-filled, 👀 label=off": {
-          "hash": "248543335e9f",
+          "hash": "ca560e130ef1",
           "size": "320×40"
         },
         "state=single-filled, 👀 label=off": {
@@ -5551,11 +5608,11 @@
           "size": "320×60"
         },
         "state=focus-multi-filled, 👀 label=off": {
-          "hash": "968ff5d0581a",
+          "hash": "c4735be8da73",
           "size": "320×40"
         },
         "state=focus-multi, 👀 label=off": {
-          "hash": "ef9bea506538",
+          "hash": "78ac3025cb06",
           "size": "320×40"
         },
         "state=multi-filled, 👀 label=off": {
@@ -5563,8 +5620,8 @@
           "size": "320×40"
         }
       },
-      "syncedAt": "2026-10-22",
-      "figmaVersion": "2413144813399472306"
+      "syncedAt": "2026-10-23",
+      "figmaVersion": "2413592263624712963"
     },
     "28487:28240": {
       "name": "select/country",
@@ -5597,52 +5654,52 @@
           "size": "76×40"
         },
         "state=default, size=md-32": {
-          "hash": "4334abb22a08",
-          "size": "76×32"
+          "hash": "d2b320f84c5a",
+          "size": "68×32"
         },
         "state=hover, size=lg-40": {
           "hash": "d195ead16dbe",
           "size": "76×40"
         },
         "state=hover, size=md-32": {
-          "hash": "c4e54562436b",
-          "size": "76×32"
+          "hash": "520aefa94750",
+          "size": "68×32"
         },
         "state=focus, size=lg-40": {
-          "hash": "d466516ee07a",
+          "hash": "82071de20bb7",
           "size": "76×40"
         },
         "state=focus, size=md-32": {
-          "hash": "3976d7148457",
-          "size": "76×32"
+          "hash": "dabafb839081",
+          "size": "68×32"
         },
         "state=disabled, size=lg-40": {
           "hash": "b7adbb131dee",
           "size": "76×40"
         },
         "state=disabled, size=md-32": {
-          "hash": "5b13b6ad9789",
-          "size": "76×32"
+          "hash": "9041abb9acce",
+          "size": "68×32"
         },
         "state=error, size=lg-40": {
           "hash": "4be2d0909178",
           "size": "76×40"
         },
         "state=error, size=md-32": {
-          "hash": "1bcc708a3d91",
-          "size": "76×32"
+          "hash": "2087d97a8807",
+          "size": "68×32"
         },
         "state=warning, size=lg-40": {
           "hash": "2601497b1a3d",
           "size": "76×40"
         },
         "state=warning, size=md-32": {
-          "hash": "9d0ca7b6356d",
-          "size": "76×32"
+          "hash": "7fc7b2326c08",
+          "size": "68×32"
         }
       },
-      "syncedAt": "2026-10-22",
-      "figmaVersion": "2413144813399472306"
+      "syncedAt": "2026-10-23",
+      "figmaVersion": "2413592263624712963"
     },
     "28724:40596": {
       "name": "inputs/password",
@@ -5923,16 +5980,16 @@
       },
       "variants": {
         "empty=off": {
-          "hash": "21622940f7d5",
-          "size": "424×685"
+          "hash": "549fd9527088",
+          "size": "424×573"
         },
         "empty=on": {
-          "hash": "6c833c37da25",
-          "size": "424×272"
+          "hash": "ba89bb650b70",
+          "size": "424×160"
         }
       },
-      "syncedAt": "2026-10-22",
-      "figmaVersion": "2413153999773589266"
+      "syncedAt": "2026-10-23",
+      "figmaVersion": "2413592263624712963"
     },
     "29394:1265": {
       "name": "categorizer",
