@@ -2804,6 +2804,149 @@
       "syncedAt": "2026-10-23",
       "figmaVersion": "2413513101975547973"
     },
+    "16328:94847": {
+      "name": "accordion-box",
+      "type": "COMPONENT_SET",
+      "properties": {
+        "background": {
+          "type": "VARIANT",
+          "default": "default",
+          "options": [
+            "default",
+            "ghost"
+          ]
+        },
+        "box-content": {
+          "type": "SLOT",
+          "default": {
+            "guid": {
+              "sessionID": -1,
+              "localID": -1
+            }
+          }
+        },
+        "content": {
+          "type": "VARIANT",
+          "default": "off",
+          "options": [
+            "off",
+            "on"
+          ]
+        },
+        "slot": {
+          "type": "SLOT",
+          "default": {
+            "guid": {
+              "sessionID": -1,
+              "localID": -1
+            }
+          }
+        }
+      },
+      "variants": {
+        "content=off, background=default": {
+          "hash": "bc75cfc0d66d",
+          "size": "492×48"
+        },
+        "content=on, background=default": {
+          "hash": "f08632059e42",
+          "size": "492×168"
+        },
+        "content=off, background=ghost": {
+          "hash": "7149e0e0ca71",
+          "size": "492×48"
+        },
+        "content=on, background=ghost": {
+          "hash": "0077ed96fe20",
+          "size": "492×156"
+        }
+      },
+      "syncedAt": "2026-10-23",
+      "figmaVersion": "2413513101975547973"
+    },
+    "16358:259": {
+      "name": "list-cell/accordion",
+      "type": "COMPONENT_SET",
+      "properties": {
+        "arrow-right": {
+          "type": "BOOLEAN",
+          "default": true
+        },
+        "double": {
+          "type": "BOOLEAN",
+          "default": true
+        },
+        "hover": {
+          "type": "VARIANT",
+          "default": "off",
+          "options": [
+            "off",
+            "on"
+          ]
+        },
+        "label": {
+          "type": "TEXT",
+          "default": "Label"
+        },
+        "state": {
+          "type": "VARIANT",
+          "default": "default",
+          "options": [
+            "default",
+            "selected",
+            "disabled"
+          ]
+        },
+        "step": {
+          "type": "BOOLEAN",
+          "default": true
+        },
+        "👀 has-badge": {
+          "type": "BOOLEAN",
+          "default": true
+        },
+        "👀 has-counter": {
+          "type": "BOOLEAN",
+          "default": true
+        },
+        "👀 has-indicator": {
+          "type": "BOOLEAN",
+          "default": true
+        },
+        "👀 has-leading-icon": {
+          "type": "BOOLEAN",
+          "default": true
+        }
+      },
+      "variants": {
+        "state=default, hover=off": {
+          "hash": "49e360fdce24",
+          "size": "385×40"
+        },
+        "state=default, hover=on": {
+          "hash": "16c9de2bf20f",
+          "size": "385×40"
+        },
+        "state=selected, hover=off": {
+          "hash": "b9740421e1a8",
+          "size": "385×40"
+        },
+        "state=selected, hover=on": {
+          "hash": "80cfa8ddf9f7",
+          "size": "385×40"
+        },
+        "state=disabled, hover=off": {
+          "hash": "4545ea17fb08",
+          "size": "385×40"
+        },
+        "state=disabled, hover=on": {
+          "hash": "75a00df988bf",
+          "size": "385×40"
+        }
+      },
+      "syncedAt": "2026-10-23",
+      "figmaVersion": "2413513101975547973"
+    },
     "16396:2406": {
       "name": "list-cell/support",
       "type": "COMPONENT_SET",
@@ -3138,6 +3281,29 @@
       },
       "syncedAt": "2026-10-22",
       "figmaVersion": "2413144813399472306"
+    },
+    "19434:5689": {
+      "name": "accordion-widget",
+      "type": "COMPONENT",
+      "properties": {
+        "slot": {
+          "type": "SLOT",
+          "default": {
+            "guid": {
+              "sessionID": -1,
+              "localID": -1
+            }
+          }
+        }
+      },
+      "variants": {
+        "accordion-widget": {
+          "hash": "bb18b5014edc",
+          "size": "448×146"
+        }
+      },
+      "syncedAt": "2026-10-23",
+      "figmaVersion": "2413513101975547973"
     },
     "20815:7518": {
       "name": "empty-state",

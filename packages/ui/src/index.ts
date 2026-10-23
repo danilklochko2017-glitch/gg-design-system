@@ -37,6 +37,8 @@ export { Callout, CalloutMini, InlineAlert, Toast } from './components/Alert/Ale
 export type { AlertVariant, CalloutMiniProps, CalloutProps, InlineAlertProps, ToastProps } from './components/Alert/Alert';
 export { ActionGroup } from './components/ActionGroup/ActionGroup';
 export type { ActionGroupAction, ActionGroupProps } from './components/ActionGroup/ActionGroup';
+export { Accordion, AccordionCell, AccordionGroup } from './components/Accordion/Accordion';
+export type { AccordionCellProps, AccordionProps } from './components/Accordion/Accordion';
 export { BottomSheet, Modal } from './components/Modal/Modal';
 export type { BottomSheetProps, ModalHeaderAlign, ModalMediaSize, ModalProps, ModalSize } from './components/Modal/Modal';
 export { Chip, SplitChip } from './components/Chip/Chip';
