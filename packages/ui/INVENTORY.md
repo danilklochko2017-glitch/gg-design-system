@@ -59,12 +59,12 @@
 | divider | 24823:5702 | 2 | orientation: horizontal/vertical | 1 | ✅ `Divider` |
 | loader-animation · loader-universal | 13334:16644 · 122:68 | 5 · 1 | frame (кадри анімації) | 1 (Spinner) | ✅ `Loader` (обертання 0.8s, currentColor, розміри 16–40; спінер у `Button` поки свій) |
 | skeleton-frame | 27838:34136 | 2 | Animation: state-1/state-2 | 1 | ✅ `Skeleton` (width/height/radius з коду; без смуги при prefers-reduced-motion) |
-| progress-bar · progress-widget · progress-mini | 9921:12820 · 9882:27 · 23135:16555 | 10 · 1 · 1 | progress-percentage · title · description | 2 | ⚪ |
-| scroll | 30329:24408 | 3 | position: start/centre/end | 2 | ⚪ |
-| mask-gradient/horizontal · vertical · mask-slot · arrows | 22743:3445 · 23532:23862 · 25343:1514 · 24242:1926 | 3 · 2 · 2 · 1 | size · direction | 2 | ⚪ |
-| slider/slider · slider-dots · pagination · slider-position | 17048:1714 · 23903:12355 · 16550:21132 · 16550:5800 | 2 · 3 · 3 · 2 | state · position · scroll | 2 | 🟡 pagination і slider-position — усередині `ContentBox`; slider, slider-dots — ні |
-| timer/timer-big · timer-small · date-range | 21044:1162 · 22983:7158 · 21046:1945 | 4 · 4 · 2 | state: active/expired · color | 2 | ⚪ |
-| time-bar | 16707:692 | 2 | device: desktop/mobile | 2 | ⚪ |
+| progress-bar · progress-widget · progress-mini | 9921:12820 · 9882:27 · 23135:16555 | 10 · 1 · 1 | progress-percentage · title · description | 2 | ✅ `ProgressBar` (md / mini, role=progressbar) · `ProgressWidget` |
+| scroll | 30329:24408 | 3 | position: start/centre/end | 2 | ✅ `ScrollArea` — повзунок 4px w-active |
+| mask-gradient/horizontal · vertical · mask-slot · arrows | 22743:3445 · 23532:23862 · 25343:1514 · 24242:1926 | 3 · 2 · 2 · 1 | size · direction | 2 | ✅ `ScrollArea` — fade s / l / step з боку прихованого вмісту, arrows |
+| slider/slider · slider-dots · pagination · slider-position | 17048:1714 · 23903:12355 · 16550:21132 · 16550:5800 | 2 · 3 · 3 · 2 | state · position · scroll | 2 | ✅ `Slider` (WAI-ARIA carousel, автогортання з паузою) · `SliderDots`; pagination і slider-position — у `ContentBox` |
+| timer/timer-big · timer-small · date-range | 21044:1162 · 22983:7158 · 21046:1945 | 4 · 4 · 2 | state: active/expired · color | 2 | ✅ `TimerBig` · `TimerSmall` · `DateRange` · хук `useCountdown` (role=timer) |
+| time-bar | 16707:692 | 2 | device: desktop/mobile | — | не переносимо: годинник у статус-барі телефона з макетів, не частина інтерфейсу |
 | tile/tile · global-navigation · quick-navigation | 20020:1356 · 15232:2036 · 16392:2325 | 2 · 3 · 2 | state · device | 2 (Card) | ⚪ |
 
 ## 📐 LAYOUT

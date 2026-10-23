@@ -1420,6 +1420,36 @@
       "syncedAt": "2026-10-22",
       "figmaVersion": "2413144813399472306"
     },
+    "9882:27": {
+      "name": "progress/progress-widget",
+      "type": "COMPONENT",
+      "properties": {
+        "description": {
+          "type": "TEXT",
+          "default": "Description"
+        },
+        "title": {
+          "type": "TEXT",
+          "default": "Title"
+        },
+        "trailing-value": {
+          "type": "TEXT",
+          "default": "Value"
+        },
+        "👀 description": {
+          "type": "BOOLEAN",
+          "default": true
+        }
+      },
+      "variants": {
+        "progress/progress-widget": {
+          "hash": "5b203399b4a4",
+          "size": "258×44"
+        }
+      },
+      "syncedAt": "2026-10-23",
+      "figmaVersion": "2413523960215843759"
+    },
     "9888:74": {
       "name": "indicator/icon-notification",
       "type": "COMPONENT",
@@ -1639,6 +1669,76 @@
       },
       "syncedAt": "2026-10-22",
       "figmaVersion": "2413144813399472306"
+    },
+    "9921:12820": {
+      "name": "progress-bar",
+      "type": "COMPONENT_SET",
+      "properties": {
+        "fill": {
+          "type": "BOOLEAN",
+          "default": true
+        },
+        "progress-percentage": {
+          "type": "VARIANT",
+          "default": "10",
+          "options": [
+            "10",
+            "20",
+            "30",
+            "40",
+            "50",
+            "60",
+            "70",
+            "80",
+            "90",
+            "100"
+          ]
+        }
+      },
+      "variants": {
+        "progress-percentage=10": {
+          "hash": "67143d3591e8",
+          "size": "192×4"
+        },
+        "progress-percentage=20": {
+          "hash": "b918444d9173",
+          "size": "192×4"
+        },
+        "progress-percentage=30": {
+          "hash": "11bd54cdc614",
+          "size": "192×4"
+        },
+        "progress-percentage=40": {
+          "hash": "10d5439d7c66",
+          "size": "192×4"
+        },
+        "progress-percentage=50": {
+          "hash": "bece7278999b",
+          "size": "192×4"
+        },
+        "progress-percentage=60": {
+          "hash": "c6b9ea5e4dab",
+          "size": "192×4"
+        },
+        "progress-percentage=70": {
+          "hash": "639b8f616efc",
+          "size": "192×4"
+        },
+        "progress-percentage=80": {
+          "hash": "f5a2c25ee578",
+          "size": "192×4"
+        },
+        "progress-percentage=90": {
+          "hash": "2c58dbe9f28f",
+          "size": "192×4"
+        },
+        "progress-percentage=100": {
+          "hash": "a2725520351a",
+          "size": "192×4"
+        }
+      },
+      "syncedAt": "2026-10-23",
+      "figmaVersion": "2413523960215843759"
     },
     "9934:2595": {
       "name": "selection-controls/checkbox-widget",
@@ -3375,7 +3475,7 @@
         }
       },
       "syncedAt": "2026-10-23",
-      "figmaVersion": "2413513101975547973"
+      "figmaVersion": "2413523960215843759"
     },
     "19434:5689": {
       "name": "accordion-widget",
@@ -3449,6 +3549,102 @@
       },
       "syncedAt": "2026-10-22",
       "figmaVersion": "2413144813399472306"
+    },
+    "21044:1162": {
+      "name": "timer/timer-big",
+      "type": "COMPONENT_SET",
+      "properties": {
+        "color": {
+          "type": "VARIANT",
+          "default": "gray",
+          "options": [
+            "gray",
+            "brand"
+          ]
+        },
+        "state": {
+          "type": "VARIANT",
+          "default": "active",
+          "options": [
+            "expired",
+            "active"
+          ]
+        },
+        "👀 days": {
+          "type": "BOOLEAN",
+          "default": true
+        },
+        "👀 hours": {
+          "type": "BOOLEAN",
+          "default": true
+        },
+        "👀 minutes": {
+          "type": "BOOLEAN",
+          "default": true
+        },
+        "👀 seconds": {
+          "type": "BOOLEAN",
+          "default": true
+        },
+        "👀 subtitles": {
+          "type": "BOOLEAN",
+          "default": true
+        },
+        "👀 title": {
+          "type": "BOOLEAN",
+          "default": true
+        }
+      },
+      "variants": {
+        "state=active, color=gray": {
+          "hash": "8bd8f87da821",
+          "size": "273×74"
+        },
+        "state=active, color=brand": {
+          "hash": "e77511c7e112",
+          "size": "273×74"
+        },
+        "state=expired, color=gray": {
+          "hash": "b9566edae6e2",
+          "size": "273×74"
+        },
+        "state=expired, color=brand": {
+          "hash": "d9205487dd9a",
+          "size": "273×74"
+        }
+      },
+      "syncedAt": "2026-10-23",
+      "figmaVersion": "2413523960215843759"
+    },
+    "21046:1945": {
+      "name": "timer/date-range",
+      "type": "COMPONENT_SET",
+      "properties": {
+        "type": {
+          "type": "VARIANT",
+          "default": "preview",
+          "options": [
+            "full",
+            "preview"
+          ]
+        },
+        "👀 badge": {
+          "type": "BOOLEAN",
+          "default": true
+        }
+      },
+      "variants": {
+        "type=preview": {
+          "hash": "cfe80c30e8c9",
+          "size": "102×24"
+        },
+        "type=full": {
+          "hash": "302a843e19a4",
+          "size": "299×24"
+        }
+      },
+      "syncedAt": "2026-10-23",
+      "figmaVersion": "2413523960215843759"
     },
     "21222:875": {
       "name": "list-cell/common-without-bg",
@@ -3612,6 +3808,123 @@
       "syncedAt": "2026-10-23",
       "figmaVersion": "2413513101975547973"
     },
+    "22743:3445": {
+      "name": "mask-gradient/horizontal",
+      "type": "COMPONENT_SET",
+      "properties": {
+        "left": {
+          "type": "BOOLEAN",
+          "default": true
+        },
+        "right": {
+          "type": "BOOLEAN",
+          "default": true
+        },
+        "size": {
+          "type": "VARIANT",
+          "default": "S-24",
+          "options": [
+            "S-24",
+            "L-64",
+            "step-56"
+          ]
+        }
+      },
+      "variants": {
+        "size=S-24": {
+          "hash": "de9f2dbe8598",
+          "size": "720×70"
+        },
+        "size=L-64": {
+          "hash": "53df09e714fe",
+          "size": "720×70"
+        },
+        "size=step-56": {
+          "hash": "1222fa2f815e",
+          "size": "720×32"
+        }
+      },
+      "syncedAt": "2026-10-23",
+      "figmaVersion": "2413523960215843759"
+    },
+    "22983:7158": {
+      "name": "timer/timer-small",
+      "type": "COMPONENT_SET",
+      "properties": {
+        "  ↳ days-content": {
+          "type": "TEXT",
+          "default": "01d"
+        },
+        "  ↳ hours-content": {
+          "type": "TEXT",
+          "default": "23h"
+        },
+        "  ↳ minutes-content": {
+          "type": "TEXT",
+          "default": "59m"
+        },
+        "  ↳ seconds-content": {
+          "type": "TEXT",
+          "default": "59s"
+        },
+        "color": {
+          "type": "VARIANT",
+          "default": "white",
+          "options": [
+            "dark",
+            "white"
+          ]
+        },
+        "state": {
+          "type": "VARIANT",
+          "default": "active",
+          "options": [
+            "active",
+            "disable"
+          ]
+        },
+        "👀 days": {
+          "type": "BOOLEAN",
+          "default": true
+        },
+        "👀 hours": {
+          "type": "BOOLEAN",
+          "default": true
+        },
+        "👀 minutes": {
+          "type": "BOOLEAN",
+          "default": true
+        },
+        "👀 seconds": {
+          "type": "BOOLEAN",
+          "default": true
+        },
+        "👀 text": {
+          "type": "BOOLEAN",
+          "default": true
+        }
+      },
+      "variants": {
+        "state=active, color=white": {
+          "hash": "3569fb2f681e",
+          "size": "192×24"
+        },
+        "state=disable, color=white": {
+          "hash": "0451745ca20f",
+          "size": "192×24"
+        },
+        "state=active, color=dark": {
+          "hash": "2ccd9dd77226",
+          "size": "192×24"
+        },
+        "state=disable, color=dark": {
+          "hash": "c7bf35f3e4bb",
+          "size": "192×24"
+        }
+      },
+      "syncedAt": "2026-10-23",
+      "figmaVersion": "2413523960215843759"
+    },
     "23135:13946": {
       "name": "alert/toast",
       "type": "COMPONENT",
@@ -3700,6 +4013,19 @@
       "syncedAt": "2026-10-22",
       "figmaVersion": "2413144813399472306"
     },
+    "23135:16555": {
+      "name": "progress/progress-mini",
+      "type": "COMPONENT",
+      "properties": {},
+      "variants": {
+        "progress/progress-mini": {
+          "hash": "913c4d67356c",
+          "size": "258×2"
+        }
+      },
+      "syncedAt": "2026-10-23",
+      "figmaVersion": "2413523960215843759"
+    },
     "23148:1037": {
       "name": "alert/inline",
       "type": "COMPONENT_SET",
@@ -3780,6 +4106,40 @@
       "syncedAt": "2026-10-22",
       "figmaVersion": "2413144813399472306"
     },
+    "23532:23862": {
+      "name": "mask-gradient/vertical",
+      "type": "COMPONENT_SET",
+      "properties": {
+        "bot": {
+          "type": "BOOLEAN",
+          "default": true
+        },
+        "size": {
+          "type": "VARIANT",
+          "default": "64",
+          "options": [
+            "64",
+            "24"
+          ]
+        },
+        "top": {
+          "type": "BOOLEAN",
+          "default": true
+        }
+      },
+      "variants": {
+        "size=64": {
+          "hash": "73900050f62f",
+          "size": "326×223"
+        },
+        "size=24": {
+          "hash": "3d41e016f86c",
+          "size": "326×223"
+        }
+      },
+      "syncedAt": "2026-10-23",
+      "figmaVersion": "2413523960215843759"
+    },
     "23903:12355": {
       "name": "slider/slider-dots",
       "type": "COMPONENT_SET",
@@ -3809,7 +4169,7 @@
         }
       },
       "syncedAt": "2026-10-23",
-      "figmaVersion": "2413513101975547973"
+      "figmaVersion": "2413523960215843759"
     },
     "23906:1116": {
       "name": "segment-control/horizontal-stacked",
@@ -3881,6 +4241,35 @@
       },
       "syncedAt": "2026-10-22",
       "figmaVersion": "2413144813399472306"
+    },
+    "24242:1926": {
+      "name": "arrows",
+      "type": "COMPONENT_SET",
+      "properties": {
+        "arrow-left": {
+          "type": "BOOLEAN",
+          "default": true
+        },
+        "arrow-right": {
+          "type": "BOOLEAN",
+          "default": true
+        },
+        "padding": {
+          "type": "VARIANT",
+          "default": "0",
+          "options": [
+            "0"
+          ]
+        }
+      },
+      "variants": {
+        "padding=0": {
+          "hash": "a040360e04bc",
+          "size": "326×24"
+        }
+      },
+      "syncedAt": "2026-10-23",
+      "figmaVersion": "2413523960215843759"
     },
     "24823:5702": {
       "name": "divider",
@@ -3974,6 +4363,41 @@
       },
       "syncedAt": "2026-10-22",
       "figmaVersion": "2413144813399472306"
+    },
+    "25343:1514": {
+      "name": "mask-slot",
+      "type": "COMPONENT_SET",
+      "properties": {
+        "direction": {
+          "type": "VARIANT",
+          "default": "horizontal",
+          "options": [
+            "horizontal",
+            "vertical"
+          ]
+        },
+        "slot": {
+          "type": "SLOT",
+          "default": {
+            "guid": {
+              "sessionID": -1,
+              "localID": -1
+            }
+          }
+        }
+      },
+      "variants": {
+        "direction=horizontal": {
+          "hash": "87b9e6023e2e",
+          "size": "328×100"
+        },
+        "direction=vertical": {
+          "hash": "09c5ac197221",
+          "size": "328×100"
+        }
+      },
+      "syncedAt": "2026-10-23",
+      "figmaVersion": "2413523960215843759"
     },
     "26635:46469": {
       "name": "chip-effect--animation",
@@ -4827,6 +5251,37 @@
       },
       "syncedAt": "2026-10-22",
       "figmaVersion": "2413153999773589266"
+    },
+    "30329:24408": {
+      "name": "scroll",
+      "type": "COMPONENT_SET",
+      "properties": {
+        "position": {
+          "type": "VARIANT",
+          "default": "start",
+          "options": [
+            "start",
+            "centre",
+            "end"
+          ]
+        }
+      },
+      "variants": {
+        "position=start": {
+          "hash": "c4c7474dfc62",
+          "size": "12×358"
+        },
+        "position=centre": {
+          "hash": "57f306bf957e",
+          "size": "12×358"
+        },
+        "position=end": {
+          "hash": "e748f09266a5",
+          "size": "12×358"
+        }
+      },
+      "syncedAt": "2026-10-23",
+      "figmaVersion": "2413523960215843759"
     }
   }
 }
