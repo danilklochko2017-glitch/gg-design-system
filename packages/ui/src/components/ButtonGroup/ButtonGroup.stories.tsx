@@ -16,7 +16,7 @@ const templates = (count: number, onClick?: () => void): ButtonGroupItem[] =>
   Array.from({ length: count }, (_, i) => ({ icon: <IconTemplate />, label: `Дія ${i + 1}`, onClick }));
 
 const meta = {
-  title: 'Components/Buttons/Button group',
+  title: 'Molecules/Button group',
   component: ButtonGroup as unknown as ComponentType<Args>,
   args: {
     size: 'md',

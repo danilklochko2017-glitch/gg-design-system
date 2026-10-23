@@ -4,7 +4,7 @@ import { iconArg, IconTemplate, Matrix, MatrixRow, matrixParameters } from '../.
 import { RoundedIconButton } from './RoundedButton';
 
 const meta = {
-  title: 'Components/Buttons/Rounded icon',
+  title: 'Atoms/Button/Rounded icon',
   component: RoundedIconButton,
   args: { icon: 'IconTemplate', 'aria-label': 'Далі', selected: false, disabled: false, onClick: fn() },
   argTypes: {

@@ -5,7 +5,7 @@ import { SearchInput } from './SearchInput';
 import { fieldArgs, fieldArgTypes, fieldProps, fieldWidth, matrixStyle, type FieldArgs } from './stories-shared';
 
 const meta = {
-  title: 'Components/Input/Search',
+  title: 'Molecules/Input/Search',
   component: SearchInput as unknown as ComponentType<FieldArgs>,
   args: fieldArgs('Пошук', 'Пошук ігор (наприклад, GGBET Blackjack, Crazy Time)'),
   argTypes: fieldArgTypes,

@@ -3,7 +3,7 @@ import { Matrix, MatrixRow, matrixParameters } from '../../storybook/helpers';
 import { Counter } from './Counter';
 
 const meta = {
-  title: 'Components/Counter',
+  title: 'Atoms/Counter',
   component: Counter,
   args: { value: 999, size: 'xxs', variant: 'light' },
   argTypes: {

@@ -35,6 +35,8 @@ export type { CustomBadgeProps, CustomBadgeVariant } from './components/Badge/Cu
 export type { BadgeProps, BadgeSize, BadgeVariant } from './components/Badge/Badge';
 export { Callout, CalloutMini, InlineAlert, Toast } from './components/Alert/Alert';
 export type { AlertVariant, CalloutMiniProps, CalloutProps, InlineAlertProps, ToastProps } from './components/Alert/Alert';
+export { ToastProvider, useToast } from './components/Alert/ToastProvider';
+export type { ToastApi, ToastOptions, ToastPlacement, ToastProviderProps } from './components/Alert/ToastProvider';
 export { ActionGroup } from './components/ActionGroup/ActionGroup';
 export type { ActionGroupAction, ActionGroupProps } from './components/ActionGroup/ActionGroup';
 export { Accordion, AccordionCell, AccordionGroup } from './components/Accordion/Accordion';

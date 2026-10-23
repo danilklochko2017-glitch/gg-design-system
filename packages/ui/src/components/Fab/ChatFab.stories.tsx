@@ -4,7 +4,7 @@ import { Matrix, MatrixRow, matrixParameters } from '../../storybook/helpers';
 import { ChatFab } from './Fab';
 
 const meta = {
-  title: 'Components/Buttons/FAB/Chat',
+  title: 'Atoms/Button/FAB/Chat',
   component: ChatFab,
   args: { open: false, openLabel: 'Відкрити чат підтримки', closeLabel: 'Закрити чат', onClick: fn() },
   argTypes: {

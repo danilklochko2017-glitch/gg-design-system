@@ -26,7 +26,7 @@ const banners = (count: number) =>
   ));
 
 const meta = {
-  title: 'Components/Slider/Slider',
+  title: 'Organisms/Slider',
   component: Slider as unknown as ComponentType<Args>,
   args: { count: 5, arrows: true, pagination: true, autoplay: 5000 },
   argTypes: {

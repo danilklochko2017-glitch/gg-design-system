@@ -3,7 +3,7 @@ import { Matrix, MatrixRow, matrixParameters } from '../../storybook/helpers';
 import { ChatFab, ScrollToTopFab, TournamentFab } from './Fab';
 
 const meta = {
-  title: 'Components/Buttons/FAB/Tournament',
+  title: 'Atoms/Button/FAB/Tournament',
   component: TournamentFab,
   args: { href: '#', full: false, label: 'Турніри', decoration: true },
   argTypes: {

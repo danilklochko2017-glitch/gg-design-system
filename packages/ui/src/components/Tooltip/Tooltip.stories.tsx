@@ -10,7 +10,7 @@ const TEXT = 'Видаліть завантажені файли, щоб обр�
 type Args = Omit<TooltipProps, 'children' | 'content'> & { content: string };
 
 const meta = {
-  title: 'Components/Tooltip',
+  title: 'Atoms/Tooltip',
   component: Tooltip as unknown as ComponentType<Args>,
   args: { content: TEXT, icon: 'WarningIcon', side: 'top', align: 'center' },
   argTypes: {

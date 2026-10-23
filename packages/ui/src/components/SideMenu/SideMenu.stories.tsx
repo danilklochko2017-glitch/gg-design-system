@@ -82,7 +82,7 @@ const Slot = ({ label, height }: { label: string; height: string }) => (
 type Args = { collapsed: boolean; tab: string; selected: string; showSearch: boolean; showWidget: boolean };
 
 const meta = {
-  title: 'Components/Navigation/Side menu',
+  title: 'Organisms/Navigation/Side menu',
   component: SideMenu,
   args: { collapsed: false, tab: 'casino', selected: 'popular', showSearch: true, showWidget: true },
   argTypes: {

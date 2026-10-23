@@ -10,7 +10,7 @@ const player: GamificationWidgetProps = { login: true, name: 'danylo', userId: '
 type Args = { login: boolean; showAvatar: boolean; indicator: boolean; season: boolean; loading: boolean; compact: boolean };
 
 const meta = {
-  title: 'Components/Navigation/Gamification widget',
+  title: 'Molecules/Gamification widget',
   component: GamificationWidget as unknown as ComponentType<Args>,
   args: { login: true, showAvatar: true, indicator: true, season: false, loading: false, compact: false },
   argTypes: {

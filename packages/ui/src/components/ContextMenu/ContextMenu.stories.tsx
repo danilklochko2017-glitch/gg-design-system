@@ -10,7 +10,7 @@ import { ContextMenu, type ContextMenuItem } from './ContextMenu';
 type Args = { state: '-' | 'state2'; count: number; showIcon: boolean; showHint: boolean; showChevron: boolean; onSelect: () => void };
 
 const meta = {
-  title: 'Components/Context menu',
+  title: 'Organisms/Context menu',
   component: ContextMenu as unknown as ComponentType<Args>,
   args: { state: '-', count: 3, showIcon: true, showHint: true, showChevron: true, onSelect: fn() },
   argTypes: {

@@ -8,7 +8,7 @@ import { Input, type InputProps, type InputStatus } from './Input';
 type Args = Omit<InputProps, 'status'> & { status: InputStatus | 'none'; showLabel: boolean; showHelpText: boolean; showMessage: boolean };
 
 const meta = {
-  title: 'Components/Input/Text',
+  title: 'Molecules/Input/Text',
   // status у Controls має значення 'none' — render перетворює його на undefined, тому тип компонента звужуємо явно.
   component: Input as unknown as ComponentType<Args>,
   args: {

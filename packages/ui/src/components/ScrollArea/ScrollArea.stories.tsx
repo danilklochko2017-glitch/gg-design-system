@@ -30,7 +30,7 @@ function Demo({ direction, fade, arrows }: Args) {
 }
 
 const meta = {
-  title: 'Components/Scroll area',
+  title: 'Utilities/Scroll area',
   component: ScrollArea as unknown as ComponentType<Args>,
   args: { direction: 'horizontal', fade: 's', arrows: true },
   argTypes: {

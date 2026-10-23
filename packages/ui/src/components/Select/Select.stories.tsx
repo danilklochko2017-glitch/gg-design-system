@@ -22,7 +22,7 @@ const countries: SelectOption[] = [
 type Args = Omit<SelectProps, 'status'> & { status: SelectStatus | 'none'; showLabel: boolean; showHelpText: boolean; showMessage: boolean; showHint: boolean };
 
 const meta = {
-  title: 'Components/Select/Single',
+  title: 'Molecules/Select/Single',
   // status у Controls має значення 'none' — render перетворює його на undefined, тому тип компонента звужуємо явно.
   component: Select as unknown as ComponentType<Args>,
   args: {

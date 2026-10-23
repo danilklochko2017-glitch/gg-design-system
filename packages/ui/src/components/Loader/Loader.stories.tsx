@@ -3,7 +3,7 @@ import { Matrix, MatrixRow, matrixParameters } from '../../storybook/helpers';
 import { Loader } from './Loader';
 
 const meta = {
-  title: 'Components/Loader',
+  title: 'Atoms/Loader',
   component: Loader,
   // У Figma властивість frame — лише кадри анімації, тож налаштовувати нічого.
   parameters: {

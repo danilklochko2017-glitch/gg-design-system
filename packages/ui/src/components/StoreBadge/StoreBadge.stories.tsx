@@ -5,7 +5,7 @@ import { StoreBadge, type StoreLocale } from './StoreBadge';
 const locales: StoreLocale[] = ['en', 'uk'];
 
 const meta = {
-  title: 'Components/Buttons/Store badge',
+  title: 'Atoms/Button/Store badge',
   component: StoreBadge,
   args: { market: 'ios', locale: 'en', href: '#' },
   argTypes: {

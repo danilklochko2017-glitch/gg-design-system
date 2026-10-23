@@ -33,7 +33,7 @@ type Args = {
 };
 
 const meta = {
-  title: 'Components/Navigation/Header',
+  title: 'Organisms/Navigation/Header',
   component: Header,
   args: {
     width: 1440,

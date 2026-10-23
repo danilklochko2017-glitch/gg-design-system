@@ -6,7 +6,7 @@ import { ListCellVertical } from './ListCellVertical';
 type Args = { label: string; icon: ReactNode; selected: boolean; live: boolean };
 
 const meta = {
-  title: 'Components/List cell/Vertical',
+  title: 'Molecules/List cell/Vertical',
   component: ListCellVertical as unknown as ComponentType<Args>,
   args: { label: 'Футбол', icon: 'IconTemplate', selected: false, live: false },
   argTypes: {

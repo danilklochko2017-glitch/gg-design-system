@@ -3,7 +3,7 @@ import { Matrix, MatrixRow, matrixParameters } from '../../storybook/helpers';
 import { Skeleton } from './Skeleton';
 
 const meta = {
-  title: 'Components/Skeleton',
+  title: 'Atoms/Skeleton',
   component: Skeleton,
   // У Figma властивість Animation — лише кадри анімації, тож налаштовувати нічого.
   parameters: {

@@ -38,7 +38,7 @@ function Demo({ platform, type, showMore, onMore }: Args) {
 }
 
 const meta = {
-  title: 'Components/Chip/Chip group',
+  title: 'Molecules/Chip group',
   component: ChipGroup as unknown as ComponentType<Args>,
   args: { platform: 'mobile', type: 'scroll', showMore: true, onMore: fn() },
   argTypes: {

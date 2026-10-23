@@ -6,7 +6,7 @@ import { Modal } from './Modal';
 import { Demo, PLACEHOLDER, TEXT, type Args } from './stories-shared';
 
 const meta = {
-  title: 'Components/Modal/Modal',
+  title: 'Organisms/Modal/Modal',
   component: Modal as unknown as ComponentType<Args>,
   args: {
     title: 'Вийти з усіх пристроїв?',

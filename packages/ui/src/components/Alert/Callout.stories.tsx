@@ -10,7 +10,7 @@ const DESCRIPTION = 'Відіграйте його ставками з коеф�
 type Args = Omit<CalloutProps, 'description'> & { showDescription: boolean; description: string };
 
 const meta = {
-  title: 'Components/Alert/Callout',
+  title: 'Molecules/Alert/Callout',
   component: Callout as unknown as ComponentType<Args>,
   args: { variant: 'info', icon: 'none', title: TITLE, showDescription: true, description: DESCRIPTION },
   argTypes: {

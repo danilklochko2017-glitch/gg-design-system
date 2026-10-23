@@ -6,7 +6,7 @@ import { DateRange } from './Timer';
 type Args = { type: 'preview' | 'full'; text: string; badge: boolean };
 
 const meta = {
-  title: 'Components/Timer/Date range',
+  title: 'Molecules/Timer/Date range',
   component: DateRange as unknown as ComponentType<Args>,
   args: { type: 'full', text: 'Період акції: 29.06.2026 – 06.07.2026', badge: true },
   argTypes: {

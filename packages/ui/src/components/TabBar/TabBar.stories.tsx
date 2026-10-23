@@ -15,7 +15,7 @@ const items = (indicator: boolean): TabBarItem[] => [
 type Args = { selected: string; indicator: boolean };
 
 const meta = {
-  title: 'Components/Navigation/Tab bar',
+  title: 'Organisms/Navigation/Tab bar',
   component: TabBar as unknown as ComponentType<Args>,
   args: { selected: 'home', indicator: true },
   argTypes: {

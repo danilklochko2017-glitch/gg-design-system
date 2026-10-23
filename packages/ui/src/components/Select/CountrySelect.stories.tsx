@@ -20,7 +20,7 @@ const phoneCodes: CountryOption[] = [
 ];
 
 const meta = {
-  title: 'Components/Select/Country',
+  title: 'Molecules/Select/Country',
   component: CountrySelect,
   args: { options: languages, defaultValue: 'uk', 'aria-label': 'Мова інтерфейсу', size: 'lg', align: 'start', disabled: false, onChange: fn() },
   argTypes: {

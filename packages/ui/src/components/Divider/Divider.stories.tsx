@@ -3,7 +3,7 @@ import { Matrix, MatrixRow, matrixParameters } from '../../storybook/helpers';
 import { Divider } from './Divider';
 
 const meta = {
-  title: 'Components/Divider',
+  title: 'Atoms/Divider',
   component: Divider,
   args: { orientation: 'horizontal' },
   argTypes: {

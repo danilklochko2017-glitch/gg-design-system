@@ -15,7 +15,7 @@ const samples: { variant: CustomBadgeVariant; text: string; seats?: string }[] =
 ];
 
 const meta = {
-  title: 'Components/Badge/Custom',
+  title: 'Atoms/Badge/Custom',
   component: CustomBadge,
   args: { variant: 'new', children: 'New', showIcon: true, seats: '5' },
   argTypes: {

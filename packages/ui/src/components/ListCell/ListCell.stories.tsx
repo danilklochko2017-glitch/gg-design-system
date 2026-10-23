@@ -26,7 +26,7 @@ type Args = {
 };
 
 const meta = {
-  title: 'Components/List cell/Common',
+  title: 'Molecules/List cell/Common',
   component: ListCell as unknown as ComponentType<Args>,
   args: {
     title: 'Сповіщення',

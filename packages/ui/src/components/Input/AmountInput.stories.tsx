@@ -7,7 +7,7 @@ import { fieldArgs, fieldArgTypes, fieldProps, fieldWidth, matrixStyle, type Fie
 type Args = FieldArgs & { currency: string };
 
 const meta = {
-  title: 'Components/Input/Amount',
+  title: 'Molecules/Input/Amount',
   component: AmountInput as unknown as ComponentType<Args>,
   args: { ...fieldArgs('Сума', '0'), showHelpText: true, helpText: 'Мінімум 100 UAH', currency: 'UAH' },
   argTypes: {

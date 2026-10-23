@@ -6,7 +6,7 @@ import { NotificationIndicator } from './NotificationIndicator';
 type Args = { label: string };
 
 const meta = {
-  title: 'Components/Notification indicator/Notification indicator',
+  title: 'Atoms/Notification indicator/Notification indicator',
   component: NotificationIndicator as unknown as ComponentType<Args>,
   args: { label: '' },
   argTypes: {

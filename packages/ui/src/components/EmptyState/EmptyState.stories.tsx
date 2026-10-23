@@ -19,7 +19,7 @@ type Args = {
 };
 
 const meta = {
-  title: 'Components/Empty state',
+  title: 'Molecules/Empty state',
   component: EmptyState as unknown as ComponentType<Args>,
   args: {
     size: 'large',

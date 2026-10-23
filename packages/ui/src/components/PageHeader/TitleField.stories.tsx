@@ -6,7 +6,7 @@ import { TitleField } from './PageHeader';
 type Args = { title: string; icon: boolean; disabled: boolean };
 
 const meta = {
-  title: 'Components/Page header/Title field',
+  title: 'Molecules/Headings/Title field',
   component: TitleField as unknown as ComponentType<Args>,
   args: { title: 'Спосіб оплати', icon: true, disabled: false },
   argTypes: {

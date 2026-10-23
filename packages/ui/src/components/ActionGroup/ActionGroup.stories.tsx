@@ -29,7 +29,7 @@ const actionsOf = ({ mainButton, onlyMainButton, showTertiaryButton, onClick }: 
       };
 
 const meta = {
-  title: 'Components/Action group',
+  title: 'Molecules/Action group',
   component: ActionGroup as unknown as ComponentType<Args>,
   args: { mainButton: 'primary', align: 'auto', onlyMainButton: false, showTertiaryButton: true, divider: true, onClick: fn() },
   argTypes: {

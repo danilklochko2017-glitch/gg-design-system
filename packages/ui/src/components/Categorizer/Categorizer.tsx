@@ -1,6 +1,6 @@
 'use client';
 
-import type { HTMLAttributes, ReactNode } from 'react';
+import { useEffect, useState, type HTMLAttributes, type ReactNode } from 'react';
 import styled, { css } from 'styled-components';
 import { MoreHorizontalIcon } from '../../icons/icons.generated';
 import { Badge } from '../Badge/Badge';
@@ -22,6 +22,11 @@ export interface CategorizerProps extends Omit<HTMLAttributes<HTMLElement>, 'onC
   items: CategorizerItem[];
   /** Вибрана категорія (aria-current / aria-pressed). */
   value?: string;
+  /**
+   * Вибрана категорія, якої немає в ряду (обрана, наприклад, у «Усі»). Показується закріпленою біля «Усі».
+   * Категорію з ряду передавати не треба — вона закріплюється сама, коли виходить за край прокрутки.
+   */
+  selectedItem?: CategorizerItem;
   onChange?: (id: string) => void;
   /** Figma: all-button — «Усі» праворуч за роздільником. З'являється, коли передано обробник. */
   onShowAll?: () => void;
@@ -102,13 +107,21 @@ const Root = styled.nav`
   align-items: stretch;
   min-width: 0;
 
+  /* Ряд не розтягується: «Усі» стоїть одразу за категоріями; коли їх багато — ряд стискається й гортається. */
   & > :first-child {
-    flex: 1;
+    flex: 0 1 auto;
+    min-width: 0;
   }
 `;
 
 const Row = styled.div`
   display: flex;
+`;
+
+/** Figma: all-button — закріплена категорія (selected-category=on) і «Усі» поруч, праворуч від ряду. */
+const End = styled.div`
+  display: flex;
+  flex-shrink: 0;
 `;
 
 /** Figma: all-button — відступи 8px з боків, роздільник 1px × 40px border/usual/base ліворуч. */
@@ -131,47 +144,82 @@ const AllButton = styled(ItemButton)`
  * Рядок категорій (види спорту, розділи казино). Figma: «🧩 Components» → categorizer (29394:1265),
  * categorizer/item (8416:1400), all-button (24588:1229). Ряд гортається; стрілки й затухання — з того боку, де ще є категорії.
  */
-export function Categorizer({ items, value, onChange, onShowAll, showAllLabel = 'Усі', liveLabel = 'LIVE', ...rest }: CategorizerProps) {
+export function Categorizer({ items, value, selectedItem, onChange, onShowAll, showAllLabel = 'Усі', liveLabel = 'LIVE', ...rest }: CategorizerProps) {
+  const inRow = items.find((item) => item.id === value);
+  const [selectedEl, setSelectedEl] = useState<HTMLElement | null>(null);
+  const [outOfView, setOutOfView] = useState(false);
+
+  // Figma: all-button selected-category=on — вибрана категорія закріплюється біля «Усі», коли в ряду її не видно.
+  useEffect(() => {
+    if (!selectedEl || typeof IntersectionObserver === 'undefined') return;
+    const observer = new IntersectionObserver(([entry]) => setOutOfView((entry?.intersectionRatio ?? 1) < 0.5), { threshold: [0, 0.5, 1] });
+    observer.observe(selectedEl);
+    return () => observer.disconnect();
+  }, [selectedEl]);
+
+  const pinned = inRow ? (outOfView ? inRow : undefined) : value !== undefined && selectedItem?.id === value ? selectedItem : undefined;
+
+  const renderContent = (item: CategorizerItem) => (
+    <>
+      <span data-icon aria-hidden>
+        {item.icon}
+      </span>
+      <span data-label>{item.label}</span>
+      {item.live && (
+        <span data-live>
+          <Badge variant="error" size="xxs">
+            {liveLabel}
+          </Badge>
+        </span>
+      )}
+    </>
+  );
+
   return (
     <Root {...rest}>
       <ScrollArea direction="horizontal" fade="s" arrows>
         <Row>
           {items.map((item) => {
             const selected = item.id === value;
-            const content = (
-              <>
-                <span data-icon aria-hidden>
-                  {item.icon}
-                </span>
-                <span data-label>{item.label}</span>
-                {item.live && (
-                  <span data-live>
-                    <Badge variant="error" size="xxs">
-                      {liveLabel}
-                    </Badge>
-                  </span>
-                )}
-              </>
-            );
+            const ref = selected ? setSelectedEl : undefined;
             return item.href ? (
-              <ItemLink key={item.id} href={item.href} aria-current={selected ? 'page' : undefined} $selected={selected} onClick={() => onChange?.(item.id)}>
-                {content}
+              <ItemLink key={item.id} ref={ref} href={item.href} aria-current={selected ? 'page' : undefined} $selected={selected} onClick={() => onChange?.(item.id)}>
+                {renderContent(item)}
               </ItemLink>
             ) : (
-              <ItemButton key={item.id} type="button" aria-pressed={selected} $selected={selected} onClick={() => onChange?.(item.id)}>
-                {content}
+              <ItemButton key={item.id} ref={ref} type="button" aria-pressed={selected} $selected={selected} onClick={() => onChange?.(item.id)}>
+                {renderContent(item)}
               </ItemButton>
             );
           })}
         </Row>
       </ScrollArea>
-      {onShowAll && (
-        <AllButton type="button" $selected={false} onClick={onShowAll}>
-          <span data-icon aria-hidden>
-            <MoreHorizontalIcon />
-          </span>
-          <span data-label>{showAllLabel}</span>
-        </AllButton>
+      {(pinned || onShowAll) && (
+        <End>
+          {pinned &&
+            // Закріплена копія вибраної категорії: з ряду — клік повертає ряд до неї; поза рядом — веде, як звичайний пункт.
+            (inRow ? (
+              <ItemButton type="button" $selected aria-label={`${pinned.label}: показати в ряду`} onClick={() => selectedEl?.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' })}>
+                {renderContent(pinned)}
+              </ItemButton>
+            ) : pinned.href ? (
+              <ItemLink href={pinned.href} aria-current="page" $selected>
+                {renderContent(pinned)}
+              </ItemLink>
+            ) : (
+              <ItemButton type="button" aria-pressed $selected>
+                {renderContent(pinned)}
+              </ItemButton>
+            ))}
+          {onShowAll && (
+            <AllButton type="button" $selected={false} onClick={onShowAll}>
+              <span data-icon aria-hidden>
+                <MoreHorizontalIcon />
+              </span>
+              <span data-label>{showAllLabel}</span>
+            </AllButton>
+          )}
+        </End>
       )}
     </Root>
   );

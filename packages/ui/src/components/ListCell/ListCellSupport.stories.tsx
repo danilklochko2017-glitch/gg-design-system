@@ -6,7 +6,7 @@ import { ListCellSupport } from './ListCellSupport';
 type Args = { title: string; showSubtitle: boolean; subtitle: string; icon: ReactNode; external: boolean };
 
 const meta = {
-  title: 'Components/List cell/Support',
+  title: 'Molecules/List cell/Support',
   component: ListCellSupport as unknown as ComponentType<Args>,
   args: { title: 'Telegram', showSubtitle: true, subtitle: '@ggbet_support', icon: 'IconTemplate', external: true },
   argTypes: {

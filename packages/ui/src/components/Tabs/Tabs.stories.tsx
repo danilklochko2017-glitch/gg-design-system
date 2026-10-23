@@ -29,7 +29,7 @@ const items = ({ showCounter, icon, disabledLast }: Pick<Args, 'showCounter' | '
   }));
 
 const meta = {
-  title: 'Components/Tabs',
+  title: 'Molecules/Tabs',
   component: Tabs as unknown as ComponentType<Args>,
   args: { variant: 'default', size: 'md', showCounter: false, icon: 'IconTemplate', disabledLast: false, onChange: fn() },
   argTypes: {

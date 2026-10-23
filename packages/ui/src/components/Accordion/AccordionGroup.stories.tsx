@@ -9,7 +9,7 @@ const TEXT = 'Щоб почати гру, увійдіть в акаунт, по
 type Args = { count: number };
 
 const meta = {
-  title: 'Components/Accordion/Accordion widget',
+  title: 'Organisms/Accordion/Accordion widget',
   component: AccordionGroup as unknown as ComponentType<Args>,
   args: { count: 3 },
   argTypes: {

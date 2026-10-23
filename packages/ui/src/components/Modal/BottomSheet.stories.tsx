@@ -8,7 +8,7 @@ import { Demo, PLACEHOLDER, TEXT, type Args } from './stories-shared';
 type SheetArgs = Omit<Args, 'size'> & { dragHandle: boolean };
 
 const meta = {
-  title: 'Components/Modal/Bottom sheet (native)',
+  title: 'Organisms/Modal/Bottom sheet (native)',
   component: BottomSheet as unknown as ComponentType<SheetArgs>,
   args: {
     title: 'Вийти з усіх пристроїв?',

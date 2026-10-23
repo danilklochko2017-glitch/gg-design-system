@@ -18,11 +18,11 @@ const preview: Preview = {
     layout: 'fullscreen',
     a11y: { test: 'error' },
     options: {
-      // Спершу Foundations, потім Components; компоненти й папки — за алфавітом.
+      // Розділи за атомарним дизайном: вступ, токени, атоми, молекули, організми, допоміжні; усередині — за алфавітом.
       // Історії всередині компонента не сортуємо: лишається порядок з файлу (Playground … Matrix).
       // Функцію Storybook серіалізує, тому вона не може посилатися на змінні поза собою.
       storySort: (a, b) => {
-        const sections = ['Foundations', 'Components'];
+        const sections = ['Introduction', 'Foundations', 'Atoms', 'Molecules', 'Organisms', 'Utilities'];
         const sa = sections.indexOf(a.title.split('/')[0]);
         const sb = sections.indexOf(b.title.split('/')[0]);
         if (sa !== sb) return sa - sb;

@@ -6,7 +6,7 @@ const sizes: BadgeSize[] = ['xxs', 'sm'];
 const variants: BadgeVariant[] = ['info', 'success', 'warning', 'brand', 'neutral', 'error', 'dark'];
 
 const meta = {
-  title: 'Components/Badge/Default',
+  title: 'Atoms/Badge/Default',
   component: Badge,
   args: { children: 'Label', leadingIcon: 'IconTemplate', size: 'xxs', variant: 'info', lowContrast: false },
   argTypes: {

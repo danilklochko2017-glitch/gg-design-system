@@ -4,7 +4,7 @@ import { Matrix, MatrixRow, matrixParameters } from '../../storybook/helpers';
 import { ScrollToTopFab } from './Fab';
 
 const meta = {
-  title: 'Components/Buttons/FAB/Scroll to top',
+  title: 'Atoms/Button/FAB/Scroll to top',
   component: ScrollToTopFab,
   args: { label: 'Нагору', onClick: fn() },
   argTypes: {

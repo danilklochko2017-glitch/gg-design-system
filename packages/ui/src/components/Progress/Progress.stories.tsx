@@ -6,7 +6,7 @@ import { ProgressWidget } from './Progress';
 type Args = { value: number; title: string; trailingValue: string; showDescription: boolean; description: string };
 
 const meta = {
-  title: 'Components/Progress/Progress widget',
+  title: 'Molecules/Progress widget',
   component: ProgressWidget as unknown as ComponentType<Args>,
   args: { value: 75, title: 'Відіграш бонусу', trailingValue: '750 / 1000 ₴', showDescription: true, description: 'Залишилося 3 дні' },
   argTypes: {

@@ -7,7 +7,7 @@ import { SectionHeader } from './PageHeader';
 type Args = { title: string; showCounter: boolean; showDescription: boolean; description: string; showSlot: boolean };
 
 const meta = {
-  title: 'Components/Page header/Section header',
+  title: 'Molecules/Headings/Section header',
   component: SectionHeader as unknown as ComponentType<Args>,
   args: { title: 'Акції', showCounter: true, showDescription: true, description: 'Захистіть акаунт і кошти додатковим рівнем безпеки.', showSlot: true },
   argTypes: {

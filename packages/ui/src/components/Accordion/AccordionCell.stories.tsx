@@ -16,7 +16,7 @@ type Args = {
 };
 
 const meta = {
-  title: 'Components/Accordion/Accordion cell',
+  title: 'Molecules/Accordion cell',
   component: AccordionCell as unknown as ComponentType<Args>,
   args: { label: 'Прем’єр-ліга', state: 'default', level: 2, icon: 'IconTemplate', indicator: true, showBadge: true, showCounter: true, arrow: true },
   argTypes: {

@@ -6,7 +6,7 @@ import { ProgressBar } from './Progress';
 type Args = { value: number };
 
 const meta = {
-  title: 'Components/Progress/Progress mini',
+  title: 'Atoms/Progress/Progress mini',
   component: ProgressBar as unknown as ComponentType<Args>,
   args: { value: 60 },
   argTypes: {

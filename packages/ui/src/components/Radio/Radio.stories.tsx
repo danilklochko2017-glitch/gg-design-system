@@ -8,7 +8,7 @@ import { Radio, type RadioProps } from './Radio';
 type Args = RadioProps & { showDescription: boolean };
 
 const meta = {
-  title: 'Components/Selection controls/Radio',
+  title: 'Atoms/Selection controls/Radio',
   // showDescription — лише для Controls, render перетворює його на description.
   component: Radio as unknown as ComponentType<Args>,
   args: {

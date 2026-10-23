@@ -19,7 +19,7 @@ const sports: ListOption[] = [
 type Args = Omit<MultiSelectProps, 'status'> & { status: SelectStatus | 'none'; showLabel: boolean; showHelpText: boolean; showMessage: boolean; showHint: boolean };
 
 const meta = {
-  title: 'Components/Select/Multi',
+  title: 'Molecules/Select/Multi',
   // status у Controls має значення 'none' — render перетворює його на undefined, тому тип компонента звужуємо явно.
   component: MultiSelect as unknown as ComponentType<Args>,
   args: {

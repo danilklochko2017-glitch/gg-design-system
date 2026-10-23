@@ -115,7 +115,7 @@ const WIDTHS = { desk: 'calc(var(--size-40) * 36)', mob: 'calc(var(--size-40) * 
 type Args = { type: keyof typeof presets; device: keyof typeof WIDTHS };
 
 const meta = {
-  title: 'Components/Navigation/Footer',
+  title: 'Organisms/Navigation/Footer',
   component: Footer as unknown as ComponentType<Args>,
   args: { type: 'casino', device: 'desk' },
   argTypes: {

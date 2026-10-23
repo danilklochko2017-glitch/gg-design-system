@@ -6,7 +6,7 @@ import { RoundedButton, type RoundedButtonVariant } from './RoundedButton';
 const variants: RoundedButtonVariant[] = ['default', 'success'];
 
 const meta = {
-  title: 'Components/Buttons/Rounded',
+  title: 'Atoms/Button/Rounded',
   component: RoundedButton,
   args: { children: 'Фільтр', variant: 'default', selected: false, disabled: false, onClick: fn() },
   argTypes: {

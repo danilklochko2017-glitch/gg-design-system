@@ -100,7 +100,7 @@ const presetOf = (device: Device, state: State): ProfileMenuProps => {
 type Args = { device: Device; state: State; showApp: boolean; showSupport: boolean };
 
 const meta = {
-  title: 'Components/Navigation/Profile menu',
+  title: 'Organisms/Navigation/Profile menu',
   component: ProfileMenu as unknown as ComponentType<Args>,
   args: { device: 'mobile', state: 'login-full', showApp: true, showSupport: true },
   argTypes: {

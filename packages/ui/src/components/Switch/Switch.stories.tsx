@@ -5,7 +5,7 @@ import { Matrix, MatrixRow, matrixParameters } from '../../storybook/helpers';
 import { Switch } from './Switch';
 
 const meta = {
-  title: 'Components/Selection controls/Switch',
+  title: 'Atoms/Selection controls/Switch',
   component: Switch,
   args: { label: 'Сповіщення про початок матчу', size: 'lg', checked: false, disabled: false, onChange: fn() },
   argTypes: {

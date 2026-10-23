@@ -18,7 +18,7 @@ type Args = {
 };
 
 const meta = {
-  title: 'Components/Accordion/Accordion',
+  title: 'Organisms/Accordion/Accordion',
   component: Accordion as unknown as ComponentType<Args>,
   args: { title: 'Як почати гру?', icon: 'IconTemplate', showBadge: false, badge: 'Нове', showCounter: false, ghost: false, open: false },
   argTypes: {

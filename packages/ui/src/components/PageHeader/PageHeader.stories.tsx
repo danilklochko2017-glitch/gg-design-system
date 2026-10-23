@@ -9,7 +9,7 @@ import { PageHeader, type PageHeaderLayout } from './PageHeader';
 type Args = { title: string; layout: PageHeaderLayout; showBack: boolean; showCounter: boolean; showAction: boolean; onBack: () => void };
 
 const meta = {
-  title: 'Components/Page header/Page header',
+  title: 'Organisms/Page header',
   component: PageHeader as unknown as ComponentType<Args>,
   args: { title: 'Акції', layout: 'center', showBack: true, showCounter: false, showAction: true, onBack: fn() },
   argTypes: {

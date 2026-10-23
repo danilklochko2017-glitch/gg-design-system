@@ -6,7 +6,7 @@ import { IconNotification } from './NotificationIndicator';
 type Args = { icon: ReactNode; indicator: boolean };
 
 const meta = {
-  title: 'Components/Notification indicator/Icon notification',
+  title: 'Atoms/Notification indicator/Icon notification',
   component: IconNotification as unknown as ComponentType<Args>,
   args: { icon: 'IconTemplate', indicator: true },
   argTypes: {

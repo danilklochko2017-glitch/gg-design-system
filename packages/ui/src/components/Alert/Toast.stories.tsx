@@ -4,6 +4,7 @@ import { fn } from 'storybook/test';
 import { iconArg, Matrix, MatrixRow, matrixParameters, toggleArg } from '../../storybook/helpers';
 import { Button } from '../Button/Button';
 import { Toast, type ToastProps } from './Alert';
+import { ToastProvider, useToast, type ToastPlacement } from './ToastProvider';
 import { alertVariants } from './variants';
 
 const TITLE = 'Ставку прийнято';
@@ -17,7 +18,7 @@ type Args = Omit<ToastProps, 'description' | 'actionLabel'> & {
 };
 
 const meta = {
-  title: 'Components/Alert/Toast',
+  title: 'Molecules/Alert/Toast',
   component: Toast as unknown as ComponentType<Args>,
   args: {
     variant: 'success',
@@ -83,6 +84,49 @@ export const AutoDismiss: Story = {
           )}
         </div>
       </div>
+    );
+  },
+};
+
+/** Кнопки, що надсилають тости в чергу ToastProvider. */
+function QueueDemo() {
+  const toast = useToast();
+  return (
+    <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--size-8)' }}>
+      <Button onClick={() => toast.show({ variant: 'success', title: 'Ставку прийнято', description: 'Купон №48213 — у розділі «Мої ставки».' })}>Ставка</Button>
+      <Button variant="secondary" onClick={() => toast.show({ id: 'balance', variant: 'info', title: `Баланс: ${Math.round(Math.random() * 1000)} UAH` })}>
+        Баланс (той самий id)
+      </Button>
+      <Button variant="secondary" onClick={() => toast.show({ variant: 'error', title: 'Не вдалося поповнити', actionLabel: 'Повторити', duration: 0 })}>
+        Помилка без таймера
+      </Button>
+      <Button variant="tertiary" onClick={toast.clear}>
+        Закрити всі
+      </Button>
+    </div>
+  );
+}
+
+/**
+ * Черга: ToastProvider + useToast().show(...). Видно не більше max (типово 3), решта чекає й з'являється, коли звільниться місце;
+ * show з тим самим id оновлює тост, а не додає новий. На вузькому екрані тости згори по центру, з md — у вибраному місці.
+ */
+export const Queue: Story = {
+  render: function Render() {
+    const [placement, setPlacement] = useState<ToastPlacement>('top-right');
+    return (
+      <ToastProvider placement={placement}>
+        <div style={{ display: 'grid', gap: 'var(--size-16)', justifyItems: 'start' }}>
+          <QueueDemo />
+          <div style={{ display: 'flex', gap: 'var(--size-8)' }}>
+            {(['top-right', 'top-center', 'bottom-right', 'bottom-center'] as const).map((p) => (
+              <Button key={p} size="md" variant={p === placement ? 'primary' : 'tertiary'} onClick={() => setPlacement(p)}>
+                {p}
+              </Button>
+            ))}
+          </div>
+        </div>
+      </ToastProvider>
     );
   },
 };

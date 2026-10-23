@@ -19,7 +19,7 @@ function Demo({ showRules, ...args }: Args) {
 }
 
 const meta = {
-  title: 'Components/Input/Password',
+  title: 'Molecules/Input/Password',
   component: PasswordInput as unknown as ComponentType<Args>,
   args: { ...fieldArgs('Пароль', ''), showRules: true },
   argTypes: {

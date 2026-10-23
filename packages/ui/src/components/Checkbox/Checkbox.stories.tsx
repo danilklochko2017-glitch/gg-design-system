@@ -8,7 +8,7 @@ import { Checkbox, type CheckboxProps } from './Checkbox';
 type Args = CheckboxProps & { showDescription: boolean };
 
 const meta = {
-  title: 'Components/Selection controls/Checkbox',
+  title: 'Atoms/Selection controls/Checkbox',
   // showDescription — лише для Controls, render перетворює його на description.
   component: Checkbox as unknown as ComponentType<Args>,
   args: {

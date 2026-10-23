@@ -16,7 +16,7 @@ const countries: CountryOption[] = [
 type Args = FieldArgs & { showCountry: boolean };
 
 const meta = {
-  title: 'Components/Input/Phone',
+  title: 'Molecules/Input/Phone',
   component: PhoneInput as unknown as ComponentType<Args>,
   args: { ...fieldArgs('Телефон', '+380 (XX) XXX-XXXX'), showCountry: true },
   argTypes: {

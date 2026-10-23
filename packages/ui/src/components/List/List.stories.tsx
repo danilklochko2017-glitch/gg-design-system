@@ -47,7 +47,7 @@ function Demo({ type, count }: Args) {
 }
 
 const meta = {
-  title: 'Components/List cell/List',
+  title: 'Organisms/List',
   component: List as unknown as ComponentType<Args>,
   args: { type: 'common', count: 3 },
   argTypes: {

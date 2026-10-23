@@ -8,7 +8,7 @@ import { fieldArgs, fieldArgTypes, fieldProps, fieldWidth, matrixStyle, type Fie
 type Args = FieldArgs & { optional: boolean; onApply: (code: string) => void };
 
 const meta = {
-  title: 'Components/Input/Promocode',
+  title: 'Molecules/Input/Promocode',
   component: PromocodeInput as unknown as ComponentType<Args>,
   args: { ...fieldArgs('Промокод', 'Введіть промокод'), optional: true, onApply: fn() },
   argTypes: {

@@ -7,7 +7,7 @@ import { NavTile } from './Tile';
 type Args = { icon: ReactNode; label: string; size: 'md' | 'sm'; showTag: boolean; tag: string };
 
 const meta = {
-  title: 'Components/Tile/Global navigation',
+  title: 'Molecules/Tile/Global navigation',
   component: NavTile as unknown as ComponentType<Args>,
   args: { icon: 'IconTemplate', label: 'Спорт', size: 'md', showTag: true, tag: 'Нове' },
   argTypes: {

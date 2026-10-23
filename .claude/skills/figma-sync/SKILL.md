@@ -31,6 +31,7 @@ pnpm figma:check --json <назви>
    - лише токени (`theme.*`), жодних літералів; якщо токена немає — літерал з Figma з коментарем і рядком в INVENTORY;
    - WCAG AA: контраст, фокус, ролі й aria; порушення з Figma — у INVENTORY;
    - Storybook: Playground → With icons / Icon only → Long label → особливі → Matrix (остання, без Controls); у Controls лише властивості Figma; 👀 — перемикачі `show*`; іконки — `iconArg`, ілюстрації — `illustrationArg`;
+   - title історії — за атомарним дизайном (див. `packages/ui/src/foundations/Introduction.mdx`): `Atoms/…` — неподільні елементи, `Molecules/…` — прості групи атомів, `Organisms/…` — самостійні блоки, `Utilities/…` — обгортки без власного вигляду;
    - усі коментарі, JSDoc, тексти історій, тести й коміти — українською; назви історій — англійською.
 4. Онови тести, якщо змінилася поведінка або нові пропси.
 5. Онови рядок в `packages/ui/INVENTORY.md` (кількість варіантів, властивості, примітки).

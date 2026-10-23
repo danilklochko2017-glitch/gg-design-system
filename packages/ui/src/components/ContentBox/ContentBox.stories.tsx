@@ -16,7 +16,7 @@ const cards = (count: number) =>
   ));
 
 const meta = {
-  title: 'Components/Content box',
+  title: 'Organisms/Content box',
   component: ContentBox as unknown as ComponentType<Args>,
   args: { title: 'Популярні ігри', icon: 'IconTemplate', showAll: true, pagination: true, fill: false, count: 10, onShowAll: fn() },
   argTypes: {

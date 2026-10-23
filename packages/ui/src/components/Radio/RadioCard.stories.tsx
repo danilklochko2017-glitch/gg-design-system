@@ -5,7 +5,7 @@ import { Matrix, MatrixRow, matrixParameters } from '../../storybook/helpers';
 import { RadioCard } from './Radio';
 
 const meta = {
-  title: 'Components/Selection controls/Radio card',
+  title: 'Molecules/Radio card',
   component: RadioCard,
   args: { label: 'Ординар', checked: false, disabled: false, onChange: fn() },
   argTypes: {

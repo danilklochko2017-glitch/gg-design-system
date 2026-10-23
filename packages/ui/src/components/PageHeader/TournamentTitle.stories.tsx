@@ -8,7 +8,7 @@ import { TournamentTitle } from './PageHeader';
 type Args = { title: string; chips: boolean };
 
 const meta = {
-  title: 'Components/Page header/Tournament title',
+  title: 'Molecules/Headings/Tournament title',
   component: TournamentTitle as unknown as ComponentType<Args>,
   args: { title: 'Турнір тижня', chips: true },
   argTypes: {

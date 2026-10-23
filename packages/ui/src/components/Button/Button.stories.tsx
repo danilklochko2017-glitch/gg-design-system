@@ -7,7 +7,7 @@ const sizes: ButtonSize[] = ['md', 'lg', 'xl'];
 const variants: ButtonVariant[] = ['primary', 'secondary', 'tertiary', 'outline', 'outline-orange', 'finance', 'freebet'];
 
 const meta = {
-  title: 'Components/Buttons/Button',
+  title: 'Atoms/Button/Button',
   component: Button,
   args: { children: 'Button', size: 'md', variant: 'primary', disabled: false, loading: false, onClick: fn() },
   argTypes: {

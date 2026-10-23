@@ -22,7 +22,7 @@ const stateProps = (state: State) => ({
 });
 
 const meta = {
-  title: 'Components/Chip/Split chip',
+  title: 'Molecules/Split chip',
   component: SplitChip as unknown as ComponentType<Args>,
   args: { size: 'md', state: 'default', label: 'Сьогодні', onClick: fn() },
   argTypes: {

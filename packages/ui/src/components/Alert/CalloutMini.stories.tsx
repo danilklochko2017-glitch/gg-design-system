@@ -8,7 +8,7 @@ import { alertVariants } from './variants';
 type Args = { variant: AlertVariant; icon: ReactNode; text: string };
 
 const meta = {
-  title: 'Components/Alert/Callout mini',
+  title: 'Molecules/Alert/Callout mini',
   component: CalloutMini as unknown as ComponentType<Args>,
   args: { variant: 'info', icon: 'none', text: 'Бонус діє 7 днів' },
   argTypes: {

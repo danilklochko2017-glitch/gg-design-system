@@ -19,7 +19,7 @@ type Args = {
 };
 
 const meta = {
-  title: 'Components/Timer/Timer big',
+  title: 'Molecules/Timer/Timer big',
   component: TimerBig as unknown as ComponentType<Args>,
   args: { color: 'gray', state: 'active', showTitle: true, title: 'До кінця турніру', days: true, hours: true, minutes: true, seconds: true, subtitles: true },
   argTypes: {

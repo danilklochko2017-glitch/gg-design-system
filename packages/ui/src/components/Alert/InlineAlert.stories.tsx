@@ -16,7 +16,7 @@ type Args = Omit<InlineAlertProps, 'description' | 'onClose'> & {
 };
 
 const meta = {
-  title: 'Components/Alert/Inline',
+  title: 'Molecules/Alert/Inline',
   component: InlineAlert as unknown as ComponentType<Args>,
   args: { variant: 'info', icon: 'none', title: TITLE, showDescription: true, description: DESCRIPTION, showCloseButton: true, onClose: fn() },
   argTypes: {

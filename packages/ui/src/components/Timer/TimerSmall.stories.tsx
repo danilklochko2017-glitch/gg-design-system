@@ -8,7 +8,7 @@ const in36h = () => Date.now() + (36 * 60 + 59) * 60 * 1000;
 type Args = { color: 'white' | 'dark'; state: 'active' | 'disable'; showText: boolean; text: string; days: boolean; hours: boolean; minutes: boolean; seconds: boolean };
 
 const meta = {
-  title: 'Components/Timer/Timer small',
+  title: 'Molecules/Timer/Timer small',
   component: TimerSmall as unknown as ComponentType<Args>,
   args: { color: 'white', state: 'active', showText: true, text: 'До кінця:', days: true, hours: true, minutes: true, seconds: true },
   argTypes: {

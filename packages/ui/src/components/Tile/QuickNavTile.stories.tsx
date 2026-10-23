@@ -6,7 +6,7 @@ import { QuickNavTile } from './Tile';
 type Args = { icon: ReactNode; label: string; disabled: boolean };
 
 const meta = {
-  title: 'Components/Tile/Quick navigation',
+  title: 'Molecules/Tile/Quick navigation',
   component: QuickNavTile as unknown as ComponentType<Args>,
   args: { icon: 'IconTemplate', label: 'Історія ставок', disabled: false },
   argTypes: {
