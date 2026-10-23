@@ -2,13 +2,17 @@ import '@gg/tokens/css';
 import type { Preview } from '@storybook/react-vite';
 import { GlobalStyles } from '../src/global-styles';
 import { DSProvider } from '../src/provider';
+import { UsageDocsPage } from './usage-docs';
 
 const preview: Preview = {
+  // Сторінка Docs у кожного компонента: опис з Figma, «Як використовувати» з USAGE.md, Playground.
+  tags: ['autodocs'],
   decorators: [
-    (Story) => (
+    (Story, { viewMode }) => (
       <DSProvider>
         <GlobalStyles />
-        <div style={{ background: 'var(--bg-surface-base)', padding: 24, minHeight: '100vh' }}>
+        {/* На сторінці Docs історія — у рамці за висотою вмісту, а не на весь екран. */}
+        <div style={{ background: 'var(--bg-surface-base)', padding: 24, minHeight: viewMode === 'docs' ? undefined : '100vh' }}>
           <Story />
         </div>
       </DSProvider>
@@ -16,6 +20,7 @@ const preview: Preview = {
   ],
   parameters: {
     layout: 'fullscreen',
+    docs: { page: UsageDocsPage },
     a11y: { test: 'error' },
     options: {
       // Розділи за атомарним дизайном: вступ, токени, атоми, молекули, організми, допоміжні; усередині — за алфавітом.
