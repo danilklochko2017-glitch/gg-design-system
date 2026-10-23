@@ -1,0 +1,49 @@
+# Changelog
+
+Журнал змін дизайн-системи в коді (`@gg/ui`, `@gg/tokens`). Новий запис — згори, один рядок = одна зміна.
+Формат — як «🗞️ Changelog» у Figma «🧩 Components»; там журнал бібліотеки Figma, тут — коду.
+
+**Версія** — одна на всю систему, semver: **MAJOR** — несумісна зміна API, **MINOR** — новий компонент чи властивість,
+**PATCH** — виправлення, документація, інфраструктура. До 1.0 несумісні зміни теж піднімають MINOR і позначені ⚠.
+Версію в `package.json` пакетів `@gg/ui` і `@gg/tokens` піднімаємо разом із записом.
+
+| Дата | Версія | Тип | Що змінилось | Зачіпає | Jira | Хто |
+| --- | --- | --- | --- | --- | --- | --- |
+| 23.10.2026 | 0.32.3 | PATCH | Сторінка Docs у Storybook темна, як історії; на ній лише опис і «Як використовувати», Playground — окремою історією. Changelog у репозиторії та Storybook — з пошуком і фільтрами за типом. | Storybook | — | @danilklochko2017-glitch |
+| 23.10.2026 | 0.32.2 | PATCH | CI у GitHub Actions: типи, лінт, тести, збірки Storybook і прототипів на кожен PR; щотижнева перевірка змін у Figma; CODEOWNERS. | Інфраструктура | — | @danilklochko2017-glitch |
+| 23.10.2026 | 0.32.1 | PATCH | Гайди «Як використовувати» для всіх компонентів (`USAGE.md`), сторінки Docs у Storybook, `CLAUDE.md`. | Документація | — | @danilklochko2017-glitch |
+| 23.10.2026 | 0.32.0 | MINOR | Categorizer: закріплена вибрана категорія біля «Усі», `selectedItem`. Toast: черга `ToastProvider` + `useToast`. Storybook за атомарним дизайном. | Categorizer, Toast, Storybook | — | @danilklochko2017-glitch |
+| 23.10.2026 | 0.31.0 | MINOR | Синхронізація з Figma: ActionGroup — `align` і головна secondary; CountrySelect — md 68px, список 264px з пошуком; Input — стан read-only. | Action group, Select, Inputs | — | @danilklochko2017-glitch |
+| 23.10.2026 | 0.30.0 | MINOR | Нові ProfileMenu і GamificationWidget (макет кабінету). ⚠ Footer: телефони підтримки — рядками-посиланнями, проп `phonesLabel` прибрано. | Profile menu, Gamification widget, Footer | — | @danilklochko2017-glitch |
+| 23.10.2026 | 0.29.0 | MINOR | Новий Footer. Select: `leadingIcon` і `aria-label`. | Footer, Select | — | @danilklochko2017-glitch |
+| 23.10.2026 | 0.28.0 | MINOR | Нові TabBar, Header, SideMenu; Tabs — `segment-vertical`. Кольорові іконки (бейдж LIVE) зберігають кольори з Figma. | Navigation, Tabs, Icons | — | @danilklochko2017-glitch |
+| 23.10.2026 | 0.27.0 | MINOR | Нові PageHeader, SectionHeader, TitleField, TournamentTitle, Categorizer, NavTile, QuickNavTile. ⚠ SliderDots прибрано. | Page header, Categorizer, Tiles, Slider | — | @danilklochko2017-glitch |
+| 23.10.2026 | 0.26.0 | MINOR | Нові ProgressBar, ProgressWidget, TimerBig, TimerSmall, DateRange, ScrollArea, Slider. | Progress, Timer, Scroll, Slider | — | @danilklochko2017-glitch |
+| 23.10.2026 | 0.25.0 | MINOR | Новий ContentBox. | Content box | — | @danilklochko2017-glitch |
+| 23.10.2026 | 0.24.0 | MINOR | Нові Accordion, AccordionGroup, AccordionCell. | Accordion | — | @danilklochko2017-glitch |
+| 23.10.2026 | 0.23.0 | MINOR | Нові List і ContextMenu. | List, Context menu | — | @danilklochko2017-glitch |
+| 23.10.2026 | 0.22.0 | MINOR | ListCell: `ghost`, `divider`; нові ListCellSupport і ListCellVertical. | List | — | @danilklochko2017-glitch |
+| 22.10.2026 | 0.21.0 | MINOR | Новий ButtonGroup. | Button group | — | @danilklochko2017-glitch |
+| 22.10.2026 | 0.20.0 | MINOR | Select: пошук і порожній стан. Поля: success — без зеленої обводки. | Select, Inputs | — | @danilklochko2017-glitch |
+| 22.10.2026 | 0.19.0 | MINOR | Нові NotificationIndicator, IconNotification. Довгий текст у полях обрізається трикрапкою. | Indicator, Inputs | — | @danilklochko2017-glitch |
+| 22.10.2026 | 0.18.0 | MINOR | Нові PasswordInput, SearchInput, PromocodeInput, AmountInput, PhoneInput. | Inputs | — | @danilklochko2017-glitch |
+| 22.10.2026 | 0.17.0 | MINOR | Input: копіювання значення (`copyable`). `pnpm figma:check` і команда `/figma-sync`. | Inputs, Інфраструктура | — | @danilklochko2017-glitch |
+| 22.10.2026 | 0.16.0 | MINOR | Нові ChipGroup і SplitChip. | Chips | — | @danilklochko2017-glitch |
+| 22.10.2026 | 0.15.0 | MINOR | Новий Chip. | Chips | — | @danilklochko2017-glitch |
+| 22.10.2026 | 0.14.0 | MINOR | Нові Loader і Skeleton; сторінка Illustrations у Foundations. | Loader, Skeleton, Foundations | — | @danilklochko2017-glitch |
+| 22.10.2026 | 0.13.0 | MINOR | Новий ListCell. | List | — | @danilklochko2017-glitch |
+| 22.10.2026 | 0.12.0 | MINOR | Новий EmptyState; ілюстрації img/system-message. | Empty state, Illustrations | — | @danilklochko2017-glitch |
+| 22.10.2026 | 0.11.0 | MINOR | Нові Tabs. | Tabs | — | @danilklochko2017-glitch |
+| 22.10.2026 | 0.10.0 | MINOR | Нові Modal, BottomSheet, ActionGroup. | Modal, Bottomsheet, Action group | — | @danilklochko2017-glitch |
+| 22.10.2026 | 0.9.0 | MINOR | Нові Callout, CalloutMini, InlineAlert, Toast. | Alerts | — | @danilklochko2017-glitch |
+| 22.10.2026 | 0.8.1 | PATCH | Foundations: сторінка Icons — уся бібліотека іконок. | Foundations | — | @danilklochko2017-glitch |
+| 22.10.2026 | 0.8.0 | MINOR | Уся бібліотека «❖ System icons» з Figma (402 іконки). | Icons | — | @danilklochko2017-glitch |
+| 22.10.2026 | 0.7.0 | MINOR | Нові Tooltip і CustomBadge; перші іконки з Figma. | Tooltip, Badge, Icons | — | @danilklochko2017-glitch |
+| 21.10.2026 | 0.6.0 | MINOR | Новий Badge. | Badge | — | @danilklochko2017-glitch |
+| 21.10.2026 | 0.5.2 | PATCH | Switch: повзунок — коло в SVG, рух через cx. | Selection controls | — | @danilklochko2017-glitch |
+| 21.10.2026 | 0.5.1 | PATCH | Switch: повзунок не з'їжджає за дробового масштабу екрана. | Selection controls | — | @danilklochko2017-glitch |
+| 21.10.2026 | 0.5.0 | MINOR | Компоненти першої хвилі: Select, MultiSelect, CountrySelect, Checkbox, Radio, RadioCard, Switch, Counter, RoundedButton, StoreBadge, FAB. | Select, Selection controls, Buttons, Counter | — | @danilklochko2017-glitch |
+| 21.10.2026 | 0.4.0 | MINOR | Новий Input. | Inputs | — | @danilklochko2017-glitch |
+| 21.10.2026 | 0.3.0 | MINOR | Новий Button. | Buttons | — | @danilklochko2017-glitch |
+| 21.10.2026 | 0.2.0 | MINOR | Токени з Figma (кольори, типографіка, розміри, тіні, брейкпоінти); сторінка Foundations. | Tokens, Foundations | — | @danilklochko2017-glitch |
+| 21.10.2026 | 0.1.0 | MINOR | Каркас: пакети `@gg/tokens`, `@gg/ui` зі Storybook, прототипи на Next.js; Divider. | Усе | — | @danilklochko2017-glitch |

@@ -1,4 +1,4 @@
-import { Controls, Description, Markdown, Primary, Title, useOf } from '@storybook/addon-docs/blocks';
+import { Description, Markdown, Title, useOf } from '@storybook/addon-docs/blocks';
 import usage from '../USAGE.md?raw';
 
 /**
@@ -29,16 +29,13 @@ function Usage() {
   );
 }
 
-/** Сторінка Docs кожного компонента: назва, посилання на Figma, як використовувати, Playground і Controls. Matrix — у своїй історії. */
+/** Сторінка Docs кожного компонента: назва, посилання на Figma й «Як використовувати». Живий компонент — в історії Playground. */
 export function UsageDocsPage() {
   return (
     <>
       <Title />
       <Description />
       <Usage />
-      <h2>Playground</h2>
-      <Primary />
-      <Controls />
     </>
   );
 }

@@ -1,0 +1,11 @@
+import { Markdown, Meta } from '@storybook/addon-docs/blocks';
+import changelog from '../../../../CHANGELOG.md?raw';
+import { ChangelogTable, parseChangelog } from './ChangelogTable';
+
+<Meta title="Changelog" />
+
+{/* Єдине джерело — CHANGELOG.md у корені репозиторію: вступ показуємо як є, таблицю — з пошуком і фільтрами. */}
+
+<Markdown>{parseChangelog(changelog).intro}</Markdown>
+
+<ChangelogTable markdown={changelog} />

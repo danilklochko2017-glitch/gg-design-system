@@ -2,17 +2,17 @@ import '@gg/tokens/css';
 import type { Preview } from '@storybook/react-vite';
 import { GlobalStyles } from '../src/global-styles';
 import { DSProvider } from '../src/provider';
+import { docsTheme } from './docs-theme';
 import { UsageDocsPage } from './usage-docs';
 
 const preview: Preview = {
-  // Сторінка Docs у кожного компонента: опис з Figma, «Як використовувати» з USAGE.md, Playground.
+  // Сторінка Docs у кожного компонента: опис з Figma й «Як використовувати» з USAGE.md (темна, як історії).
   tags: ['autodocs'],
   decorators: [
-    (Story, { viewMode }) => (
+    (Story) => (
       <DSProvider>
         <GlobalStyles />
-        {/* На сторінці Docs історія — у рамці за висотою вмісту, а не на весь екран. */}
-        <div style={{ background: 'var(--bg-surface-base)', padding: 24, minHeight: viewMode === 'docs' ? undefined : '100vh' }}>
+        <div style={{ background: 'var(--bg-surface-base)', padding: 24, minHeight: '100vh' }}>
           <Story />
         </div>
       </DSProvider>
@@ -20,14 +20,14 @@ const preview: Preview = {
   ],
   parameters: {
     layout: 'fullscreen',
-    docs: { page: UsageDocsPage },
+    docs: { page: UsageDocsPage, theme: docsTheme },
     a11y: { test: 'error' },
     options: {
-      // Розділи за атомарним дизайном: вступ, токени, атоми, молекули, організми, допоміжні; усередині — за алфавітом.
+      // Вступ і журнал змін, далі розділи за атомарним дизайном: токени, атоми, молекули, організми, допоміжні; усередині — за алфавітом.
       // Історії всередині компонента не сортуємо: лишається порядок з файлу (Playground … Matrix).
       // Функцію Storybook серіалізує, тому вона не може посилатися на змінні поза собою.
       storySort: (a, b) => {
-        const sections = ['Introduction', 'Foundations', 'Atoms', 'Molecules', 'Organisms', 'Utilities'];
+        const sections = ['Introduction', 'Changelog', 'Foundations', 'Atoms', 'Molecules', 'Organisms', 'Utilities'];
         const sa = sections.indexOf(a.title.split('/')[0]);
         const sb = sections.indexOf(b.title.split('/')[0]);
         if (sa !== sb) return sa - sb;
