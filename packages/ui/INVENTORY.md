@@ -98,4 +98,4 @@
 
 - ✅ `GamificationWidget` — gamification-widget: банер GG Leagues або картка гравця (ID з копіюванням, ліга, очки, монети, кінець сезону); `compact` — для згорнутого SideMenu.
 - ✅ `ProfileMenu` — menu-desktop / menu-mobile, app banner: `size` md 40px / lg 48px; баланс, швидкі плитки, групи пунктів, банер застосунку, вихід, підтримка з мовою (`CountrySelect`) і налаштуваннями.
-- ⚪ Шторка вибору мови (languge bottom sheet states): Modal + список із пошуком, як у Select.
+- Вибір мови (languge bottom sheet states у макеті) — це `CountrySelect`, окремого компонента не потрібно.
