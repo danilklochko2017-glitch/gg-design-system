@@ -81,6 +81,8 @@ export { Header } from './components/Header/Header';
 export type { HeaderNavItem, HeaderProps } from './components/Header/Header';
 export { SideMenu } from './components/SideMenu/SideMenu';
 export type { SideMenuItem, SideMenuProps, SideMenuSection } from './components/SideMenu/SideMenu';
+export { Footer } from './components/Footer/Footer';
+export type { FooterAward, FooterLink, FooterLinkGroup, FooterLogo, FooterProps, FooterSupport } from './components/Footer/Footer';
 export { IconNotification, NotificationIndicator } from './components/NotificationIndicator/NotificationIndicator';
 export type { IconNotificationProps, NotificationIndicatorProps } from './components/NotificationIndicator/NotificationIndicator';
 export { Loader } from './components/Loader/Loader';

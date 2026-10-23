@@ -85,6 +85,20 @@ export const FieldBox = styled.div<{ $status?: FieldStatus; $disabled: boolean; 
     `}
 `;
 
+/** Іконка 20px ліворуч у полі (inputs/*, dropdown/global-dropdown): content/usual/regular, у disabled — приглушена. */
+export const FieldLeadingIcon = styled.span<{ $disabled: boolean }>`
+  display: inline-flex;
+  flex-shrink: 0;
+  width: ${({ theme }) => theme.size['20']};
+  height: ${({ theme }) => theme.size['20']};
+  color: ${({ theme, $disabled }) => ($disabled ? theme.content.usual.disabled : theme.content.usual.regular)};
+
+  svg {
+    width: 100%;
+    height: 100%;
+  }
+`;
+
 export const FieldTrailing = styled.div`
   display: flex;
   align-items: center;

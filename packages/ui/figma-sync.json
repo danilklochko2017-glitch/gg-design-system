@@ -3865,6 +3865,67 @@
       "syncedAt": "2026-10-23",
       "figmaVersion": "2413583724661171637"
     },
+    "19360:3591": {
+      "name": "list-cell/footer",
+      "type": "COMPONENT_SET",
+      "properties": {
+        "state": {
+          "type": "VARIANT",
+          "default": "default",
+          "options": [
+            "default",
+            "hover",
+            "selected",
+            "disabled",
+            "exit"
+          ]
+        },
+        "title": {
+          "type": "TEXT",
+          "default": "Title"
+        },
+        "👀 action": {
+          "type": "BOOLEAN",
+          "default": true
+        },
+        "👀 badge": {
+          "type": "BOOLEAN",
+          "default": true
+        },
+        "👀 icon-left": {
+          "type": "BOOLEAN",
+          "default": true
+        },
+        "👀 indicator": {
+          "type": "BOOLEAN",
+          "default": true
+        }
+      },
+      "variants": {
+        "state=default": {
+          "hash": "b454e600a4e2",
+          "size": "348×32"
+        },
+        "state=hover": {
+          "hash": "4e88cb68a220",
+          "size": "348×32"
+        },
+        "state=selected": {
+          "hash": "11a687769cb5",
+          "size": "348×32"
+        },
+        "state=exit": {
+          "hash": "326e6bff7f54",
+          "size": "348×32"
+        },
+        "state=disabled": {
+          "hash": "f0a406328a15",
+          "size": "348×32"
+        }
+      },
+      "syncedAt": "2026-10-23",
+      "figmaVersion": "2413592263624712963"
+    },
     "19434:5689": {
       "name": "accordion-widget",
       "type": "COMPONENT",
@@ -3887,6 +3948,115 @@
       },
       "syncedAt": "2026-10-23",
       "figmaVersion": "2413513101975547973"
+    },
+    "19876:10501": {
+      "name": "footer",
+      "type": "COMPONENT_SET",
+      "properties": {
+        "device": {
+          "type": "VARIANT",
+          "default": "desk",
+          "options": [
+            "desk",
+            "mob"
+          ]
+        },
+        "geo": {
+          "type": "VARIANT",
+          "default": ".bet",
+          "options": [
+            "UA",
+            ".bet"
+          ]
+        },
+        "type": {
+          "type": "VARIANT",
+          "default": "betting",
+          "options": [
+            "betting",
+            "live betting",
+            "casino",
+            "live casino",
+            "main"
+          ]
+        }
+      },
+      "variants": {
+        "device=desk, type=casino, geo=.bet": {
+          "hash": "0fa42e8e557e",
+          "size": "1440×1726"
+        },
+        "device=mob, type=casino, geo=.bet": {
+          "hash": "82c06513e80e",
+          "size": "360×3222"
+        },
+        "device=desk, type=live casino, geo=.bet": {
+          "hash": "f6ef4871ae03",
+          "size": "1440×1726"
+        },
+        "device=mob, type=live casino, geo=.bet": {
+          "hash": "3f97bc779908",
+          "size": "360×3222"
+        },
+        "device=desk, type=betting, geo=.bet": {
+          "hash": "2c056e6a8b10",
+          "size": "1440×1295"
+        },
+        "device=desk, type=main, geo=.bet": {
+          "hash": "299d99f27045",
+          "size": "1440×1295"
+        },
+        "device=mob, type=betting, geo=.bet": {
+          "hash": "cc638d86ef95",
+          "size": "360×3142"
+        },
+        "device=mob, type=main, geo=.bet": {
+          "hash": "6cc5248ba346",
+          "size": "360×3142"
+        },
+        "device=desk, type=live betting, geo=.bet": {
+          "hash": "c7c81912d371",
+          "size": "1440×1883"
+        },
+        "device=mob, type=live betting, geo=.bet": {
+          "hash": "cfc01c612ea1",
+          "size": "360×4318"
+        },
+        "device=desk, type=casino, geo=UA": {
+          "hash": "c2e7eb81bf2f",
+          "size": "1440×1911"
+        },
+        "device=mob, type=casino, geo=UA": {
+          "hash": "a9143845a1da",
+          "size": "360×4140"
+        },
+        "device=desk, type=live casino, geo=UA": {
+          "hash": "c115d353d2f2",
+          "size": "1440×1682"
+        },
+        "device=mob, type=live casino, geo=UA": {
+          "hash": "cd5d11693ef0",
+          "size": "360×2936"
+        },
+        "device=desk, type=betting, geo=UA": {
+          "hash": "513b85e75b56",
+          "size": "1440×1804"
+        },
+        "device=mob, type=betting, geo=UA": {
+          "hash": "31644f5ded99",
+          "size": "360×4104"
+        },
+        "device=desk, type=live betting, geo=UA": {
+          "hash": "d7dbadbdcf68",
+          "size": "1440×1804"
+        },
+        "device=mob, type=live betting, geo=UA": {
+          "hash": "b7f258c2e4a9",
+          "size": "360×4104"
+        }
+      },
+      "syncedAt": "2026-10-23",
+      "figmaVersion": "2413592263624712963"
     },
     "20815:7518": {
       "name": "empty-state",

@@ -14,6 +14,7 @@
     "illustrations:sync": "node scripts/sync-illustrations.mjs",
     "figma:check": "node scripts/figma-check.mjs",
     "mock:games": "node scripts/sync-mock-games.mjs",
+    "mock:footer": "node scripts/sync-mock-footer.mjs",
     "build": "storybook build",
     "typecheck": "tsc --noEmit",
     "test": "vitest run"

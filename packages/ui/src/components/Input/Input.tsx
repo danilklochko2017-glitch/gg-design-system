@@ -14,7 +14,7 @@ import {
 import styled from 'styled-components';
 import { CheckMarkIcon, CloseIcon2Icon, CopyIcon } from '../../icons/icons.generated';
 import { Button } from '../Button/Button';
-import { FieldBox, FieldCaption, FieldLabel, FieldRoot, FieldTrailing, type FieldStatus } from '../Field/field-styles';
+import { FieldBox, FieldCaption, FieldLabel, FieldRoot, FieldTrailing, type FieldStatus, FieldLeadingIcon as LeadingIcon } from '../Field/field-styles';
 
 export type InputStatus = FieldStatus;
 
@@ -97,19 +97,6 @@ const CopyButton = styled(Button)`
 `;
 
 /** Figma: inputs/search — іконка 20px, сіра; у disabled — приглушена. */
-const LeadingIcon = styled.span<{ $disabled: boolean }>`
-  display: inline-flex;
-  flex-shrink: 0;
-  width: ${({ theme }) => theme.size['20']};
-  height: ${({ theme }) => theme.size['20']};
-  color: ${({ theme, $disabled }) => ($disabled ? theme.content.usual.disabled : theme.content.usual.regular)};
-
-  svg {
-    width: 100%;
-    height: 100%;
-  }
-`;
-
 /** Figma: _label optional — сіра; у disabled — як і підпис, приглушена. */
 const Optional = styled.span<{ $disabled: boolean }>`
   margin-left: ${({ theme }) => theme.size['4']};

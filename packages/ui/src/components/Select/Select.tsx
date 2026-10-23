@@ -2,7 +2,7 @@
 
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { CheckMarkIcon, ExpandBottomIcon } from '../../icons/icons.generated';
-import { FieldCaption, FieldLabel, FieldRoot, FieldTrailing } from '../Field/field-styles';
+import { FieldCaption, FieldLabel, FieldRoot, FieldTrailing, FieldLeadingIcon } from '../Field/field-styles';
 import { Anchor, Chevron, ListBox, ListEmpty, ListSearch, matchOption, OptionRow, Popup, Trigger, useListbox, Value, type ListOption } from './listbox';
 
 export type SelectStatus = 'error' | 'warning';
@@ -10,6 +10,10 @@ export type SelectOption = ListOption;
 
 export interface SelectProps {
   options: SelectOption[];
+  /** Figma: dropdown/global-dropdown `👀 icon-left` — іконка 20px ліворуч, наприклад телефон. */
+  leadingIcon?: ReactNode;
+  /** Назва для скринрідера, коли видимого підпису (label) немає. */
+  'aria-label'?: string;
   /** Вибране значення (керований режим). `null` — нічого не вибрано. */
   value?: string | null;
   /** Початкове значення (некерований режим). */
@@ -56,6 +60,8 @@ export function Select({
   value,
   defaultValue = null,
   onChange,
+  leadingIcon,
+  'aria-label': ariaLabel,
   label,
   placeholder = '',
   helpText,
@@ -124,12 +130,18 @@ export function Select({
           ref={triggerRef}
           {...comboboxProps(label ? labelId : undefined)}
           id={baseId}
+          aria-label={label ? undefined : ariaLabel}
           aria-describedby={caption ? captionId : undefined}
           aria-invalid={status === 'error' || undefined}
           $status={status}
           $disabled={disabled}
           $active={open}
         >
+          {leadingIcon && (
+            <FieldLeadingIcon $disabled={disabled} aria-hidden>
+              {leadingIcon}
+            </FieldLeadingIcon>
+          )}
           <Value $placeholder={!selectedOption} $disabled={disabled}>
             {selectedOption ? selectedOption.label : placeholder}
           </Value>

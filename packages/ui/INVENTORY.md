@@ -76,7 +76,7 @@
 | global-navigation/header-mobile | 18315:6850 | 2 | login: no-login/login | 2 | ✅ `Header` вужче 780px — сам стає мобільним (container query): лого, вхід або сповіщення й баланс з поповненням іконкою |
 | global-navigation/tab-bar | 9032:2511 | 1 | — | 2 | ✅ `TabBar` (посилання з aria-current, крапка-сповіщення, safe-area знизу) |
 | sidemenu-main · sidemenu/casino | 16248:7611 · 18252:16422 | 4 · 4 | state: casino-collapsed/casino-full/betting-full/betting-hug · variant: casino/live | 2 | ✅ `SideMenu` (`collapsed` 280 / 80px; пошук, кнопка згортання, слоти банера й ставок, таби — `Tabs` segment / новий `segment-vertical`, групи посилань з лічильниками й Live) |
-| footer · list-cell/footer | 19876:10501 · 19360:3591 | 18 · 5 | device: desk/mob · type (5) · geo: UA/.bet | 2 | ⚪ |
+| footer · list-cell/footer | 19876:10501 · 19360:3591 | 18 · 5 | device: desk/mob · type (5) · geo: UA/.bet | 2 | ✅ `Footer` (блоки з’являються з даними: лого, види спорту, SEO-текст з «Читати більше», провайдери, посилання, підтримка, нагороди, оплата, юридичне, сертифікати; вужче 768px — одна колонка). `Select` отримав `leadingIcon` і `aria-label` |
 | status-bar · keyboards | 12715:1546 · 12675:4965 | 2 · 2 | — | — (макети пристроїв, не код) | — |
 
 ## Assets
