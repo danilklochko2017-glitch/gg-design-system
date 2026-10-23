@@ -1,0 +1,53 @@
+# Перевірки дизайн-системи на кожен PR і пуш у main.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+# Нова збірка гілки скасовує попередню, ще не завершену.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: Типи, лінт, тести, збірки
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      # Версія pnpm — з поля packageManager у package.json.
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+
+      # postinstall збирає токени (@gg/tokens) — далі вони потрібні всім пакетам.
+      - run: pnpm install --frozen-lockfile
+
+      - name: Типи
+        run: pnpm typecheck
+
+      - name: Лінт
+        run: pnpm lint
+
+      - name: Тести
+        run: pnpm test
+
+      - name: Збірка Storybook
+        run: pnpm --filter @gg/ui build
+
+      - name: Збірка прототипів
+        run: pnpm --filter @gg/prototypes build
+
+      # Зібраний Storybook можна завантажити з вкладки Actions і відкрити локально (до появи прев'ю PR).
+      - uses: actions/upload-artifact@v4
+        with:
+          name: storybook
+          path: packages/ui/storybook-static
+          retention-days: 7

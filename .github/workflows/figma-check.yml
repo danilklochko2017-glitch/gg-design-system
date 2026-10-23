@@ -1,0 +1,41 @@
+# Чи змінилися у Figma компоненти, які вже є в коді. Не блокує PR — лише повідомляє.
+# Потрібен секрет репозиторію FIGMA_TOKEN (Settings → Secrets and variables → Actions); без нього крок пропускається.
+name: Figma check
+
+on:
+  schedule:
+    - cron: '0 7 * * 1' # щопонеділка о 07:00 UTC
+  workflow_dispatch:
+
+jobs:
+  figma:
+    name: Зміни у Figma
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      FIGMA_TOKEN: ${{ secrets.FIGMA_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+
+      - name: Порівняти Figma зі знімком
+        if: env.FIGMA_TOKEN != ''
+        run: pnpm figma:check | tee figma-check.txt
+
+      # Звіт — у підсумку запуску: що змінилося й що оновити через /figma-sync.
+      - name: Підсумок
+        if: env.FIGMA_TOKEN != ''
+        run: |
+          echo '## Figma check' >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+          cat figma-check.txt >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Немає FIGMA_TOKEN
+        if: env.FIGMA_TOKEN == ''
+        run: echo "::warning::Секрет FIGMA_TOKEN не задано — перевірку Figma пропущено."

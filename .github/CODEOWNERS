@@ -1,4 +1,3 @@
 # Токени й компоненти приймає owner дизайн-системи.
-# Замініть @design-system-owner на GitHub-логін owner'а після створення репозиторію.
-/packages/tokens/ @design-system-owner
-/packages/ui/     @design-system-owner
+/packages/tokens/ @danilklochko2017-glitch
+/packages/ui/     @danilklochko2017-glitch
