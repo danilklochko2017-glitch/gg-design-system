@@ -44,7 +44,7 @@
 | bottom-sheet | 14301:6848 | 8 | type: simple/image/large-image/custom · fullscreen · drag-handle · buttons | — (лише нативні iOS / Android) | ✅ `BottomSheet` як еталон для нативних: = `Modal` у мобільному розмірі + drag-handle (свайп униз закриває). У вебі завжди `Modal` |
 | tab/secondary · underline · horizontal · horizontal-stacked | 8826:878 · 25151:1602 · 16429:7317 · 23906:1124 | 8 · 4 · 4 · 4 | state: default/selected/disabled/hover · size · counter · icon | 1 | ✅ `Tabs` (variant default / underline / segment / segment-stacked) |
 | tab-group/default · underline | 8827:270 · 25165:3524 | 1 · 1 | slot | 1 | ✅ контейнер `Tabs` (WAI-ARIA tablist, стрілки, Home/End) |
-| segment-control/horizontal · horizontal-stacked | 16429:7348 · 23906:1116 | 1 · 1 | slot | 2 | ✅ `Tabs variant="segment" / "segment-stacked"` |
+| segment-control/horizontal · horizontal-stacked · segment-control-vertical | 16429:7348 · 23906:1116 · 16429:7208 | 1 · 1 · 4 | slot · State | 2 | ✅ `Tabs variant="segment" / "segment-stacked" / "segment-vertical"` (вертикальні — лише іконки, назва для скринрідера, стрілки ↑/↓) |
 | empty-state | 20815:7518 | 2 | size: large/small · image · title · subtitle · buttons | 1 | ✅ `EmptyState` (ілюстрації img/system-message, кнопки — `ActionGroup size="lg"`) |
 | list-cell/common | 14064:6565 | 4 | state: default/hover/selected/disabled · 11 слотів-прапорців (icon, badge, counter, tumbler, check…) | 1 | ✅ `ListCell` (кнопка / посилання / чекбокс / з перемикачем) |
 | list-cell/common-without-bg · context-menu · support · vertical | 21222:875 · 15198:11261 · 16396:2406 · 16245:563 | 4 · 3 · 2 · 3 | state · прапорці | 2 | ✅ без фону — `ListCell ghost`; context-menu — `ListCell divider`; `ListCellSupport` (посилання, external — нова вкладка); `ListCellVertical` (aria-current, бейдж live) |
@@ -72,10 +72,10 @@
 
 | Компонент | Figma | Вар. | Властивості → props | Хвиля | Статус |
 | --- | --- | --- | --- | --- | --- |
-| global-navigation/header-desktop+tablet | 18279:1743 | 2 | states: no-login/login · tablet-version · sub-logo | 2 | ⚪ |
-| global-navigation/header-mobile | 18315:6850 | 2 | login: no-login/login | 2 | ⚪ |
-| global-navigation/tab-bar | 9032:2511 | 1 | — | 2 | ⚪ |
-| sidemenu-main · sidemenu/casino | 16248:7611 · 18252:16422 | 4 · 4 | state: casino-collapsed/casino-full/betting-full/betting-hug · variant: casino/live | 2 | ⚪ |
+| global-navigation/header-desktop+tablet | 18279:1743 | 2 | states: no-login/login · tablet-version · sub-logo | 2 | ✅ `Header` від 780px (як у прототипі: тісно — спершу «Застосунок», потім вкладки з кінця йдуть у меню «…»; мова — tertiary-кнопка з прапором; перемикачі кнопок) |
+| global-navigation/header-mobile | 18315:6850 | 2 | login: no-login/login | 2 | ✅ `Header` вужче 780px — сам стає мобільним (container query): лого, вхід або сповіщення й баланс з поповненням іконкою |
+| global-navigation/tab-bar | 9032:2511 | 1 | — | 2 | ✅ `TabBar` (посилання з aria-current, крапка-сповіщення, safe-area знизу) |
+| sidemenu-main · sidemenu/casino | 16248:7611 · 18252:16422 | 4 · 4 | state: casino-collapsed/casino-full/betting-full/betting-hug · variant: casino/live | 2 | ✅ `SideMenu` (`collapsed` 280 / 80px; пошук, кнопка згортання, слоти банера й ставок, таби — `Tabs` segment / новий `segment-vertical`, групи посилань з лічильниками й Live) |
 | footer · list-cell/footer | 19876:10501 · 19360:3591 | 18 · 5 | device: desk/mob · type (5) · geo: UA/.bet | 2 | ⚪ |
 | status-bar · keyboards | 12715:1546 · 12675:4965 | 2 · 2 | — | — (макети пристроїв, не код) | — |
 

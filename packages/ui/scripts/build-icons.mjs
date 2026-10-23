@@ -25,7 +25,11 @@ function parse(key, svg) {
   // id всередині іконки (clipPath, градієнти) робимо унікальними, щоб різні іконки на сторінці не перебивали одна одну.
   const prefix = `gg-${key.replace(/[^a-z0-9]+/g, '-')}-`;
   body = body.replace(/\bid="([^"]+)"/g, `id="${prefix}$1"`).replace(/url\(#([^)]+)\)/g, `url(#${prefix}$1)`).replace(/href="#([^"]+)"/g, `href="#${prefix}$1"`);
-  const colors = new Set([...body.matchAll(/(?:fill|stroke|stop-color)="(#[0-9a-fA-F]{3,8})"/g)].map((m) => m[1].toLowerCase()));
+  // Кольори бувають і словами (white, black): бейдж «LIVE» — червона плашка з білими літерами, а не одноколірна іконка.
+  // Маски й обрізання не рахуємо: white у <mask> — це «видима область», а не колір.
+  const named = { white: '#ffffff', black: '#000000' };
+  const painted = body.replace(/<(mask|clipPath|defs)\b[\s\S]*?<\/\1>/g, '');
+  const colors = new Set([...painted.matchAll(/(?:fill|stroke|stop-color)="(#[0-9a-fA-F]{3,8}|white|black)"/g)].map((m) => named[m[1].toLowerCase()] ?? m[1].toLowerCase()));
   const mono = colors.size === 1 && !/<image/.test(body);
   if (mono) body = body.replace(/(fill|stroke)="#[0-9a-fA-F]{3,8}"/g, '$1="currentColor"');
   return { viewBox, body, mono };

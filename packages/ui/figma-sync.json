@@ -524,6 +524,19 @@
       "syncedAt": "2026-10-22",
       "figmaVersion": "2413144813399472306"
     },
+    "9032:2511": {
+      "name": "global-navigation/tab-bar",
+      "type": "COMPONENT",
+      "properties": {},
+      "variants": {
+        "global-navigation/tab-bar": {
+          "hash": "96a06119e164",
+          "size": "375×48"
+        }
+      },
+      "syncedAt": "2026-10-23",
+      "figmaVersion": "2413583724661171637"
+    },
     "9125:216": {
       "name": "selection-controls/tumbler/size-L",
       "type": "COMPONENT_SET",
@@ -3019,6 +3032,64 @@
       "syncedAt": "2026-10-23",
       "figmaVersion": "2413513101975547973"
     },
+    "16248:7611": {
+      "name": "sidemenu-main",
+      "type": "COMPONENT_SET",
+      "properties": {
+        "scroll": {
+          "type": "BOOLEAN",
+          "default": false
+        },
+        "slot-betting": {
+          "type": "SLOT",
+          "default": {
+            "guid": {
+              "sessionID": -1,
+              "localID": -1
+            }
+          }
+        },
+        "slot-betting-sports": {
+          "type": "SLOT",
+          "default": {
+            "guid": {
+              "sessionID": -1,
+              "localID": -1
+            }
+          }
+        },
+        "state": {
+          "type": "VARIANT",
+          "default": "casino-full",
+          "options": [
+            "casino-collapsed",
+            "casino-full",
+            "betting-full",
+            "betting-hug"
+          ]
+        }
+      },
+      "variants": {
+        "state=casino-full": {
+          "hash": "d25bf78abe70",
+          "size": "280×500"
+        },
+        "state=casino-collapsed": {
+          "hash": "4067bf3587e7",
+          "size": "80×730"
+        },
+        "state=betting-full": {
+          "hash": "8bd5b8faa944",
+          "size": "280×1166"
+        },
+        "state=betting-hug": {
+          "hash": "a69e12f8e386",
+          "size": "80×730"
+        }
+      },
+      "syncedAt": "2026-10-23",
+      "figmaVersion": "2413583724661171637"
+    },
     "16328:94847": {
       "name": "accordion-box",
       "type": "COMPONENT_SET",
@@ -3448,6 +3519,46 @@
       "syncedAt": "2026-10-23",
       "figmaVersion": "2413513101975547973"
     },
+    "16429:7208": {
+      "name": "segment-control-vertical",
+      "type": "COMPONENT_SET",
+      "properties": {
+        "Instance": {
+          "type": "INSTANCE_SWAP",
+          "default": "9575:14018"
+        },
+        "State": {
+          "type": "VARIANT",
+          "default": "active",
+          "options": [
+            "default",
+            "active",
+            "disabled",
+            "hover"
+          ]
+        }
+      },
+      "variants": {
+        "State=active": {
+          "hash": "29ca6fbdbe29",
+          "size": "40×40"
+        },
+        "State=default": {
+          "hash": "8f5535b4fce6",
+          "size": "40×40"
+        },
+        "State=disabled": {
+          "hash": "5c69abb1c9fc",
+          "size": "40×40"
+        },
+        "State=hover": {
+          "hash": "b2b959c92622",
+          "size": "40×40"
+        }
+      },
+      "syncedAt": "2026-10-23",
+      "figmaVersion": "2413583724661171637"
+    },
     "16429:7317": {
       "name": "tab/horizontal",
       "type": "COMPONENT_SET",
@@ -3651,6 +3762,108 @@
       },
       "syncedAt": "2026-10-23",
       "figmaVersion": "2413523960215843759"
+    },
+    "18252:16422": {
+      "name": "sidemenu/casino",
+      "type": "COMPONENT_SET",
+      "properties": {
+        "state": {
+          "type": "VARIANT",
+          "default": "full",
+          "options": [
+            "full",
+            "short"
+          ]
+        },
+        "variant": {
+          "type": "VARIANT",
+          "default": "casino",
+          "options": [
+            "casino",
+            "live"
+          ]
+        }
+      },
+      "variants": {
+        "variant=casino, state=full": {
+          "hash": "518d81d011c9",
+          "size": "280×828"
+        },
+        "variant=casino, state=short": {
+          "hash": "443e2078f81b",
+          "size": "80×1250"
+        },
+        "variant=live, state=short": {
+          "hash": "cc939de617dc",
+          "size": "80×860"
+        },
+        "variant=live, state=full": {
+          "hash": "19680fb45e26",
+          "size": "280×606"
+        }
+      },
+      "syncedAt": "2026-10-23",
+      "figmaVersion": "2413583724661171637"
+    },
+    "18279:1743": {
+      "name": "global-navigation/header-desktop+tablet",
+      "type": "COMPONENT_SET",
+      "properties": {
+        "states": {
+          "type": "VARIANT",
+          "default": "no-login",
+          "options": [
+            "no-login",
+            "login"
+          ]
+        },
+        "👀 sub-logo_image": {
+          "type": "BOOLEAN",
+          "default": true
+        },
+        "👀 tablet-version": {
+          "type": "BOOLEAN",
+          "default": true
+        }
+      },
+      "variants": {
+        "states=no-login": {
+          "hash": "3860c6af4f59",
+          "size": "1440×64"
+        },
+        "states=login": {
+          "hash": "e78de4c4f723",
+          "size": "1440×64"
+        }
+      },
+      "syncedAt": "2026-10-23",
+      "figmaVersion": "2413583724661171637"
+    },
+    "18315:6850": {
+      "name": "global-navigation/header-mobile",
+      "type": "COMPONENT_SET",
+      "properties": {
+        "login": {
+          "type": "VARIANT",
+          "default": "no-login",
+          "options": [
+            "no-login",
+            "login"
+          ]
+        }
+      },
+      "variants": {
+        "login=no-login": {
+          "hash": "137b2e2d5b8e",
+          "size": "360×64"
+        },
+        "login=login": {
+          "hash": "e85dd90c8997",
+          "size": "360×64"
+        }
+      },
+      "syncedAt": "2026-10-23",
+      "figmaVersion": "2413583724661171637"
     },
     "19434:5689": {
       "name": "accordion-widget",

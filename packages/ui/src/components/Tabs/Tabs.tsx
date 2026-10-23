@@ -3,8 +3,9 @@
 import { useId, useRef, useState, type HTMLAttributes, type KeyboardEvent, type ReactNode } from 'react';
 import styled, { css } from 'styled-components';
 import { Counter } from '../Counter/Counter';
+import { VisuallyHidden } from '../Select/listbox';
 
-export type TabsVariant = 'default' | 'underline' | 'segment' | 'segment-stacked';
+export type TabsVariant = 'default' | 'underline' | 'segment' | 'segment-stacked' | 'segment-vertical';
 export type TabsSize = 'md' | 'sm';
 
 export interface TabItem {
@@ -14,7 +15,7 @@ export interface TabItem {
   label: ReactNode;
   /** Figma: `👀 counter` — число в «таблетці» праворуч. У segment-stacked лічильника немає. */
   counter?: number | string;
-  /** Figma: `👀 icon-left` (лише segment і segment-stacked) — іконка 24px. */
+  /** Figma: `👀 icon-left` (лише segment, segment-stacked і segment-vertical) — іконка 24px. */
   icon?: ReactNode;
   disabled?: boolean;
   /** Вміст панелі під вкладками. Якщо не передано — компонент лише перемикач, панелі рендерить застосунок. */
@@ -23,7 +24,10 @@ export interface TabItem {
 
 export interface TabsProps extends Omit<HTMLAttributes<HTMLDivElement>, 'onChange' | 'defaultValue'> {
   items: TabItem[];
-  /** Figma: default — tab-group/default + tab/secondary; underline — tab-group/underline; segment — segment-control/horizontal; segment-stacked — segment-control/horizontal-stacked. */
+  /**
+   * Figma: default — tab-group/default + tab/secondary; underline — tab-group/underline; segment — segment-control/horizontal;
+   * segment-stacked — segment-control/horizontal-stacked; segment-vertical — tabs-vertical (лише іконки стовпчиком, назва — для скринрідера).
+   */
   variant?: TabsVariant;
   /** Figma tab/secondary size: medium (36) / small (28). Лише для variant=default. */
   size?: TabsSize;
@@ -39,6 +43,7 @@ export interface TabsProps extends Omit<HTMLAttributes<HTMLDivElement>, 'onChang
 
 const List = styled.div<{ $variant: TabsVariant }>`
   display: flex;
+  flex-direction: ${({ $variant }) => ($variant === 'segment-vertical' ? 'column' : 'row')};
   gap: ${({ theme }) => theme.size['2']};
 
   ${({ $variant, theme }) => {
@@ -131,11 +136,13 @@ const Tab = styled.button<{ $variant: TabsVariant; $size: TabsSize }>`
         `;
       default: {
         const stacked = $variant === 'segment-stacked';
+        const vertical = $variant === 'segment-vertical';
         return css`
           flex-direction: ${stacked ? 'column' : 'row'};
           gap: ${stacked ? theme.size['2'] : theme.size['4']};
-          height: ${stacked ? `calc(${theme.size['40']} + ${theme.size['10']})` : `calc(${theme.size['32']} + ${theme.size['4']})`};
-          padding: ${theme.size['4']} ${theme.size['8']};
+          /* Figma: segment-control-vertical — 40px, відступ 8px, лише іконка. */
+          height: ${stacked ? `calc(${theme.size['40']} + ${theme.size['10']})` : vertical ? theme.size['40'] : `calc(${theme.size['32']} + ${theme.size['4']})`};
+          padding: ${vertical ? theme.size['8'] : `${theme.size['4']} ${theme.size['8']}`};
           border-radius: ${theme.rounded.s};
           background: ${theme.bg.action['sunken-2']};
           color: ${theme.content.usual.regular};
@@ -192,17 +199,18 @@ export function Tabs({ items, variant = 'default', size = 'md', value: valueProp
   const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
     const enabled = items.map((item, i) => ({ item, i })).filter(({ item }) => !item.disabled);
     const current = enabled.findIndex(({ item }) => item.value === value);
-    const target = { ArrowRight: current + 1, ArrowLeft: current - 1, Home: 0, End: enabled.length - 1 }[e.key];
-    const next = target === undefined ? undefined : enabled[(target + enabled.length) % enabled.length];
-    if (!next) return;
+    const [prev, next] = variant === 'segment-vertical' ? ['ArrowUp', 'ArrowDown'] : ['ArrowLeft', 'ArrowRight'];
+    const target = { [next]: current + 1, [prev]: current - 1, Home: 0, End: enabled.length - 1 }[e.key];
+    const found = target === undefined ? undefined : enabled[(target + enabled.length) % enabled.length];
+    if (!found) return;
     e.preventDefault();
-    select(next.item.value);
-    tabsRef.current[next.i]?.focus();
+    select(found.item.value);
+    tabsRef.current[found.i]?.focus();
   };
 
   return (
     <div>
-      <List $variant={variant} role="tablist" onKeyDown={onKeyDown} {...rest}>
+      <List $variant={variant} role="tablist" aria-orientation={variant === 'segment-vertical' ? 'vertical' : undefined} onKeyDown={onKeyDown} {...rest}>
         {items.map((item, i) => {
           const selected = item.value === value;
           const counter = counterOf(variant, selected, Boolean(item.disabled));
@@ -223,13 +231,13 @@ export function Tabs({ items, variant = 'default', size = 'md', value: valueProp
               $size={size}
               onClick={() => select(item.value)}
             >
-              {item.icon && (variant === 'segment' || variant === 'segment-stacked') && (
+              {item.icon && variant.startsWith('segment') && (
                 <span data-icon aria-hidden>
                   {item.icon}
                 </span>
               )}
-              <Label>{item.label}</Label>
-              {item.counter !== undefined && variant !== 'segment-stacked' && (
+              {variant === 'segment-vertical' ? <VisuallyHidden>{item.label}</VisuallyHidden> : <Label>{item.label}</Label>}
+              {item.counter !== undefined && variant !== 'segment-stacked' && variant !== 'segment-vertical' && (
                 <Counter value={item.counter} size={counter.size} variant={counter.variant} />
               )}
             </Tab>

@@ -4,7 +4,10 @@ import { fn } from 'storybook/test';
 import { iconArg, IconTemplate, Matrix, MatrixRow, matrixParameters } from '../../storybook/helpers';
 import { Tabs, type TabItem, type TabsSize, type TabsVariant } from './Tabs';
 
-const variants: TabsVariant[] = ['default', 'underline', 'segment', 'segment-stacked'];
+const variants: TabsVariant[] = ['default', 'underline', 'segment', 'segment-stacked', 'segment-vertical'];
+
+/** segment-vertical — вузький стовпчик (80px, як у згорнутому бічному меню). */
+const widthOf = (variant: TabsVariant, wide: string) => (variant === 'segment-vertical' ? 'calc(var(--size-40) * 2)' : wide);
 const LABELS = ['Усі', 'Футбол', 'Теніс', 'Кіберспорт'];
 
 type Args = {
@@ -33,7 +36,7 @@ const meta = {
     variant: {
       control: 'select',
       options: variants,
-      description: 'default — tab-group/default (tab/secondary); underline — tab-group/underline; segment — segment-control/horizontal; segment-stacked — segment-control/horizontal-stacked',
+      description: 'default — tab-group/default (tab/secondary); underline — tab-group/underline; segment — segment-control/horizontal; segment-stacked — segment-control/horizontal-stacked; segment-vertical — tabs-vertical (лише іконки, стрілки ↑/↓)',
     },
     size: { control: 'inline-radio', options: ['md', 'sm'], description: 'Figma tab/secondary size: medium (36) / small (28)', if: { arg: 'variant', eq: 'default' } },
     showCounter: { name: 'counter', control: 'boolean', description: 'Figma: 👀 counter (у segment-stacked його немає)' },
@@ -42,8 +45,8 @@ const meta = {
     onChange: { table: { disable: true } },
   },
   render: ({ variant, size, showCounter, icon, disabledLast, onChange }) => (
-    <div style={{ maxWidth: 'calc(var(--size-40) * 11)' }}>
-      <Tabs aria-label="Вид спорту" variant={variant} size={size} items={items({ showCounter, icon, disabledLast })} onChange={onChange} />
+    <div style={{ maxWidth: widthOf(variant, 'calc(var(--size-40) * 11)') }}>
+      <Tabs aria-label="Вид спорту" variant={variant} size={size} items={items({ showCounter, icon: variant === 'segment-vertical' ? (icon ?? <IconTemplate />) : icon, disabledLast })} onChange={onChange} />
     </div>
   ),
   parameters: {
@@ -106,9 +109,9 @@ export const AllStates: Story = {
       {variants.flatMap((variant) =>
         (variant === 'default' ? (['md', 'sm'] as const) : (['md'] as const)).map((size) => (
           <MatrixRow key={`${variant}-${size}`} label={variant === 'default' ? `default · size ${size === 'md' ? 'medium' : 'small'}` : variant}>
-            <div style={{ display: 'grid', gap: 'var(--size-8)', width: 'calc(var(--size-40) * 11)' }}>
+            <div style={{ display: 'grid', gap: 'var(--size-8)', width: widthOf(variant, 'calc(var(--size-40) * 11)') }}>
               <Tabs aria-label={variant} variant={variant} size={size} items={items({ showCounter: false, icon: <IconTemplate />, disabledLast: true })} />
-              {variant !== 'segment-stacked' && (
+              {variant !== 'segment-stacked' && variant !== 'segment-vertical' && (
                 <Tabs aria-label={`${variant} з лічильником`} variant={variant} size={size} items={items({ showCounter: true, icon: <IconTemplate />, disabledLast: true })} />
               )}
             </div>
