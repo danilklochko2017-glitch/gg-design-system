@@ -21,18 +21,19 @@ describe('Footer', () => {
     expect(screen.getByRole('button', { name: 'Згорнути' })).toHaveAttribute('aria-expanded', 'true');
   });
 
-  it('підтримка: пошта, кілька телефонів — список, застосунки, партнери', () => {
+  it('підтримка: пошта й кожен телефон — посилання, застосунки, партнери', () => {
     render(
       <Footer support={{ email: 'support@ggbet.ua', phones: ['+380 44 000-00-01', '+380 44 000-00-02'], appStore: '#ios', googlePlay: '#android', partnersEmail: 'pr@ggbet.ua' }} />,
       { wrapper: DSProvider },
     );
     expect(screen.getByRole('link', { name: 'support@ggbet.ua' })).toHaveAttribute('href', 'mailto:support@ggbet.ua');
-    expect(screen.getByRole('combobox', { name: 'Телефон підтримки' })).toHaveTextContent('+380 44 000-00-01');
+    expect(screen.getByRole('link', { name: '+380 44 000-00-01' })).toHaveAttribute('href', 'tel:+380440000001');
+    expect(screen.getByRole('link', { name: '+380 44 000-00-02' })).toHaveAttribute('href', 'tel:+380440000002');
     expect(screen.getAllByRole('link', { name: /App Store|Google Play/ })).toHaveLength(2);
     expect(screen.getByRole('link', { name: 'pr@ggbet.ua' })).toHaveAttribute('href', 'mailto:pr@ggbet.ua');
   });
 
-  it('один телефон — посилання tel:, логотипи — з назвами', () => {
+  it('телефон із дужками — чистий номер у tel:, логотипи — з назвами', () => {
     render(<Footer support={{ phones: ['+380 (44) 000-00-01'] }} payments={[{ src: 'visa.svg', alt: 'Visa' }]} />, { wrapper: DSProvider });
     expect(screen.getByRole('link', { name: '+380 (44) 000-00-01' })).toHaveAttribute('href', 'tel:+380440000001');
     expect(screen.getByRole('list', { name: 'Способи оплати' })).toBeInTheDocument();

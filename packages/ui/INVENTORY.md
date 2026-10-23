@@ -91,3 +91,11 @@
 ## Разом
 
 ~95 компонентів і наборів варіантів у Components + LAYOUT, ~400 іконок і ~400 логотипів/зображень в Assets. Перша хвиля — 22 позиції, після неї можна збирати типові екрани: форми, списки, модалки, стани loading/empty/error.
+
+## 👤 КАБІНЕТ
+
+Зроблено за макетом «Кабінет — Персональні дані» (окремий файл Figma, розділ Components). `figma:check` за ним не стежить — лише за «🧩 Components»; зміни звідти переносимо вручну.
+
+- ✅ `GamificationWidget` — gamification-widget: банер GG Leagues або картка гравця (ID з копіюванням, ліга, очки, монети, кінець сезону); `compact` — для згорнутого SideMenu.
+- ✅ `ProfileMenu` — menu-desktop / menu-mobile, app banner: `size` md 40px / lg 48px; баланс, швидкі плитки, групи пунктів, банер застосунку, вихід, підтримка з мовою (`CountrySelect`) і налаштуваннями.
+- ⚪ Шторка вибору мови (languge bottom sheet states): Modal + список із пошуком, як у Select.

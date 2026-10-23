@@ -1,7 +1,8 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { useState, type CSSProperties } from 'react';
+import { useState } from 'react';
 import * as Icons from '../../icons/icons.generated';
 import { Matrix, MatrixRow, matrixParameters } from '../../storybook/helpers';
+import { GamificationWidget } from '../GamificationWidget/GamificationWidget';
 import { SideMenu, type SideMenuSection } from './SideMenu';
 
 const tabs = [
@@ -57,33 +58,9 @@ const sectionsOf = (tab: string): SideMenuSection[] =>
         },
       ];
 
-/** Заглушка gamification-widget: сам віджет — окремий компонент, тут лише місце під нього. */
-const widgetStyle: CSSProperties = {
-  display: 'flex',
-  alignItems: 'center',
-  gap: 'var(--size-12)',
-  padding: 'var(--size-12)',
-  border: '1px solid var(--border-usual-w-raised-1)',
-  borderRadius: 'var(--rounded-m)',
-  background: 'var(--bg-surface-raised-1)',
-  color: 'var(--content-usual-regular)',
-  font: 'var(--typography-text-s-12-base)',
-};
-const Widget = () => (
-  <div style={widgetStyle}>
-    <Icons.CasinoGeneralQuestsIcon style={{ width: 'var(--size-40)', height: 'var(--size-40)', color: 'var(--content-usual-brand)' }} />
-    <span>
-      <b style={{ color: 'var(--content-usual-accent)', font: 'var(--typography-text-m-14-strong)' }}>GG Leagues</b>
-      <br />
-      Заробляй, зростай, перемагай.
-    </span>
-  </div>
-);
-const WidgetCollapsed = () => (
-  <div style={{ ...widgetStyle, justifyContent: 'center' }}>
-    <Icons.CasinoGeneralQuestsIcon style={{ width: 'var(--size-40)', height: 'var(--size-40)', color: 'var(--content-usual-brand)' }} />
-  </div>
-);
+/** Figma: gamification-widget — банер GG Leagues; у згорнутому меню — size=short. */
+const Widget = () => <GamificationWidget />;
+const WidgetCollapsed = () => <GamificationWidget compact />;
 
 /** Заглушка слота ставок: у продукті тут ContentBox з купонами чи Accordion зі спортами. */
 const Slot = ({ label, height }: { label: string; height: string }) => (

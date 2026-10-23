@@ -5,7 +5,6 @@ import styled, { css } from 'styled-components';
 import { assets } from '../../assets/assets.generated';
 import { ChevronBottomIcon, EmailIcon, PhoneIcon } from '../../icons/icons.generated';
 import { Button } from '../Button/Button';
-import { Select } from '../Select/Select';
 import { StoreBadge, type StoreLocale } from '../StoreBadge/StoreBadge';
 
 export interface FooterLink {
@@ -37,9 +36,8 @@ export interface FooterAward {
 export interface FooterSupport {
   title?: string;
   email?: string;
-  /** Телефони — у випадному списку з іконкою телефона; один номер — простим посиланням. */
+  /** Телефони — кожен окремим рядком-посиланням tel: з іконкою телефона. */
   phones?: string[];
-  phonesLabel?: string;
   appsTitle?: string;
   /** Посилання на застосунки — бейджі App Store і Google Play. */
   appStore?: string;
@@ -205,11 +203,6 @@ const Support = styled.div`
   ${mobile(css`
     grid-column-start: auto;
   `)}
-`;
-
-const SupportBody = styled.div`
-  display: flex;
-  flex-direction: column;
 `;
 
 /** Figma: app buttons — бейджі через 12px. */
@@ -476,20 +469,14 @@ export function Footer({
                   {(support.email || support.phones?.length) && (
                     <div>
                       <GroupTitle>{support.title ?? 'Підтримка'}</GroupTitle>
-                      <SupportBody>
-                        {support.email && <LinkList links={[{ label: support.email, href: `mailto:${support.email}`, icon: <EmailIcon /> }]} columns={1} />}
-                        {support.phones &&
-                          (support.phones.length > 1 ? (
-                            <Select
-                              aria-label={support.phonesLabel ?? 'Телефон підтримки'}
-                              leadingIcon={<PhoneIcon />}
-                              options={support.phones.map((phone) => ({ value: phone, label: phone }))}
-                              defaultValue={support.phones[0]}
-                            />
-                          ) : (
-                            <LinkList links={[{ label: support.phones[0]!, href: `tel:${support.phones[0]!.replace(/[^+\d]/g, '')}`, icon: <PhoneIcon /> }]} columns={1} />
-                          ))}
-                      </SupportBody>
+                      {/* Пошта й кожен телефон — рядки-посилання з іконкою, як решта посилань футера. */}
+                      <LinkList
+                        links={[
+                          ...(support.email ? [{ label: support.email, href: `mailto:${support.email}`, icon: <EmailIcon /> }] : []),
+                          ...(support.phones ?? []).map((phone) => ({ label: phone, href: `tel:${phone.replace(/[^+\d]/g, '')}`, icon: <PhoneIcon /> })),
+                        ]}
+                        columns={1}
+                      />
                     </div>
                   )}
                   {(support.appStore || support.googlePlay) && (
