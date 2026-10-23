@@ -36,7 +36,7 @@
 | chips | 8409:2388 (дубль 30425:64373) | 32 | size: sm-24/md-32 · state: default/selected/disabled/effect · hover · icon-only · counter · notification | 1 | ✅ `Chip` (aria-pressed; effect live — з токена bg/marker/global/live, brand — літерал #ffd9be 24% з Figma, токена немає; без руху при prefers-reduced-motion) |
 | chipgroup/desktop · chipgroup/mobile | 15151:16498 · 15151:16566 | 4 · 5 | type: scroll-left/right/both/short/fill | 2 | ✅ `ChipGroup` (type визначається сам за прокруткою; затухання 16px; fill — проп) |
 | split chip | 29006:10046 | 16 | state: default/selected/disabled/state4 · hover · size | 2 | ✅ `SplitChip` (state4 = effect live; aria-expanded для меню) |
-| chip-effect (animation/fill/gradient) | 26635:46469 · 26650:47113 · 26650:47115 | 8 · 2 · 2 | effect: live/brand | 2 | ⚪ |
+| chip-effect (animation/fill/gradient) | 26635:46469 · 26650:47113 · 26650:47115 | 8 · 2 · 2 | effect: live/brand | 2 | ✅ у `Chip` і `SplitChip` — проп effect (live / brand) |
 | tooltip | 9850:17 | 9 | position (9) · icon · text | 1 | ✅ `Tooltip` (position → `side` + `align`; наведення, фокус, Escape; біля краю екрана перевертається — @floating-ui) |
 | alert/inline · callout · callout-mini | 23148:1037 · 23202:2273 · 23135:14170 | 2 · 2 · 6 | layout: simple/detailed · type: info/warning/error/success/brand/neutral · close-button | 1 | ✅ `InlineAlert` · `Callout` · `CalloutMini` (⚠ контраст тексту callout-mini 12px: info 4,1:1, error 3,8:1) |
 | alert/toast | 23135:13946 | 1 | title · description · action-button · icon | 1 (Toast) | ✅ `Toast` (сам тост: таймер, пауза під курсором і фокусом, Escape; черга й розміщення на екрані — пізніше) |
@@ -53,7 +53,7 @@
 | accordion-box | 16328:94847 (дубль 31165:155294) | 4 | content: off/on · background: default/ghost | 2 | ✅ `Accordion` (кнопка-заголовок з aria-expanded, ghost) |
 | list-cell/accordion · accordion-widget | 16358:259 · 19434:5689 | 6 · 1 | state · hover · прапорці | 2 | ✅ `AccordionCell` (level 0–2, aria-current, aria-expanded) · `AccordionGroup` |
 | action-group | 26644:43020 | 3 | type: 0-639/640-767/768-more · кнопки | 2 | ✅ `ActionGroup` (розкладка за шириною контейнера; також у списку `MultiSelect`) |
-| content-box | 21617:11802 | 2 | width: default/fill · маски · пагінація | 2 | ⚪ |
+| content-box | 21617:11802 | 2 | width: default/fill · маски · пагінація | 2 | ✅ `ContentBox` (карусель зі scroll-snap, затухання 64px з боку прихованих карток, стрілки й позиція; fill) |
 | layout/title-field · header-area-main-mobile/desktop · header-area-sub-desktop · tournament-title | 17798:77264 · 22640:6131 · 21640:65 · 21723:1042 · 9853:1885 | 1–3 | title · subtitle · counter · кнопки | 2 | ⚪ |
 | categorizer · categorizer/item · all-button | 29394:1265 · 8416:1400 · 24588:1229 | 4 · 3 · 2 | scroll · state: default/selected/hover | 2 | ⚪ |
 | divider | 24823:5702 | 2 | orientation: horizontal/vertical | 1 | ✅ `Divider` |
@@ -62,7 +62,7 @@
 | progress-bar · progress-widget · progress-mini | 9921:12820 · 9882:27 · 23135:16555 | 10 · 1 · 1 | progress-percentage · title · description | 2 | ⚪ |
 | scroll | 30329:24408 | 3 | position: start/centre/end | 2 | ⚪ |
 | mask-gradient/horizontal · vertical · mask-slot · arrows | 22743:3445 · 23532:23862 · 25343:1514 · 24242:1926 | 3 · 2 · 2 · 1 | size · direction | 2 | ⚪ |
-| slider/slider · slider-dots · pagination · slider-position | 17048:1714 · 23903:12355 · 16550:21132 · 16550:5800 | 2 · 3 · 3 · 2 | state · position · scroll | 2 | ⚪ |
+| slider/slider · slider-dots · pagination · slider-position | 17048:1714 · 23903:12355 · 16550:21132 · 16550:5800 | 2 · 3 · 3 · 2 | state · position · scroll | 2 | 🟡 pagination і slider-position — усередині `ContentBox`; slider, slider-dots — ні |
 | timer/timer-big · timer-small · date-range | 21044:1162 · 22983:7158 · 21046:1945 | 4 · 4 · 2 | state: active/expired · color | 2 | ⚪ |
 | time-bar | 16707:692 | 2 | device: desktop/mobile | 2 | ⚪ |
 | tile/tile · global-navigation · quick-navigation | 20020:1356 · 15232:2036 · 16392:2325 | 2 · 3 · 2 | state · device | 2 (Card) | ⚪ |

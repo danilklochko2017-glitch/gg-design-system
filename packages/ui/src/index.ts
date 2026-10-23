@@ -59,6 +59,8 @@ export { List } from './components/List/List';
 export type { ListProps } from './components/List/List';
 export { ContextMenu } from './components/ContextMenu/ContextMenu';
 export type { ContextMenuItem, ContextMenuProps } from './components/ContextMenu/ContextMenu';
+export { ContentBox } from './components/ContentBox/ContentBox';
+export type { ContentBoxProps } from './components/ContentBox/ContentBox';
 export { IconNotification, NotificationIndicator } from './components/NotificationIndicator/NotificationIndicator';
 export type { IconNotificationProps, NotificationIndicatorProps } from './components/NotificationIndicator/NotificationIndicator';
 export { Loader } from './components/Loader/Loader';

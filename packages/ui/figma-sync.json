@@ -3282,6 +3282,101 @@
       "syncedAt": "2026-10-22",
       "figmaVersion": "2413144813399472306"
     },
+    "16550:5800": {
+      "name": "slider-position",
+      "type": "COMPONENT_SET",
+      "properties": {
+        "state": {
+          "type": "VARIANT",
+          "default": "on",
+          "options": [
+            "on",
+            "off"
+          ]
+        }
+      },
+      "variants": {
+        "state=on": {
+          "hash": "8adb74ea1e0f",
+          "size": "48×6"
+        },
+        "state=off": {
+          "hash": "c0fc5b141f6d",
+          "size": "16×6"
+        }
+      },
+      "syncedAt": "2026-10-23",
+      "figmaVersion": "2413513101975547973"
+    },
+    "16550:21132": {
+      "name": "pagination",
+      "type": "COMPONENT_SET",
+      "properties": {
+        "scroll": {
+          "type": "VARIANT",
+          "default": "right",
+          "options": [
+            "right",
+            "middle",
+            "left"
+          ]
+        }
+      },
+      "variants": {
+        "scroll=right": {
+          "hash": "9f3d6311a7c9",
+          "size": "1134×32"
+        },
+        "scroll=middle": {
+          "hash": "2781cc60f05a",
+          "size": "1134×32"
+        },
+        "scroll=left": {
+          "hash": "2b73017caf47",
+          "size": "1134×32"
+        }
+      },
+      "syncedAt": "2026-10-23",
+      "figmaVersion": "2413513101975547973"
+    },
+    "17048:1714": {
+      "name": "slider/slider",
+      "type": "COMPONENT_SET",
+      "properties": {
+        "_pagination": {
+          "type": "BOOLEAN",
+          "default": true
+        },
+        "chevron-icon-end": {
+          "type": "BOOLEAN",
+          "default": true
+        },
+        "chevron-icon-start": {
+          "type": "BOOLEAN",
+          "default": true
+        },
+        "state": {
+          "type": "VARIANT",
+          "default": "desktop",
+          "options": [
+            "desktop",
+            "mobile"
+          ]
+        }
+      },
+      "variants": {
+        "state=desktop": {
+          "hash": "0a2475aa7f4b",
+          "size": "1284×174"
+        },
+        "state=mobile": {
+          "hash": "a4d4b3840d1b",
+          "size": "300×174"
+        }
+      },
+      "syncedAt": "2026-10-23",
+      "figmaVersion": "2413513101975547973"
+    },
     "19434:5689": {
       "name": "accordion-widget",
       "type": "COMPONENT",
@@ -3470,6 +3565,53 @@
       "syncedAt": "2026-10-23",
       "figmaVersion": "2413513101975547973"
     },
+    "21617:11802": {
+      "name": "content-box",
+      "type": "COMPONENT_SET",
+      "properties": {
+        "slot": {
+          "type": "SLOT",
+          "default": {
+            "guid": {
+              "sessionID": -1,
+              "localID": -1
+            }
+          }
+        },
+        "width": {
+          "type": "VARIANT",
+          "default": "default",
+          "options": [
+            "default",
+            "fill"
+          ]
+        },
+        "👀 mask-left": {
+          "type": "BOOLEAN",
+          "default": true
+        },
+        "👀 mask-right": {
+          "type": "BOOLEAN",
+          "default": true
+        },
+        "👀 pagination-bottom": {
+          "type": "BOOLEAN",
+          "default": true
+        }
+      },
+      "variants": {
+        "width=default": {
+          "hash": "9c57323ae6e9",
+          "size": "359×232"
+        },
+        "width=fill": {
+          "hash": "206e5507a413",
+          "size": "359×232"
+        }
+      },
+      "syncedAt": "2026-10-23",
+      "figmaVersion": "2413513101975547973"
+    },
     "23135:13946": {
       "name": "alert/toast",
       "type": "COMPONENT",
@@ -3638,6 +3780,37 @@
       "syncedAt": "2026-10-22",
       "figmaVersion": "2413144813399472306"
     },
+    "23903:12355": {
+      "name": "slider/slider-dots",
+      "type": "COMPONENT_SET",
+      "properties": {
+        "position": {
+          "type": "VARIANT",
+          "default": "start",
+          "options": [
+            "start",
+            "center",
+            "end"
+          ]
+        }
+      },
+      "variants": {
+        "position=start": {
+          "hash": "fea1cc55f6d4",
+          "size": "36×4"
+        },
+        "position=center": {
+          "hash": "aae4602bde78",
+          "size": "36×4"
+        },
+        "position=end": {
+          "hash": "7f13fa841549",
+          "size": "36×4"
+        }
+      },
+      "syncedAt": "2026-10-23",
+      "figmaVersion": "2413513101975547973"
+    },
     "23906:1116": {
       "name": "segment-control/horizontal-stacked",
       "type": "COMPONENT",
@@ -3802,6 +3975,66 @@
       "syncedAt": "2026-10-22",
       "figmaVersion": "2413144813399472306"
     },
+    "26635:46469": {
+      "name": "chip-effect--animation",
+      "type": "COMPONENT_SET",
+      "properties": {
+        "effect": {
+          "type": "VARIANT",
+          "default": "race-track",
+          "options": [
+            "race-track",
+            "comet"
+          ]
+        },
+        "frame": {
+          "type": "VARIANT",
+          "default": "1",
+          "options": [
+            "1",
+            "2",
+            "3",
+            "4"
+          ]
+        }
+      },
+      "variants": {
+        "effect=race-track, frame=1": {
+          "hash": "8d062f37c89e",
+          "size": "46×32"
+        },
+        "effect=comet, frame=1": {
+          "hash": "cd09a2976328",
+          "size": "46×32"
+        },
+        "effect=race-track, frame=2": {
+          "hash": "6f8de17e8c55",
+          "size": "46×32"
+        },
+        "effect=comet, frame=2": {
+          "hash": "aa5cde6e1a3e",
+          "size": "46×32"
+        },
+        "effect=race-track, frame=3": {
+          "hash": "d806b617cd95",
+          "size": "46×32"
+        },
+        "effect=comet, frame=3": {
+          "hash": "7773f9a184bc",
+          "size": "46×32"
+        },
+        "effect=race-track, frame=4": {
+          "hash": "4572972f0314",
+          "size": "46×32"
+        },
+        "effect=comet, frame=4": {
+          "hash": "dca53d72a6a5",
+          "size": "46×32"
+        }
+      },
+      "syncedAt": "2026-10-23",
+      "figmaVersion": "2413513101975547973"
+    },
     "26644:43020": {
       "name": "action-group",
       "type": "COMPONENT_SET",
@@ -3848,6 +4081,58 @@
       },
       "syncedAt": "2026-10-22",
       "figmaVersion": "2413144813399472306"
+    },
+    "26650:47113": {
+      "name": "chip-effect--fill",
+      "type": "COMPONENT_SET",
+      "properties": {
+        "effect": {
+          "type": "VARIANT",
+          "default": "race-track",
+          "options": [
+            "race-track",
+            "comet"
+          ]
+        }
+      },
+      "variants": {
+        "effect=race-track": {
+          "hash": "1f355f6c06e4",
+          "size": "47×32"
+        },
+        "effect=comet": {
+          "hash": "895951b17055",
+          "size": "47×32"
+        }
+      },
+      "syncedAt": "2026-10-23",
+      "figmaVersion": "2413513101975547973"
+    },
+    "26650:47115": {
+      "name": "chip-effect--gradient",
+      "type": "COMPONENT_SET",
+      "properties": {
+        "type": {
+          "type": "VARIANT",
+          "default": "linear",
+          "options": [
+            "linear",
+            "angular"
+          ]
+        }
+      },
+      "variants": {
+        "type=linear": {
+          "hash": "134009249f02",
+          "size": "47×47"
+        },
+        "type=angular": {
+          "hash": "30ad3b5b7b6e",
+          "size": "47×47"
+        }
+      },
+      "syncedAt": "2026-10-23",
+      "figmaVersion": "2413513101975547973"
     },
     "27838:34136": {
       "name": "skeleton-frame",
