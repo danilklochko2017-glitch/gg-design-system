@@ -30,6 +30,10 @@ export interface ListCellProps {
   selected?: boolean;
   /** Figma: state=disabled. */
   disabled?: boolean;
+  /** Figma: list-cell/common-without-bg — без фону й бічних відступів (рядок у картці чи модалці); hover фарбує заголовок. */
+  ghost?: boolean;
+  /** Figma: `👀 divider` — лінія під рядком (list-cell/common-without-bg, list-cell/context-menu). */
+  divider?: boolean;
 
   /** Figma: `👀 check` — чекбокс ліворуч; рядок стає чекбоксом. */
   checked?: boolean;
@@ -45,30 +49,39 @@ export interface ListCellProps {
   className?: string;
 }
 
-const rowStyles = css<{ $interactive: boolean; $disabled: boolean }>`
+const rowStyles = css<{ $interactive: boolean; $disabled: boolean; $ghost: boolean; $divider: boolean }>`
   display: flex;
   align-items: center;
   gap: ${({ theme }) => theme.size['8']};
   width: 100%;
   min-height: ${({ theme }) => theme.size['40']};
   margin: 0;
-  padding: ${({ theme }) => `${theme.size['8']} ${theme.size['12']}`};
+  padding: ${({ theme, $ghost }) => ($ghost ? `${theme.size['8']} 0` : `${theme.size['8']} ${theme.size['12']}`)};
   border: 0;
-  background: ${({ theme }) => theme.bg.action.base};
+  background: ${({ theme, $ghost }) => ($ghost ? 'transparent' : theme.bg.action.base)};
+  ${({ $divider, theme }) => $divider && css`box-shadow: inset 0 -1px 0 ${theme.border.usual['w-base']};`}
   color: inherit;
   font: inherit;
   text-align: left;
   text-decoration: none;
   cursor: ${({ $interactive, $disabled }) => ($disabled ? 'not-allowed' : $interactive ? 'pointer' : 'default')};
 
-  ${({ $interactive, $disabled, theme }) =>
+  ${({ $interactive, $disabled, $ghost, theme }) =>
     $interactive &&
     !$disabled &&
-    css`
-      &:hover {
-        background: ${theme.bg.action['raised-3']};
-      }
-    `}
+    ($ghost
+      ? css`
+          /* Figma: without-bg state=hover — фон не змінюється, заголовок і іконка брендові. */
+          &:hover [data-title],
+          &:hover [data-icon] {
+            color: ${theme.content.usual.brand};
+          }
+        `
+      : css`
+          &:hover {
+            background: ${theme.bg.action['raised-3']};
+          }
+        `)}
 
   &:focus-visible,
   &:has(input:focus-visible) {
@@ -77,19 +90,19 @@ const rowStyles = css<{ $interactive: boolean; $disabled: boolean }>`
   }
 `;
 
-const RowDiv = styled.div<{ $interactive: boolean; $disabled: boolean }>`
+const RowDiv = styled.div<{ $interactive: boolean; $disabled: boolean; $ghost: boolean; $divider: boolean }>`
   ${rowStyles}
 `;
 
-const RowButton = styled.button<{ $interactive: boolean; $disabled: boolean }>`
+const RowButton = styled.button<{ $interactive: boolean; $disabled: boolean; $ghost: boolean; $divider: boolean }>`
   ${rowStyles}
 `;
 
-const RowLink = styled.a<{ $interactive: boolean; $disabled: boolean }>`
+const RowLink = styled.a<{ $interactive: boolean; $disabled: boolean; $ghost: boolean; $divider: boolean }>`
   ${rowStyles}
 `;
 
-const RowLabel = styled.label<{ $interactive: boolean; $disabled: boolean }>`
+const RowLabel = styled.label<{ $interactive: boolean; $disabled: boolean; $ghost: boolean; $divider: boolean }>`
   ${rowStyles}
   position: relative;
 
@@ -206,6 +219,8 @@ export function ListCell({
   chevron = false,
   selected = false,
   disabled = false,
+  ghost = false,
+  divider = false,
   checked,
   onCheckedChange,
   switchChecked,
@@ -229,12 +244,12 @@ export function ListCell({
         </>
       )}
       {icon && (
-        <Icon aria-hidden $selected={selected} $disabled={disabled}>
+        <Icon data-icon aria-hidden $selected={selected} $disabled={disabled}>
           {icon}
           {indicator && <Indicator />}
         </Icon>
       )}
-      <Title id={titleId} $selected={selected} $disabled={disabled}>
+      <Title data-title id={titleId} $selected={selected} $disabled={disabled}>
         {title}
       </Title>
     </Left>
@@ -258,7 +273,7 @@ export function ListCell({
     </Right>
   );
 
-  const common = { className, $interactive: true, $disabled: disabled };
+  const common = { className, $interactive: true, $disabled: disabled, $ghost: ghost, $divider: divider };
 
   if (withCheckbox) {
     return (

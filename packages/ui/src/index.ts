@@ -49,6 +49,10 @@ export type { EmptyStateProps, EmptyStateSize } from './components/EmptyState/Em
 export * from './illustrations/illustrations.generated';
 export { ListCell } from './components/ListCell/ListCell';
 export type { ListCellProps } from './components/ListCell/ListCell';
+export { ListCellSupport } from './components/ListCell/ListCellSupport';
+export type { ListCellSupportProps } from './components/ListCell/ListCellSupport';
+export { ListCellVertical } from './components/ListCell/ListCellVertical';
+export type { ListCellVerticalProps } from './components/ListCell/ListCellVertical';
 export { IconNotification, NotificationIndicator } from './components/NotificationIndicator/NotificationIndicator';
 export type { IconNotificationProps, NotificationIndicatorProps } from './components/NotificationIndicator/NotificationIndicator';
 export { Loader } from './components/Loader/Loader';

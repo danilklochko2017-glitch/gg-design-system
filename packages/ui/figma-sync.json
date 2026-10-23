@@ -2554,6 +2554,69 @@
       "syncedAt": "2026-10-22",
       "figmaVersion": "2413153999773589266"
     },
+    "15198:11261": {
+      "name": "list-cell/context-menu",
+      "type": "COMPONENT_SET",
+      "properties": {
+        "  ↳ icon-left": {
+          "type": "INSTANCE_SWAP",
+          "default": "9575:14018"
+        },
+        "label": {
+          "type": "TEXT",
+          "default": "Label"
+        },
+        "state": {
+          "type": "VARIANT",
+          "default": "default",
+          "options": [
+            "default",
+            "hover",
+            "selected"
+          ]
+        },
+        "title": {
+          "type": "TEXT",
+          "default": "Title"
+        },
+        "👀 arrow": {
+          "type": "BOOLEAN",
+          "default": true
+        },
+        "👀 divider": {
+          "type": "BOOLEAN",
+          "default": true
+        },
+        "👀 icon-left": {
+          "type": "BOOLEAN",
+          "default": true
+        },
+        "👀 icon-right": {
+          "type": "BOOLEAN",
+          "default": true
+        },
+        "👀 label": {
+          "type": "BOOLEAN",
+          "default": true
+        }
+      },
+      "variants": {
+        "state=default": {
+          "hash": "4248e54531b5",
+          "size": "348×40"
+        },
+        "state=hover": {
+          "hash": "7c712a064084",
+          "size": "348×40"
+        },
+        "state=selected": {
+          "hash": "a70a56179f42",
+          "size": "348×40"
+        }
+      },
+      "syncedAt": "2026-10-23",
+      "figmaVersion": "2413513101975547973"
+    },
     "15312:21070": {
       "name": "button/rounded-secondary",
       "type": "COMPONENT_SET",
@@ -2659,6 +2722,95 @@
       },
       "syncedAt": "2026-10-22",
       "figmaVersion": "2413144813399472306"
+    },
+    "16245:563": {
+      "name": "list-cell/vertical",
+      "type": "COMPONENT_SET",
+      "properties": {
+        "live": {
+          "type": "BOOLEAN",
+          "default": false
+        },
+        "state": {
+          "type": "VARIANT",
+          "default": "default",
+          "options": [
+            "default",
+            "hover",
+            "selected"
+          ]
+        }
+      },
+      "variants": {
+        "state=default": {
+          "hash": "e64440101a6d",
+          "size": "80×64"
+        },
+        "state=hover": {
+          "hash": "5597ce85fb41",
+          "size": "80×64"
+        },
+        "state=selected": {
+          "hash": "3a38c645d2c2",
+          "size": "80×64"
+        }
+      },
+      "syncedAt": "2026-10-23",
+      "figmaVersion": "2413513101975547973"
+    },
+    "16396:2406": {
+      "name": "list-cell/support",
+      "type": "COMPONENT_SET",
+      "properties": {
+        "  ↳ icon-left": {
+          "type": "INSTANCE_SWAP",
+          "default": "9575:14018"
+        },
+        "  ↳ right-icon": {
+          "type": "INSTANCE_SWAP",
+          "default": "7902:274"
+        },
+        "state": {
+          "type": "VARIANT",
+          "default": "default",
+          "options": [
+            "default",
+            "hover"
+          ]
+        },
+        "subtitle": {
+          "type": "TEXT",
+          "default": "Title"
+        },
+        "title": {
+          "type": "TEXT",
+          "default": "Title"
+        },
+        "👀 external-link": {
+          "type": "BOOLEAN",
+          "default": true
+        },
+        "👀 icon-left": {
+          "type": "BOOLEAN",
+          "default": true
+        },
+        "👀 right-icon": {
+          "type": "BOOLEAN",
+          "default": true
+        }
+      },
+      "variants": {
+        "state=default": {
+          "hash": "88929786bb52",
+          "size": "348×56"
+        },
+        "state=hover": {
+          "hash": "813806dcface",
+          "size": "348×56"
+        }
+      },
+      "syncedAt": "2026-10-23",
+      "figmaVersion": "2413513101975547973"
     },
     "16403:394": {
       "name": "modal",
@@ -2967,6 +3119,86 @@
       },
       "syncedAt": "2026-10-22",
       "figmaVersion": "2413144813399472306"
+    },
+    "21222:875": {
+      "name": "list-cell/common-without-bg",
+      "type": "COMPONENT_SET",
+      "properties": {
+        "state": {
+          "type": "VARIANT",
+          "default": "default",
+          "options": [
+            "default",
+            "hover",
+            "selected",
+            "disabled"
+          ]
+        },
+        "title": {
+          "type": "TEXT",
+          "default": "Title"
+        },
+        "👀 action": {
+          "type": "BOOLEAN",
+          "default": true
+        },
+        "👀 badge": {
+          "type": "BOOLEAN",
+          "default": true
+        },
+        "👀 check": {
+          "type": "BOOLEAN",
+          "default": true
+        },
+        "👀 counter": {
+          "type": "BOOLEAN",
+          "default": true
+        },
+        "👀 divider": {
+          "type": "BOOLEAN",
+          "default": true
+        },
+        "👀 icon-left": {
+          "type": "BOOLEAN",
+          "default": true
+        },
+        "👀 icon-right": {
+          "type": "BOOLEAN",
+          "default": true
+        },
+        "👀 indicator": {
+          "type": "BOOLEAN",
+          "default": true
+        },
+        "👀 label": {
+          "type": "BOOLEAN",
+          "default": true
+        },
+        "👀 tumbler": {
+          "type": "BOOLEAN",
+          "default": true
+        }
+      },
+      "variants": {
+        "state=default": {
+          "hash": "97744061ef23",
+          "size": "348×40"
+        },
+        "state=hover": {
+          "hash": "cff9e25087ca",
+          "size": "348×40"
+        },
+        "state=selected": {
+          "hash": "806e058bdb8e",
+          "size": "348×40"
+        },
+        "state=disabled": {
+          "hash": "8ed061c4984a",
+          "size": "348×40"
+        }
+      },
+      "syncedAt": "2026-10-23",
+      "figmaVersion": "2413513101975547973"
     },
     "23135:13946": {
       "name": "alert/toast",

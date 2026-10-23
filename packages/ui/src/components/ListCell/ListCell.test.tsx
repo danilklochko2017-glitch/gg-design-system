@@ -1,6 +1,8 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { DSProvider } from '../../provider';
 import { ListCell } from './ListCell';
+import { ListCellSupport } from './ListCellSupport';
+import { ListCellVertical } from './ListCellVertical';
 
 describe('ListCell', () => {
   it('з onClick — кнопка з назвою з заголовка', () => {
@@ -31,5 +33,22 @@ describe('ListCell', () => {
     expect(screen.getByRole('switch', { name: 'Push-сповіщення' })).toBeChecked();
     fireEvent.click(screen.getByText('Push-сповіщення'));
     expect(onSwitchChange).toHaveBeenCalledWith(false);
+  });
+});
+
+describe('ListCellSupport', () => {
+  it('external — нова вкладка, і скринрідер про це чує', () => {
+    render(<ListCellSupport href="https://t.me/x" title="Telegram" subtitle="@ggbet" />, { wrapper: DSProvider });
+    const link = screen.getByRole('link', { name: /Telegram.*нова вкладка|Telegram.*новій вкладці/ });
+    expect(link).toHaveAttribute('target', '_blank');
+    expect(link).toHaveAttribute('rel', 'noopener noreferrer');
+  });
+});
+
+describe('ListCellVertical', () => {
+  it('selected — aria-current="page"', () => {
+    render(<ListCellVertical href="/football" icon={<svg />} label="Футбол" selected live />, { wrapper: DSProvider });
+    expect(screen.getByRole('link', { name: /Футбол/ })).toHaveAttribute('aria-current', 'page');
+    expect(screen.getByText('Live')).toBeInTheDocument();
   });
 });

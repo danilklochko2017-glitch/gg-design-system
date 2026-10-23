@@ -8,6 +8,8 @@ import { ListCell } from './ListCell';
 type Args = {
   title: string;
   state: 'default' | 'selected' | 'disabled';
+  ghost: boolean;
+  divider: boolean;
   showCheck: boolean;
   icon: ReactNode;
   indicator: boolean;
@@ -24,11 +26,13 @@ type Args = {
 };
 
 const meta = {
-  title: 'Components/List cell',
+  title: 'Components/List cell/Common',
   component: ListCell as unknown as ComponentType<Args>,
   args: {
     title: 'Сповіщення',
     state: 'default',
+    ghost: false,
+    divider: false,
     showCheck: false,
     icon: 'IconTemplate',
     indicator: true,
@@ -46,6 +50,8 @@ const meta = {
   argTypes: {
     title: { control: 'text', description: 'Figma: title' },
     state: { control: 'inline-radio', options: ['default', 'selected', 'disabled'], description: 'Figma: state (hover — наведенням)' },
+    ghost: { name: 'without-bg', control: 'boolean', description: 'Figma: list-cell/common-without-bg — без фону й бічних відступів, hover фарбує заголовок' },
+    divider: { control: 'boolean', description: 'Figma: 👀 divider — лінія під рядком (without-bg, context-menu)' },
     showCheck: { name: 'check', control: 'boolean', description: 'Figma: 👀 check — чекбокс ліворуч' },
     icon: iconArg('Figma: 👀 icon-left — іконка 24px'),
     indicator: { control: 'boolean', description: 'Figma: 👀 indicator — крапка на іконці' },
@@ -60,7 +66,7 @@ const meta = {
     chevron: { name: 'action', control: 'boolean', description: 'Figma: 👀 action — стрілка ›' },
     onClick: { table: { disable: true } },
   },
-  render: function Render({ title, state, showCheck, icon, indicator, showBadge, showCounter, trailingIcon, showLabel, label, showValue, value, showSwitch, chevron, onClick }) {
+  render: function Render({ title, state, ghost, divider, showCheck, icon, indicator, showBadge, showCounter, trailingIcon, showLabel, label, showValue, value, showSwitch, chevron, onClick }) {
     const [checked, setChecked] = useState(false);
     const [on, setOn] = useState(true);
     return (
@@ -69,6 +75,8 @@ const meta = {
           title={title}
           selected={state === 'selected'}
           disabled={state === 'disabled'}
+          ghost={ghost}
+          divider={divider}
           checked={showCheck ? checked : undefined}
           onCheckedChange={setChecked}
           icon={icon}
@@ -147,6 +155,35 @@ export const AllStates: Story = {
               chevron
               onClick={() => {}}
             />
+          </div>
+        </MatrixRow>
+      ))}
+      {(['default', 'selected', 'disabled'] as const).map((state) => (
+        <MatrixRow key={`ghost-${state}`} label={`list-cell/common-without-bg · state=${state}`}>
+          <div style={{ width: 'calc(var(--size-40) * 9)' }}>
+            <ListCell
+              ghost
+              divider
+              title="Title"
+              selected={state === 'selected'}
+              disabled={state === 'disabled'}
+              checked={state === 'selected'}
+              icon={<IconTemplate />}
+              indicator
+              badge={<Badge variant="info">Label</Badge>}
+              counter={999}
+              trailingIcon={<IconTemplate />}
+              label="Label"
+              switchChecked={state === 'selected'}
+              chevron
+            />
+          </div>
+        </MatrixRow>
+      ))}
+      {(['default', 'selected'] as const).map((state) => (
+        <MatrixRow key={`menu-${state}`} label={`list-cell/context-menu · state=${state}`}>
+          <div style={{ width: 'calc(var(--size-40) * 9)' }}>
+            <ListCell divider title="Title" selected={state === 'selected'} icon={<IconTemplate />} trailingIcon={<IconTemplate />} label="Label" chevron onClick={() => {}} />
           </div>
         </MatrixRow>
       ))}
