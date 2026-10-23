@@ -48,8 +48,8 @@
 | empty-state | 20815:7518 | 2 | size: large/small · image · title · subtitle · buttons | 1 | ✅ `EmptyState` (ілюстрації img/system-message, кнопки — `ActionGroup size="lg"`) |
 | list-cell/common | 14064:6565 | 4 | state: default/hover/selected/disabled · 11 слотів-прапорців (icon, badge, counter, tumbler, check…) | 1 | ✅ `ListCell` (кнопка / посилання / чекбокс / з перемикачем) |
 | list-cell/common-without-bg · context-menu · support · vertical | 21222:875 · 15198:11261 · 16396:2406 · 16245:563 | 4 · 3 · 2 · 3 | state · прапорці | 2 | ✅ без фону — `ListCell ghost`; context-menu — `ListCell divider`; `ListCellSupport` (посилання, external — нова вкладка); `ListCellVertical` (aria-current, бейдж live) |
-| list/common · vertical · support | 15465:1147 · 16245:579 · 16428:5361 | 1 | slot | 2 | ⚪ |
-| context-menu | 21593:212 | 2 | state: -/state2 · slot | 2 | ⚪ |
+| list/common · vertical · support | 15465:1147 · 16245:579 · 16428:5361 | 1 | slot | 2 | ✅ `List` (ul/li, просвіт 1px на фоні w-base) |
+| context-menu | 21593:212 | 2 | state: -/state2 · slot | 2 | ✅ `ContextMenu` (WAI-ARIA menu button: стрілки, Home / End, Escape; @floating-ui) |
 | accordion-box | 16328:94847 (дубль 31165:155294) | 4 | content: off/on · background: default/ghost | 2 | ⚪ |
 | list-cell/accordion · accordion-widget | 16358:259 · 19434:5689 | 6 · 1 | state · hover · прапорці | 2 | ⚪ |
 | action-group | 26644:43020 | 3 | type: 0-639/640-767/768-more · кнопки | 2 | ✅ `ActionGroup` (розкладка за шириною контейнера; також у списку `MultiSelect`) |

@@ -47,6 +47,9 @@ export interface ListCellProps {
   /** Рядок-посилання. */
   href?: string;
   className?: string;
+  /** Роль рядка-кнопки, наприклад menuitem у ContextMenu (тоді без aria-pressed). */
+  role?: string;
+  tabIndex?: number;
 }
 
 const rowStyles = css<{ $interactive: boolean; $disabled: boolean; $ghost: boolean; $divider: boolean }>`
@@ -228,6 +231,8 @@ export function ListCell({
   onClick,
   href,
   className,
+  role,
+  tabIndex,
 }: ListCellProps) {
   const titleId = useId();
   const withCheckbox = checked !== undefined;
@@ -311,7 +316,16 @@ export function ListCell({
 
   if (onClick) {
     return (
-      <RowButton {...common} type="button" disabled={disabled} aria-pressed={selected || undefined} onClick={onClick}>
+      <RowButton
+        {...common}
+        type="button"
+        role={role}
+        tabIndex={tabIndex}
+        disabled={disabled}
+        aria-pressed={role ? undefined : selected || undefined}
+        aria-current={role && selected ? true : undefined}
+        onClick={onClick}
+      >
         {left}
         {right}
       </RowButton>

@@ -2668,6 +2668,29 @@
       "syncedAt": "2026-10-22",
       "figmaVersion": "2413144813399472306"
     },
+    "15465:1147": {
+      "name": "list/common",
+      "type": "COMPONENT",
+      "properties": {
+        "slot": {
+          "type": "SLOT",
+          "default": {
+            "guid": {
+              "sessionID": -1,
+              "localID": -1
+            }
+          }
+        }
+      },
+      "variants": {
+        "list/common": {
+          "hash": "ed1a165f2342",
+          "size": "348×122"
+        }
+      },
+      "syncedAt": "2026-10-23",
+      "figmaVersion": "2413513101975547973"
+    },
     "15866:2512": {
       "name": "counter",
       "type": "COMPONENT_SET",
@@ -2753,6 +2776,29 @@
         "state=selected": {
           "hash": "3a38c645d2c2",
           "size": "80×64"
+        }
+      },
+      "syncedAt": "2026-10-23",
+      "figmaVersion": "2413513101975547973"
+    },
+    "16245:579": {
+      "name": "list/vertical",
+      "type": "COMPONENT",
+      "properties": {
+        "slot": {
+          "type": "SLOT",
+          "default": {
+            "guid": {
+              "sessionID": -1,
+              "localID": -1
+            }
+          }
+        }
+      },
+      "variants": {
+        "list/vertical": {
+          "hash": "b730166f24ca",
+          "size": "82×324"
         }
       },
       "syncedAt": "2026-10-23",
@@ -2995,6 +3041,29 @@
       "syncedAt": "2026-10-22",
       "figmaVersion": "2413144813399472306"
     },
+    "16428:5361": {
+      "name": "list/support",
+      "type": "COMPONENT",
+      "properties": {
+        "slot": {
+          "type": "SLOT",
+          "default": {
+            "guid": {
+              "sessionID": -1,
+              "localID": -1
+            }
+          }
+        }
+      },
+      "variants": {
+        "list/support": {
+          "hash": "e50e01379e55",
+          "size": "348×170"
+        }
+      },
+      "syncedAt": "2026-10-23",
+      "figmaVersion": "2413513101975547973"
+    },
     "16429:7317": {
       "name": "tab/horizontal",
       "type": "COMPONENT_SET",
@@ -3195,6 +3264,41 @@
         "state=disabled": {
           "hash": "8ed061c4984a",
           "size": "348×40"
+        }
+      },
+      "syncedAt": "2026-10-23",
+      "figmaVersion": "2413513101975547973"
+    },
+    "21593:212": {
+      "name": "context-menu",
+      "type": "COMPONENT_SET",
+      "properties": {
+        "slot": {
+          "type": "SLOT",
+          "default": {
+            "guid": {
+              "sessionID": -1,
+              "localID": -1
+            }
+          }
+        },
+        "state": {
+          "type": "VARIANT",
+          "default": "-",
+          "options": [
+            "-",
+            "state2"
+          ]
+        }
+      },
+      "variants": {
+        "state=-": {
+          "hash": "072d0fe2c324",
+          "size": "220×120"
+        },
+        "state=state2": {
+          "hash": "689c0bc8d07c",
+          "size": "301×120"
         }
       },
       "syncedAt": "2026-10-23",
