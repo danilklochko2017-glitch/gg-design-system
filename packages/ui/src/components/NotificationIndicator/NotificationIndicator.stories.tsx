@@ -1,12 +1,12 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import type { ComponentType, ReactNode } from 'react';
 import { iconArg, IconTemplate, Matrix, MatrixRow, matrixParameters } from '../../storybook/helpers';
-import { IconNotification, NotificationIndicator } from './NotificationIndicator';
+import { IconNotification } from './NotificationIndicator';
 
 type Args = { icon: ReactNode; indicator: boolean };
 
 const meta = {
-  title: 'Components/Notification indicator',
+  title: 'Components/Notification indicator/Icon notification',
   component: IconNotification as unknown as ComponentType<Args>,
   args: { icon: 'IconTemplate', indicator: true },
   argTypes: {
@@ -18,7 +18,7 @@ const meta = {
     docs: {
       description: {
         component:
-          'Figma: indicator/notification-indicator (8409:2353) — крапка 8px; indicator/icon-notification (9888:74) — іконка 32px з крапкою. Крапка декоративна, доки не передано label / indicatorLabel. Ту саму крапку використовує Chip.',
+          'Figma: indicator/icon-notification (9888:74) — іконка 32px з крапкою. Крапка декоративна, доки не передано indicatorLabel.',
       },
     },
   },
@@ -29,16 +29,13 @@ type Story = StoryObj<typeof meta>;
 
 export const Playground: Story = {};
 
-/** Figma: окрема крапка та icon-notification з крапкою і без. */
+/** Figma: indicator on / off. */
 export const AllStates: Story = {
   name: 'Matrix',
   parameters: matrixParameters,
   render: () => (
     <Matrix>
-      <MatrixRow label="indicator/notification-indicator">
-        <NotificationIndicator />
-      </MatrixRow>
-      <MatrixRow label="indicator/icon-notification · indicator on / off">
+      <MatrixRow label="indicator on / off">
         <IconNotification icon={<IconTemplate />} />
         <IconNotification icon={<IconTemplate />} indicator={false} />
       </MatrixRow>

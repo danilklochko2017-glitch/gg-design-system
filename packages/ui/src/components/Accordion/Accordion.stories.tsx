@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState, type ComponentType, type ReactNode } from 'react';
 import { iconArg, IconTemplate, Matrix, MatrixRow, matrixParameters, toggleArg } from '../../storybook/helpers';
 import { Badge } from '../Badge/Badge';
-import { Accordion, AccordionCell, AccordionGroup } from './Accordion';
+import { Accordion } from './Accordion';
 
 const TEXT =
   'Щоб почати гру, увійдіть в акаунт, поповніть рахунок і виберіть слот. Перед стартом прочитайте правила, задайте ставку й натисніть кнопку обертання — зазвичай вона посередині екрана.';
@@ -58,7 +58,7 @@ const meta = {
     docs: {
       description: {
         component:
-          'Figma: accordion-box (16328:94847), група — accordion-widget (19434:5689), рядки дерева — list-cell/accordion (16358:259). Заголовок — кнопка з aria-expanded; вміст прихований, коли згорнуто.',
+          'Figma: accordion-box (16328:94847). Заголовок — кнопка з aria-expanded; вміст прихований, коли згорнуто.',
       },
     },
   },
@@ -75,38 +75,7 @@ export const LongLabel: Story = {
   args: { title: 'Як вивести виграш на картку, якщо рахунок поповнювали через електронний гаманець?' },
 };
 
-/** Figma: accordion-widget — кілька блоків із просвітом 1px; усередині — дерево list-cell/accordion. */
-export const Widget: Story = {
-  parameters: matrixParameters,
-  render: function Render() {
-    const [league, setLeague] = useState('upl');
-    return (
-      <div style={{ width: 'calc(var(--size-40) * 11 + var(--size-8))' }}>
-        <AccordionGroup>
-          <Accordion title="Футбол" icon={<IconTemplate />} counter={128} defaultOpen>
-            <div style={{ display: 'grid', gap: '1px', margin: 'calc(var(--size-12) * -1)' }}>
-              <AccordionCell level={1} label="Україна" icon={<IconTemplate />} counter={12} expanded />
-              {[
-                ['upl', 'Прем’єр-ліга'],
-                ['first', 'Перша ліга'],
-              ].map(([id, name]) => (
-                <AccordionCell key={id} level={2} label={name} counter={6} selected={league === id} onClick={() => setLeague(id!)} />
-              ))}
-            </div>
-          </Accordion>
-          <Accordion title="Теніс" icon={<IconTemplate />} counter={54}>
-            {TEXT}
-          </Accordion>
-          <Accordion title="Кіберспорт" icon={<IconTemplate />} badge={<Badge variant="error">Live</Badge>} counter={9}>
-            {TEXT}
-          </Accordion>
-        </AccordionGroup>
-      </div>
-    );
-  },
-};
-
-/** Figma: content off / on × background default / ghost; list-cell/accordion — default, selected, disabled. Hover — наведенням. */
+/** Figma: content off / on × background default / ghost. */
 export const AllStates: Story = {
   name: 'Matrix',
   parameters: matrixParameters,
@@ -123,24 +92,6 @@ export const AllStates: Story = {
           ))}
         </MatrixRow>
       ))}
-      <MatrixRow label="list-cell/accordion · state default / selected / disabled">
-        <div style={{ display: 'grid', gap: 'var(--size-16)', width: 'calc(var(--size-40) * 9 + var(--size-24) + 1px)' }}>
-          {(['default', 'selected', 'disabled'] as const).map((state) => (
-            <AccordionCell
-              key={state}
-              level={2}
-              label="Label"
-              icon={<IconTemplate />}
-              indicator
-              badge={<Badge variant="error" leadingIcon={<IconTemplate />}>Label</Badge>}
-              counter={999}
-              selected={state === 'selected'}
-              disabled={state === 'disabled'}
-              expanded={false}
-            />
-          ))}
-        </div>
-      </MatrixRow>
     </Matrix>
   ),
 };

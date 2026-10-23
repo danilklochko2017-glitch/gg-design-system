@@ -4,38 +4,6 @@ import { Children, useEffect, useState, type HTMLAttributes, type ReactNode } fr
 import styled, { css, keyframes } from 'styled-components';
 import { ChevronLeftIcon, ChevronRightIcon } from '../../icons/icons.generated';
 
-// ——— SliderDots (slider/slider-dots) ———
-
-export interface SliderDotsProps extends HTMLAttributes<HTMLDivElement> {
-  count: number;
-  /** Індекс поточного слайда. */
-  active: number;
-}
-
-/** Figma: slider-dots — крапки 4px через 4px; поточна біла, решта — w-active (білий 16%). */
-const Dots = styled.div`
-  display: inline-flex;
-  gap: ${({ theme }) => theme.size['4']};
-`;
-
-const SmallDot = styled.span<{ $active: boolean }>`
-  width: ${({ theme }) => theme.size['4']};
-  height: ${({ theme }) => theme.size['4']};
-  border-radius: 50%;
-  background: ${({ theme, $active }) => ($active ? theme.color.white : theme.bg.action['w-active'])};
-`;
-
-/** Позиція в галереї картки (декоративна). Figma: «🧩 Components» → slider/slider-dots (23903:12355). */
-export function SliderDots({ count, active, ...rest }: SliderDotsProps) {
-  return (
-    <Dots aria-hidden {...rest}>
-      {Array.from({ length: count }, (_, i) => (
-        <SmallDot key={i} $active={i === active} />
-      ))}
-    </Dots>
-  );
-}
-
 // ——— Slider (slider/slider) ———
 
 export interface SliderProps extends HTMLAttributes<HTMLElement> {

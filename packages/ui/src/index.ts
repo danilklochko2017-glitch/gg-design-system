@@ -67,8 +67,14 @@ export { DateRange, TimerBig, TimerSmall, useCountdown } from './components/Time
 export type { CountdownParts, DateRangeProps, TimerBigProps, TimerSmallProps } from './components/Timer/Timer';
 export { ScrollArea } from './components/ScrollArea/ScrollArea';
 export type { ScrollAreaProps, ScrollFade } from './components/ScrollArea/ScrollArea';
-export { Slider, SliderDots } from './components/Slider/Slider';
-export type { SliderDotsProps, SliderProps } from './components/Slider/Slider';
+export { Slider } from './components/Slider/Slider';
+export type { SliderProps } from './components/Slider/Slider';
+export { PageHeader, SectionHeader, TitleField, TournamentTitle } from './components/PageHeader/PageHeader';
+export type { PageHeaderLayout, PageHeaderProps, SectionHeaderProps, TitleFieldProps, TournamentTitleProps } from './components/PageHeader/PageHeader';
+export { Categorizer } from './components/Categorizer/Categorizer';
+export type { CategorizerItem, CategorizerProps } from './components/Categorizer/Categorizer';
+export { NavTile, QuickNavTile } from './components/Tile/Tile';
+export type { NavTileProps, QuickNavTileProps } from './components/Tile/Tile';
 export { IconNotification, NotificationIndicator } from './components/NotificationIndicator/NotificationIndicator';
 export type { IconNotificationProps, NotificationIndicatorProps } from './components/NotificationIndicator/NotificationIndicator';
 export { Loader } from './components/Loader/Loader';

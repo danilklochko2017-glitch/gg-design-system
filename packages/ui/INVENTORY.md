@@ -54,18 +54,19 @@
 | list-cell/accordion · accordion-widget | 16358:259 · 19434:5689 | 6 · 1 | state · hover · прапорці | 2 | ✅ `AccordionCell` (level 0–2, aria-current, aria-expanded) · `AccordionGroup` |
 | action-group | 26644:43020 | 3 | type: 0-639/640-767/768-more · кнопки | 2 | ✅ `ActionGroup` (розкладка за шириною контейнера; також у списку `MultiSelect`) |
 | content-box | 21617:11802 | 2 | width: default/fill · маски · пагінація | 2 | ✅ `ContentBox` (карусель зі scroll-snap, затухання 64px з боку прихованих карток, стрілки й позиція; fill) |
-| layout/title-field · header-area-main-mobile/desktop · header-area-sub-desktop · tournament-title | 17798:77264 · 22640:6131 · 21640:65 · 21723:1042 · 9853:1885 | 1–3 | title · subtitle · counter · кнопки | 2 | ⚪ |
-| categorizer · categorizer/item · all-button | 29394:1265 · 8416:1400 · 24588:1229 | 4 · 3 · 2 | scroll · state: default/selected/hover | 2 | ⚪ |
+| layout/title-field · header-area-main-mobile/desktop · header-area-sub-desktop · tournament-title | 17798:77264 · 22640:6131 · 21640:65 · 21723:1042 · 9853:1885 | 1–3 | title · subtitle · counter · кнопки | 2 | ✅ `TitleField` (підказка — Tooltip) · `PageHeader` (layout center / left / compact / desktop) · `SectionHeader` · `TournamentTitle` |
+| categorizer · categorizer/item · all-button | 29394:1265 · 8416:1400 · 24588:1229 | 4 · 3 · 2 | scroll · state: default/selected/hover | 2 | ✅ `Categorizer` (розміри — токени categorizer; гортання — ScrollArea зі стрілками; «Усі»). Закріплена вибрана категорія біля «Усі» (all-button selectedCategory) — ще ні |
 | divider | 24823:5702 | 2 | orientation: horizontal/vertical | 1 | ✅ `Divider` |
 | loader-animation · loader-universal | 13334:16644 · 122:68 | 5 · 1 | frame (кадри анімації) | 1 (Spinner) | ✅ `Loader` (обертання 0.8s, currentColor, розміри 16–40; спінер у `Button` поки свій) |
 | skeleton-frame | 27838:34136 | 2 | Animation: state-1/state-2 | 1 | ✅ `Skeleton` (width/height/radius з коду; без смуги при prefers-reduced-motion) |
 | progress-bar · progress-widget · progress-mini | 9921:12820 · 9882:27 · 23135:16555 | 10 · 1 · 1 | progress-percentage · title · description | 2 | ✅ `ProgressBar` (md / mini, role=progressbar) · `ProgressWidget` |
 | scroll | 30329:24408 | 3 | position: start/centre/end | 2 | ✅ `ScrollArea` — повзунок 4px w-active |
 | mask-gradient/horizontal · vertical · mask-slot · arrows | 22743:3445 · 23532:23862 · 25343:1514 · 24242:1926 | 3 · 2 · 2 · 1 | size · direction | 2 | ✅ `ScrollArea` — fade s / l / step з боку прихованого вмісту, arrows |
-| slider/slider · slider-dots · pagination · slider-position | 17048:1714 · 23903:12355 · 16550:21132 · 16550:5800 | 2 · 3 · 3 · 2 | state · position · scroll | 2 | ✅ `Slider` (WAI-ARIA carousel, автогортання з паузою) · `SliderDots`; pagination і slider-position — у `ContentBox` |
+| slider/slider · pagination · slider-position | 17048:1714 · 16550:21132 · 16550:5800 | 2 · 3 · 2 | state · position · scroll | 2 | ✅ `Slider` (WAI-ARIA carousel, автогортання з паузою); pagination і slider-position — у `ContentBox`. slider-dots (23903:12355) — не потрібен (рішення 23.10.2026) |
 | timer/timer-big · timer-small · date-range | 21044:1162 · 22983:7158 · 21046:1945 | 4 · 4 · 2 | state: active/expired · color | 2 | ✅ `TimerBig` · `TimerSmall` · `DateRange` · хук `useCountdown` (role=timer) |
 | time-bar | 16707:692 | 2 | device: desktop/mobile | — | не переносимо: годинник у статус-барі телефона з макетів, не частина інтерфейсу |
-| tile/tile · global-navigation · quick-navigation | 20020:1356 · 15232:2036 · 16392:2325 | 2 · 3 · 2 | state · device | 2 (Card) | ⚪ |
+| tile/global-navigation · quick-navigation | 15232:2036 · 16392:2325 | 3 · 2 | state · device | 2 (Card) | ✅ `NavTile` (градієнтна обводка) · `QuickNavTile` |
+| tile/tile | 20020:1356 | 2 | state | — | не потрібен (рішення 23.10.2026) |
 
 ## 📐 LAYOUT
 
@@ -84,7 +85,7 @@
 | --- | --- | --- |
 | ❖ System icons | 373 іконки + 31 набір станів, 20 і 24 px, назви `icon/core/<група>/<назва>-icon` | ✅ 402 іконки: `pnpm --filter @gg/ui icons:sync` (Figma REST, потрібен FIGMA_TOKEN) → `src/icons/svg` → `Icons.*`; у Storybook — вибір іконки в Controls. Пропущено 7 з растром усередині (success-icon, coin-icon, gift-graphic-icon, street-fighter-5/6, nba-2k18, dota-auto-chess). ⚠ У Figma два різні компоненти з назвою `icon/casino/general/pre-release` |
 | ❖ Logos | прапори (50), лого спорту/кіберспорту/турнірів, провайдери казино (180+18), соцмережі (36), платіжки (7), стори, Logo-GG | Статичні ассети. Прапори: 8 з 50 у `src/flags/svg` → `pnpm assets` → `<Flag>` |
-| ❖ Images | img/casino-game (22), img/system-message (27) | system-message: ✅ 27 ілюстрацій PNG 2× — `pnpm illustrations:sync` → `*Illustration` (окрема константа на кожну); casino-game — ⚪ |
+| ❖ Images | img/casino-game (22), img/system-message (27) | system-message: ✅ 27 ілюстрацій PNG 2× — `pnpm illustrations:sync` → `*Illustration` (окрема константа на кожну); casino-game — 🟡 моки для історій і прототипів: `pnpm mock:games` → src/storybook/mock (у пакет не входять: арт провайдерів, у продукті — з бекенду) |
 | ❖ App icon | порожньо | — |
 
 ## Разом

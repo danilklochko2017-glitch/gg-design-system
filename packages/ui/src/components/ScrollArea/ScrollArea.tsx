@@ -37,6 +37,14 @@ const Viewport = styled.div<{ $horizontal: boolean; $start: boolean; $end: boole
       ? css`
           overflow-x: auto;
           overflow-y: hidden;
+          /* Figma: у горизонтальних рядах (чипи, категорії) повзунка немає — гортання пальцем, колесом і стрілками. */
+          && {
+            scrollbar-width: none;
+          }
+
+          &&::-webkit-scrollbar {
+            display: none;
+          }
         `
       : css`
           overflow-x: hidden;

@@ -2,25 +2,17 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import type { ComponentType, ReactNode } from 'react';
 import { fn } from 'storybook/test';
 import { iconArg, IconTemplate, Matrix, MatrixRow, matrixParameters } from '../../storybook/helpers';
+import { casinoGames } from '../../storybook/mock/casino-games';
 import { ContentBox } from './ContentBox';
 
 type Args = { title: string; icon: ReactNode; showAll: boolean; pagination: boolean; fill: boolean; count: number; onShowAll: () => void };
 
-/** Заглушка картки гри: 112×152, як слот у Figma. */
+/** Картка гри 112×112 з обкладинкою з Figma img/casino-game (моки, src/storybook/mock). */
 const cards = (count: number) =>
   Array.from({ length: count }, (_, i) => (
-    <a
-      key={i}
-      href="#"
-      aria-label={`Гра ${i + 1}`}
-      style={{
-        display: 'block',
-        width: 'calc(var(--size-40) * 2 + var(--size-32))',
-        height: 'calc(var(--size-40) * 3 + var(--size-32))',
-        borderRadius: 'var(--rounded-m)',
-        background: 'var(--bg-action-raised-3)',
-      }}
-    />
+    <a key={i} href="#" style={{ display: 'block', width: 'calc(var(--size-40) * 2 + var(--size-32))', borderRadius: 'var(--rounded-m)', overflow: 'hidden' }}>
+      <img src={casinoGames[i % casinoGames.length]} alt={`Гра ${i + 1}`} width={112} height={112} style={{ display: 'block', width: '100%', height: 'auto' }} />
+    </a>
   ));
 
 const meta = {

@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import type { ComponentType } from 'react';
 import { iconArg, Matrix, MatrixRow, matrixParameters, toggleArg } from '../../storybook/helpers';
-import { Callout, CalloutMini, type CalloutProps } from './Alert';
+import { Callout, type CalloutProps } from './Alert';
 import { alertVariants } from './variants';
 
 const TITLE = 'Бонус діє 7 днів';
@@ -23,7 +23,7 @@ const meta = {
   render: ({ showDescription, description, ...args }) => (
     <Callout {...args} description={showDescription ? <>{description} <a href="#rules">Правила</a></> : undefined} />
   ),
-  parameters: { docs: { description: { component: 'Figma: alert/callout (23202:2273) — постійна підказка без закриття; alert/callout-mini (23135:14170) — однорядкова.' } } },
+  parameters: { docs: { description: { component: 'Figma: alert/callout (23202:2273) — постійна підказка без закриття.' } } },
 } satisfies Meta<Args>;
 
 export default meta;
@@ -31,18 +31,7 @@ type Story = StoryObj<typeof meta>;
 
 export const Playground: Story = {};
 
-/** Figma: alert/callout-mini — один рядок у колір типу. */
-export const Mini: Story = {
-  name: 'Mini',
-  render: ({ variant, icon, title }) => (
-    <CalloutMini variant={variant} icon={icon}>
-      {title}
-    </CalloutMini>
-  ),
-  argTypes: { showDescription: { table: { disable: true } }, description: { table: { disable: true } } },
-};
-
-/** Усі типи: callout simple / detailed і callout-mini. */
+/** Усі типи: layout simple / detailed. */
 export const AllStates: Story = {
   name: 'Matrix',
   parameters: matrixParameters,
@@ -53,7 +42,6 @@ export const AllStates: Story = {
           <div style={{ display: 'grid', gap: 'var(--size-8)', width: 'calc(var(--size-40) * 10)' }}>
             <Callout variant={variant} title={TITLE} />
             <Callout variant={variant} title={TITLE} description={<>{DESCRIPTION} <a href="#rules">Link</a></>} />
-            <CalloutMini variant={variant}>{TITLE}</CalloutMini>
           </div>
         </MatrixRow>
       ))}

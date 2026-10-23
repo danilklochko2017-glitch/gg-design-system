@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import type { ComponentType } from 'react';
 import { Matrix, MatrixRow, matrixParameters } from '../../storybook/helpers';
-import { Slider, SliderDots } from './Slider';
+import { Slider } from './Slider';
 
 type Args = { count: number; arrows: boolean; pagination: boolean; autoplay: number };
 
@@ -26,7 +26,7 @@ const banners = (count: number) =>
   ));
 
 const meta = {
-  title: 'Components/Slider',
+  title: 'Components/Slider/Slider',
   component: Slider as unknown as ComponentType<Args>,
   args: { count: 5, arrows: true, pagination: true, autoplay: 5000 },
   argTypes: {
@@ -44,7 +44,7 @@ const meta = {
     docs: {
       description: {
         component:
-          'Figma: slider/slider (17048:1714), slider-dots (23903:12355). Банер-карусель: гортається пальцем, колесом і стрілками; автогортання стоїть під курсором, у фокусі й за prefers-reduced-motion. Брендова смужка в позиції — скільки лишилося до наступного банера.',
+          'Figma: slider/slider (17048:1714). Банер-карусель: гортається пальцем, колесом і стрілками; автогортання стоїть під курсором, у фокусі й за prefers-reduced-motion. Брендова смужка в позиції — скільки лишилося до наступного банера.',
       },
     },
   },
@@ -55,7 +55,7 @@ type Story = StoryObj<typeof meta>;
 
 export const Playground: Story = {};
 
-/** Figma: state desktop / mobile (мобільний — вузька ширина, без стрілок); slider-dots start / center / end. */
+/** Figma: state desktop / mobile (мобільний — вузька ширина, без стрілок). */
 export const AllStates: Story = {
   name: 'Matrix',
   parameters: matrixParameters,
@@ -72,11 +72,6 @@ export const AllStates: Story = {
             {banners(5)}
           </Slider>
         </div>
-      </MatrixRow>
-      <MatrixRow label="slider-dots · start / center / end">
-        <SliderDots count={5} active={0} />
-        <SliderDots count={5} active={2} />
-        <SliderDots count={5} active={4} />
       </MatrixRow>
     </Matrix>
   ),

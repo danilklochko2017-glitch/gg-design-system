@@ -279,6 +279,49 @@
       "syncedAt": "2026-10-22",
       "figmaVersion": "2413144813399472306"
     },
+    "8416:1400": {
+      "name": "categorizer/item",
+      "type": "COMPONENT_SET",
+      "properties": {
+        "  ↳ icon": {
+          "type": "INSTANCE_SWAP",
+          "default": "9575:14018"
+        },
+        "label": {
+          "type": "TEXT",
+          "default": "Label"
+        },
+        "state": {
+          "type": "VARIANT",
+          "default": "default",
+          "options": [
+            "default",
+            "selected",
+            "hover"
+          ]
+        },
+        "👀 notification": {
+          "type": "BOOLEAN",
+          "default": true
+        }
+      },
+      "variants": {
+        "state=default": {
+          "hash": "6e7458b5be08",
+          "size": "78×64"
+        },
+        "state=hover": {
+          "hash": "9943ee21d82d",
+          "size": "78×64"
+        },
+        "state=selected": {
+          "hash": "0f576882cce8",
+          "size": "78×64"
+        }
+      },
+      "syncedAt": "2026-10-23",
+      "figmaVersion": "2413523960215843759"
+    },
     "8480:5497": {
       "name": "selection-controls/radio",
       "type": "COMPONENT_SET",
@@ -1368,6 +1411,28 @@
       },
       "syncedAt": "2026-10-22",
       "figmaVersion": "2413144813399472306"
+    },
+    "9853:1885": {
+      "name": "layout/tournament-title",
+      "type": "COMPONENT",
+      "properties": {
+        "title": {
+          "type": "TEXT",
+          "default": "Tournament Title"
+        },
+        "👀 chips": {
+          "type": "BOOLEAN",
+          "default": true
+        }
+      },
+      "variants": {
+        "layout/tournament-title": {
+          "hash": "78c71d14eb12",
+          "size": "752×168"
+        }
+      },
+      "syncedAt": "2026-10-23",
+      "figmaVersion": "2413523960215843759"
     },
     "9865:1165": {
       "name": "selection-controls/radio-widget",
@@ -2717,6 +2782,56 @@
       "syncedAt": "2026-10-23",
       "figmaVersion": "2413513101975547973"
     },
+    "15232:2036": {
+      "name": "tile/global-navigation",
+      "type": "COMPONENT_SET",
+      "properties": {
+        "  ↳ icon": {
+          "type": "INSTANCE_SWAP",
+          "default": "9575:14018"
+        },
+        "device": {
+          "type": "VARIANT",
+          "default": "desktop",
+          "options": [
+            "desktop",
+            "mobile"
+          ]
+        },
+        "state": {
+          "type": "VARIANT",
+          "default": "default",
+          "options": [
+            "default",
+            "hover"
+          ]
+        },
+        "text": {
+          "type": "TEXT",
+          "default": "Text"
+        },
+        "👀 tag": {
+          "type": "BOOLEAN",
+          "default": true
+        }
+      },
+      "variants": {
+        "device=desktop, state=default": {
+          "hash": "b2b4c4d7226a",
+          "size": "96×74"
+        },
+        "device=desktop, state=hover": {
+          "hash": "d8fccb6165d9",
+          "size": "96×74"
+        },
+        "device=mobile, state=default": {
+          "hash": "dab2cb483d13",
+          "size": "76×60"
+        }
+      },
+      "syncedAt": "2026-10-23",
+      "figmaVersion": "2413523960215843759"
+    },
     "15312:21070": {
       "name": "button/rounded-secondary",
       "type": "COMPONENT_SET",
@@ -3046,6 +3161,32 @@
       },
       "syncedAt": "2026-10-23",
       "figmaVersion": "2413513101975547973"
+    },
+    "16392:2325": {
+      "name": "tile/quick-navigation",
+      "type": "COMPONENT_SET",
+      "properties": {
+        "state": {
+          "type": "VARIANT",
+          "default": "default",
+          "options": [
+            "default",
+            "disable"
+          ]
+        }
+      },
+      "variants": {
+        "state=default": {
+          "hash": "b4977d3a89e8",
+          "size": "80×60"
+        },
+        "state=disable": {
+          "hash": "8b4577d8322e",
+          "size": "80×60"
+        }
+      },
+      "syncedAt": "2026-10-23",
+      "figmaVersion": "2413523960215843759"
     },
     "16396:2406": {
       "name": "list-cell/support",
@@ -3477,6 +3618,40 @@
       "syncedAt": "2026-10-23",
       "figmaVersion": "2413523960215843759"
     },
+    "17798:77264": {
+      "name": "layout/title-field",
+      "type": "COMPONENT_SET",
+      "properties": {
+        "state": {
+          "type": "VARIANT",
+          "default": "default",
+          "options": [
+            "disabled",
+            "default"
+          ]
+        },
+        "title": {
+          "type": "TEXT",
+          "default": "Title"
+        },
+        "👀 icon": {
+          "type": "BOOLEAN",
+          "default": true
+        }
+      },
+      "variants": {
+        "state=default": {
+          "hash": "37e5ce593ecf",
+          "size": "175×16"
+        },
+        "state=disabled": {
+          "hash": "e04efce0d18b",
+          "size": "175×16"
+        }
+      },
+      "syncedAt": "2026-10-23",
+      "figmaVersion": "2413523960215843759"
+    },
     "19434:5689": {
       "name": "accordion-widget",
       "type": "COMPONENT",
@@ -3807,6 +3982,135 @@
       },
       "syncedAt": "2026-10-23",
       "figmaVersion": "2413513101975547973"
+    },
+    "21640:65": {
+      "name": "layout/header-area-main-desktop",
+      "type": "COMPONENT",
+      "properties": {
+        "slot": {
+          "type": "SLOT",
+          "default": {
+            "guid": {
+              "sessionID": -1,
+              "localID": -1
+            }
+          }
+        },
+        "subtitle": {
+          "type": "TEXT",
+          "default": "Protect your account and funds with an extra layer of security."
+        },
+        "title": {
+          "type": "TEXT",
+          "default": "Promotions"
+        },
+        "👀 button-left": {
+          "type": "BOOLEAN",
+          "default": true
+        },
+        "👀 counter": {
+          "type": "BOOLEAN",
+          "default": true
+        },
+        "👀 subtitle": {
+          "type": "BOOLEAN",
+          "default": true
+        }
+      },
+      "variants": {
+        "layout/header-area-main-desktop": {
+          "hash": "ea563a2c3b11",
+          "size": "480×32"
+        }
+      },
+      "syncedAt": "2026-10-23",
+      "figmaVersion": "2413523960215843759"
+    },
+    "21723:1042": {
+      "name": "layout/header-area-sub-desktop",
+      "type": "COMPONENT",
+      "properties": {
+        "description": {
+          "type": "TEXT",
+          "default": "Protect your account and funds with an extra layer of security."
+        },
+        "h2": {
+          "type": "TEXT",
+          "default": "Promotions"
+        },
+        "slot": {
+          "type": "SLOT",
+          "default": {
+            "guid": {
+              "sessionID": -1,
+              "localID": -1
+            }
+          }
+        },
+        "👀 counter": {
+          "type": "BOOLEAN",
+          "default": true
+        },
+        "👀 description": {
+          "type": "BOOLEAN",
+          "default": true
+        }
+      },
+      "variants": {
+        "layout/header-area-sub-desktop": {
+          "hash": "db0d0105e175",
+          "size": "443×44"
+        }
+      },
+      "syncedAt": "2026-10-23",
+      "figmaVersion": "2413523960215843759"
+    },
+    "22640:6131": {
+      "name": "layout/header-area-main-mobile",
+      "type": "COMPONENT_SET",
+      "properties": {
+        "alignment": {
+          "type": "VARIANT",
+          "default": "center",
+          "options": [
+            "center",
+            "left",
+            "subtitle"
+          ]
+        },
+        "title": {
+          "type": "TEXT",
+          "default": "Title"
+        },
+        "👀 btn-left": {
+          "type": "BOOLEAN",
+          "default": true
+        },
+        "👀 btn-right": {
+          "type": "BOOLEAN",
+          "default": true
+        },
+        "👀 counter": {
+          "type": "BOOLEAN",
+          "default": true
+        }
+      },
+      "variants": {
+        "alignment=center": {
+          "hash": "ec0188acc166",
+          "size": "295×48"
+        },
+        "alignment=left": {
+          "hash": "d93db302dceb",
+          "size": "295×48"
+        },
+        "alignment=subtitle": {
+          "hash": "115b03eedc8b",
+          "size": "295×32"
+        }
+      },
+      "syncedAt": "2026-10-23",
+      "figmaVersion": "2413523960215843759"
     },
     "22743:3445": {
       "name": "mask-gradient/horizontal",
@@ -4140,37 +4444,6 @@
       "syncedAt": "2026-10-23",
       "figmaVersion": "2413523960215843759"
     },
-    "23903:12355": {
-      "name": "slider/slider-dots",
-      "type": "COMPONENT_SET",
-      "properties": {
-        "position": {
-          "type": "VARIANT",
-          "default": "start",
-          "options": [
-            "start",
-            "center",
-            "end"
-          ]
-        }
-      },
-      "variants": {
-        "position=start": {
-          "hash": "fea1cc55f6d4",
-          "size": "36×4"
-        },
-        "position=center": {
-          "hash": "aae4602bde78",
-          "size": "36×4"
-        },
-        "position=end": {
-          "hash": "7f13fa841549",
-          "size": "36×4"
-        }
-      },
-      "syncedAt": "2026-10-23",
-      "figmaVersion": "2413523960215843759"
-    },
     "23906:1116": {
       "name": "segment-control/horizontal-stacked",
       "type": "COMPONENT",
@@ -4266,6 +4539,32 @@
         "padding=0": {
           "hash": "a040360e04bc",
           "size": "326×24"
+        }
+      },
+      "syncedAt": "2026-10-23",
+      "figmaVersion": "2413523960215843759"
+    },
+    "24588:1229": {
+      "name": "categorizer/all-button",
+      "type": "COMPONENT_SET",
+      "properties": {
+        "selected-category": {
+          "type": "VARIANT",
+          "default": "off",
+          "options": [
+            "off",
+            "on"
+          ]
+        }
+      },
+      "variants": {
+        "selected-category=off": {
+          "hash": "c7deba351681",
+          "size": "40×64"
+        },
+        "selected-category=on": {
+          "hash": "c8d9063e6982",
+          "size": "118×64"
         }
       },
       "syncedAt": "2026-10-23",
@@ -5251,6 +5550,51 @@
       },
       "syncedAt": "2026-10-22",
       "figmaVersion": "2413153999773589266"
+    },
+    "29394:1265": {
+      "name": "categorizer",
+      "type": "COMPONENT_SET",
+      "properties": {
+        "scroll": {
+          "type": "VARIANT",
+          "default": "none",
+          "options": [
+            "none",
+            "left",
+            "both",
+            "right"
+          ]
+        },
+        "slot": {
+          "type": "SLOT",
+          "default": {
+            "guid": {
+              "sessionID": -1,
+              "localID": -1
+            }
+          }
+        }
+      },
+      "variants": {
+        "scroll=none": {
+          "hash": "cc69d446a710",
+          "size": "1024×64"
+        },
+        "scroll=left": {
+          "hash": "09900712430f",
+          "size": "1024×64"
+        },
+        "scroll=both": {
+          "hash": "0a8918c83e87",
+          "size": "1024×64"
+        },
+        "scroll=right": {
+          "hash": "7fd4a9dfcab6",
+          "size": "1024×64"
+        }
+      },
+      "syncedAt": "2026-10-23",
+      "figmaVersion": "2413523960215843759"
     },
     "30329:24408": {
       "name": "scroll",
