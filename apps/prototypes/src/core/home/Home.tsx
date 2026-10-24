@@ -512,17 +512,17 @@ export function HomePage({ guest = false }: { guest?: boolean }) {
   );
 }
 
-/** Кроки флоу «Home page». */
+/** Кроки флоу «Головна». */
 export const steps: FlowStep[] = [
   {
     id: 'authorized',
-    label: 'Authorized · PGT Mix',
+    label: 'Авторизований · PGT Mix',
     note: 'Головна після входу, реєстрації чи зміни пароля. Порядок і розміри — як у продукті ggbet.ua. Коефіцієнти натискаються (у купоні — фіолетові, тост), обране, експреси, «Participate».',
     Component: () => <HomePage />,
   },
   {
     id: 'guest',
-    label: 'Guest (not logged in)',
+    label: 'Гість (без входу)',
     note: 'Неавторизований відвідувач: шапка з Log in / Sign up (ведуть у відповідні флоу), GG League — запрошення «Create an avatar».',
     Component: () => <HomePage guest />,
   },

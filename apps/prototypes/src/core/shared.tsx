@@ -2,8 +2,20 @@
 
 import { Badge, CabinetLayout, GamificationWidget, Header, Icons, ProfileMenu, type CountryOption, type HeaderNavItem, type HeaderProps, type ProfileMenuItem } from '@gg/ui';
 import type { ReactNode } from 'react';
+import styled from 'styled-components';
 
 const avatar = '/core/avatar.png';
+
+/**
+ * Місце для «i» в рядку тексту: заввишки як рядок (20) і притиснуте до його верху, кнопка 32 — по центру
+ * (виходить на 6 угору й униз), тож іконка стоїть посередині тексту й не збільшує висоту рядка.
+ */
+export const InfoSlot = styled.span`
+  display: inline-flex;
+  align-items: center;
+  height: ${({ theme }) => theme.size['20']};
+  vertical-align: top;
+`;
 
 // Спільне для сторінок (Pages): шапка й меню кабінету англійською — мова інтерфейсу Core (рішення 24.10.2026).
 

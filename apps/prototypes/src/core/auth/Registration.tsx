@@ -13,7 +13,7 @@ import {
   type SelectOption,
   type InputStatus,
 } from '@gg/ui';
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import styled from 'styled-components';
 import { useFlow, useFlowData, type FlowStep } from '../flow';
 import { phoneCodes } from '../shared';
@@ -361,13 +361,23 @@ function ConfirmEmailStep() {
   );
 }
 
-/** Крок: код з Viber чи SMS. 000000 — невірний код; будь-які інші 6 цифр — далі на головну. */
+/** Крок: код з Viber чи SMS. */
 function ConfirmPhoneStep() {
+  return <ConfirmPhoneScreen />;
+}
+
+/**
+ * Екран коду з Viber чи SMS. 000000 — невірний код; будь-які інші 6 цифр — далі на головну.
+ * bonus — блок під текстом про номер: бонус за підтвердження контактів (флоу задачі GGPROD-14123);
+ * onChangeNumber — куди веде «Change phone number» з іншого флоу (типово — крок форми реєстрації);
+ * onClose — куди веде ✕ без підтвердження (типово — крок головної цього флоу).
+ */
+export function ConfirmPhoneScreen({ bonus, onChangeNumber, onClose }: { bonus?: ReactNode; onChangeNumber?: () => void; onClose?: () => void }) {
   const { go } = useFlow();
   const [account] = useFlowData<Account>('account', { login: '(67) 123-4567', mode: 'phone', country: 'ua' });
   const dial = phoneCodes.find((c) => c.value === account.country)?.hint ?? '';
   return (
-    <AuthPage art="/core/auth/lock.png" caption={null} onClose={() => go('home')}>
+    <AuthPage art="/core/auth/lock.png" caption={null} onClose={onClose ?? (() => go('home'))}>
       <CodeScreen title="Confirm phone number" onSuccess={() => go('home')}>
         <Muted>
           A message with a verification code has been sent to your number{' '}
@@ -382,12 +392,14 @@ function ConfirmPhoneStep() {
             href="#change-phone"
             onClick={(e) => {
               e.preventDefault();
-              go('sign-up');
+              if (onChangeNumber) onChangeNumber();
+              else go('sign-up');
             }}
           >
             Change phone number
           </TextLink>
         </Muted>
+        {bonus}
       </CodeScreen>
     </AuthPage>
   );
@@ -403,16 +415,16 @@ function HomeStep() {
 export const steps: FlowStep[] = [
   {
     id: 'sign-up',
-    label: 'Sign up',
+    label: 'Реєстрація',
     note: `Поле стає телефоном з першою цифрою. Пароль: цифра, лише латинські літери (хоча б одна), ≥ 6 символів — тоді зелена галочка.
 Промокод на «SK…» (SK-IA-2244) — «Promocode applied», будь-який інший (DD-SAS-8731) — «Incorrect promocode». Введений промокод треба застосувати.
 «Sign up» активна: коректна пошта або ≥ 9 цифр телефону + пароль за правилами + промокод порожній чи застосований.
 Кнопки соцмереж → «Finish registration».`,
     Component: SignUpStep,
   },
-  { id: 'finish', label: 'Finish registration (social)', note: 'Після соцмережі: лише пошта чи телефон і промокод.', Component: FinishStep },
-  { id: 'welcome', label: 'Welcome bonus', note: 'Вибір бонусу. Далі — підтвердження пошти або телефону, залежно від введеного.', Component: WelcomeStep },
-  { id: 'confirm-email', label: 'Email confirmation', note: 'Шлях пошти. «Check email» чи ✕ → головна.', Component: ConfirmEmailStep },
-  { id: 'confirm-phone', label: 'Confirm phone', note: `Шлях телефону. Код 000000 — помилка, будь-які інші 6 цифр — далі.\nТаймер 30 с; на 00:00 стає доступною «Resend code».`, Component: ConfirmPhoneStep },
-  { id: 'home', label: 'Home page', note: 'Авторизована головна з балансом — та сама, що у флоу «Home page» (крок Authorized).', Component: HomeStep },
+  { id: 'finish', label: 'Завершення реєстрації (соцмережа)', note: 'Після соцмережі: лише пошта чи телефон і промокод.', Component: FinishStep },
+  { id: 'welcome', label: 'Вітальний бонус', note: 'Вибір бонусу. Далі — підтвердження пошти або телефону, залежно від введеного.', Component: WelcomeStep },
+  { id: 'confirm-email', label: 'Підтвердження пошти', note: 'Шлях пошти. «Check email» чи ✕ → головна.', Component: ConfirmEmailStep },
+  { id: 'confirm-phone', label: 'Підтвердження телефону', note: `Шлях телефону. Код 000000 — помилка, будь-які інші 6 цифр — далі.\nТаймер 30 с; на 00:00 стає доступною «Resend code».`, Component: ConfirmPhoneStep },
+  { id: 'home', label: 'Головна', note: 'Авторизована головна з балансом — та сама, що у флоу «Головна» (крок «Авторизований · PGT Mix»).', Component: HomeStep },
 ];

@@ -7,7 +7,7 @@ import styled from 'styled-components';
 import { transactionColumns, transactionRows } from '../transactions';
 import { TextLink } from '../auth/parts';
 import { CabinetTitle, Row } from '../cabinet/parts';
-import { CabinetChrome } from '../shared';
+import { CabinetChrome, InfoSlot } from '../shared';
 
 // Figma «Депозит / Каса / S2P»: історія транзакцій (9111:27039), виведення (1862:13811), депозит (5869:75775).
 // Блок полів депозиту робить аутсорс — показуємо його як є (знімок з макета), оновлюємо лише оболонку.
@@ -22,16 +22,6 @@ const Form = styled.div`
   gap: ${({ theme }) => theme.size['16']};
 `;
 
-/**
- * Місце для «i» в рядку тексту: заввишки як рядок (20) і притиснуте до його верху, кнопка 32 — по центру
- * (виходить на 6 угору й униз), тож іконка стоїть посередині тексту й не збільшує висоту рядка.
- */
-const InfoSlot = styled.span`
-  display: inline-flex;
-  align-items: center;
-  height: ${({ theme }) => theme.size['20']};
-  vertical-align: top;
-`;
 
 /** Місце для віджета партнера: вміст не змінюємо, лише рамка сторінки навколо. */
 const Partner = styled.div`
@@ -171,7 +161,7 @@ function ProfileIncompleteStep() {
           open={open}
           onClose={() => setOpen(false)}
           title="Complete profile setup"
-          closeLabel="Close"
+          closeLabel="Close" backLabel="Back"
           actions={<ActionGroup primary={{ label: 'Complete profile', onClick: () => goFlow('personal-information') }} />}
         >
           To proceed, please verify your email address and complete all fields in the ‘Personal Info’ section.
@@ -191,7 +181,7 @@ function TermsStep() {
           open
           onClose={() => go('deposit')}
           title="Withdrawal terms"
-          closeLabel="Close"
+          closeLabel="Close" backLabel="Back"
           actions={
             <ActionGroup
               align="horizontal-centred"
@@ -203,7 +193,7 @@ function TermsStep() {
           <span>
             Please note: the withdrawal will be made in two transactions. A 23% tax will be charged on the winnings. Maximum tax amount: 1.65 UAH.{' '}
             <InfoSlot>
-              <Tooltip content="Personal income tax 18% and military levy 5% are withheld from winnings, as required by Ukrainian law.">
+              <Tooltip closeLabel="Close" content="Personal income tax 18% and military levy 5% are withheld from winnings, as required by Ukrainian law.">
                 <Button variant="tertiary" size="md" icon={<InfoIcon />} aria-label="How the tax is calculated" />
               </Tooltip>
             </InfoSlot>
@@ -238,9 +228,9 @@ function DepositStep() {
 
 /** Кроки флоу в порядку проходження. */
 export const steps: FlowStep[] = [
-  { id: 'withdraw', label: 'Withdrawal terms', note: 'Вхід у виведення — завжди спершу умови. Cancel — назад до депозиту; Continue withdrawal — форма.', Component: TermsStep },
-  { id: 'withdraw-form', label: 'Withdrawal', note: '«Withdraw» активна, коли є сума й номер картки → тост і історія транзакцій.', Component: WithdrawFormStep },
-  { id: 'transactions', label: 'Transaction history', note: 'Рядки, що чекають дії гравця, підсвічені; під рядком — що зробити.', Component: TransactionsStep },
-  { id: 'profile-incomplete', label: 'Withdrawal · profile incomplete', note: 'Вікно одразу при вході. «Complete profile» → флоу «Personal information».', Component: ProfileIncompleteStep },
-  { id: 'deposit', label: 'Deposit', note: 'Поля депозиту — віджет партнера (аутсорс), показаний як є.', Component: DepositStep },
+  { id: 'withdraw', label: 'Умови виведення', note: 'Вхід у виведення — завжди спершу умови. Cancel — назад до депозиту; Continue withdrawal — форма.', Component: TermsStep },
+  { id: 'withdraw-form', label: 'Виведення', note: '«Withdraw» активна, коли є сума й номер картки → тост і історія транзакцій.', Component: WithdrawFormStep },
+  { id: 'transactions', label: 'Історія транзакцій', note: 'Рядки, що чекають дії гравця, підсвічені; під рядком — що зробити.', Component: TransactionsStep },
+  { id: 'profile-incomplete', label: 'Виведення · профіль не заповнено', note: 'Вікно одразу при вході. «Complete profile» → флоу «Персональні дані».', Component: ProfileIncompleteStep },
+  { id: 'deposit', label: 'Депозит', note: 'Поля депозиту — віджет партнера (аутсорс), показаний як є.', Component: DepositStep },
 ];

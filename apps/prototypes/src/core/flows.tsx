@@ -12,20 +12,39 @@ import * as Security from './cabinet/Security';
 import * as Balance from './cashbox/Balance';
 import * as Home from './home/Home';
 import * as Cashbox from './cashbox/Cashbox';
+import * as GGPROD14123 from './tasks/GGPROD-14123';
 import type { FlowStep } from './flow';
 import type { CoreFlow } from './slugs';
 
 // Реєстр флоу Core: адреса /core/<flow>?step=<крок>, джерело в Figma, опис і кроки по порядку.
 // Новий флоу — файл у src/core з `export const steps` і рядок тут (та id у slugs.ts).
+// Задачі Jira — група «Задачі» першою: флоу на задачу (src/core/tasks/<KEY>.tsx, slug — ключ малими літерами),
+// назва й кроки українською, кроки згруповані за екранами (section). Флоу розділів нижче — еталон продукту.
+
+/** Стан задачі: у роботі → на рев'ю → готово (зроблено й закрито в Jira). */
+export type TaskStatus = 'in-progress' | 'review' | 'done';
+
+export const taskStatusLabel: Record<TaskStatus, string> = { 'in-progress': 'В роботі', review: "На рев'ю", done: 'Готово' };
+
+/** Задача Jira, за якою зібрано флоу. */
+export interface FlowTask {
+  /** Ключ: GGPROD-14123. */
+  key: string;
+  status: TaskStatus;
+}
+
+export const jiraUrl = (key: string) => `https://ggbet.atlassian.net/browse/${key}`;
 
 export interface Flow {
   slug: CoreFlow;
   title: string;
-  group: 'Home' | 'Auth' | 'Cabinet' | 'Cashbox';
+  group: 'Задачі' | 'Головна' | 'Вхід і реєстрація' | 'Кабінет' | 'Каса';
+  /** Флоу задачі Jira: ключ і стан — у картці індексу й навігаторі. */
+  task?: FlowTask;
   /** Що перевіряє флоу — один рядок для індексу й навігатора. */
   description: string;
-  /** Посилання на флоу у Figma. */
-  figma: string;
+  /** Посилання на флоу у Figma. Немає — флоу зібрано з бібліотеки за задачею, без макета. */
+  figma?: string;
   steps: FlowStep[];
 }
 
@@ -33,82 +52,90 @@ const figma = (file: string, node: string) => `https://www.figma.com/design/${fi
 
 export const flows: Flow[] = [
   {
+    slug: 'ggprod-14123',
+    title: 'Бонуси за контакти на BET',
+    group: 'Задачі',
+    task: { key: 'GGPROD-14123', status: 'in-progress' },
+    description: 'Бонус за підтвердження пошти й телефону та депозит: реєстрація, меню, персональні дані, виведення, попап успіху.',
+    steps: GGPROD14123.steps,
+  },
+  {
     slug: 'home',
-    title: 'Home page',
-    group: 'Home',
-    description: 'Main page for a logged-in player: banner, games, featured and trending matches, promotions, GG League, apps.',
+    title: 'Головна',
+    group: 'Головна',
+    description: 'Головна для авторизованого гравця: банер, ігри, топ і популярні матчі, акції, GG League, застосунки.',
     figma: figma('JcVIrJ3PJju3OROWkoixdO', '11992:102107'),
     steps: Home.steps,
   },
   {
     slug: 'registration',
-    title: 'Registration',
-    group: 'Auth',
-    description: 'Sign up by email, phone or social → welcome bonus → email or phone confirmation → home.',
+    title: 'Реєстрація',
+    group: 'Вхід і реєстрація',
+    description: 'Реєстрація поштою, телефоном чи через соцмережу → вітальний бонус → підтвердження пошти чи телефону → головна.',
     figma: figma('KaEDLcjy4h1YDaVY77UiM6', '7460:17290'),
     steps: Registration.steps,
   },
   {
     slug: 'login',
-    title: 'Log in and password recovery',
-    group: 'Auth',
-    description: 'Log in → 2FA → home; forgot password → code → new password → log in with a toast.',
+    title: 'Вхід і відновлення пароля',
+    group: 'Вхід і реєстрація',
+    description: 'Вхід → 2FA → головна; забули пароль → код → новий пароль → вхід із тостом.',
     figma: figma('KaEDLcjy4h1YDaVY77UiM6', '6996:33686'),
     steps: Login.steps,
   },
   {
     slug: 'personal-information',
-    title: 'Personal information',
-    group: 'Cabinet',
-    description: 'Profile before and after verification: locked fields, saving changes.',
+    title: 'Персональні дані',
+    group: 'Кабінет',
+    description: 'Профіль до й після верифікації: заблоковані поля, збереження змін.',
     figma: figma('8a0Bjtsbu6tWIuzVFdtm4Y', '10105:7112'),
     steps: PersonalInformation.steps,
   },
   {
     slug: 'security',
-    title: 'Security (2FA)',
-    group: 'Cabinet',
-    description: 'Turning 2FA methods on and off: verified contacts, disable confirmation.',
+    title: 'Безпека (2FA)',
+    group: 'Кабінет',
+    description: 'Увімкнення й вимкнення методів 2FA: підтверджені контакти, підтвердження вимкнення.',
     figma: figma('8a0Bjtsbu6tWIuzVFdtm4Y', '5033:83522'),
     steps: Security.steps,
   },
   {
     slug: 'responsible-gaming',
-    title: 'Responsible gaming',
-    group: 'Cabinet',
-    description: 'New player modal with default limits, limits page, editing and confirmation.',
+    title: 'Відповідальна гра',
+    group: 'Кабінет',
+    description: 'Модалка нового гравця зі стандартними лімітами, сторінка лімітів, редагування й підтвердження.',
     figma: figma('TwlDgrBHHvB9CBsomKNaMk', '7473:59443'),
     steps: ResponsibleGaming.steps,
   },
   {
     slug: 'responsible-gaming-white',
-    title: 'Responsible gaming — White version',
-    group: 'Cabinet',
-    description: 'No defaults: every limit is entered and validated (hours, income, % of income) → confirm → limits set.',
+    title: 'Відповідальна гра — White version',
+    group: 'Кабінет',
+    description: 'Без стандартних лімітів: кожен ліміт вводить гравець, з перевіркою (години, дохід, % доходу) → підтвердження → ліміти встановлено.',
     figma: figma('TwlDgrBHHvB9CBsomKNaMk', '7458:33255'),
     steps: ResponsibleGamingWhite.steps,
   },
   {
     slug: 'payment-methods',
-    title: 'Payment method verification',
-    group: 'Cabinet',
-    description: 'Methods grid → upload a bank statement → method under review; help modals.',
+    title: 'Верифікація платіжного методу',
+    group: 'Кабінет',
+    description: 'Сітка методів → завантаження банківської виписки → метод на перевірці; довідкові модалки.',
     figma: figma('68bItUXCd824bAJMs3wYY4', '14255:70127'),
     steps: PaymentMethods.steps,
   },
   {
     slug: 'balance',
-    title: 'Balance and pre-hold',
-    group: 'Cashbox',
-    description: 'Deposit from an unverified method waits in Pending credit until the method is verified.',
+    title: 'Баланс і pre-hold',
+    group: 'Каса',
+    description: 'Депозит з непідтвердженого методу чекає в Pending credit, доки метод не підтвердять.',
     figma: figma('UNRJ1lwImYbqdfwVMEORYC', '8411:136109'),
     steps: Balance.steps,
   },
   {
     slug: 'cashbox',
-    title: 'Cashbox: withdrawal, deposit, transactions',
-    group: 'Cashbox',
-    description: 'Withdrawal with profile check and terms → transaction history; deposit by the partner widget.',
+    title: 'Каса: виведення, депозит, транзакції',
+    group: 'Каса',
+    description: 'Виведення з перевіркою профілю й умовами → історія транзакцій; депозит — віджет партнера.',
     figma: figma('UNRJ1lwImYbqdfwVMEORYC', '9111:27039'),
     steps: Cashbox.steps,
   },

@@ -105,7 +105,7 @@ function nextChangeDate() {
 /** Пояснення до розділу — Tooltip на кнопці «i» (Button tertiary md). Figma: position=left-bottom — під кнопкою, від лівого краю. */
 function Info({ label, text }: { label: string; text: ReactNode }) {
   return (
-    <Tooltip content={text} side="bottom" align="start">
+    <Tooltip closeLabel="Close" content={text} side="bottom" align="start">
       <Button variant="tertiary" size="md" icon={<InfoIcon />} aria-label={label} />
     </Tooltip>
   );
@@ -225,7 +225,7 @@ function ModalStep() {
         onClose={() => go('exit')}
         size="lg"
         title="Set responsible gaming limits"
-        closeLabel="Close"
+        closeLabel="Close" backLabel="Back"
         actions={
           <ActionGroup
             align="horizontal-trailed"
@@ -252,7 +252,7 @@ function ExitStep() {
   const { go } = useFlow();
   return (
     <PageBehind>
-      <Modal open onClose={() => go('modal')} title="Just one last step!" closeLabel="Close" actions={<ActionGroup primary={{ label: 'Set limits', onClick: () => go('modal') }} />}>
+      <Modal open onClose={() => go('modal')} title="Just one last step!" closeLabel="Close" backLabel="Back" actions={<ActionGroup primary={{ label: 'Set limits', onClick: () => go('modal') }} />}>
         You need to set your limits to start playing — it takes less than a minute.
       </Modal>
     </PageBehind>
@@ -369,7 +369,7 @@ function ConfirmStep() {
       open
       onClose={() => go(back)}
       title="Confirm these limits?"
-      closeLabel="Close"
+      closeLabel="Close" backLabel="Back"
       actions={
         <ActionGroup
           align="vertical-centred"
@@ -504,10 +504,10 @@ const RULES = `Час: день 1–6 год, тиждень 1–21, місяц�
 
 /** Кроки флоу в порядку проходження. */
 export const steps: FlowStep[] = [
-  { id: 'modal', label: 'New player modal', note: `Після підтвердження платіжного методу. ✕ чи Cancel → «Just one last step!».\n${RULES}`, Component: ModalStep },
-  { id: 'exit', label: 'Exit attempt', note: 'Пропустити не можна: лише «Set limits», введене зберігається.', Component: ExitStep },
-  { id: 'confirm', label: 'Confirm limits', note: 'Apply limits → тост «Limits successfully set» і сторінка лімітів. Reset changes — з модалки форма з нуля, з редагування — встановлені ліміти.', Component: ConfirmStep },
-  { id: 'limits-set', label: 'Limits set', note: 'До 1-го числа наступного місяця змінити не можна — дата в повідомленні.', Component: LimitsSetStep },
-  { id: 'limits-updatable', label: 'Limits set · from the 1st', note: 'Настав 1-й день місяця: з’являється «Change limits».', Component: LimitsUpdatableStep },
-  { id: 'page-edit', label: 'Change limits', note: `Форма з поточними лімітами.\n${RULES}`, Component: PageEditStep },
+  { id: 'modal', label: 'Модалка нового гравця', note: `Після підтвердження платіжного методу. ✕ чи Cancel → «Just one last step!».\n${RULES}`, Component: ModalStep },
+  { id: 'exit', label: 'Спроба виходу', note: 'Пропустити не можна: лише «Set limits», введене зберігається.', Component: ExitStep },
+  { id: 'confirm', label: 'Підтвердження лімітів', note: 'Apply limits → тост «Limits successfully set» і сторінка лімітів. Reset changes — з модалки форма з нуля, з редагування — встановлені ліміти.', Component: ConfirmStep },
+  { id: 'limits-set', label: 'Ліміти встановлено', note: 'До 1-го числа наступного місяця змінити не можна — дата в повідомленні.', Component: LimitsSetStep },
+  { id: 'limits-updatable', label: 'Ліміти встановлено · з 1-го числа', note: 'Настав 1-й день місяця: з’являється «Change limits».', Component: LimitsUpdatableStep },
+  { id: 'page-edit', label: 'Зміна лімітів', note: `Форма з поточними лімітами.\n${RULES}`, Component: PageEditStep },
 ];

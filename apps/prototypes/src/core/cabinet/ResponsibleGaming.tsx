@@ -94,7 +94,7 @@ function useLimits() {
 /** Пояснення до розділу — Tooltip на кнопці «i» (Button tertiary md). Figma: position=left-bottom — під кнопкою, від лівого краю. */
 function Info({ label, text }: { label: string; text: ReactNode }) {
   return (
-    <Tooltip content={text} side="bottom" align="start">
+    <Tooltip closeLabel="Close" content={text} side="bottom" align="start">
       <Button variant="tertiary" size="md" icon={<InfoIcon />} aria-label={label} />
     </Tooltip>
   );
@@ -236,7 +236,7 @@ function ConfirmLimits({ onReset, onApply }: { onReset: () => void; onApply: () 
       open
       onClose={onReset}
       title="Confirm these limits?"
-      closeLabel="Close"
+      closeLabel="Close" backLabel="Back"
       actions={<ActionGroup align="vertical-centred" primary={{ label: 'Reset changes', onClick: onReset }} secondary={{ label: 'Apply limits', onClick: onApply }} />}
     >
       <Gap $gap="12">
@@ -378,7 +378,7 @@ function NewPlayerModal({ errors, exit }: { errors?: boolean; exit?: boolean }) 
         onClose={() => go('new-player-modal-exit')}
         size="lg"
         title="Set responsible gaming limits"
-        closeLabel="Close"
+        closeLabel="Close" backLabel="Back"
         actions={
           <ActionGroup
             align="horizontal-trailed"
@@ -399,7 +399,7 @@ function NewPlayerModal({ errors, exit }: { errors?: boolean; exit?: boolean }) 
         open={Boolean(exit)}
         onClose={() => go('new-player-modal')}
         title="Shall we finish with the formalities?"
-        closeLabel="Close"
+        closeLabel="Close" backLabel="Back"
         actions={
           <ActionGroup
             align="vertical-centred"
@@ -420,14 +420,14 @@ const RULES = 'Час: день 1–6, тиждень 7–21, місяць 22–
 export const steps: FlowStep[] = [
   {
     id: 'new-player-modal',
-    label: 'New player modal',
+    label: 'Модалка нового гравця',
     note: `Поля відкриваються олівцем; «Max» недоступна на максимумі. Дохід нижче встановленого — попередження, перераховує витрати. Apply limits → підтвердження; Reset changes — скинути введене; ✕ → «Shall we finish…».\n${RULES}`,
     Component: () => <NewPlayerModal />,
   },
-  { id: 'new-player-modal-exit', label: 'New player modal · exit', note: 'Set limits — назад до форми, Set default limits — стандартні ліміти.', Component: () => <NewPlayerModal exit /> },
-  { id: 'new-player-modal-errors', label: 'New player modal · errors', note: `Значення поза межами: «Apply limits» недоступна, доки є помилки.\n${RULES}`, Component: () => <NewPlayerModal errors /> },
-  { id: 'confirm', label: 'Confirm limits', note: 'Reset changes — до редагування зі встановленими значеннями; Apply limits — зберегти, тост і огляд.', Component: () => <Page mode="confirm" /> },
-  { id: 'overview', label: 'Limits overview', note: 'Встановлені ліміти (те, що застосували). «Change limits» → редагування.', Component: () => <Page mode="overview" /> },
-  { id: 'edit', label: 'Edit limits', note: `Поля відкриваються олівцем; «Max» підставляє максимум і недоступна на ньому. «Set limits» недоступна, доки є помилки.\n${RULES}`, Component: () => <Page mode="edit" /> },
-  { id: 'errors', label: 'Edit · errors', note: `Значення з макета помилок; виправте — помилки зникають.\n${RULES}`, Component: () => <Page mode="errors" /> },
+  { id: 'new-player-modal-exit', label: 'Модалка нового гравця · вихід', note: 'Set limits — назад до форми, Set default limits — стандартні ліміти.', Component: () => <NewPlayerModal exit /> },
+  { id: 'new-player-modal-errors', label: 'Модалка нового гравця · помилки', note: `Значення поза межами: «Apply limits» недоступна, доки є помилки.\n${RULES}`, Component: () => <NewPlayerModal errors /> },
+  { id: 'confirm', label: 'Підтвердження лімітів', note: 'Reset changes — до редагування зі встановленими значеннями; Apply limits — зберегти, тост і огляд.', Component: () => <Page mode="confirm" /> },
+  { id: 'overview', label: 'Огляд лімітів', note: 'Встановлені ліміти (те, що застосували). «Change limits» → редагування.', Component: () => <Page mode="overview" /> },
+  { id: 'edit', label: 'Редагування лімітів', note: `Поля відкриваються олівцем; «Max» підставляє максимум і недоступна на ньому. «Set limits» недоступна, доки є помилки.\n${RULES}`, Component: () => <Page mode="edit" /> },
+  { id: 'errors', label: 'Редагування · помилки', note: `Значення з макета помилок; виправте — помилки зникають.\n${RULES}`, Component: () => <Page mode="errors" /> },
 ];

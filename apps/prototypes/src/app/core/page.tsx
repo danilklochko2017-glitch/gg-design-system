@@ -1,12 +1,37 @@
 'use client';
 
-import { Button, Icons, PageHeader, SectionHeader } from '@gg/ui';
+import { Badge, Button, Icons, PageHeader, SectionHeader, type BadgeVariant } from '@gg/ui';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import styled from 'styled-components';
-import { flows } from '@/core/flows';
+import { stepSections } from '@/core/flow';
+import { flows, jiraUrl, taskStatusLabel, type TaskStatus } from '@/core/flows';
 
-// Індекс прототипів Core: флоу за групами — опис, кроки (можна відкрити будь-який) і «Start flow».
+/** Стан задачі — семантичний колір бейджа: у роботі — warning, на рев'ю — info, готово — success. */
+const statusBadge: Record<TaskStatus, BadgeVariant> = { 'in-progress': 'warning', review: 'info', done: 'success' };
+
+/** Ключ задачі й стан над назвою картки. */
+const TaskMeta = styled.div`
+  display: flex;
+  align-items: center;
+  gap: ${({ theme }) => theme.size['8']};
+  color: ${({ theme }) => theme.content.usual.regular};
+  font: ${({ theme }) => theme.typography.text['s-12-strong']};
+`;
+
+/** Екран продукту над його кроками у флоу задачі. */
+const SectionName = styled.p`
+  margin: 0 0 ${({ theme }) => theme.size['4']};
+  color: ${({ theme }) => theme.content.usual.accent};
+  font: ${({ theme }) => theme.typography.text['s-12-strong']};
+`;
+
+const Links = styled.div`
+  display: flex;
+  gap: ${({ theme }) => theme.size['12']};
+`;
+
+// Індекс прототипів Core: флоу за групами — опис, кроки (можна відкрити будь-який) і «Почати флоу».
 
 const Main = styled.main`
   display: grid;
@@ -80,10 +105,10 @@ export default function CoreIndex() {
   const groups = [...new Set(flows.map((f) => f.group))];
   return (
     <Main>
-      <PageHeader title="Core — prototypes" layout="desktop" />
+      <PageHeader title="Прототипи Core" layout="desktop" />
       <Text>
-        Each flow is clickable: buttons on the screen move you to the next step, inputs are validated like in the product. The panel at the bottom shows the current step,
-        jumps between steps and restarts the flow; ☰ opens all flows.
+        Кожен флоу клікабельний: кнопки на екрані ведуть на наступний крок, поля перевіряються, як у продукті. Панель унизу показує поточний крок,
+        перемикає кроки й починає флоу спочатку; ☰ відкриває всі флоу. Екрани продукту — англійською, як у продукті.
       </Text>
       {groups.map((group) => (
         <section key={group} style={{ display: 'grid', gap: 'var(--size-12)' }}>
@@ -93,22 +118,45 @@ export default function CoreIndex() {
               .filter((f) => f.group === group)
               .map((f) => (
                 <Card key={f.slug}>
+                  {f.task && (
+                    <TaskMeta>
+                      <span>{f.task.key}</span>
+                      <Badge size="xxs" variant={statusBadge[f.task.status]}>
+                        {taskStatusLabel[f.task.status]}
+                      </Badge>
+                    </TaskMeta>
+                  )}
                   <Title>{f.title}</Title>
                   <Text>{f.description}</Text>
-                  <Steps>
-                    {f.steps.map((s) => (
-                      <li key={s.id}>
-                        <Link href={`/core/${f.slug}?step=${s.id}`}>{s.label}</Link>
-                      </li>
-                    ))}
-                  </Steps>
+                  {/* Кроки за екранами продукту (section), нумерація наскрізна. */}
+                  {stepSections(f.steps).map((g) => (
+                    <div key={g.start}>
+                      {g.section && <SectionName>{g.section}</SectionName>}
+                      <Steps start={g.start}>
+                        {g.steps.map((s) => (
+                          <li key={s.id}>
+                            <Link href={`/core/${f.slug}?step=${s.id}`}>{s.label}</Link>
+                          </li>
+                        ))}
+                      </Steps>
+                    </div>
+                  ))}
                   <Actions>
                     <Button variant="primary" size="md" trailingIcon={<Icons.ChevronRightIcon />} onClick={() => router.push(`/core/${f.slug}`)}>
-                      Start flow
+                      Почати флоу
                     </Button>
-                    <a href={f.figma} target="_blank" rel="noreferrer">
-                      Figma ↗
-                    </a>
+                    <Links>
+                      {f.task && (
+                        <a href={jiraUrl(f.task.key)} target="_blank" rel="noreferrer">
+                          Jira ↗
+                        </a>
+                      )}
+                      {f.figma && (
+                        <a href={f.figma} target="_blank" rel="noreferrer">
+                          Figma ↗
+                        </a>
+                      )}
+                    </Links>
                   </Actions>
                 </Card>
               ))}

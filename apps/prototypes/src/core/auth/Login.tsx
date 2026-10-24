@@ -153,7 +153,7 @@ function TwoFactorStep() {
         open
         onClose={() => go('login')}
         title="Two-factor authentication"
-        closeLabel="Close"
+        closeLabel="Close" backLabel="Back"
         actions={
           <ActionGroup
             primary={{ label: 'Confirm', disabled: code.length < 6, onClick: () => (code === WRONG_CODE ? setWrong(true) : go('home')) }}
@@ -327,7 +327,7 @@ function ReloginStep() {
         open={open}
         onClose={() => setOpen(false)}
         title="Please log in again"
-        closeLabel="Close"
+        closeLabel="Close" backLabel="Back"
         actions={
           <ActionGroup
             primary={{ label: 'Log in again', onClick: () => go('login') }}
@@ -353,19 +353,19 @@ const PASSWORD_STATES = 'Поле пароля: правила у фокусі, 
 export const steps: FlowStep[] = [
   {
     id: 'login',
-    label: 'Log in',
+    label: 'Вхід',
     note: `Поле стає телефоном з першою цифрою. Пароль ${WRONG_PASSWORD} — помилка «Incorrect email, phone number or password», будь-який інший → 2FA.\n${PASSWORD_STATES}\n«Forgot password?» → відновлення.`,
     Component: LoginStep,
   },
-  { id: 'two-factor', label: 'Two-factor authentication', note: 'Код 000000 — помилка, будь-які інші 6 цифр → головна.', Component: TwoFactorStep },
-  { id: 'home', label: 'Home page', note: 'Після 2FA чи зміни пароля — головна для авторизованого гравця.', Component: HomeStep },
-  { id: 'recovery', label: 'Password recovery', note: 'Пошта чи телефон — «Next» активна, коли значення коректне.', Component: RecoveryStep },
-  { id: 'recovery-code', label: 'Recovery code', note: 'Код 000000 — помилка, інші 6 цифр → новий пароль. Таймер 30 с; на 00:00 стає доступною «Resend code».', Component: RecoveryCodeStep },
+  { id: 'two-factor', label: 'Двофакторна автентифікація', note: 'Код 000000 — помилка, будь-які інші 6 цифр → головна.', Component: TwoFactorStep },
+  { id: 'home', label: 'Головна', note: 'Після 2FA чи зміни пароля — головна для авторизованого гравця.', Component: HomeStep },
+  { id: 'recovery', label: 'Відновлення пароля', note: 'Пошта чи телефон — «Next» активна, коли значення коректне.', Component: RecoveryStep },
+  { id: 'recovery-code', label: 'Код відновлення', note: 'Код 000000 — помилка, інші 6 цифр → новий пароль. Таймер 30 с; на 00:00 стає доступною «Resend code».', Component: RecoveryCodeStep },
   {
     id: 'new-password',
-    label: 'New password',
+    label: 'Новий пароль',
     note: 'Правила як у реєстрації → галочка. Підтвердження не збігається — «Passwords do not match». «Change» → тост і головна.',
     Component: NewPasswordStep,
   },
-  { id: 're-login', label: 'Re-login before withdrawal', note: '«Withdraw» у касі: сесія ненадійна. «Log in again» → вхід, Cancel — тост.', Component: ReloginStep },
+  { id: 're-login', label: 'Повторний вхід перед виведенням', note: '«Withdraw» у касі: сесія ненадійна. «Log in again» → вхід, Cancel — тост.', Component: ReloginStep },
 ];

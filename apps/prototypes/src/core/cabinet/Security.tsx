@@ -89,7 +89,7 @@ function Security({ emailVerified = true, phoneVerified = false, initialEmail = 
         open={disabling !== null}
         onClose={() => setDisabling(null)}
         title="Disable Two-Factor Authentication (2FA)?"
-        closeLabel="Close"
+        closeLabel="Close" backLabel="Back"
         actions={
           <ActionGroup
             primary={{ label: 'Secure account', onClick: () => setDisabling(null) }}
@@ -141,8 +141,8 @@ function DisableConfirmState() {
 
 /** Кроки флоу: стартові стани екрана, далі — взаємодія на самому екрані. */
 export const steps: FlowStep[] = [
-  { id: 'default', label: 'Default', note: 'Пошта підтверджена — метод можна увімкнути; телефон ні — підказка, де підтвердити.', Component: DefaultState },
-  { id: 'no-verified-contacts', label: 'No verified contacts', note: 'Немає жодного підтвердженого контакту.', Component: NoVerifiedContactsState },
-  { id: 'email-active', label: 'Email active', note: 'Email-2FA увімкнено.', Component: EmailActiveState },
-  { id: 'disable-confirm', label: 'Disable confirm', note: 'Вимкнення 2FA: confirm-модалка.', Component: DisableConfirmState },
+  { id: 'default', label: 'Типовий стан', note: 'Пошта підтверджена — метод можна увімкнути; телефон ні — підказка, де підтвердити.', Component: DefaultState },
+  { id: 'no-verified-contacts', label: 'Немає підтверджених контактів', note: 'Немає жодного підтвердженого контакту.', Component: NoVerifiedContactsState },
+  { id: 'email-active', label: 'Пошту ввімкнено', note: 'Email-2FA увімкнено.', Component: EmailActiveState },
+  { id: 'disable-confirm', label: 'Підтвердження вимкнення', note: 'Вимкнення 2FA: confirm-модалка.', Component: DisableConfirmState },
 ];
