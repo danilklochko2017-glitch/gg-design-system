@@ -1,11 +1,23 @@
 'use client';
 
-import { useEffect, useId, useRef, useState, type HTMLAttributes, type MouseEvent, type PointerEvent, type ReactNode, type SyntheticEvent } from 'react';
+import { createContext, useEffect, useId, useRef, useState, type HTMLAttributes, type MouseEvent, type PointerEvent, type ReactNode, type SyntheticEvent } from 'react';
 import styled, { css, keyframes } from 'styled-components';
 import { ArrowMiniLeftIcon, CloseIcon } from '../../icons/icons.generated';
 import { Button } from '../Button/Button';
 
 export type ModalSize = 'sm' | 'lg';
+
+/** Вкладений екран у тому ж вікні: заголовок і вміст; «назад» повертає основний вміст. */
+export interface ModalDetails {
+  title?: ReactNode;
+  content: ReactNode;
+}
+
+/**
+ * Відкрити вкладений екран у вікні, де стоїть елемент. Модалку з модалки не відкриваємо — Tooltip на mobile
+ * показує підказку тут, замість окремого bottom sheet. Поза вікном — null.
+ */
+export const ModalDetailsContext = createContext<((details: ModalDetails) => void) | null>(null);
 export type ModalHeaderAlign = 'leading' | 'centered';
 export type ModalMediaSize = 'default' | 'large';
 
@@ -297,6 +309,10 @@ function Window({
   const ref = useRef<HTMLDialogElement>(null);
   const titleId = useId();
   const [drag, setDrag] = useState<{ start: number; offset: number } | null>(null);
+  // Вкладений екран (підказка з Tooltip на mobile): шапка з «назад», замість вмісту й дій — текст підказки.
+  const [details, setDetails] = useState<ModalDetails | null>(null);
+  const back = details ? () => setDetails(null) : onBack;
+  const shownTitle = details ? (details.title ?? title) : title;
 
   const onDragStart = (e: PointerEvent<HTMLDivElement>) => {
     e.currentTarget.setPointerCapture(e.pointerId);
@@ -323,6 +339,13 @@ function Window({
     }
   }, [open]);
 
+  // Закрили вікно — наступного разу воно відкривається з основного вмісту (скидаємо під час рендеру, без ефекту).
+  const [wasOpen, setWasOpen] = useState(open);
+  if (wasOpen !== open) {
+    setWasOpen(open);
+    if (!open) setDetails(null);
+  }
+
   // Поки вікно відкрите, сторінка під ним не прокручується.
   useEffect(() => {
     if (!open) return;
@@ -337,22 +360,22 @@ function Window({
   // Шапка: з зображенням кнопка ✕ стоїть поверх нього, тож у шапці її немає (як у Figma type=image / large-image).
   const header = (align: ModalHeaderAlign, overImage: boolean) => (
     <Header $align={align} $overImage={overImage}>
-      {!overImage && (onBack || align === 'centered') && (
+      {!overImage && (back || align === 'centered') && (
         <HeaderSide $align={align}>
-          {onBack && <Button variant="tertiary" size="md" icon={<ArrowMiniLeftIcon />} aria-label={backLabel} onClick={onBack} />}
+          {back && <Button variant="tertiary" size="md" icon={<ArrowMiniLeftIcon />} aria-label={backLabel} onClick={back} />}
         </HeaderSide>
       )}
       <HeaderText $align={align}>
-        <Title id={titleId}>{title}</Title>
+        <Title id={titleId}>{shownTitle}</Title>
         {subtitle && <Subtitle>{subtitle}</Subtitle>}
       </HeaderText>
-      {!media && (
+      {(!media || details) && (
         <HeaderSide $align={align}>
           {/* Figma: trailing-button-primary — secondary з фоном, іконка close-icon. */}
           <Button variant="secondary" size="md" icon={<CloseIcon />} aria-label={closeLabel} onClick={onClose} />
         </HeaderSide>
       )}
-      {media && align === 'centered' && !overImage && <HeaderSide $align={align} />}
+      {media && !details && align === 'centered' && !overImage && <HeaderSide $align={align} />}
     </Header>
   );
 
@@ -360,11 +383,12 @@ function Window({
     <Dialog
       ref={ref}
       $sheet={sheet}
-      aria-labelledby={title ? titleId : undefined}
+      aria-labelledby={shownTitle ? titleId : undefined}
       // Escape: браузер сам закрив би dialog, але станом керує застосунок — тому скасовуємо і викликаємо onClose.
       onCancel={(e: SyntheticEvent<HTMLDialogElement>) => {
         e.preventDefault();
-        onClose();
+        if (details) setDetails(null);
+        else onClose();
       }}
       onClick={(e: MouseEvent<HTMLDialogElement>) => {
         if (e.target === e.currentTarget) onClose();
@@ -374,24 +398,37 @@ function Window({
       {open && (
         <Body $sheet={sheet} $fullscreen={fullscreen} $size={size} style={drag ? { transform: `translateY(${drag.offset}px)` } : undefined}>
           {dragHandle && <DragHandle aria-hidden onPointerDown={onDragStart} onPointerMove={onDragMove} onPointerUp={onDragEnd} onPointerCancel={onDragEnd} />}
-          {media && (
-            <MediaClose>
-              <Button variant="secondary" size="md" icon={<CloseIcon />} aria-label={closeLabel} onClick={onClose} />
-            </MediaClose>
-          )}
-          {media && mediaSize === 'large' ? (
-            <LargeBlock>
-              <Media $large>{media}</Media>
-              {title && header('centered', true)}
-            </LargeBlock>
+          {details ? (
+            <>
+              {header('leading', false)}
+              <Content>{details.content}</Content>
+            </>
           ) : (
             <>
-              {media && <Media $large={false}>{media}</Media>}
-              {title && header(headerAlign, false)}
+              {media && (
+                <MediaClose>
+                  <Button variant="secondary" size="md" icon={<CloseIcon />} aria-label={closeLabel} onClick={onClose} />
+                </MediaClose>
+              )}
+              {media && mediaSize === 'large' ? (
+                <LargeBlock>
+                  <Media $large>{media}</Media>
+                  {title && header('centered', true)}
+                </LargeBlock>
+              ) : (
+                <>
+                  {media && <Media $large={false}>{media}</Media>}
+                  {title && header(headerAlign, false)}
+                </>
+              )}
+              {children !== undefined && (
+                <Content>
+                  <ModalDetailsContext.Provider value={setDetails}>{children}</ModalDetailsContext.Provider>
+                </Content>
+              )}
+              {actions}
             </>
           )}
-          {children !== undefined && <Content>{children}</Content>}
-          {actions}
         </Body>
       )}
     </Dialog>
