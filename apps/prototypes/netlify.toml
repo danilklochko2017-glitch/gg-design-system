@@ -1,0 +1,8 @@
+# Netlify: прототипи (Next.js). Сайт у монорепо — Base directory порожній (корінь), Package directory: apps/prototypes.
+# Netlify сам підключає рантайм Next.js (OpenNext): /core/[screen] рендериться на льоту.
+[build]
+  command = "pnpm --filter @gg/prototypes build"
+  publish = "apps/prototypes/.next"
+
+[build.environment]
+  NODE_VERSION = "24"

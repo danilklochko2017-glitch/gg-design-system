@@ -35,6 +35,17 @@ pnpm test         # тести компонентів (Vitest)
 pnpm build        # збирання Storybook і прототипів
 ```
 
+## Деплой
+
+Два сайти Netlify з одного репозиторію, налаштування — у `netlify.toml` пакета:
+
+| Сайт | Package directory | Що збирає |
+| --- | --- | --- |
+| Storybook | `packages/ui` | `pnpm --filter @gg/ui build` → `packages/ui/storybook-static` |
+| Прототипи | `apps/prototypes` | `pnpm --filter @gg/prototypes build` (рантайм Next.js від Netlify) |
+
+Base directory — порожній (корінь репозиторію). Пуш у `main` оновлює сайти, кожен PR отримує власне превью (Deploy Previews).
+
 ## Як це влаштовано
 
 **Токени.** Джерело — `packages/tokens/tokens/*.json` у форматі W3C Design Tokens (DTCG), вивантажені з Figma «🧩 Components». `pnpm tokens` збирає їх через Style Dictionary у:
