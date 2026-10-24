@@ -1,8 +1,9 @@
-# Netlify: Storybook дизайн-системи. Сайт у монорепо — Base directory порожній (корінь), Package directory: packages/ui.
-# Команди виконуються з кореня: pnpm ставить увесь workspace, postinstall збирає токени.
+# Netlify: Storybook дизайн-системи. Base directory: packages/ui (Netlify сам пропонує його для монорепо).
+# pnpm у підпапці workspace ставить увесь workspace; токени збираємо явно перед Storybook.
+# Шляхи тут — відносно Base directory.
 [build]
-  command = "pnpm --filter @gg/ui build"
-  publish = "packages/ui/storybook-static"
+  command = "pnpm --filter @gg/tokens build && pnpm --filter @gg/ui build"
+  publish = "storybook-static"
 
 [build.environment]
   NODE_VERSION = "24"

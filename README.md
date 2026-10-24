@@ -39,12 +39,12 @@ pnpm build        # збирання Storybook і прототипів
 
 Два сайти Netlify з одного репозиторію, налаштування — у `netlify.toml` пакета:
 
-| Сайт | Package directory | Що збирає |
+| Сайт | Base directory | Що збирає |
 | --- | --- | --- |
-| Storybook | `packages/ui` | `pnpm --filter @gg/ui build` → `packages/ui/storybook-static` |
-| Прототипи | `apps/prototypes` | `pnpm --filter @gg/prototypes build` (рантайм Next.js від Netlify) |
+| Storybook | `packages/ui` | токени + `pnpm --filter @gg/ui build` → `storybook-static` |
+| Прототипи | `apps/prototypes` | токени + `pnpm --filter @gg/prototypes build` → `.next` (рантайм Next.js від Netlify) |
 
-Base directory — порожній (корінь репозиторію). Пуш у `main` оновлює сайти, кожен PR отримує власне превью (Deploy Previews).
+Netlify сам знаходить обидва проєкти в монорепо («Project to deploy»). Пуш у `main` оновлює сайти, кожен PR отримує власне превью (Deploy Previews).
 
 ## Як це влаштовано
 
