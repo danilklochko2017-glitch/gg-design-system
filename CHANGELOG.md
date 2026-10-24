@@ -9,6 +9,7 @@
 
 | Дата | Версія | Тип | Що змінилось | Зачіпає | Jira | Хто |
 | --- | --- | --- | --- | --- | --- | --- |
+| 23.10.2026 | 0.33.0 | MINOR | Компоненти з макета «Верифікація» (ще не в «🧩 Components»): `FileUpload` (Input/File), `PaymentMethodCard`, організм `DocumentUpload`; шапка кабінету — `PageHeader` desktop (історія Cabinet). Сторінка Docs у Foundations: що таке Foundations і рівні токенів. | Inputs, Payment method card, Document upload, Page header, Foundations | — | @danilklochko2017-glitch |
 | 23.10.2026 | 0.32.3 | PATCH | Сторінка Docs у Storybook темна, як історії; на ній лише опис і «Як використовувати», Playground — окремою історією. Changelog у репозиторії та Storybook — з пошуком і фільтрами за типом. | Storybook | — | @danilklochko2017-glitch |
 | 23.10.2026 | 0.32.2 | PATCH | CI у GitHub Actions: типи, лінт, тести, збірки Storybook і прототипів на кожен PR; щотижнева перевірка змін у Figma; CODEOWNERS. | Інфраструктура | — | @danilklochko2017-glitch |
 | 23.10.2026 | 0.32.1 | PATCH | Гайди «Як використовувати» для всіх компонентів (`USAGE.md`), сторінки Docs у Storybook, `CLAUDE.md`. | Документація | — | @danilklochko2017-glitch |

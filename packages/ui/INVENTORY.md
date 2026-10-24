@@ -99,3 +99,12 @@
 - ✅ `GamificationWidget` — gamification-widget: банер GG Leagues або картка гравця (ID з копіюванням, ліга, очки, монети, кінець сезону); `compact` — для згорнутого SideMenu.
 - ✅ `ProfileMenu` — menu-desktop / menu-mobile, app banner: `size` md 40px / lg 48px; баланс, швидкі плитки, групи пунктів, банер застосунку, вихід, підтримка з мовою (`CountrySelect`) і налаштуваннями.
 - Вибір мови (languge bottom sheet states у макеті) — це `CountrySelect`, окремого компонента не потрібно.
+
+## 🛡 ВЕРИФІКАЦІЯ
+
+Зроблено за макетом «Верифікація» → Components iter.2 (`68bItUXCd824bAJMs3wYY4`, вузол `11037:44602`). У «🧩 Components» цих компонентів ще немає; у Storybook вони вже на своїх рівнях атомарного дизайну. `figma:check` за ними не стежить, доки їх не перенесуть у «🧩 Components».
+
+- ✅ `FileUpload` (Molecules/Input/File) — upload-states: default / hover / drag upload (від наведення й перетягування) / loading / success / error; видалення — Button tertiary md. Перевірку формату й розміру робить застосунок.
+- ✅ `PaymentMethodCard` (Molecules) — cards: verify-card / verifyng / try-again / rejected / approved, `👀 placeholder-text`, `👀 description-text`, kebab — Button tertiary md 32 (у макеті кнопка 24, приведено до бібліотеки). Логотип методу (payment-methods) — проп `logo`: логотипів платіжок у бібліотеці іконок немає, у продукті приходять з каси.
+- ✅ `DocumentUpload` (Organisms) — verify-card-upload разом з verif-type: один загальний організм для будь-якого документа (виписка, документ особи з двома полями). verif-type окремо не використовується, тому окремим компонентом не став; mobile card/iban-less / more — `collapsible`.
+- title (кабінет) — не компонент: `PageHeader` layout=desktop зі слотом дії (історія Cabinet). Приведено до бібліотеки: «назад» і ✕ — Button secondary md (у макеті круглі 32 на sunken-2), фільтр — звичайний Select (у макеті dropdown/M 32px), підпис перемикача — праворуч, як у Switch (у макеті ліворуч).

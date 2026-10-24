@@ -85,7 +85,41 @@ function Row({ label, refValue, children }: { label: string; refValue: string; c
   );
 }
 
-const meta = { title: 'Foundations', parameters: { a11y: { test: 'off' } } } satisfies Meta;
+// Текст сторінки Docs розділу: що таке Foundations і як ними користуватися.
+const about = `
+**Foundations** — основа дизайн-системи: базові рішення, з яких складається кожен компонент і кожен екран.
+Це не компоненти, а правила й значення — токени. Джерело — змінні Figma «🧩 Components», у коді — пакет \`@gg/tokens\`.
+
+### Що входить
+
+| Розділ | Що це | Де в коді |
+| --- | --- | --- |
+| **Colors** | Палітра (primitives) і семантичні кольори: контент, фони, обводки, оверлеї | \`theme.content.*\`, \`theme.bg.*\`, \`theme.border.*\` |
+| **Typography** | Текстові стилі: заголовки, текст, підписи — шрифт, розмір, висота рядка | \`theme.typography.*\` |
+| **Size and radius** | Шкала розмірів і відступів, заокруглення, адаптивні відступи контейнера | \`theme.size.*\`, \`theme.rounded.*\`, \`theme.spacing.*\` |
+| **Effects** | Тіні, blur, градієнти | \`theme.shadow.*\`, \`theme.gradient.*\` |
+| **Breakpoints** | Точки перелому сітки (min-width) | \`theme.breakpoint.*\` |
+| **Icons** | Уся бібліотека «❖ System icons» | \`import { …Icon } from '@gg/ui'\` |
+| **Illustrations** | Ілюстрації img/system-message для порожніх станів і помилок | \`import { …Illustration } from '@gg/ui'\` |
+
+### Рівні токенів
+
+1. **Primitives** — сирі значення палітри (\`color.palette.grey.900\`). Напряму в компонентах не використовуємо.
+2. **Семантичні** — роль, а не колір: \`content.usual.accent\`, \`bg.action.brand\`, \`border.marker.feedback.error\`.
+   Саме їх беремо в компонентах і на екранах: зміна теми чи бренду — це зміна значень, а не коду.
+
+### Правила
+
+- Лише токени: жодних літералів кольорів, розмірів, шрифтів у коді. Якщо токена немає — значення з Figma з коментарем і рядком в INVENTORY.
+- Колір за змістом: помилка — \`feedback.error\`, а не «червоний»; головна дія — \`action.brand\`, а не «помаранчевий».
+- Контраст тексту — WCAG AA (4.5:1, великий текст 3:1).
+- Значення на сторінках нижче читаються з CSS-змінних у браузері — це саме те, що бачить користувач (на ≥ md — desktop-значення).
+`;
+
+const meta = {
+  title: 'Foundations',
+  parameters: { a11y: { test: 'off' }, docs: { description: { component: about } } },
+} satisfies Meta;
 export default meta;
 type Story = StoryObj<typeof meta>;
 

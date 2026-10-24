@@ -1,10 +1,18 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import type { ComponentType } from 'react';
+import { useState, type ComponentType } from 'react';
 import { fn } from 'storybook/test';
 import * as Icons from '../../icons/icons.generated';
 import { Matrix, MatrixRow, matrixParameters } from '../../storybook/helpers';
 import { Button } from '../Button/Button';
+import { Select } from '../Select/Select';
+import { Switch } from '../Switch/Switch';
 import { PageHeader, type PageHeaderLayout } from './PageHeader';
+
+const filterOptions = [
+  { value: 'all', label: 'Усі' },
+  { value: 'verified', label: 'Підтверджені' },
+  { value: 'pending', label: 'Потребують верифікації' },
+];
 
 type Args = { title: string; layout: PageHeaderLayout; showBack: boolean; showCounter: boolean; showAction: boolean; onBack: () => void };
 
@@ -54,6 +62,37 @@ export const Playground: Story = {};
 export const LongLabel: Story = {
   name: 'Long label',
   args: { title: 'Щотижневі акції та бонуси для гравців казино' },
+};
+
+/**
+ * Шапка сторінки кабінету (Figma «Верифікація» → title, 10919:21611): desktop-шапка, у слоті дії — перемикач, фільтр і закриття.
+ * Окремого компонента немає: це PageHeader layout=desktop з наповненим btn-right.
+ */
+export const Cabinet: Story = {
+  parameters: matrixParameters,
+  render: function Cabinet() {
+    const [hidden, setHidden] = useState(false);
+    const [filter, setFilter] = useState('all');
+    return (
+      <div style={{ maxWidth: 'calc(var(--size-40) * 25 + var(--size-8))' }}>
+        <PageHeader
+          title="Платіжні методи"
+          layout="desktop"
+          onBack={() => {}}
+          action={
+            <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--size-24)' }}>
+              {/* Бібліотечний Switch: підпис праворуч (у макеті — ліворуч, приведено до бібліотеки). */}
+              <Switch size="lg" label="Показати приховані картки" checked={hidden} onChange={(e) => setHidden(e.target.checked)} />
+              <div style={{ width: 'calc(var(--size-40) * 6)' }}>
+                <Select aria-label="Фільтр методів" value={filter} onChange={setFilter} options={filterOptions} />
+              </div>
+              <Button variant="secondary" size="md" icon={<Icons.CloseIcon />} aria-label="Закрити" />
+            </div>
+          }
+        />
+      </div>
+    );
+  },
 };
 
 /** Figma: alignment center / left / subtitle і desktop. */
