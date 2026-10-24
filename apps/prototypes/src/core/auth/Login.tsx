@@ -1,10 +1,10 @@
 'use client';
 
-import { ActionGroup, AuthLayout, Button, Callout, CalloutMini, CodeInput, CountrySelect, Modal, PasswordInput, PhoneInput } from '@gg/ui';
+import { ActionGroup, AuthLayout, Button, Callout, CalloutMini, CodeInput, CountrySelect, EmailOrPhoneInput, Modal, PasswordInput } from '@gg/ui';
 import { useState, type ReactNode } from 'react';
 import styled from 'styled-components';
 import { languages, phoneCodes } from '../shared';
-import { H1, Muted, ResendCode, SocialLogin, Stack, TextLink, promo } from './parts';
+import { H1, Muted, ResendCode, SocialLogin, Stack, TextLink, promo, promoCaption } from './parts';
 
 // Figma «Реєстрація — Логін» → With 2FA (6996:33686): повторний вхід перед виведенням, вхід за телефоном, 2FA. Старі компоненти замінено бібліотечними.
 
@@ -14,7 +14,8 @@ const Forgot = styled.div`
 `;
 
 function LoginForm({ filled }: { filled?: boolean }) {
-  const [phone, setPhone] = useState(filled ? '66 123 45 67' : '');
+  // Пошта чи телефон: поле саме стає телефоном з першою цифрою.
+  const [login, setLogin] = useState(filled ? '66 123 45 67' : '');
   const [password, setPassword] = useState(filled ? 'password123' : '');
   return (
     <Stack $gap="32">
@@ -31,7 +32,7 @@ function LoginForm({ filled }: { filled?: boolean }) {
           description="This unlocks your funds and takes you back to the withdrawal request. Other login methods won’t open the withdrawal page."
         />
         <Stack $gap="16">
-          <PhoneInput label="Email / Phone" countries={phoneCodes} defaultCountry="ua" countryLabel="Country code" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="Phone number" />
+          <EmailOrPhoneInput label="Email / Phone" countries={phoneCodes} defaultCountry="ua" countryLabel="Country code" value={login} onValueChange={setLogin} />
           <Stack $gap="12">
             <PasswordInput label="Password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Enter password" revealLabel="Show password" />
             <Forgot>
@@ -43,7 +44,7 @@ function LoginForm({ filled }: { filled?: boolean }) {
         </Stack>
       </Stack>
       <Stack $gap="16">
-        <Button variant="primary" size="xl" disabled={!phone || !password} style={{ width: '100%' }}>
+        <Button variant="primary" size="xl" disabled={!login || !password} style={{ width: '100%' }}>
           Log in
         </Button>
         <SocialLogin />
@@ -55,6 +56,7 @@ function LoginForm({ filled }: { filled?: boolean }) {
 const layout = (children: ReactNode) => (
   <AuthLayout
     art={<img src={promo} alt="" />}
+      artCaption={promoCaption}
     aside={<CountrySelect options={languages} defaultValue="en" aria-label="Language" size="md" align="end" />}
     onClose={() => {}}
     closeLabel="Close"

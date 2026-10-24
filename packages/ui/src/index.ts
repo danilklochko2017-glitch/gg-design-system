@@ -140,3 +140,5 @@ export { AuthLayout } from './templates/AuthLayout';
 export type { AuthLayoutProps } from './templates/AuthLayout';
 export { CabinetLayout } from './templates/CabinetLayout';
 export type { CabinetLayoutProps } from './templates/CabinetLayout';
+export { EmailOrPhoneInput, emailOrPhoneMode } from './components/Input/EmailOrPhoneInput';
+export type { EmailOrPhoneInputProps, EmailOrPhoneMode } from './components/Input/EmailOrPhoneInput';

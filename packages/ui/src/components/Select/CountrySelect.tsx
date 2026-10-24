@@ -12,6 +12,8 @@ export interface CountryOption extends ListOption {
   country: FlagCountry;
   /** Другорядний текст праворуч: код телефону (+38), код мови (UA) тощо. */
   hint?: string;
+  /** Маска номера для PhoneInput: X — цифра, решта — роздільники. Наприклад «(XX) XXX-XXXX». */
+  mask?: string;
 }
 
 export interface CountrySelectProps {

@@ -112,3 +112,7 @@ export function ResendCode({ seconds = 59, variant = 'tertiary', full }: { secon
 export function SupportNote({ children }: { children: ReactNode }) {
   return <Muted>{children}</Muted>;
 }
+
+/** Текст над артом, як у продукті: ліцензія й бонус. */
+export const promoCaption =
+  'Licensed Ukrainian bookmaker with a wide range of sports and esports bets, reliable payouts and endless bonuses! Join ggbet.ua and get a bonus of up to 150,000 UAH + 15,000 UAH in free bets now.';

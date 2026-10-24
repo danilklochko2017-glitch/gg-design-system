@@ -27,6 +27,8 @@ export interface InputProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 
   optionalLabel?: ReactNode;
   /** Іконка ліворуч у полі, 20px (inputs/search — пошук). */
   leadingIcon?: ReactNode;
+  /** Незмінний текст перед значенням у полі — код країни «+380» (inputs/phone). */
+  leadingText?: ReactNode;
   /** Свій елемент праворуч, після кнопок поля: показ пароля, «Застосувати», валюта. */
   trailing?: ReactNode;
   /** Окремий елемент ліворуч від поля, у тому ж рядку (inputs/phone — вибір країни). */
@@ -54,6 +56,14 @@ export interface InputProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 
   /** Після копіювання — наприклад, показати Toast «Скопійовано». */
   onCopyValue?: (value: string) => void;
 }
+
+// Figma inputs/phone: код країни білим тим самим шрифтом, що й значення, через 4px (gap поля — 8, тож віднімаємо 4).
+const LeadingText = styled.span<{ $disabled: boolean }>`
+  flex-shrink: 0;
+  margin-right: calc(${({ theme }) => theme.size['4']} - ${({ theme }) => theme.size['8']});
+  font: ${({ theme }) => theme.typography.text['m-14-base']};
+  color: ${({ theme, $disabled }) => ($disabled ? theme.content.usual.disabled : theme.content.usual.accent)};
+`;
 
 const Control = styled.input`
   flex: 1;
@@ -131,6 +141,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
     optional = false,
     optionalLabel = 'Необов’язково',
     leadingIcon,
+    leadingText,
     trailing,
     addon,
     details,
@@ -195,6 +206,11 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
         <LeadingIcon $disabled={disabled} aria-hidden>
           {leadingIcon}
         </LeadingIcon>
+      )}
+      {leadingText && (
+        <LeadingText $disabled={disabled} aria-hidden>
+          {leadingText}
+        </LeadingText>
       )}
       <Control
         ref={inputRef}

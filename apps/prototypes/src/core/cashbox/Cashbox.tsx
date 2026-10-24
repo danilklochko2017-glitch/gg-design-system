@@ -1,14 +1,17 @@
 'use client';
 
-import { Accordion, AmountInput, Button, InlineAlert, Input, Pagination, SectionHeader, Table, Tabs } from '@gg/ui';
+import { AmountInput, Button, Icons, InlineAlert, Input, Pagination, SectionHeader, Table, Tabs } from '@gg/ui';
 import { useState } from 'react';
 import styled from 'styled-components';
 import { transactionColumns, transactionRows } from '../transactions';
+import { TextLink } from '../auth/parts';
 import { CabinetTitle, Row } from '../cabinet/parts';
 import { CabinetChrome } from '../shared';
 
 // Figma «Депозит / Каса / S2P»: історія транзакцій (9111:27039), виведення (1862:13811), депозит (5869:75775).
 // Блок полів депозиту робить аутсорс — показуємо його як є (знімок з макета), оновлюємо лише оболонку.
+
+const { InfoIcon } = Icons;
 
 const partnerDeposit = '/core/cashier/partner-deposit.png';
 
@@ -16,7 +19,6 @@ const Form = styled.div`
   display: flex;
   flex-direction: column;
   gap: ${({ theme }) => theme.size['16']};
-  max-width: calc(${({ theme }) => theme.size['24']} * 37);
 `;
 
 /** Місце для віджета партнера: вміст не змінюємо, лише рамка сторінки навколо. */
@@ -49,28 +51,47 @@ function CashboxTabs({ value, onChange }: { value: string; onChange: (v: string)
   );
 }
 
+// Як у продукті: доступна сума й «Ліміти та умови» в одному рядку, поля на всю ширину вмісту, попередження, кнопка.
+const Limits = styled(TextLink)`
+  display: inline-flex;
+  align-items: center;
+  gap: ${({ theme }) => theme.size['4']};
+  font: ${({ theme }) => theme.typography.text['m-14-base']};
+
+  svg {
+    width: ${({ theme }) => theme.size['16']};
+    height: ${({ theme }) => theme.size['16']};
+  }
+`;
+
 function Withdraw() {
-  const [amount, setAmount] = useState('300');
+  const [amount, setAmount] = useState('');
+  const [card, setCard] = useState('');
   const [warning, setWarning] = useState(true);
   return (
     <Form>
-      <SectionHeader title="Withdraw amount" description="Enter the amount you wish to withdraw from your account." />
-      <AmountInput label="Amount" currency="UAH" inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} helpText="Min withdrawal: 100 UAH. Max withdrawal for you is 56.01 UAH." />
-      <Input label="Card number" defaultValue="4545 **** **** 7890" readOnly />
-      <Accordion title="Taxation" ghost>
-        Winnings are subject to personal income tax and military levy, withheld automatically when you withdraw.
-      </Accordion>
+      <SectionHeader
+        title="Available to withdraw: 0 UAH"
+        action={
+          <Limits href="#limits">
+            Limits and terms
+            <InfoIcon aria-hidden />
+          </Limits>
+        }
+      />
+      <AmountInput label="Withdrawal amount" placeholder="Enter amount" currency="UAH" inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} />
+      <Input label="Card number" placeholder="Enter card number" inputMode="numeric" value={card} onChange={(e) => setCard(e.target.value)} />
       {warning && (
         <InlineAlert
           variant="warning"
-          title="Warning"
-          description="Withdrawals at GGBET usually take up to 1 hour. Withdrawals to Monobank and PUMB cards may take 3 to 5 business days. Ukrsibbank withdrawals are not credited by the bank."
+          title="Please note"
+          description="Withdrawals at GGBET usually take up to 1 hour. Withdrawals to MonoBank and PUMB cards may take up to 5 business days. UKRSIBBANK withdrawals are not credited by the bank."
           onClose={() => setWarning(false)}
           closeLabel="Close"
         />
       )}
       <Row>
-        <Button variant="primary" size="xl" disabled={!amount}>
+        <Button variant="primary" size="xl" disabled={!amount || !card}>
           Withdraw
         </Button>
       </Row>

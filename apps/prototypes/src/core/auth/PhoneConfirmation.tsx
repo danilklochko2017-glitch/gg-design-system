@@ -3,7 +3,7 @@
 import { AuthLayout, Button, CodeInput, CountrySelect } from '@gg/ui';
 import { useState } from 'react';
 import { languages } from '../shared';
-import { H1, Muted, ResendCode, Stack, TextLink, promo } from './parts';
+import { H1, Muted, ResendCode, Stack, TextLink, promo, promoCaption } from './parts';
 
 // Figma «Реєстрація — Логін» → OTP (3527:48720): завершення реєстрації за телефоном. Поле коду — бібліотечний CodeInput замість старих клітинок.
 
@@ -12,6 +12,7 @@ function PhoneConfirmation({ error }: { error?: boolean }) {
   return (
     <AuthLayout
       art={<img src={promo} alt="" />}
+      artCaption={promoCaption}
       aside={<CountrySelect options={languages} defaultValue="en" aria-label="Language" size="md" align="end" />}
       onClose={() => {}}
       closeLabel="Close"

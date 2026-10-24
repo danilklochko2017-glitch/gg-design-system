@@ -12,18 +12,24 @@ export interface CabinetLayoutProps extends HTMLAttributes<HTMLDivElement> {
   children: ReactNode;
 }
 
-// Figma «Кабінет»: шапка згори; відступ 32 від країв, меню 280, від меню до вмісту 88, вміст до 1008.
-// Mobile (< 64em): без меню, вміст на всю ширину з відступом 16.
+// Як у продукті (ggbet.ua): уся сторінка разом зі шапкою — у контейнері до 1984px по центру (1984 = 32 × 62),
+// фон за ним той самий. Усередині: відступ 32 від країв, меню 280, від меню до вмісту 88, вміст займає решту
+// (на 1440 — 1008, як у Figma). Mobile (< 64em): без меню, вміст на всю ширину з відступом 16.
 const Root = styled.div`
-  container-type: inline-size;
   min-height: 100vh;
   background: ${({ theme }) => theme.bg.surface['sunken-2']};
   color: ${({ theme }) => theme.content.usual.accent};
 `;
 
+const Page = styled.div`
+  container-type: inline-size;
+  max-width: calc(${({ theme }) => theme.size['32']} * 62);
+  margin: 0 auto;
+`;
+
 const Body = styled.div`
   display: grid;
-  grid-template-columns: calc(${({ theme }) => theme.size['40']} * 7) minmax(0, calc(${({ theme }) => theme.size['24']} * 42));
+  grid-template-columns: calc(${({ theme }) => theme.size['40']} * 7) minmax(0, 1fr);
   gap: calc(${({ theme }) => theme.size['40']} * 2 + ${({ theme }) => theme.size['8']});
   align-items: start;
   padding: ${({ theme }) => theme.size['32']};
@@ -49,11 +55,13 @@ const Main = styled.main`
 export function CabinetLayout({ header, menu, children, ...rest }: CabinetLayoutProps) {
   return (
     <Root {...rest}>
-      {header}
-      <Body>
-        {menu && <div data-menu>{menu}</div>}
-        <Main>{children}</Main>
-      </Body>
+      <Page>
+        {header}
+        <Body>
+          {menu && <div data-menu>{menu}</div>}
+          <Main>{children}</Main>
+        </Body>
+      </Page>
     </Root>
   );
 }

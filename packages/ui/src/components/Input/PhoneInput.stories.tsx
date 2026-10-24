@@ -18,17 +18,21 @@ type Args = FieldArgs & { showCountry: boolean };
 const meta = {
   title: 'Molecules/Input/Phone',
   component: PhoneInput as unknown as ComponentType<Args>,
-  args: { ...fieldArgs('Телефон', '+380 (XX) XXX-XXXX'), showCountry: true },
+  // Порожній placeholder — підказкою стає маска країни «(XX) XXX-XXXX».
+  args: { ...fieldArgs('Телефон', ''), showCountry: true },
   argTypes: {
     ...fieldArgTypes,
     showCountry: { name: 'select-country', control: 'boolean', description: 'Figma: 👀 select-country — вибір країни ліворуч (у коді — коли передано countries)' },
   },
-  render: ({ showCountry, ...args }) => <PhoneInput {...fieldProps(args)} countries={showCountry ? countries : undefined} defaultCountry="ua" />,
+  render: ({ showCountry, ...args }) => {
+    const props = fieldProps(args);
+    return <PhoneInput {...props} placeholder={props.placeholder || undefined} countries={showCountry ? countries : undefined} defaultCountry="ua" />;
+  },
   decorators: [fieldWidth],
   parameters: {
     docs: {
       description: {
-        component: 'Figma: Inputs → inputs/phone (10749:16050). Ліворуч — <CountrySelect />, праворуч — поле з хрестиком очищення. Статус фарбує лише поле номера.',
+        component: 'Figma: Inputs → inputs/phone (10749:16050). Ліворуч — <CountrySelect />, у полі — код країни й номер за маскою («(67) 123-4567»), у порожньому полі маска підказкою. Статус фарбує лише поле номера.',
       },
     },
   },
@@ -45,12 +49,12 @@ export const AllStates: Story = {
   parameters: matrixParameters,
   render: () => (
     <div style={matrixStyle}>
-      <PhoneInput label="Phone" placeholder="+380 (XX) XXX-XXXX" countries={countries} defaultCountry="ua" />
-      <PhoneInput label="Phone" defaultValue="+380 (67) 123-4567" countries={countries} defaultCountry="ua" />
-      <PhoneInput label="Phone" placeholder="+380 (67) 123-4567" countries={countries} defaultCountry="ua" disabled />
-      <PhoneInput label="Phone" defaultValue="+380 (67) 12" countries={countries} defaultCountry="ua" status="error" message="Feedback message" />
-      <PhoneInput label="Phone" defaultValue="+380 (67) 123-4567" countries={countries} defaultCountry="ua" status="success" message="Feedback message" />
-      <PhoneInput label="Phone" defaultValue="+380 (67) 123-4567" countries={countries} defaultCountry="ua" status="warning" message="Feedback message" />
+      <PhoneInput label="Phone" countries={countries} defaultCountry="ua" />
+      <PhoneInput label="Phone" defaultValue="671234567" countries={countries} defaultCountry="ua" />
+      <PhoneInput label="Phone" defaultValue="671234567" countries={countries} defaultCountry="ua" disabled />
+      <PhoneInput label="Phone" defaultValue="6712" countries={countries} defaultCountry="ua" status="error" message="Feedback message" />
+      <PhoneInput label="Phone" defaultValue="671234567" countries={countries} defaultCountry="ua" status="success" message="Feedback message" />
+      <PhoneInput label="Phone" defaultValue="671234567" countries={countries} defaultCountry="ua" status="warning" message="Feedback message" />
     </div>
   ),
 };

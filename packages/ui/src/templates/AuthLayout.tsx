@@ -11,16 +11,19 @@ export interface AuthLayoutProps extends Omit<HTMLAttributes<HTMLDivElement>, 't
   children: ReactNode;
   /** Промо-арт праворуч (desktop) чи банер згори (mobile): зазвичай <img />. */
   art?: ReactNode;
+  /** Текст у смузі над артом (SEO-опис ліцензії й бонусу), як у продукті. */
+  artCaption?: ReactNode;
   /** Праворуч від лого — вибір мови (CountrySelect). */
   aside?: ReactNode;
-  /** Закрити шар авторизації — кнопка ✕ поверх арту. */
+  /** Закрити шар авторизації — кнопка ✕ праворуч згори. */
   onClose?: () => void;
   closeLabel?: string;
   logoHref?: string;
   logoLabel?: string;
 }
 
-// Figma «Реєстрація — Логін»: панель форми 576 (відступи 56 / 72, вміст 432) на sunken-2, праворуч арт на всю висоту.
+// Як у продукті (ggbet.ua, вхід): ліворуч 40% ширини (не менше 576) — колонка форми 576 притиснута до правого краю,
+// вміст 432 (75%) по центру з відступом 32 згори й знизу; праворуч 60% — смуга 64 під текст, нижче арт цілим (contain) від верху.
 // Mobile (< 48em): арт — банер 160 згори, форма під ним з відступом 16.
 const Root = styled.div`
   container-type: inline-size;
@@ -32,7 +35,7 @@ const Root = styled.div`
 
 const Grid = styled.div`
   display: grid;
-  grid-template-columns: calc(${({ theme }) => theme.size['32']} * 18) 1fr;
+  grid-template-columns: minmax(calc(${({ theme }) => theme.size['32']} * 18), 2fr) 3fr;
   min-height: 100vh;
 
   @container (max-width: 48em) {
@@ -43,11 +46,24 @@ const Grid = styled.div`
 
 const Panel = styled.div`
   display: flex;
-  justify-content: center;
-  padding: calc(${({ theme }) => theme.size['28']} * 2) calc(${({ theme }) => theme.size['24']} * 3);
+  justify-content: flex-end;
 
   @container (max-width: 48em) {
     grid-row: 2;
+    justify-content: center;
+  }
+`;
+
+// Колонка 576: вміст 75% (432) по центру.
+const Column = styled.div`
+  display: flex;
+  justify-content: center;
+  width: calc(${({ theme }) => theme.size['32']} * 18);
+  max-width: 100%;
+  padding: ${({ theme }) => theme.size['32']} 0;
+
+  @container (max-width: 48em) {
+    width: 100%;
     padding: ${({ theme }) => theme.size['24']} ${({ theme }) => theme.size['16']};
   }
 `;
@@ -56,8 +72,11 @@ const Content = styled.div`
   display: flex;
   flex-direction: column;
   gap: ${({ theme }) => theme.size['32']};
-  width: 100%;
-  max-width: calc(${({ theme }) => theme.size['24']} * 18);
+  width: 75%;
+
+  @container (max-width: 48em) {
+    width: 100%;
+  }
 `;
 
 const Top = styled.div`
@@ -73,28 +92,64 @@ const Top = styled.div`
 `;
 
 const Art = styled.div`
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  height: 100vh;
+  position: sticky;
+  top: 0;
+
+  @container (max-width: 48em) {
+    grid-row: 1;
+    position: relative;
+    height: calc(${({ theme }) => theme.size['40']} * 4);
+  }
+`;
+
+// Смуга 64 над артом: текст S-12 сірий по центру.
+const Caption = styled.p`
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  height: calc(${({ theme }) => theme.size['32']} * 2);
+  margin: 0;
+  padding: 0 calc(${({ theme }) => theme.size['40']} * 2);
+  color: ${({ theme }) => theme.content.usual.regular};
+  font: ${({ theme }) => theme.typography.caption['10-base']};
+  text-align: center;
+
+  @container (max-width: 48em) {
+    display: none;
+  }
+`;
+
+// Арт цілим, від верху; на mobile — банер, заповнений від верху.
+const ArtImage = styled.div`
   position: relative;
-  overflow: hidden;
-  background: ${({ theme }) => theme.bg.surface['b-base']};
+  flex: 1;
+  min-height: 0;
 
   & > img {
     position: absolute;
     inset: 0;
     width: 100%;
     height: 100%;
-    object-fit: cover;
+    object-fit: contain;
+    object-position: top;
   }
 
   @container (max-width: 48em) {
-    grid-row: 1;
-    height: calc(${({ theme }) => theme.size['40']} * 4);
+    & > img {
+      object-fit: cover;
+    }
   }
 `;
 
 const Close = styled.div`
   position: absolute;
-  top: ${({ theme }) => theme.size['40']};
-  right: ${({ theme }) => theme.size['40']};
+  top: calc(${({ theme }) => theme.size['32']} * 2 + ${({ theme }) => theme.size['16']});
+  right: ${({ theme }) => theme.size['24']};
 
   @container (max-width: 48em) {
     top: ${({ theme }) => theme.size['16']};
@@ -104,24 +159,39 @@ const Close = styled.div`
 
 /**
  * Шаблон авторизації: вхід, реєстрація, підтвердження телефону, завершення реєстрації.
- * Figma: «Реєстрація — Логін» (7460:17290, 6996:33686). Кнопка ✕ — Button secondary lg.
+ * Розкладка — як у продукті (ggbet.ua); Figma: «Реєстрація — Логін» (7460:17290, 6996:33686). Кнопка ✕ — Button secondary lg.
  */
-export function AuthLayout({ children, art, aside, onClose, closeLabel = 'Закрити', logoHref = '/', logoLabel = 'GGBET — на головну', ...rest }: AuthLayoutProps) {
+export function AuthLayout({
+  children,
+  art,
+  artCaption,
+  aside,
+  onClose,
+  closeLabel = 'Закрити',
+  logoHref = '/',
+  logoLabel = 'GGBET — на головну',
+  ...rest
+}: AuthLayoutProps) {
   return (
     <Root {...rest}>
       <Grid>
         <Panel>
-          <Content>
-            <Top>
-              <a href={logoHref} aria-label={logoLabel}>
-                <img src={assets['logo/gg']} alt="" />
-              </a>
-              {aside}
-            </Top>
-            {children}
-          </Content>
+          <Column>
+            <Content>
+              <Top>
+                <a href={logoHref} aria-label={logoLabel}>
+                  <img src={assets['logo/gg']} alt="" />
+                </a>
+                {aside}
+              </Top>
+              {children}
+            </Content>
+          </Column>
         </Panel>
-        <Art aria-hidden={!art}>{art}</Art>
+        <Art aria-hidden={!art}>
+          <Caption>{artCaption}</Caption>
+          <ArtImage>{art}</ArtImage>
+        </Art>
       </Grid>
       {onClose && (
         <Close>

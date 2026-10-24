@@ -65,4 +65,23 @@ describe('PhoneInput', () => {
     expect(screen.getByLabelText('Телефон')).toHaveAttribute('type', 'tel');
     expect(screen.getByRole('combobox', { name: /Країна/ })).toBeInTheDocument();
   });
+
+  it('код країни в полі, номер за маскою, маска — підказкою; повний номер — без коду', () => {
+    const onValueChange = vi.fn();
+    render(<PhoneInput label="Телефон" countries={[{ value: 'ua', label: 'Україна', country: 'ukraine', hint: '+380' }]} defaultCountry="ua" onValueChange={onValueChange} />, {
+      wrapper: DSProvider,
+    });
+    const field = screen.getByLabelText('Телефон') as HTMLInputElement;
+    expect(screen.getByText('+380')).toBeInTheDocument();
+    expect(field).toHaveAttribute('placeholder', '(XX) XXX-XXXX');
+    fireEvent.change(field, { target: { value: '671234567' } });
+    expect(field.value).toBe('(67) 123-4567');
+    expect(onValueChange).toHaveBeenLastCalledWith('(67) 123-4567', '671234567');
+    fireEvent.change(field, { target: { value: '+380 50 765 43 21' } });
+    expect(field.value).toBe('(50) 765-4321');
+    fireEvent.change(field, { target: { value: '0671234567' } });
+    expect(field.value).toBe('(67) 123-4567');
+    fireEvent.change(field, { target: { value: '06' } });
+    expect(field.value).toBe('(06');
+  });
 });
