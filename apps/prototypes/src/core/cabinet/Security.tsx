@@ -4,7 +4,8 @@ import { ActionGroup, Badge, Callout, Icons, InlineAlert, ListCell, Modal, Secti
 
 const { EmailIcon, PhoneIcon } = Icons;
 import { useState, type ReactNode } from 'react';
-import { TextLink } from '../auth/parts';
+import { Stack, TextLink } from '../auth/parts';
+import type { FlowStep } from '../flow';
 import { CabinetChrome } from '../shared';
 import { Block, CabinetTitle, Caption, Lead, Panel } from './parts';
 
@@ -92,7 +93,7 @@ function Security({ emailVerified = true, phoneVerified = false, initialEmail = 
         actions={
           <ActionGroup
             primary={{ label: 'Secure account', onClick: () => setDisabling(null) }}
-            tertiary={{
+            secondary={{
               label: 'Disable',
               onClick: () => {
                 if (disabling === 'email') setEmail(false);
@@ -103,10 +104,10 @@ function Security({ emailVerified = true, phoneVerified = false, initialEmail = 
           />
         }
       >
-        <div style={{ display: 'grid', gap: 'var(--size-12)' }}>
+        <Stack $gap="12">
           <Callout variant="warning" title="Disabling 2FA removes an extra layer of security." />
           Keep 2FA enabled to secure your account and funds.
-        </div>
+        </Stack>
       </Modal>
     </CabinetChrome>
   );
@@ -138,8 +139,8 @@ function DisableConfirmState() {
 }
 
 
-/** Стани екрана для перемикача в прототипі. */
-export const states = [
+/** Кроки флоу: стартові стани екрана, далі — взаємодія на самому екрані. */
+export const steps: FlowStep[] = [
   { id: 'default', label: 'Default', note: 'Пошта підтверджена — метод можна увімкнути; телефон ні — підказка, де підтвердити.', Component: DefaultState },
   { id: 'no-verified-contacts', label: 'No verified contacts', note: 'Немає жодного підтвердженого контакту.', Component: NoVerifiedContactsState },
   { id: 'email-active', label: 'Email active', note: 'Email-2FA увімкнено.', Component: EmailActiveState },

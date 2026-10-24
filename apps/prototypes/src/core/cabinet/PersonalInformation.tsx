@@ -1,7 +1,11 @@
 'use client';
 
-import { Button, Input, PhoneInput, RadioCard, Select } from '@gg/ui';
-import { CabinetChrome, phoneCodes } from '../shared';
+import { ActionGroup, Button, Input, Modal, PhoneInput, RadioCard, Select, useToast } from '@gg/ui';
+import { useState, type ReactNode } from 'react';
+import { PasswordField, passwordRules, passwordValid, Stack } from '../auth/parts';
+import { useFlow } from '../flow';
+import type { FlowStep } from '../flow';
+import { CabinetChrome, phoneCodes, type CabinetSection } from '../shared';
 import { Block, CabinetTitle, Caption, Fields, Label, Lead, Panel, Row } from './parts';
 
 // Figma «Кабінет — Персональні дані» → core/personal-info (10181:47624). Поля, вибори й кнопки — бібліотечні.
@@ -26,11 +30,105 @@ const statuses = [
   { value: 'other', label: 'Other' },
 ];
 
-function PersonalInformation({ verified }: { verified?: boolean }) {
+/** Тестовий невірний старий пароль. */
+const WRONG_PASSWORD = 'Wrong123';
+
+/**
+ * Зміна пароля: старий, новий (правила як у реєстрації → галочка) і підтвердження. «Change» активна, коли все заповнено
+ * за правилами; старий Wrong123 — помилка поля, новий такий самий, як старий, — помилка. Успіх — тост і модалка закривається.
+ */
+function ChangePasswordModal({ open, onClose }: { open: boolean; onClose: () => void }) {
+  const toast = useToast();
+  const [current, setCurrent] = useState('');
+  const [next, setNext] = useState('');
+  const [confirm, setConfirm] = useState('');
+  const [confirmTouched, setConfirmTouched] = useState(false);
+  const [currentError, setCurrentError] = useState<string>();
+  const [checking, setChecking] = useState(false);
+  const valid = passwordValid(next);
+  const same = Boolean(next) && next === current;
+  const match = confirm === next;
+  const mismatch = Boolean(confirm) && !match && (confirmTouched || !next.startsWith(confirm));
+  const ready = Boolean(current) && valid && !same && match && !currentError;
+  const submit = () => {
+    setChecking(true);
+    setTimeout(() => {
+      setChecking(false);
+      if (current === WRONG_PASSWORD) return setCurrentError('Incorrect password');
+      toast.show({ variant: 'success', title: 'Password successfully changed' });
+      onClose();
+    }, 500);
+  };
+  return (
+    <Modal
+      open={open}
+      onClose={onClose}
+      title="Please enter a new password"
+      closeLabel="Close"
+      actions={<ActionGroup primary={{ label: 'Change', disabled: !ready, loading: checking, onClick: submit }} />}
+    >
+      <Stack $gap="16">
+        <PasswordField
+          label="Old password"
+          placeholder="Enter old password"
+          value={current}
+          onChange={(e) => {
+            setCurrent(e.target.value);
+            setCurrentError(undefined);
+          }}
+          error={currentError}
+          disabled={checking}
+          autoComplete="current-password"
+        />
+        <PasswordField
+          label="New password"
+          placeholder="Enter new password"
+          value={next}
+          onChange={(e) => setNext(e.target.value)}
+          rules={passwordRules(next)}
+          error={same ? 'The new password must be different from the old one' : undefined}
+          success={valid && !same}
+          disabled={checking}
+          autoComplete="new-password"
+        />
+        <PasswordField
+          label="Confirm new password"
+          placeholder="Repeat new password"
+          value={confirm}
+          onChange={(e) => setConfirm(e.target.value)}
+          onBlur={() => setConfirmTouched(true)}
+          error={mismatch ? 'Passwords do not match' : undefined}
+          success={valid && !same && Boolean(confirm) && match}
+          disabled={checking}
+          autoComplete="new-password"
+        />
+      </Stack>
+    </Modal>
+  );
+}
+
+/**
+ * Сторінка Personal information. badges — бейджі меню кабінету (типово «Verify info» до верифікації);
+ * children — модалка іншого флоу поверх сторінки (Responsible gaming).
+ */
+export function PersonalInformation({
+  verified,
+  changePassword = false,
+  badges,
+  children,
+}: {
+  verified?: boolean;
+  changePassword?: boolean;
+  badges?: Partial<Record<CabinetSection, string>>;
+  children?: ReactNode;
+}) {
   // Після верифікації ім'я, дата народження й стать заблоковані — змінює лише підтримка.
   const locked = verified;
+  const toast = useToast();
+  const { go } = useFlow();
+  const base = verified ? 'verified' : 'default';
   return (
-    <CabinetChrome current="personal" badges={verified ? {} : { verification: 'Verify info' }}>
+    <CabinetChrome current="personal" badges={badges ?? (verified ? {} : { verification: 'Verify info' })}>
       <CabinetTitle title="Personal information" />
       <Lead>Protect your account and funds with an extra layer of security.</Lead>
       <Panel>
@@ -49,13 +147,14 @@ function PersonalInformation({ verified }: { verified?: boolean }) {
               <Select label={<span aria-hidden>&nbsp;</span>} aria-label="Year" options={years} defaultValue="1990" disabled={locked} />
             </Fields>
             <Input label="Last name" defaultValue="Brown" disabled={locked} />
-            <div role="radiogroup" aria-label="Sex" style={{ display: 'grid', gap: 'var(--size-4)' }}>
+            <Stack $gap="4" role="radiogroup" aria-label="Sex">
               <Caption>Sex</Caption>
               <Fields>
-                <RadioCard name="sex" label="Female" disabled={locked} />
-                <RadioCard name="sex" label="Male" defaultChecked disabled={locked} />
+                {/* size md (40) — висота як у полів поруч (Last name). */}
+                <RadioCard size="md" name="sex" label="Female" disabled={locked} />
+                <RadioCard size="md" name="sex" label="Male" defaultChecked disabled={locked} />
               </Fields>
-            </div>
+            </Stack>
           </Fields>
         </Block>
         <Block>
@@ -84,25 +183,27 @@ function PersonalInformation({ verified }: { verified?: boolean }) {
         </Block>
         <Block>
           <Row $justify="between">
-            <div style={{ display: 'grid', gap: 'var(--size-8)' }}>
+            <Stack $gap="8">
               <Label>Link your account to social networks:</Label>
               <Row>
                 {(Object.keys(social) as (keyof typeof social)[]).map((key) => (
                   <Button key={key} variant="secondary" size="md" icon={<img src={social[key]} alt="" />} aria-label={`Link ${key === 'x' ? 'X' : key}`} />
                 ))}
               </Row>
-            </div>
+            </Stack>
             <Row>
-              <Button variant="secondary" size="xl">
+              <Button variant="secondary" size="xl" onClick={() => go('change-password')}>
                 Change password
               </Button>
-              <Button variant="primary" size="xl">
+              <Button variant="primary" size="xl" onClick={() => toast.show({ variant: 'success', title: 'Changes saved' })}>
                 Save changes
               </Button>
             </Row>
           </Row>
         </Block>
       </Panel>
+      <ChangePasswordModal open={changePassword} onClose={() => go(base)} />
+      {children}
     </CabinetChrome>
   );
 }
@@ -121,8 +222,19 @@ function VerifiedState() {
 }
 
 
-/** Стани екрана для перемикача в прототипі. */
-export const states = [
+/** «Change password»: модалка зміни пароля. */
+function ChangePasswordState() {
+  return <PersonalInformation changePassword />;
+}
+
+/** Кроки флоу: стартові стани екрана, далі — взаємодія на самому екрані. */
+export const steps: FlowStep[] = [
   { id: 'default', label: 'Default', note: 'До верифікації: дані можна редагувати, у меню — бейдж «Verify info».', Component: DefaultState },
   { id: 'verified', label: 'Verified', note: 'Після верифікації: ім\'я, дата народження й стать заблоковані.', Component: VerifiedState },
+  {
+    id: 'change-password',
+    label: 'Change password',
+    note: `Старий пароль ${WRONG_PASSWORD} — «Incorrect password». Новий — правила як у реєстрації (цифра, латиниця, ≥ 6), не такий, як старий; підтвердження має збігатися. «Change» → тост і закриття.`,
+    Component: ChangePasswordState,
+  },
 ];

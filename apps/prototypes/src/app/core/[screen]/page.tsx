@@ -1,15 +1,15 @@
 import { notFound } from 'next/navigation';
-import { coreSlugs } from '@/core/slugs';
-import { ScreenView } from './ScreenView';
+import { coreFlows } from '@/core/slugs';
+import { FlowView } from './FlowView';
 
-// Екран прототипу: /core/<slug>?state=<id>. Самі екрани — клієнтські, тут лише вибір за адресою.
+// Флоу прототипу: /core/<flow>?step=<id>. Самі флоу — клієнтські, тут лише вибір за адресою.
 export function generateStaticParams() {
-  return coreSlugs.map((screen) => ({ screen }));
+  return coreFlows.map((screen) => ({ screen }));
 }
 
-export default async function ScreenPage({ params, searchParams }: { params: Promise<{ screen: string }>; searchParams: Promise<{ state?: string }> }) {
+export default async function FlowPage({ params, searchParams }: { params: Promise<{ screen: string }>; searchParams: Promise<{ step?: string; state?: string }> }) {
   const { screen } = await params;
-  const { state } = await searchParams;
-  if (!(coreSlugs as readonly string[]).includes(screen)) notFound();
-  return <ScreenView slug={screen} state={state} />;
+  const { step, state } = await searchParams;
+  if (!(coreFlows as readonly string[]).includes(screen)) notFound();
+  return <FlowView key={screen} slug={screen} initialStep={step ?? state} />;
 }

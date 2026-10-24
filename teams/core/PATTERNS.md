@@ -15,7 +15,9 @@
 
 ## Каркаси
 
-У коді: `AuthLayout` і `CabinetLayout` (Storybook `Templates/Layouts`). Готові екрани — у прототипах: `apps/prototypes/src/core`, адреса `/core/<екран>?state=<стан>` (індекс — `/core`), реєстр екранів — `src/core/screens.tsx`.
+Флоу в прототипах: home (головна для авторизованого гравця за «Main Page» — сюди ведуть реєстрація, вхід і зміна пароля), registration (пошта / телефон / соцмережа → бонус → підтвердження), login (повторний вхід і 2FA перед виведенням), personal-information, security, responsible-gaming, responsible-gaming-white (White version: без лімітів за замовчуванням, усі ліміти вводить гравець, перевірка за правилами Figma), payment-methods (верифікація методу), balance (pre-hold), cashbox (виведення, транзакції, депозит).
+
+У коді: `AuthLayout` і `CabinetLayout` (Storybook `Templates/Layouts`). Готові екрани — у прототипах: `apps/prototypes/src/core`, адреса `/core/<флоу>?step=<крок>` (індекс — `/core`), реєстр флоу — `src/core/flows.tsx`. Панель знизу показує крок, перемикає кроки й починає флоу спочатку; ☰ — усі флоу.
 
 ### Auth — форма + промо
 

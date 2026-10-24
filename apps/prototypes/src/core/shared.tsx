@@ -1,6 +1,6 @@
 'use client';
 
-import { Badge, CabinetLayout, GamificationWidget, Header, Icons, ProfileMenu, type CountryOption, type HeaderNavItem, type ProfileMenuItem } from '@gg/ui';
+import { Badge, CabinetLayout, GamificationWidget, Header, Icons, ProfileMenu, type CountryOption, type HeaderNavItem, type HeaderProps, type ProfileMenuItem } from '@gg/ui';
 import type { ReactNode } from 'react';
 
 const avatar = '/core/avatar.png';
@@ -73,14 +73,19 @@ function menuGroups(current: CabinetSection, badges: Partial<Record<CabinetSecti
   ];
 }
 
-/** Сторінка кабінету в шапці й меню. badges — незавершені кроки: { 'payment-methods': 'Verify info' }. */
+/**
+ * Сторінка кабінету в шапці й меню. badges — незавершені кроки: { 'payment-methods': 'Verify info' }.
+ * header — додаткові властивості шапки (наприклад, pre-hold: balanceIcon і balanceMenu).
+ */
 export function CabinetChrome({
   current,
   badges = {},
+  header,
   children,
 }: {
   current: CabinetSection;
   badges?: Partial<Record<CabinetSection, string>>;
+  header?: Partial<HeaderProps>;
   children: ReactNode;
 }) {
   return (
@@ -100,6 +105,7 @@ export function CabinetChrome({
           showUser
           userName="anna_anna"
           moreLabel="More"
+          {...header}
         />
       }
       menu={

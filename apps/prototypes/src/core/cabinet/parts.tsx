@@ -17,14 +17,21 @@ export function CabinetTitle({ title, onBack, action }: { title: ReactNode; onBa
       onBack={onBack}
       backLabel="Back"
       action={
-        <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--size-24)' }}>
+        <HeaderActions>
           {action}
           <Button variant="secondary" size="md" icon={<CloseIcon />} aria-label="Close" />
-        </div>
+        </HeaderActions>
       }
     />
   );
 }
+
+/** Дії праворуч у заголовку сторінки: власні кнопки й «Закрити». */
+const HeaderActions = styled.div`
+  display: flex;
+  align-items: center;
+  gap: ${({ theme }) => theme.size['24']};
+`;
 
 /** Картка-секція: sunken-1, rounded M; розділи всередині — через лінію w-base. */
 export const Panel = styled.section`

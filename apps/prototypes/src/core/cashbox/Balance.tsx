@@ -1,0 +1,500 @@
+'use client';
+
+import { ActionGroup, Button, Icons, InlineAlert, Modal, ProgressBar, SectionHeader, Switch, TimerSmall, Tooltip } from '@gg/ui';
+import { useState, type ReactNode } from 'react';
+import styled from 'styled-components';
+import { CabinetTitle } from '../cabinet/parts';
+import { useFlow, type FlowStep } from '../flow';
+import { CabinetChrome } from '../shared';
+
+const { BetsDefaultIcon, CasinoDefaultIcon, CashboxHoldIcon, InfoIcon, InstantGamesIcon, WalletIcon } = Icons;
+
+// Figma «Депозит / Каса / S2P» → «Desktop: сторінка балансу та віджет балансу» (8411:136109):
+// pre-hold — депозит із непідтвердженого методу лежить у «Pending credit», доки гравець не підтвердить метод (2 дні).
+// Розміри — з макета; блоки в одній картці з лініями замість зазорів 2px (так домовлено), кнопки — бібліотечні.
+
+const Card = styled.section`
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: ${({ theme }) => theme.rounded.m};
+  background: ${({ theme }) => theme.bg.surface.base};
+
+  & > * + * {
+    box-shadow: inset 0 1px 0 ${({ theme }) => theme.border.usual['w-base']};
+  }
+`;
+
+/** Figma «top»: відступи 24, сума ліворуч, кнопки праворуч. */
+const Total = styled.div`
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: ${({ theme }) => theme.size['24']};
+  padding: ${({ theme }) => theme.size['24']};
+
+  button {
+    /* Figma: кнопки 128 завширшки. */
+    min-width: calc(${({ theme }) => theme.size['32']} * 4);
+  }
+
+  /* Figma mobile (8411:224911): кнопки під сумою, між ними 32. */
+  @media (max-width: 47.99em) {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: ${({ theme }) => theme.size['32']};
+  }
+`;
+
+/** Підпис над значенням: S-12 strong білий (Figma «Total balance», «Real balance»…). */
+const Name = styled.p`
+  margin: 0;
+  font: ${({ theme }) => theme.typography.text['s-12-strong']};
+  color: ${({ theme }) => theme.content.usual.accent};
+`;
+
+/** Figma: 44/56 bold — більше за headline/H1 (32/40), токена немає. */
+const Amount = styled.p`
+  margin: 0;
+  font-weight: 700;
+  font-size: calc(${({ theme }) => theme.size['40']} + ${({ theme }) => theme.size['4']});
+  line-height: calc(${({ theme }) => theme.size['40']} + ${({ theme }) => theme.size['16']});
+  color: ${({ theme }) => theme.content.usual.accent};
+`;
+
+/** Значення: L-16 strong. */
+const Sum = styled.p`
+  margin: 0;
+  font: ${({ theme }) => theme.typography.text['l-16-strong']};
+  color: ${({ theme }) => theme.content.usual.accent};
+`;
+
+// Pre-hold: тло warning-subtle, лінія warning 1px лише ліворуч (Figma: individual stroke left 1, inside).
+const Pending = styled.div`
+  background: ${({ theme }) => theme.bg.marker.feedback['warning-subtle']};
+  box-shadow:
+    inset 1px 0 0 ${({ theme }) => theme.border.marker.feedback.warning},
+    inset 0 1px 0 ${({ theme }) => theme.border.usual['w-base']} !important;
+
+  & > div {
+    padding: ${({ theme }) => theme.size['16']};
+  }
+`;
+
+const PendingRow = styled.div`
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: ${({ theme }) => theme.size['24']};
+
+  /* Figma mobile: відступи 12 / 16, кнопка на всю ширину під текстом, між ними 12. */
+  @media (max-width: 47.99em) {
+    flex-direction: column;
+    align-items: stretch;
+    gap: ${({ theme }) => theme.size['12']};
+    padding: ${({ theme }) => `${theme.size['12']} ${theme.size['16']}`} !important;
+  }
+`;
+
+const PendingText = styled.div`
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: ${({ theme }) => theme.size['8']};
+  min-width: 0;
+  font: ${({ theme }) => theme.typography.text['s-12-base']};
+  color: ${({ theme }) => theme.content.usual.accent};
+
+  /* Figma mobile: текст займає все місце, «i» праворуч, іконка й «i» — по верху тексту. */
+  @media (max-width: 47.99em) {
+    align-items: flex-start;
+
+    & > [data-text] {
+      flex: 1;
+    }
+  }
+`;
+
+/** Figma: іконка 24 у плитці 32 warning-subtle, rounded M. */
+const HoldIcon = styled.span`
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: ${({ theme }) => theme.size['32']};
+  height: ${({ theme }) => theme.size['32']};
+  border-radius: ${({ theme }) => theme.rounded.m};
+  background: ${({ theme }) => theme.bg.marker.feedback['warning-subtle']};
+  color: ${({ theme }) => theme.content.marker.feedback.warning};
+
+  svg {
+    width: ${({ theme }) => theme.size['24']};
+    height: ${({ theme }) => theme.size['24']};
+  }
+`;
+
+const Tiles = styled.div<{ $cols: number; $sunken?: boolean }>`
+  display: grid;
+  grid-template-columns: repeat(${({ $cols }) => $cols}, minmax(0, 1fr));
+  background: ${({ theme, $sunken }) => ($sunken ? theme.bg.surface['sunken-1'] : 'transparent')};
+
+  & > * + * {
+    box-shadow: inset 1px 0 0 ${({ theme }) => theme.border.usual['w-base']};
+  }
+
+  /* Figma mobile: плитки бонусів одна під одною. */
+  ${({ $cols, theme }) =>
+    $cols > 2 &&
+    `
+    @media (max-width: 47.99em) {
+      grid-template-columns: minmax(0, 1fr);
+
+      & > * + * {
+        box-shadow: inset 0 1px 0 ${theme.border.usual['w-base']};
+      }
+    }
+  `}
+`;
+
+/** Figma «balance-box»: відступи 16, іконка 24, між іконкою й текстом 8. */
+const Tile = styled.div`
+  display: flex;
+  align-items: center;
+  gap: ${({ theme }) => theme.size['8']};
+  padding: ${({ theme }) => theme.size['16']};
+
+  svg {
+    flex-shrink: 0;
+    width: ${({ theme }) => theme.size['24']};
+    height: ${({ theme }) => theme.size['24']};
+  }
+`;
+
+function Value({ label, value, icon }: { label: string; value: string; icon?: ReactNode }) {
+  return (
+    <Tile>
+      {icon}
+      <div>
+        <Name>{label}</Name>
+        <Sum>{value}</Sum>
+      </div>
+    </Tile>
+  );
+}
+
+/** Розділ бонусів: заголовок і рядки, між ними 16. */
+const Section = styled.section`
+  display: grid;
+  gap: ${({ theme }) => theme.size['16']};
+`;
+
+/**
+ * Figma «Account/Wallet/Bonus»: desktop — 88 заввишки, відступи 16 / 24, між частинами 24;
+ * mobile — назва й перемикач, таймер і сума (відступи 16, між рядками 8), під лінією — прогрес.
+ */
+const BonusRow = styled.div`
+  display: grid;
+  grid-template-areas:
+    'name wager switch'
+    'timer wager switch';
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  justify-items: start;
+  column-gap: ${({ theme }) => theme.size['24']};
+  row-gap: ${({ theme }) => theme.size['8']};
+  padding: ${({ theme }) => `${theme.size['16']} ${theme.size['24']}`};
+  border-radius: ${({ theme }) => theme.rounded.m};
+  background: ${({ theme }) => theme.bg.surface.base};
+
+  & > [data-area='name'] {
+    grid-area: name;
+  }
+  & > [data-area='timer'] {
+    grid-area: timer;
+  }
+  & > [data-area='amount'] {
+    display: none;
+    grid-area: amount;
+    justify-self: end;
+    font: ${({ theme }) => theme.typography.text['s-12-strong']};
+    color: ${({ theme }) => theme.content.usual.accent};
+  }
+  & > [data-area='switch'] {
+    display: inline-flex;
+    grid-area: switch;
+  }
+
+  @media (max-width: 47.99em) {
+    grid-template-areas:
+      'name switch'
+      'timer amount'
+      'wager wager';
+    grid-template-columns: minmax(0, 1fr) auto;
+    padding: ${({ theme }) => theme.size['16']};
+
+    & > [data-area='amount'] {
+      display: block;
+    }
+    & > [data-area='switch'] {
+      justify-self: end;
+    }
+  }
+`;
+
+const BonusName = styled.span`
+  display: inline-flex;
+  align-items: center;
+  gap: ${({ theme }) => theme.size['8']};
+  font: ${({ theme }) => theme.typography.text['s-12-strong']};
+  color: ${({ theme }) => theme.content.usual.accent};
+
+  svg {
+    width: ${({ theme }) => theme.size['24']};
+    height: ${({ theme }) => theme.size['24']};
+  }
+
+  /* Figma: тире-лінія 20×1 між «Bonus» і сумою; на mobile сума окремо — навпроти таймера. */
+  i {
+    width: ${({ theme }) => theme.size['20']};
+    height: 1px;
+    background: currentColor;
+  }
+
+  @media (max-width: 47.99em) {
+    i,
+    [data-desktop] {
+      display: none;
+    }
+  }
+`;
+
+/** Figma «Progress»: 258 завширшки (40 × 6 + 18 — токена немає). */
+const Wager = styled.div`
+  display: grid;
+  grid-area: wager;
+  gap: ${({ theme }) => theme.size['4']};
+  width: calc(${({ theme }) => theme.size['40']} * 6 + ${({ theme }) => theme.size['18']});
+
+  /* Figma mobile: на всю ширину під лінією, відступи 16. */
+  @media (max-width: 47.99em) {
+    width: auto;
+    justify-self: stretch;
+    margin: ${({ theme }) => `${theme.size['8']} calc(-1 * ${theme.size['16']}) calc(-1 * ${theme.size['16']})`};
+    padding: ${({ theme }) => theme.size['16']};
+    box-shadow: inset 0 1px 0 ${({ theme }) => theme.border.usual['w-base']};
+  }
+  font: ${({ theme }) => theme.typography.text['s-12-base']};
+  color: ${({ theme }) => theme.content.usual.accent};
+
+  & > div:first-child {
+    display: flex;
+    justify-content: space-between;
+  }
+
+  small {
+    font: inherit;
+    color: ${({ theme }) => theme.content.usual.regular};
+  }
+`;
+
+/** Кінець дії бонусу — за 28 днів 17 годин від відкриття прототипу, як у макеті. */
+const BONUS_ENDS = Date.now() + ((28 * 24 + 17) * 60 + 1) * 60 * 1000;
+
+/** Бонус: сума, час дії, прогрес відіграшу, перемикач активності. */
+function Bonus({ icon, amount }: { icon: ReactNode; amount: string }) {
+  const [on, setOn] = useState(true);
+  return (
+    <BonusRow>
+      <BonusName data-area="name">
+        {icon}
+        Bonus
+        <i aria-hidden />
+        <span data-desktop>{amount} UAH</span>
+      </BonusName>
+      {/* Figma «Chip status» — у бібліотеці це TimerSmall (як у PromoCard). */}
+      <TimerSmall data-area="timer" endsAt={BONUS_ENDS} units={['days', 'hours']} suffixes={{ days: ' days', hours: ' hours', minutes: 'm', seconds: 's' }} />
+      <span data-area="amount" aria-hidden>
+        {amount} UAH
+      </span>
+      <Wager>
+        <div>
+          <span>
+            48.00 (24%) <small>UAH</small>
+          </span>
+          <span>
+            200.00 <small>UAH</small>
+          </span>
+        </div>
+        <ProgressBar value={24} max={100} aria-label="Wagering progress" />
+        <span>Wager: 24</span>
+      </Wager>
+      <span data-area="switch">
+        <Switch size="lg" aria-label="Bonus active" checked={on} onChange={(e) => setOn(e.target.checked)} />
+      </span>
+    </BonusRow>
+  );
+}
+
+const Page = styled.div`
+  display: grid;
+  gap: ${({ theme }) => theme.size['24']};
+`;
+
+/** Іконка pre-hold у шапці — колір warning. */
+const HoldMark = styled(CashboxHoldIcon)`
+  color: ${({ theme }) => theme.content.marker.feedback.warning};
+`;
+
+/** Кнопки «Withdraw» і «Deposit»: між ними 12. */
+const Buttons = styled.div`
+  display: flex;
+  gap: ${({ theme }) => theme.size['12']};
+`;
+
+// Рядок вікна балансу (Figma 8890:57863): 32 заввишки, відступи 4, між іконкою й назвою 4;
+// іконка 24 і назва S-12 strong — сірі, сума S-12 strong — біла. У ListCell такого компактного сірого варіанта немає.
+const Row = styled.div`
+  display: flex;
+  align-items: center;
+  gap: ${({ theme }) => theme.size['4']};
+  padding: ${({ theme }) => theme.size['4']};
+  font: ${({ theme }) => theme.typography.text['s-12-strong']};
+  color: ${({ theme }) => theme.content.usual.regular};
+
+  svg {
+    flex-shrink: 0;
+    width: ${({ theme }) => theme.size['24']};
+    height: ${({ theme }) => theme.size['24']};
+  }
+
+  span {
+    flex: 1;
+  }
+
+  strong {
+    font: inherit;
+    color: ${({ theme }) => theme.content.usual.accent};
+  }
+`;
+
+function MenuRow({ icon, title, value }: { icon: ReactNode; title: string; value: string }) {
+  return (
+    <Row>
+      {icon}
+      <span>{title}</span>
+      <strong>{value}</strong>
+    </Row>
+  );
+}
+
+/** Шапка в pre-hold (Figma 8411:160760, 8890:57863): іконка pre-hold перед сумою й інформаційне вікно з розбивкою рахунків. */
+const PENDING_HEADER = {
+  balanceIcon: <HoldMark />,
+  balanceMenuLabel: 'Balance breakdown',
+  balanceMenu: (
+    <>
+      <MenuRow icon={<WalletIcon />} title="Real balance" value="200.00 UAH" />
+      <MenuRow icon={<HoldMark />} title="Pending credit" value="324.00 UAH" />
+      <MenuRow icon={<BetsDefaultIcon />} title="Betting bonuses" value="200.00 UAH" />
+      <MenuRow icon={<CasinoDefaultIcon />} title="Casino bonuses" value="200.00 UAH" />
+      <MenuRow icon={<WalletIcon />} title="Withdrawal" value="200.00 UAH" />
+    </>
+  ),
+};
+
+/** Баланс. pending — депозит із непідтвердженого методу ще в «Pending credit»; інакше метод підтверджено й кошти зараховано. */
+function BalancePage({ pending, explain = false }: { pending: boolean; explain?: boolean }) {
+  const { go, goFlow } = useFlow();
+  const verify = () => goFlow('payment-methods', 'verify');
+  return (
+    <CabinetChrome current="balance" badges={pending ? { 'payment-methods': 'Verify info' } : {}} header={pending ? PENDING_HEADER : undefined}>
+      <CabinetTitle title="Balance" />
+      <Page>
+        {!pending && <InlineAlert variant="success" title="Payment method verified. Funds have been credited to your game balance." />}
+        <Card>
+          <Total>
+            <div>
+              <Name>Total balance</Name>
+              <Amount>{pending ? '1124.00' : '1448.00'} UAH</Amount>
+            </div>
+            <Buttons>
+              <Button variant="outline" size="xl" onClick={() => goFlow('cashbox', 'withdraw')}>
+                Withdraw
+              </Button>
+              <Button variant="finance" size="xl" onClick={() => goFlow('cashbox', 'deposit')}>
+                Deposit
+              </Button>
+            </Buttons>
+          </Total>
+          {pending && (
+            <Pending>
+              <div>
+                <Name>Pending credit</Name>
+                <Sum>324 UAH</Sum>
+              </div>
+              <PendingRow>
+                <PendingText>
+                  <HoldIcon aria-hidden>
+                    <CashboxHoldIcon />
+                  </HoldIcon>
+                  <span data-text>For funds to be credited to your game balance, please verify your payment method within 2 days.</span>
+                  <Tooltip content="What happens if you don’t verify">
+                    <Button variant="tertiary" size="md" icon={<InfoIcon />} aria-label="What happens if you don’t verify" onClick={() => go('verification-info')} />
+                  </Tooltip>
+                </PendingText>
+                <Button variant="primary" size="md" onClick={verify}>
+                  Verify payment method
+                </Button>
+              </PendingRow>
+            </Pending>
+          )}
+          <Tiles $cols={2}>
+            <Value label="Real balance" value={pending ? '200 UAH' : '524 UAH'} />
+            <Value label="Withdrawal" value={pending ? '200 UAH' : '524 UAH'} />
+          </Tiles>
+          {/* Figma: плитки бонусів — на sunken-1, темніші за верх картки. */}
+          <Tiles $cols={3} $sunken>
+            <Value label="Casino bonuses" value="200 UAH" icon={<CasinoDefaultIcon aria-hidden />} />
+            <Value label="Betting bonuses" value="200 UAH" icon={<BetsDefaultIcon aria-hidden />} />
+            <Value label="Bonus Insta Games" value="200 UAH" icon={<InstantGamesIcon aria-hidden />} />
+          </Tiles>
+        </Card>
+        <Section>
+          <SectionHeader title="Betting bonuses" />
+          <Bonus icon={<BetsDefaultIcon aria-hidden />} amount="52.00" />
+        </Section>
+        <Section>
+          <SectionHeader title="Casino bonuses" />
+          <Bonus icon={<CasinoDefaultIcon aria-hidden />} amount="52.00" />
+        </Section>
+        <Section>
+          <SectionHeader title="Insta Games bonuses" />
+          <Bonus icon={<InstantGamesIcon aria-hidden />} amount="52.00" />
+        </Section>
+      </Page>
+      <Modal
+        open={explain}
+        onClose={() => go('pending-credit')}
+        title="Payment method verification"
+        closeLabel="Close"
+        actions={<ActionGroup primary={{ label: 'Verify payment method', onClick: verify }} />}
+      >
+        If you do not verify your payment method within 2 days, the payment will be canceled, and the funds will become available again in the bank account used for the
+        transaction.
+      </Modal>
+    </CabinetChrome>
+  );
+}
+
+/** Кроки флоу в порядку проходження. */
+export const steps: FlowStep[] = [
+  {
+    id: 'pending-credit',
+    label: 'Pending credit',
+    note: 'Депозит із непідтвердженого методу — у «Pending credit». «Verify payment method» → флоу підтвердження методу; «i» — що буде без підтвердження.',
+    Component: () => <BalancePage pending />,
+  },
+  { id: 'verification-info', label: 'What if I don’t verify', note: '2 дні на підтвердження, інакше платіж скасовано.', Component: () => <BalancePage pending explain /> },
+  { id: 'credited', label: 'Method verified · funds credited', note: 'Метод підтверджено: 324 UAH зараховано на ігровий баланс.', Component: () => <BalancePage pending={false} /> },
+];

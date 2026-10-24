@@ -1,4 +1,15 @@
-// Адреси екранів Core без самих екранів: їх читає серверна сторінка маршруту (екрани — клієнтські модулі).
-export const coreSlugs = ['login', 'phone-confirmation', 'personal-information', 'security', 'responsible-gaming', 'cashbox'] as const;
+// Адреси флоу Core без самих флоу: їх читає серверна сторінка маршруту (флоу — клієнтські модулі).
+export const coreFlows = [
+  'home',
+  'registration',
+  'login',
+  'personal-information',
+  'security',
+  'responsible-gaming',
+  'responsible-gaming-white',
+  'payment-methods',
+  'balance',
+  'cashbox',
+] as const;
 
-export type CoreSlug = (typeof coreSlugs)[number];
+export type CoreFlow = (typeof coreFlows)[number];

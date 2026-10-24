@@ -1,0 +1,418 @@
+'use client';
+
+import {
+  Button,
+  Checkbox,
+  EmailOrPhoneInput,
+  Flag,
+  PromocodeInput,
+  RadioCard,
+  Select,
+  useToast,
+  type EmailOrPhoneMode,
+  type SelectOption,
+  type InputStatus,
+} from '@gg/ui';
+import { useState } from 'react';
+import styled from 'styled-components';
+import { useFlow, useFlowData, type FlowStep } from '../flow';
+import { phoneCodes } from '../shared';
+import { HomePage } from '../home/Home';
+import { AuthPage, CodeScreen, formatPhone, H1, Muted, PasswordField, passwordRules, Stack, TextLink, WideButton } from './parts';
+
+// Figma «Реєстрація — Логін» → Promo Registration Bet (7460:17290).
+// Шляхи: пошта / телефон / соцмережа → «Finish registration». Далі — вибір вітального бонусу,
+// потім підтвердження пошти або телефону (залежно від того, що ввели) і перехід на головну.
+
+/** Акаунт, введений на першому кроці: потрібен кроку підтвердження. */
+interface Account {
+  login: string;
+  mode: EmailOrPhoneMode;
+  country: string;
+}
+const EXAMPLE_EMAIL: Account = { login: 'testmail@gmail.com', mode: 'email', country: 'ua' };
+
+/** Тестові промокоди: усі, що починаються з «SK» (як SK-IA-2244 з макета), застосовуються; решта (DD-SAS-8731) — «Incorrect promocode». */
+const promoValid = (code: string) => code.trim().toUpperCase().startsWith('SK');
+
+/** Валюта з прапором, як у макеті (language-flag): прапор у рядку списку й у полі. */
+const currencies: SelectOption[] = [
+  { value: 'EUR', label: 'EUR', icon: <Flag country="europe" /> },
+  { value: 'UAH', label: 'UAH', icon: <Flag country="ukraine" /> },
+  { value: 'USD', label: 'USD', icon: <Flag country="usa" /> },
+];
+
+const social = [
+  { id: 'apple', label: 'Apple', src: '/core/social/apple.svg' },
+  { id: 'google', label: 'Google', src: '/core/social/google.svg' },
+  { id: 'steam', label: 'Steam', src: '/core/social/steam.svg' },
+];
+
+const isEmail = (v: string) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v);
+const loginValid = (v: string, mode: EmailOrPhoneMode) => (mode === 'phone' ? v.replace(/\D/g, '').length >= 9 : isEmail(v));
+
+const Socials = styled.div`
+  display: flex;
+  gap: ${({ theme }) => theme.size['8']};
+
+  img {
+    width: ${({ theme }) => theme.size['20']};
+    height: ${({ theme }) => theme.size['20']};
+  }
+`;
+
+const Legal = styled.p`
+  margin: 0;
+  color: ${({ theme }) => theme.content.usual.regular};
+  font: ${({ theme }) => theme.typography.text['s-12-base']};
+`;
+
+/** Стан промокоду: введений код і результат перевірки (null — ще не застосовано). */
+interface Promo {
+  code: string;
+  result: { status: InputStatus; message: string } | null;
+}
+
+/** Поле промокоду: «Apply» перевіряє код (пів секунди спінер), правка коду скидає результат. */
+function Promocode({ value, onChange }: { value: Promo; onChange: (promo: Promo) => void }) {
+  const { code, result } = value;
+  const [applying, setApplying] = useState(false);
+  const setCode = (next: string) => onChange({ code: next, result: null });
+  const setResult = (next: Promo['result']) => onChange({ code, result: next });
+  return (
+    <PromocodeInput
+      label="Promocode"
+      optional
+      optionalLabel="Optional"
+      placeholder="Enter promocode"
+      applyLabel="Apply"
+      value={code}
+      onChange={(e) => setCode(e.target.value)}
+      applying={applying}
+      onApply={(entered) => {
+        if (!entered.trim()) return;
+        setApplying(true);
+        setTimeout(() => {
+          setApplying(false);
+          setResult(promoValid(entered) ? { status: 'success', message: 'Promocode applied' } : { status: 'error', message: 'Incorrect promocode' });
+        }, 500);
+      }}
+      status={result?.status}
+      message={result?.message}
+    />
+  );
+}
+
+function Consent() {
+  return (
+    <Stack $gap="12">
+      <Checkbox label="I want to receive promotional offers, news and bonuses from GG.BET" defaultChecked />
+      <Legal>
+        By clicking “sign up” button I confirm that I am over 18 years of age or such higher minimum legal age for gambling as stipulated in the jurisdiction of my
+        residence, legally capable, am not a gambling addict. I have read, accept and agree to the <TextLink href="#terms">Terms and Conditions</TextLink>. I have read
+        and understood the <TextLink href="#privacy">Privacy Notice</TextLink>.
+      </Legal>
+    </Stack>
+  );
+}
+
+/** Форма реєстрації. finish — після входу через соцмережу: без пароля, валюти й кнопок соцмереж. */
+function SignUpForm({ finish }: { finish?: boolean }) {
+  const { go, goFlow } = useFlow();
+  const [account, setAccount] = useFlowData<Account>('account', { login: '', mode: 'email', country: 'ua' });
+  const [login, setLogin] = useState(account.login);
+  const [mode, setMode] = useState<EmailOrPhoneMode>(account.mode);
+  const [country, setCountry] = useState(account.country);
+  const [password, setPassword] = useState('');
+  const [promo, setPromo] = useState<Promo>({ code: '', result: null });
+  const [currency, setCurrency] = useState('EUR');
+  const rules = passwordRules(password);
+  const passwordOk = rules.every((r) => r.met);
+  // Введений промокод треба застосувати: доки його не перевірено або він невірний — реєстрація недоступна.
+  const promoOk = !promo.code.trim() || promo.result?.status === 'success';
+  const ready = loginValid(login, mode) && (finish || passwordOk) && promoOk;
+
+  return (
+    <Stack $gap="32">
+      <Stack $gap="16">
+        <H1>{finish ? 'Finish registration' : 'Sign up'}</H1>
+        {!finish && (
+          <Muted>
+            Have an account?{' '}
+            <TextLink
+              href="#login"
+              onClick={(e) => {
+                e.preventDefault();
+                goFlow('login', 'login');
+              }}
+            >
+              Login
+            </TextLink>
+          </Muted>
+        )}
+      </Stack>
+      {!finish && (
+        <Socials>
+          {social.map((s) => (
+            <Button key={s.id} variant="secondary" size="lg" icon={<img src={s.src} alt="" />} aria-label={`Sign up with ${s.label}`} onClick={() => go('finish')} />
+          ))}
+        </Socials>
+      )}
+      <Stack $gap="16">
+        <EmailOrPhoneInput
+          label="Email or Phone number"
+          countries={phoneCodes}
+          country={country}
+          onCountryChange={setCountry}
+          countryLabel="Country code"
+          emailPlaceholder="Enter email or phone number"
+          value={login}
+          onValueChange={(value, m) => {
+            setLogin(value);
+            setMode(m);
+          }}
+        />
+        {!finish && (
+          <PasswordField
+            label="Password"
+            placeholder="Enter password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            rules={rules}
+            success={passwordOk}
+          />
+        )}
+        <Promocode value={promo} onChange={setPromo} />
+        {!finish && (
+          <Select
+            label="Currency"
+            options={currencies}
+            value={currency}
+            onChange={setCurrency}
+          />
+        )}
+      </Stack>
+      <WideButton
+        variant="primary"
+        size="xl"
+        disabled={!ready}
+        onClick={() => {
+          setAccount({ login, mode, country });
+          go('welcome');
+        }}
+      >
+        Sign up
+      </WideButton>
+      <Consent />
+    </Stack>
+  );
+}
+
+function SignUpStep() {
+  return (
+    <AuthPage>
+      <SignUpForm />
+    </AuthPage>
+  );
+}
+
+function FinishStep() {
+  const { go } = useFlow();
+  return (
+    <AuthPage art={null} onClose={() => go('sign-up')}>
+      <SignUpForm finish />
+    </AuthPage>
+  );
+}
+
+const Bonus = styled.span`
+  display: flex;
+  align-items: center;
+  gap: ${({ theme }) => theme.size['12']};
+
+  img {
+    flex-shrink: 0;
+    width: calc(${({ theme }) => theme.size['24']} * 2);
+    height: calc(${({ theme }) => theme.size['24']} * 2);
+    object-fit: contain;
+  }
+
+  strong {
+    display: block;
+    font: ${({ theme }) => theme.typography.text['m-14-strong']};
+  }
+
+  small {
+    color: ${({ theme }) => theme.content.usual.regular};
+    font: ${({ theme }) => theme.typography.text['s-12-base']};
+  }
+`;
+
+const BONUSES = [
+  { id: 'casino', title: 'Casino welcome bonus', text: 'Get 150% bonus and up to 75 FS', img: '/core/auth/bonus-casino.png' },
+  { id: 'betting', title: 'Betting welcome bonus', text: 'Get a 150% bonus up to 30000 UAH', img: '/core/auth/bonus-betting.png' },
+];
+
+/** Крок: реєстрація успішна — вибір бонусу; далі підтвердження того, що ввели (пошта чи телефон). */
+function WelcomeStep() {
+  const { go } = useFlow();
+  const toast = useToast();
+  const [account] = useFlowData<Account>('account', EXAMPLE_EMAIL);
+  const [bonus, setBonus] = useState('casino');
+  const next = () => go(account.mode === 'phone' ? 'confirm-phone' : 'confirm-email');
+  return (
+    <AuthPage art="/core/auth/warrior.webp" caption={null}>
+      <Stack $gap="32">
+        <Stack $gap="16">
+          <H1>Sign up is successful!</H1>
+          <Muted>Choose your bonus and start the game</Muted>
+        </Stack>
+        <Stack $gap="12" role="radiogroup" aria-label="Welcome bonus">
+          {BONUSES.map((b) => (
+            <RadioCard
+              key={b.id}
+              name="bonus"
+              value={b.id}
+              checked={bonus === b.id}
+              onChange={() => setBonus(b.id)}
+              label={
+                <Bonus>
+                  <img src={b.img} alt="" />
+                  <span>
+                    <strong>{b.title}</strong>
+                    <small>
+                      {b.text} <TextLink href="#bonus-rules">Read more</TextLink>
+                    </small>
+                  </span>
+                </Bonus>
+              }
+            />
+          ))}
+        </Stack>
+        <Stack $gap="16">
+          <WideButton
+            variant="primary"
+            size="xl"
+            onClick={() => {
+              toast.show({ variant: 'success', title: `${BONUSES.find((b) => b.id === bonus)!.title} activated` });
+              next();
+            }}
+          >
+            Activate and continue
+          </WideButton>
+          <WideButton variant="tertiary" size="xl" onClick={next}>
+            Continue without bonuses
+          </WideButton>
+        </Stack>
+      </Stack>
+    </AuthPage>
+  );
+}
+
+const Email = styled.p`
+  margin: 0;
+  color: ${({ theme }) => theme.content.usual.brand};
+  font: ${({ theme }) => theme.typography.text['m-14-base']};
+`;
+
+const Benefits = styled.ul`
+  margin: 0;
+  padding-left: ${({ theme }) => theme.size['20']};
+  color: ${({ theme }) => theme.content.usual.regular};
+  font: ${({ theme }) => theme.typography.text['m-14-base']};
+`;
+
+const Strong = styled.p`
+  margin: 0;
+  font: ${({ theme }) => theme.typography.text['l-16-strong']};
+`;
+
+/** Крок: підтвердження пошти. «Resend confirmation» — тост, «Check email» — лист відкрито, гравець на головній. */
+function ConfirmEmailStep() {
+  const { go } = useFlow();
+  const toast = useToast();
+  const [account] = useFlowData<Account>('account', EXAMPLE_EMAIL);
+  const email = account.mode === 'email' ? account.login : EXAMPLE_EMAIL.login;
+  return (
+    <AuthPage art="/core/auth/envelope.png" caption={null} onClose={() => go('home')}>
+      <Stack $gap="32">
+        <Stack $gap="16">
+          <H1>Email Confirmation</H1>
+          <Email>{email}</Email>
+        </Stack>
+        <Stack $gap="16">
+          <Strong>A confirmed email address allows you to:</Strong>
+          <Benefits>
+            <li>Receive bonuses</li>
+            <li>Protect your account</li>
+            <li>Be the first to know about new promotions and updates</li>
+          </Benefits>
+        </Stack>
+        <Stack $gap="16">
+          <WideButton variant="outline" size="xl" onClick={() => toast.show({ variant: 'success', title: `Confirmation email sent to ${email}` })}>
+            Resend confirmation
+          </WideButton>
+          <WideButton variant="finance" size="xl" onClick={() => go('home')}>
+            Check email
+          </WideButton>
+        </Stack>
+      </Stack>
+    </AuthPage>
+  );
+}
+
+/** Крок: код з Viber чи SMS. 000000 — невірний код; будь-які інші 6 цифр — далі на головну. */
+function ConfirmPhoneStep() {
+  const { go } = useFlow();
+  const [account] = useFlowData<Account>('account', { login: '(67) 123-4567', mode: 'phone', country: 'ua' });
+  const dial = phoneCodes.find((c) => c.value === account.country)?.hint ?? '';
+  return (
+    <AuthPage art="/core/auth/lock.png" caption={null} onClose={() => go('home')}>
+      <CodeScreen title="Confirm phone number" onSuccess={() => go('home')}>
+        <Muted>
+          A message with a verification code has been sent to your number{' '}
+          <strong>
+            {dial} {formatPhone(account.login)}
+          </strong>{' '}
+          via Viber or SMS.
+        </Muted>
+        <Muted>
+          Wrong number?{' '}
+          <TextLink
+            href="#change-phone"
+            onClick={(e) => {
+              e.preventDefault();
+              go('sign-up');
+            }}
+          >
+            Change phone number
+          </TextLink>
+        </Muted>
+      </CodeScreen>
+    </AuthPage>
+  );
+}
+
+/** Крок: редирект після реєстрації — головна (Figma «Main Page», авторизований). */
+function HomeStep() {
+  // Після реєстрації гравець уже авторизований — головна з балансом.
+  return <HomePage />;
+}
+
+/** Кроки флоу в порядку проходження. */
+export const steps: FlowStep[] = [
+  {
+    id: 'sign-up',
+    label: 'Sign up',
+    note: `Поле стає телефоном з першою цифрою. Пароль: цифра, лише латинські літери (хоча б одна), ≥ 6 символів — тоді зелена галочка.
+Промокод на «SK…» (SK-IA-2244) — «Promocode applied», будь-який інший (DD-SAS-8731) — «Incorrect promocode». Введений промокод треба застосувати.
+«Sign up» активна: коректна пошта або ≥ 9 цифр телефону + пароль за правилами + промокод порожній чи застосований.
+Кнопки соцмереж → «Finish registration».`,
+    Component: SignUpStep,
+  },
+  { id: 'finish', label: 'Finish registration (social)', note: 'Після соцмережі: лише пошта чи телефон і промокод.', Component: FinishStep },
+  { id: 'welcome', label: 'Welcome bonus', note: 'Вибір бонусу. Далі — підтвердження пошти або телефону, залежно від введеного.', Component: WelcomeStep },
+  { id: 'confirm-email', label: 'Email confirmation', note: 'Шлях пошти. «Check email» чи ✕ → головна.', Component: ConfirmEmailStep },
+  { id: 'confirm-phone', label: 'Confirm phone', note: `Шлях телефону. Код 000000 — помилка, будь-які інші 6 цифр — далі.\nТаймер 30 с; на 00:00 стає доступною «Resend code».`, Component: ConfirmPhoneStep },
+  { id: 'home', label: 'Home page', note: 'Авторизована головна з балансом — та сама, що у флоу «Home page» (крок Authorized).', Component: HomeStep },
+];

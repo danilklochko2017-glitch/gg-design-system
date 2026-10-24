@@ -1,7 +1,40 @@
 'use client';
 
 import { Button, Icons, Loader, RoundedButton, TableCell, TableStatusIcon, Tooltip, type TableCellTone, type TableColumn, type TableRowData } from '@gg/ui';
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
+import styled from 'styled-components';
+
+/** Кнопка дії в підрядку: однакова ширина 200 для всіх дій (Figma sub-row 9111:28983). */
+const ActionButton = styled(Button)`
+  width: calc(${({ theme }) => theme.size['40']} * 5);
+`;
+
+/** Copy ID: копіює номер і на кілька секунд показує зелену галочку й «Copied» (RoundedButton state=success). */
+function CopyId({ id }: { id: string }) {
+  const [copied, setCopied] = useState(false);
+  return (
+    <RoundedButton
+      variant={copied ? 'success' : 'default'}
+      leadingIcon={copied ? <SuccessIcon /> : <CopyIcon />}
+      aria-live="polite"
+      onClick={() => {
+        void navigator.clipboard?.writeText(id).catch(() => {});
+        setCopied(true);
+        setTimeout(() => setCopied(false), 3000);
+      }}
+    >
+      {copied ? 'Copied' : 'Copy ID'}
+    </RoundedButton>
+  );
+}
+
+/** Рядок «іконка + текст» у підрядку транзакції; $accent — білий текст (стан «Canceling…»). */
+const Inline = styled.span<{ $accent?: boolean }>`
+  display: inline-flex;
+  align-items: center;
+  gap: ${({ theme }) => theme.size['8']};
+  color: ${({ theme, $accent }) => ($accent ? theme.content.usual.accent : 'inherit')};
+`;
 
 const { CashboxHoldIcon, CopyIcon, ErrorIcon, InfoIcon, SuccessIcon, TimerIcon, WithdrawalsProcessIcon } = Icons;
 
@@ -60,42 +93,42 @@ const ACTION: Record<Exclude<TransactionAction, 'auto' | 'none'>, { note: string
   'verify-urgent': {
     note: 'For funds to be credited to your game balance, please verify your payment method within 2 days.',
     action: (
-      <Button variant="primary" size="md">
+      <ActionButton variant="primary" size="md">
         Verify payment method
-      </Button>
+      </ActionButton>
     ),
   },
   verify: {
     note: 'Verify your payment method, or your request will be canceled automatically.',
     action: (
-      <Button variant="secondary" size="md">
+      <ActionButton variant="secondary" size="md">
         Verify payment method
-      </Button>
+      </ActionButton>
     ),
   },
   'try-again': {
     note: 'Your deposit was not credited. Please try again to add funds to your game balance.',
     action: (
-      <Button variant="finance" size="md">
+      <ActionButton variant="finance" size="md">
         Try again
-      </Button>
+      </ActionButton>
     ),
   },
   cancel: {
     note: CANCEL_NOTE,
     action: (
-      <Button variant="secondary" size="md">
+      <ActionButton variant="secondary" size="md">
         Cancel withdrawal
-      </Button>
+      </ActionButton>
     ),
   },
   canceling: {
     note: CANCEL_NOTE,
     action: (
-      <span role="status" style={{ display: 'inline-flex', alignItems: 'center', gap: 'var(--size-8)', color: 'var(--content-usual-accent)' }}>
+      <Inline $accent role="status">
         <Loader size="20" />
         Canceling...
-      </span>
+      </Inline>
     ),
   },
 };
@@ -113,7 +146,7 @@ export const transactionColumns: TableColumn[] = [
   { key: 'date', header: 'Date', width: '120px', mobile: 'top' },
   { key: 'type', header: 'Transaction type' },
   { key: 'details', header: 'Details', align: 'end', width: '280px' },
-  { key: 'copy', srHeader: 'Transaction ID', width: '128px', mobile: 'top-end' },
+  { key: 'copy', srHeader: 'Transaction ID', align: 'end', width: '128px', mobile: 'top-end' },
 ];
 
 /** Підрядок для дії: пояснення (з «i» для verify-urgent) і кнопка чи стан «Canceling…». none — без підрядка. */
@@ -122,14 +155,14 @@ export function transactionSubRow(action: Exclude<TransactionAction, 'auto'>, in
   const sub = ACTION[action];
   return {
     note: (
-      <span style={{ display: 'inline-flex', alignItems: 'center', gap: 'var(--size-8)' }}>
+      <Inline>
         {sub.note}
         {info && action === 'verify-urgent' && (
           <Tooltip content="Verification confirms that the payment method belongs to you. It is required by law.">
             <Button variant="tertiary" size="md" icon={<InfoIcon />} aria-label="Why verify?" />
           </Tooltip>
         )}
-      </span>
+      </Inline>
     ),
     action: sub.action,
   };
@@ -164,7 +197,7 @@ export function transactionRow({
       date: <TableCell primary={date} secondary={time} />,
       type: <TableCell primary={type === 'deposit' ? 'Deposit' : 'Withdrawal'} secondary={method} />,
       details: <TableCell primary={`${amount} ${currency}`} secondary={s.label} tone={s.tone} />,
-      copy: copyId ? <RoundedButton leadingIcon={<CopyIcon />}>Copy ID</RoundedButton> : null,
+      copy: copyId ? <CopyId id={`TX-${id}`} /> : null,
     },
     mobileCells: { date: shortDate },
     ...transactionSubRow(resolveAction(status, action), info),
