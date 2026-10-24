@@ -72,4 +72,16 @@ describe('Header', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Поповнити' }));
     expect(onDeposit).toHaveBeenCalledTimes(1);
   });
+
+  it('вікно балансу: шеврон, aria-expanded, Escape закриває й повертає фокус', () => {
+    render(<Header login items={items} balance="10 USD" balanceIcon={<svg />} balanceMenu={<p>Реальний баланс 10 USD</p>} balanceMenuLabel="Рахунки" />, { wrapper: DSProvider });
+    const button = screen.getByRole('button', { name: '10 USD' });
+    expect(button).toHaveAttribute('aria-expanded', 'false');
+    fireEvent.click(button);
+    expect(button).toHaveAttribute('aria-expanded', 'true');
+    expect(screen.getByRole('region', { name: 'Рахунки' })).toHaveTextContent('Реальний баланс 10 USD');
+    fireEvent.keyDown(document, { key: 'Escape' });
+    expect(screen.queryByRole('region', { name: 'Рахунки' })).not.toBeInTheDocument();
+    expect(button).toHaveFocus();
+  });
 });

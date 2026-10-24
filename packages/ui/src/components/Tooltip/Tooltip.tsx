@@ -9,7 +9,7 @@ export type TooltipSide = 'top' | 'bottom' | 'left' | 'right';
 export type TooltipAlign = 'start' | 'center' | 'end';
 
 export interface TooltipProps {
-  /** Figma: text. */
+  /** Figma: text. Рядок або абзаци <p> і список <ul>. */
   content: ReactNode;
   /** Елемент, до якого прив'язана підказка. Має бути фокусованим (кнопка, посилання), щоб підказку бачили з клавіатури. */
   children: ReactElement<{ 'aria-describedby'?: string }>;
@@ -58,6 +58,18 @@ const Icon = styled.span`
   svg {
     width: 100%;
     height: 100%;
+  }
+`;
+
+/** Вміст: рядок або абзаци й список (Figma: рядки з маркерами — UNORDERED), без зовнішніх відступів. */
+const Content = styled.div`
+  p,
+  ul {
+    margin: 0;
+  }
+
+  ul {
+    padding-inline-start: ${({ theme }) => theme.size['16']};
   }
 `;
 
@@ -153,7 +165,7 @@ export function Tooltip({ content, children, side = 'top', align = 'center', ico
         createPortal(
           <Body ref={setFloating} id={id} role="tooltip" style={floatingStyles} onPointerEnter={show} onPointerLeave={hideSoon}>
             {icon && <Icon aria-hidden>{icon}</Icon>}
-            <span>{content}</span>
+            <Content>{content}</Content>
             <Arrow
               ref={setArrowEl}
               viewBox="0 0 12 8"
@@ -170,7 +182,8 @@ export function Tooltip({ content, children, side = 'top', align = 'center', ico
               <path d="M0 0H12L6 8Z" />
             </Arrow>
           </Body>,
-          document.body,
+          // У модалці (<dialog> у верхньому шарі) — всередину неї, інакше підказка опиниться під вікном.
+          reference?.closest('dialog') ?? document.body,
         )}
     </>
   );

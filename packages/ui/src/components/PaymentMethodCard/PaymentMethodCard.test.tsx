@@ -30,3 +30,13 @@ describe('PaymentMethodCard', () => {
     expect(onMenuClick).toHaveBeenCalledOnce();
   });
 });
+
+describe('PaymentMethodCard — меню', () => {
+  it('menuItems — кнопка ⋯ відкриває ContextMenu з пунктами', () => {
+    const onSelect = vi.fn();
+    render(<PaymentMethodCard {...base} menuItems={[{ label: 'Чому ми просимо документи?', onSelect }]} />, { wrapper: DSProvider });
+    fireEvent.click(screen.getByRole('button', { name: 'Дії з методом' }));
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Чому ми просимо документи?' }));
+    expect(onSelect).toHaveBeenCalledOnce();
+  });
+});

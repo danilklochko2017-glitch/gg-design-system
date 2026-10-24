@@ -5,6 +5,7 @@ import styled from 'styled-components';
 import { CloseIcon, MoreVerticalIcon, RetryIcon, ShieldIcon, TimerIcon, VerifiedShieldIcon } from '../../icons/icons.generated';
 import { Badge } from '../Badge/Badge';
 import { Button } from '../Button/Button';
+import { ContextMenu, type ContextMenuItem } from '../ContextMenu/ContextMenu';
 
 /** Figma: states — verify-card / verifyng / try-again / rejected / approved. */
 export type PaymentMethodStatus = 'verify' | 'verifying' | 'try-again' | 'rejected' | 'approved';
@@ -24,7 +25,9 @@ export interface PaymentMethodCardProps extends Omit<HTMLAttributes<HTMLDivEleme
   description?: ReactNode;
   /** Дія «Підтвердити метод» / «Підтвердити знову» (стани verify і try-again). */
   onVerify?: () => void;
-  /** Figma: kebab — меню ⋯. З'являється, коли передано обробник; відкриває ContextMenu застосунку. */
+  /** Figma: kebab — меню ⋯ з пунктами: відкривається бібліотечний ContextMenu («Чому ми просимо документи?», «Немає доступу до картки?»). */
+  menuItems?: ContextMenuItem[];
+  /** Або свій обробник кнопки ⋯ — коли меню відкриває застосунок. */
   onMenuClick?: (event: MouseEvent<HTMLButtonElement>) => void;
   menuLabel?: string;
   /** Тексти дій і статусів — для перекладу. */
@@ -99,6 +102,12 @@ const Label = styled.span`
 // Меню ⋯ — бібліотечна Button tertiary md (32): у макеті самостійна кнопка 24, приведено до бібліотеки.
 const Kebab = styled(Button)`
   flex-shrink: 0;
+`;
+
+// Меню ⋯ завжди біля правого краю — і з ContextMenu (обгортка), і без нього.
+const MenuSlot = styled.div`
+  display: flex;
+  flex-shrink: 0;
   margin-left: auto;
 `;
 
@@ -137,6 +146,7 @@ export function PaymentMethodCard({
   label,
   description,
   onVerify,
+  menuItems,
   onMenuClick,
   menuLabel = 'Дії з методом',
   labels,
@@ -150,8 +160,16 @@ export function PaymentMethodCard({
       <Top>
         <Logo aria-hidden>{logo}</Logo>
         {label && <Label>{label}</Label>}
-        {onMenuClick && (
-          <Kebab variant="tertiary" size="md" icon={<MoreVerticalIcon />} aria-label={menuLabel} aria-haspopup="menu" onClick={onMenuClick} />
+        {(menuItems?.length || onMenuClick) && (
+          <MenuSlot>
+            {menuItems?.length ? (
+              <ContextMenu items={menuItems} placement="bottom-end" width="max-content" aria-label={menuLabel}>
+                <Kebab variant="tertiary" size="md" icon={<MoreVerticalIcon />} aria-label={menuLabel} />
+              </ContextMenu>
+            ) : (
+              <Kebab variant="tertiary" size="md" icon={<MoreVerticalIcon />} aria-label={menuLabel} aria-haspopup="menu" onClick={onMenuClick} />
+            )}
+          </MenuSlot>
         )}
       </Top>
       <Body>

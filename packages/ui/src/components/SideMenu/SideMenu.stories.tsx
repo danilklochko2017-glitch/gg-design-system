@@ -142,6 +142,7 @@ export const Playground: Story = {};
 
 /** Довгі назви обрізаються трикрапкою: у рядку — перед лічильником, у плитці згорнутого меню — під іконкою. */
 export const LongLabel: Story = {
+  parameters: { controls: { disable: true } },
   name: 'Long label',
   render: () => (
     <div style={{ display: 'flex', gap: 'var(--size-32)', alignItems: 'flex-start' }}>
@@ -166,6 +167,7 @@ export const LongLabel: Story = {
 
 /** Figma: state betting-full — слоти над і під списками (купони, спорти). У згорнутому меню слотів немає. */
 export const Betting: Story = {
+  parameters: { controls: { disable: true } },
   render: () => (
     <SideMenu
       onCollapsedChange={() => {}}

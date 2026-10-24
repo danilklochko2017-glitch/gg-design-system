@@ -22,13 +22,13 @@
 | inputs/text | 10103:835 | 11 | state: default/hover/focus/focus-filled/filled/disabled/read-only/error/error-filled/… · label · help-text · feedback-message | 1 | ✅ `Input` (status, message, helpText, кнопка очищення; disabled і read-only (`readOnly`, Figma 23.10.2026) — кнопка копіювання, `copyable`; ⚠ контраст placeholder 4,38:1) |
 | inputs/password · search · promocode · amount · phone | 28724:40596 · 28470:15173 · 28471:15543 · 28851:12915 · 10749:16050 | по 10 | як inputs/text + своє (видимість пароля, вибір країни) | 1 (на базі inputs/text) | ✅ `PasswordInput` (правила під полем у фокусі) · `SearchInput` · `PromocodeInput` (onApply, optional) · `AmountInput` (currency) · `PhoneInput` (з `CountrySelect`) — усі на базі `Input` |
 | inputs/number | 9977:265 | 4 | state: default/active/disable/filled · currency · amount | — | не переносимо: застарілий, замість нього `AmountInput` (inputs/amount) |
-| select/global | 28485:26529 | 24 | state (8+) · label · text-help · feedback-message · dropdown | 1 | ✅ `Select` (single) · `MultiSelect` (multi: чекбокси, «Застосувати»/«Скинути») |
+| select/global | 28485:26529 | 24 | state (8+) · label · text-help · feedback-message · dropdown | 1 | ✅ `Select` (single; `icon` в опції — прапор чи іконка в рядку й у полі) · `MultiSelect` (multi: чекбокси, «Застосувати»/«Скинути») |
 | select/country | 28487:28240 | 12 | state: default/hover/focus/disabled/error/warning · size: lg-40 (76px)/md-32 (68px) | 2 | ✅ `CountrySelect` (прапор + підказка праворуч; список 264px з пошуком за назвою й кодом — `searchable`, типово увімкнено) |
 | select-dropdown · dropdown/global-dropdown | 29131:28815 · 10846:34727 | 2 · 10 | search · empty · direction · size: S/M · opened | 1 (частина select) | ✅ список усередині `Select` / `MultiSelect`: `searchable` (пошук), `hint` (additional-text), порожній стан (empty=on) — `EmptyState` small |
 | selection-controls/checkbox | 9023:555 | 8 | selected · state: default/disable/error/hover | 1 | ✅ `Checkbox` (+ `CheckboxBox` для списків) |
 | selection-controls/radio | 8480:5497 | 6 | selected · state: default/hover/disabled | 1 | ✅ `Radio` |
 | selection-controls/tumbler size-L · size-M | 9125:216 · 9125:217 | 3 · 2 | selected: on/off/disable | 1 (Switch) | ✅ `Switch size="lg" / "md"` |
-| selection-controls/checkbox-widget · radio-widget | 9934:2595 · 9865:1165 | 4 · 5 | title · description · state | 2 | ✅ `Checkbox label + description` · `RadioCard` |
+| selection-controls/checkbox-widget · radio-widget | 9934:2595 · 9865:1165 | 4 · 5 | title · description · state | 2 | ✅ `Checkbox label + description` · `RadioCard` (⚠ `size="md"` 40 у коді — для ряду з полями inputs/text 40; у Figma radio-widget лише 44, варіант треба додати) |
 | badge/default | 13811:4818 | 26 | size: xxs-16/sm-24 · type: info/success/warning/brand/neutral/error/dark · low-contrast · leading-icon · label | 1 | ✅ `Badge` (⚠ контраст тексту 10px нижче 4,5:1: info 3,1, error 4,0, low-contrast info 4,1 / brand 4,4 / error 3,8) |
 | badge/custom | 8384:596 | 8 | type: live-casino/new/tournament/exclusive/pre-release/early-payout/hot/bonus | 2 | ✅ `CustomBadge` (⚠ hot: кольори #d40e00, #eaa22c, #e51102 у Figma не прив'язані до токенів) |
 | counter | 15866:2512 | 6 | size: xxs-16/xs-20 · state: light/dark/ghost · value | 1 | ✅ `Counter` |
@@ -54,7 +54,7 @@
 | list-cell/accordion · accordion-widget | 16358:259 · 19434:5689 | 6 · 1 | state · hover · прапорці | 2 | ✅ `AccordionCell` (level 0–2, aria-current, aria-expanded) · `AccordionGroup` |
 | action-group | 26644:43020 | 12 | main-button: primary/secondary · align: vertical-centred/horizontal-centred/horizontal-trailed · only-main-button · tertiary-button · divider | 2 | ✅ `ActionGroup` (`align`, типово auto — розкладка за шириною групи; без primary головна — secondary, поруч tertiary; також у списку `MultiSelect`) |
 | content-box | 21617:11802 | 2 | width: default/fill · маски · пагінація | 2 | ✅ `ContentBox` (карусель зі scroll-snap, затухання 64px з боку прихованих карток, стрілки й позиція; fill) |
-| layout/title-field · header-area-main-mobile/desktop · header-area-sub-desktop · tournament-title | 17798:77264 · 22640:6131 · 21640:65 · 21723:1042 · 9853:1885 | 1–3 | title · subtitle · counter · кнопки | 2 | ✅ `TitleField` (підказка — Tooltip) · `PageHeader` (layout center / left / compact / desktop) · `SectionHeader` · `TournamentTitle` |
+| layout/title-field · header-area-main-mobile/desktop · header-area-sub-desktop · tournament-title | 17798:77264 · 22640:6131 · 21640:65 · 21723:1042 · 9853:1885 | 1–3 | title · subtitle · counter · кнопки | 2 | ✅ `TitleField` (підказка — Tooltip) · `PageHeader` (layout center / left / compact / desktop) · `SectionHeader` (⚠ опис — M-14 сірий regular, як у макетах команд; у бібліотеці 10px білий) · `TournamentTitle` |
 | categorizer · categorizer/item · all-button | 29394:1265 · 8416:1400 · 24588:1229 | 4 · 3 · 2 | scroll · state: default/selected/hover | 2 | ✅ `Categorizer` (розміри — токени categorizer; гортання — ScrollArea зі стрілками; «Усі»). Закріплена вибрана категорія біля «Усі» (all-button selected-category): з’являється, коли вибрана виходить за край прокрутки або вибрана поза рядом (`selectedItem`); клік повертає ряд до неї |
 | divider | 24823:5702 | 2 | orientation: horizontal/vertical | 1 | ✅ `Divider` |
 | loader-animation · loader-universal | 13334:16644 · 122:68 | 5 · 1 | frame (кадри анімації) | 1 (Spinner) | ✅ `Loader` (обертання 0.8s, currentColor, розміри 16–40; спінер у `Button` поки свій) |
@@ -79,12 +79,41 @@
 | footer · list-cell/footer | 19876:10501 · 19360:3591 | 18 · 5 | device: desk/mob · type (5) · geo: UA/.bet | 2 | ✅ `Footer` (блоки з’являються з даними: лого, види спорту, SEO-текст з «Читати більше», провайдери, посилання, підтримка, нагороди, оплата, юридичне, сертифікати; вужче 768px — одна колонка). `Select` отримав `leadingIcon` і `aria-label` |
 | status-bar · keyboards | 12715:1546 · 12675:4965 | 2 · 2 | — | — (макети пристроїв, не код) | — |
 
+## ⚽ BETTING · 🎰 CASINO · 🎴 Cards · ▶️ In progress
+
+Додано для головної (Figma «Main Page», 10001:148806). Частина наборів у Figma ще в розділі «▶️ In progress» — у разі змін оновлюємо через `/figma-sync`.
+
+| Компонент | Figma | Вар. | Властивості → props | Хвиля | Статус |
+| --- | --- | --- | --- | --- | --- |
+| market-cell--v2 | 27099:4080 | 56 | size: outrights/short/long/card · state: empty/disabled/win/lose/default/selected/selected-bb · hover · lable | 2 | ✅ `MarketCell` (кнопка з aria-pressed; hover — наведенням; bet-overlay і bet-corner — `trend`, boost — `oldOdds`; empty — не рендеримо) |
+| bets | 21092:9796 | 1 | fullsize | 2 | ✅ `MarketGroup` (крайні комірки rounded M, «+N») |
+| tag | 27382:6137 | 9 | default / live / live-sport / format / start / icon | 2 | ✅ `Tag` (⚠ кольори live #3e2121 / #782b2b / #912b2b і live-sport #1a432d / #226e45 / #2cdc73 у Figma не прив'язані до токенів — літерали; «Офігєть» з fire-icon — CustomBadge hot) |
+| team-logo | 21272:955 | 1 | point | 2 | ✅ `TeamLogo` (розміри 20 / 32 / 40 з vs і event-card) |
+| event-card | 21338:2447 | 4 | bg: bet/prediction/prediction-description/markets | 2 | 🟡 `EventCard` — bg=bet (live / передматч із vs 21092:9505); prediction-варіанти — коли знадобляться |
+| game-card-new | 16462:5708 | 4 | device: desktop/mobile · loading · badge · favorites · demo · text | 2 | ✅ `GameCard` (ширина від контейнера: на головній 174, у Figma 158 / 120) |
+| card-2 | 13305:7608 | 3 | type: cross/mono/betbuilder · badge · live · title-icon · show more | 2 | ✅ `ExpressCard` (mono — без логотипів, cross — логотип турніру в плитці 32 біля вибору; кнопка — Button outline md замість button/bet-coef-old; зелена обводка з макета — анотація, не переносимо) |
+| progress-bar (👾 GAMIFICATION) | 26388:2972 | 2 | size: sm-24/md-32 | 2 | ✅ `LeagueProgress` (сегменти — повторний градієнт brand 75%; role=progressbar з aria-valuetext) |
+| provider-card | 25187:7595 | 4 | State: Default/Selected/Disabled/Loading · badge | 2 | ✅ `ProviderCard` (радіус 6 — між rounded S і M, рахується від токенів); логотипи _provider-logo (19208:2926) — моки src/storybook/mock/providers |
+
+## 🏠 ГОЛОВНА
+
+Зроблено за макетом «Main Page» (`JcVIrJ3PJju3OROWkoixdO`, Desktop: вітрина 10001:148806) — у «🧩 Components» таких блоків немає. `figma:check` за ними не стежить.
+
+- ✅ `PromoCard` — Promo Activity → tournament card: таймер — бібліотечний `TimerSmall` замість «Chip status»; радіус rounded M замість 2px.
+- ✅ `ActionCard` — Personal Area: картка наступного кроку (верифікація, бонус).
+- ✅ `LeagueCard` — GG League: state login (аватар, прогрес `ProgressBar`, монети, плитки досягнень; іконки — найближчі з ❖ System icons) і not login (`state="guest"`, 12380:177255: арт, аватар-приклад, «Create an avatar», плитки 260×108 на action/base 60% з розмиттям).
+- ✅ `AppBanner` — Our Applications: заголовок 40/40 — у шкалі немає, взято headline h1.
+- ✅ `TournamentShowcase` — Top Tournaments: картки подій — бібліотечний `EventCard` замість старого «Prematch».
+- ✅ `HomeLayout` (Templates) — шапка 64, вміст 1280 по центру, відступи 24.
+- Звірено з продуктом ggbet.ua (24.10.2026): порядок секцій, картки ігор 176 (текст S-12), подій 400 зі смугою турніру й ринками «1x2» / «Фора», експреси 264 з бустом на кнопці, провайдери 120×64 на action/base, вітрина турнірів — чипи турнірів, картки 400 з гортанням, кнопка secondary. ⚠ Шапка: у продукті 48px, у Figma і `Header` — 64 (не змінювали: рішення за дизайн-командою). Плитки навігації — бібліотечний `NavTile` md (tile/global-navigation: градієнтна обводка, іконка 34, бейдж New), як у продукті; іконки GG.FAN і Скарбнички — найближчі з ❖ System icons.
+- Розбіжності макета з бібліотекою (приведено до бібліотеки): картки матчів «Prematch» і кнопки «Markets» → `EventCard` і `MarketCell` (market-cell--v2); «Express / Betbuilder» з іншої бібліотеки → `ExpressCard` (card-2); банер — `Slider`, навігація — `QuickNavTile`, секції — `ContentBox`.
+
 ## Assets
 
 | Розділ | Що | У коді |
 | --- | --- | --- |
 | ❖ System icons | 373 іконки + 31 набір станів, 20 і 24 px, назви `icon/core/<група>/<назва>-icon` | ✅ 402 іконки: `pnpm --filter @gg/ui icons:sync` (Figma REST, потрібен FIGMA_TOKEN) → `src/icons/svg` → `Icons.*`; у Storybook — вибір іконки в Controls. Пропущено 7 з растром усередині (success-icon, coin-icon, gift-graphic-icon, street-fighter-5/6, nba-2k18, dota-auto-chess). ⚠ У Figma два різні компоненти з назвою `icon/casino/general/pre-release` |
-| ❖ Logos | прапори (50), лого спорту/кіберспорту/турнірів, провайдери казино (180+18), соцмережі (36), платіжки (7), стори, Logo-GG | Статичні ассети. Прапори: 8 з 50 у `src/flags/svg` → `pnpm assets` → `<Flag>` |
+| ❖ Logos | прапори (50), лого спорту/кіберспорту/турнірів, провайдери казино (180+18), соцмережі (36), платіжки (7), стори, Logo-GG | Статичні ассети. Прапори: 9 з 50 у `src/flags/svg` (europe — для валюти EUR) → `pnpm assets` → `<Flag>` |
 | ❖ Images | img/casino-game (22), img/system-message (27) | system-message: ✅ 27 ілюстрацій PNG 2× — `pnpm illustrations:sync` → `*Illustration` (окрема константа на кожну); casino-game — 🟡 моки для історій і прототипів: `pnpm mock:games` → src/storybook/mock (у пакет не входять: арт провайдерів, у продукті — з бекенду) |
 | ❖ App icon | порожньо | — |
 

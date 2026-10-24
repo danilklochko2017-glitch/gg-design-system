@@ -3,6 +3,7 @@ import type { ComponentType } from 'react';
 import { useState } from 'react';
 import { fn } from 'storybook/test';
 import { Matrix, matrixParameters, neutralOnly, toggleArg, withStatusOnly } from '../../storybook/helpers';
+import { Flag } from '../../flags/Flag';
 import { Select, type SelectOption, type SelectProps, type SelectStatus } from './Select';
 
 const currencies: SelectOption[] = [
@@ -99,6 +100,20 @@ type Story = StoryObj<typeof meta>;
 
 export const Playground: Story = {};
 
+/** Іконка в рядку (_select-list-cell `👀 icon`) — прапор валюти; вибраний варіант показує її й у полі. */
+export const WithIcons: Story = {
+  name: 'With icons',
+  args: {
+    label: 'Валюта',
+    options: [
+      { value: 'eur', label: 'EUR', icon: <Flag country="europe" /> },
+      { value: 'uah', label: 'UAH', icon: <Flag country="ukraine" /> },
+      { value: 'usd', label: 'USD', icon: <Flag country="usa" /> },
+    ],
+    defaultValue: 'eur',
+  },
+};
+
 /** Довге значення обрізається трикрапкою, висота поля не змінюється. */
 export const LongLabel: Story = {
   name: 'Long label',
@@ -128,7 +143,7 @@ function ControlledSelect() {
 }
 
 /** Керований режим: значення зберігає батьківський компонент. */
-export const Controlled: Story = { render: () => <ControlledSelect /> };
+export const Controlled: Story = { parameters: { controls: { disable: true } }, render: () => <ControlledSelect /> };
 
 /** Figma: select-dropdown з пошуком і підписом. Введіть запит, якого немає в списку, — з'явиться порожній стан (empty=on). */
 export const WithSearch: Story = {

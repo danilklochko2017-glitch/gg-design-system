@@ -51,6 +51,7 @@ export const Playground: Story = {};
 
 /** Довге ім'я обрізається трикрапкою, шеврон лишається на місці. */
 export const LongLabel: Story = {
+  parameters: { controls: { disable: true } },
   name: 'Long label',
   render: () => (
     <div style={{ width: 'calc(var(--size-40) * 7)' }}>

@@ -141,14 +141,20 @@ export const Radio = forwardRef<HTMLInputElement, RadioProps>(function Radio(
 export interface RadioCardProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 'type' | 'size'> {
   /** Figma: label. */
   label: ReactNode;
+  /**
+   * lg — 44, як radio-widget у Figma; md — 40, у ряд із полями (inputs/text 40), щоб висоти збігалися
+   * (форма «Персональні дані»). Варіанта md у Figma поки немає — див. INVENTORY.
+   */
+  size?: 'lg' | 'md';
 }
 
-const Card = styled.label<{ $disabled: boolean }>`
+const Card = styled.label<{ $disabled: boolean; $size: 'lg' | 'md' }>`
   position: relative;
   display: inline-flex;
   align-items: center;
   gap: ${({ theme }) => theme.size['12']};
-  padding: ${({ theme }) => `${theme.size['12']} ${theme.size['24']}`};
+  min-height: ${({ theme, $size }) => ($size === 'md' ? theme.size['40'] : `calc(${theme.size['40']} + ${theme.size['4']})`)};
+  padding: ${({ theme, $size }) => `${$size === 'md' ? theme.size['10'] : theme.size['12']} ${theme.size['24']}`};
   border-radius: ${({ theme }) => theme.rounded.s};
   background: ${({ theme }) => theme.bg.action.base};
   font: ${({ theme }) => theme.typography.text['m-14-base']};
@@ -172,9 +178,9 @@ const Card = styled.label<{ $disabled: boolean }>`
 `;
 
 /** Радіо-картка: радіо і текст на плашці. Figma: Selection Controls → selection-controls/radio-widget (9865:1165). */
-export const RadioCard = forwardRef<HTMLInputElement, RadioCardProps>(function RadioCard({ label, disabled = false, className, ...rest }, ref) {
+export const RadioCard = forwardRef<HTMLInputElement, RadioCardProps>(function RadioCard({ label, disabled = false, size = 'lg', className, ...rest }, ref) {
   return (
-    <Card $disabled={disabled} className={className}>
+    <Card $disabled={disabled} $size={size} className={className}>
       <input ref={ref} type="radio" disabled={disabled} {...rest} />
       <Dot aria-hidden />
       {label}

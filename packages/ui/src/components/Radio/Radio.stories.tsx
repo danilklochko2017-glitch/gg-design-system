@@ -62,6 +62,7 @@ export const LongLabel: Story = {
 
 /** Група з однаковим name: стрілки на клавіатурі перемикають варіанти. */
 export const Group: Story = {
+  parameters: { controls: { disable: true } },
   render: () => (
     <div role="radiogroup" aria-label="Тип ставки" style={{ display: 'grid', gap: 'var(--size-16)' }}>
       <Radio name="bet" value="single" label="Ординар" defaultChecked />

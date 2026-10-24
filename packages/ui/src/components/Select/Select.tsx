@@ -1,12 +1,30 @@
 'use client';
 
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
+import styled from 'styled-components';
 import { CheckMarkIcon, ExpandBottomIcon } from '../../icons/icons.generated';
 import { FieldCaption, FieldLabel, FieldRoot, FieldTrailing, FieldLeadingIcon } from '../Field/field-styles';
 import { Anchor, Chevron, ListBox, ListEmpty, ListSearch, matchOption, OptionRow, Popup, Trigger, useListbox, Value, type ListOption } from './listbox';
 
 export type SelectStatus = 'error' | 'warning';
-export type SelectOption = ListOption;
+
+// Іконка рядка — 24px, як прапор у CountrySelect.
+const OptionIcon = styled.span`
+  display: inline-flex;
+  flex-shrink: 0;
+  width: ${({ theme }) => theme.size['24']};
+  height: ${({ theme }) => theme.size['24']};
+
+  svg,
+  img {
+    width: 100%;
+    height: 100%;
+  }
+`;
+export interface SelectOption extends ListOption {
+  /** Figma: _select-list-cell `👀 icon` — іконка чи прапор ліворуч у рядку (валюта, країна). Вибраний варіант показує її й у полі. */
+  icon?: ReactNode;
+}
 
 export interface SelectProps {
   options: SelectOption[];
@@ -137,9 +155,9 @@ export function Select({
           $disabled={disabled}
           $active={open}
         >
-          {leadingIcon && (
+          {(leadingIcon ?? selectedOption?.icon) && (
             <FieldLeadingIcon $disabled={disabled} aria-hidden>
-              {leadingIcon}
+              {leadingIcon ?? selectedOption?.icon}
             </FieldLeadingIcon>
           )}
           <Value $placeholder={!selectedOption} $disabled={disabled}>
@@ -179,6 +197,7 @@ export function Select({
                   $selected={i === selectedIndex}
                   $disabled={Boolean(option.disabled)}
                 >
+                  {option.icon && <OptionIcon aria-hidden>{option.icon}</OptionIcon>}
                   <span data-label>{option.label}</span>
                   {i === selectedIndex && <CheckMarkIcon data-check />}
                 </OptionRow>

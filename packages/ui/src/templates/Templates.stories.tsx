@@ -6,6 +6,7 @@ import { Header } from '../components/Header/Header';
 import { ProfileMenu } from '../components/ProfileMenu/ProfileMenu';
 import { AuthLayout } from './AuthLayout';
 import { CabinetLayout } from './CabinetLayout';
+import { HomeLayout } from './HomeLayout';
 
 // Шаблони без вмісту: де стоять шапка, меню, форма й арт. Наповнені екрани команд — у apps/prototypes, не в Storybook.
 
@@ -31,7 +32,7 @@ const meta = {
     docs: {
       description: {
         component:
-          'Шаблони екранів: AuthLayout (вхід, реєстрація, підтвердження) і CabinetLayout (шапка, меню профілю, сторінка). Обидва адаптивні за шириною контейнера. Екрани на них — у apps/prototypes.',
+          'Шаблони екранів: AuthLayout (вхід, реєстрація, підтвердження), CabinetLayout (шапка, меню профілю, сторінка) і HomeLayout (головна й вітрини: шапка, вміст 1280, підвал). Усі адаптивні за шириною контейнера. Екрани на них — у apps/prototypes.',
       },
     },
   },
@@ -69,5 +70,17 @@ export const Cabinet: Story = {
       <Slot $h={32}>Page header</Slot>
       <Slot $h={480}>Page content</Slot>
     </CabinetLayout>
+  ),
+};
+
+/** Шапка, секції 1280 по центру з відступом 24, підвал. */
+export const Home: Story = {
+  render: () => (
+    <HomeLayout header={<Header login balance="1 124.00 UAH" userName="anna_anna" showUser showNotifications />} footer={<Slot $h={120}>Footer</Slot>}>
+      <Slot $h={200}>Banner</Slot>
+      <Slot $h={74}>Quick navigation</Slot>
+      <Slot $h={250}>Content box: slots</Slot>
+      <Slot $h={252}>Content box: featured matches</Slot>
+    </HomeLayout>
   ),
 };

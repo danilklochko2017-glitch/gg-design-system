@@ -2179,6 +2179,65 @@
       "syncedAt": "2026-10-23",
       "figmaVersion": "2413592263624712963"
     },
+    "13305:7608": {
+      "name": "card-2",
+      "type": "COMPONENT_SET",
+      "properties": {
+        "badge": {
+          "type": "BOOLEAN",
+          "default": true
+        },
+        "card 1st": {
+          "type": "TEXT",
+          "default": "Металіст 1925"
+        },
+        "card 2sd": {
+          "type": "TEXT",
+          "default": "Агробізнес"
+        },
+        "card name": {
+          "type": "TEXT",
+          "default": "Фубол"
+        },
+        "live": {
+          "type": "BOOLEAN",
+          "default": true
+        },
+        "show more": {
+          "type": "BOOLEAN",
+          "default": true
+        },
+        "title-icon": {
+          "type": "BOOLEAN",
+          "default": true
+        },
+        "type": {
+          "type": "VARIANT",
+          "default": "mono",
+          "options": [
+            "cross",
+            "betbuilder",
+            "mono"
+          ]
+        }
+      },
+      "variants": {
+        "type=mono": {
+          "hash": "8f41cd1dcec5",
+          "size": "296×254"
+        },
+        "type=cross": {
+          "hash": "466742bd4329",
+          "size": "296×254"
+        },
+        "type=betbuilder": {
+          "hash": "9a35e49efd29",
+          "size": "296×212"
+        }
+      },
+      "syncedAt": "2026-10-24",
+      "figmaVersion": "2413952193666897415"
+    },
     "13334:16644": {
       "name": "loader-animation",
       "type": "COMPONENT_SET",
@@ -3639,6 +3698,64 @@
       "syncedAt": "2026-10-22",
       "figmaVersion": "2413144813399472306"
     },
+    "16462:5708": {
+      "name": "game-card-new",
+      "type": "COMPONENT_SET",
+      "properties": {
+        "badge": {
+          "type": "BOOLEAN",
+          "default": false
+        },
+        "demo": {
+          "type": "BOOLEAN",
+          "default": false
+        },
+        "device": {
+          "type": "VARIANT",
+          "default": "mobile",
+          "options": [
+            "desktop",
+            "mobile"
+          ]
+        },
+        "favorites": {
+          "type": "BOOLEAN",
+          "default": true
+        },
+        "loading": {
+          "type": "VARIANT",
+          "default": "Off",
+          "options": [
+            "Off",
+            "On"
+          ]
+        },
+        "text": {
+          "type": "BOOLEAN",
+          "default": true
+        }
+      },
+      "variants": {
+        "device=mobile, loading=Off": {
+          "hash": "efe83615fc63",
+          "size": "120×160"
+        },
+        "device=mobile, loading=On": {
+          "hash": "fc6c529b7cb1",
+          "size": "120×160"
+        },
+        "device=desktop, loading=Off": {
+          "hash": "0427a1be91ea",
+          "size": "158×206"
+        },
+        "device=desktop, loading=On": {
+          "hash": "f16f7afcf6e2",
+          "size": "158×206"
+        }
+      },
+      "syncedAt": "2026-10-24",
+      "figmaVersion": "2413884763789577161"
+    },
     "16550:5800": {
       "name": "slider-position",
       "type": "COMPONENT_SET",
@@ -4209,6 +4326,27 @@
       "syncedAt": "2026-10-23",
       "figmaVersion": "2413523960215843759"
     },
+    "21092:9796": {
+      "name": "bets",
+      "type": "COMPONENT_SET",
+      "properties": {
+        "Property 1": {
+          "type": "VARIANT",
+          "default": "fullsize",
+          "options": [
+            "fullsize"
+          ]
+        }
+      },
+      "variants": {
+        "Property 1=fullsize": {
+          "hash": "ad71853e5cf4",
+          "size": "368×40"
+        }
+      },
+      "syncedAt": "2026-10-24",
+      "figmaVersion": "2413884763789577161"
+    },
     "21222:875": {
       "name": "list-cell/common-without-bg",
       "type": "COMPONENT_SET",
@@ -4288,6 +4426,55 @@
       },
       "syncedAt": "2026-10-23",
       "figmaVersion": "2413513101975547973"
+    },
+    "21272:955": {
+      "name": "team-logo",
+      "type": "COMPONENT",
+      "properties": {},
+      "variants": {
+        "team-logo": {
+          "hash": "f4f77d886453",
+          "size": "40×40"
+        }
+      },
+      "syncedAt": "2026-10-24",
+      "figmaVersion": "2413884763789577161"
+    },
+    "21338:2447": {
+      "name": "event-card",
+      "type": "COMPONENT_SET",
+      "properties": {
+        "bg": {
+          "type": "VARIANT",
+          "default": "bet",
+          "options": [
+            "prediction",
+            "bet",
+            "prediction-description",
+            "markets"
+          ]
+        }
+      },
+      "variants": {
+        "bg=bet": {
+          "hash": "e9d9886e9ffe",
+          "size": "328×149"
+        },
+        "bg=prediction": {
+          "hash": "b008743ac374",
+          "size": "328×170"
+        },
+        "bg=prediction-description": {
+          "hash": "17107828d316",
+          "size": "328×138"
+        },
+        "bg=markets": {
+          "hash": "ea21dc5d7e61",
+          "size": "328×166"
+        }
+      },
+      "syncedAt": "2026-10-24",
+      "figmaVersion": "2413884763789577161"
     },
     "21593:212": {
       "name": "context-menu",
@@ -5051,6 +5238,46 @@
       "syncedAt": "2026-10-22",
       "figmaVersion": "2413144813399472306"
     },
+    "25187:7595": {
+      "name": "provider-card",
+      "type": "COMPONENT_SET",
+      "properties": {
+        "State": {
+          "type": "VARIANT",
+          "default": "Default",
+          "options": [
+            "Default",
+            "Selected",
+            "Disabled",
+            "Loading"
+          ]
+        },
+        "badge": {
+          "type": "BOOLEAN",
+          "default": false
+        }
+      },
+      "variants": {
+        "State=Default": {
+          "hash": "8a0570828e22",
+          "size": "120×64"
+        },
+        "State=Selected": {
+          "hash": "8a9c64682b15",
+          "size": "120×64"
+        },
+        "State=Disabled": {
+          "hash": "f5f32547e532",
+          "size": "120×64"
+        },
+        "State=Loading": {
+          "hash": "6f18c9dc7838",
+          "size": "120×64"
+        }
+      },
+      "syncedAt": "2026-10-24",
+      "figmaVersion": "2413884763789577161"
+    },
     "25343:1514": {
       "name": "mask-slot",
       "type": "COMPONENT_SET",
@@ -5085,6 +5312,32 @@
       },
       "syncedAt": "2026-10-23",
       "figmaVersion": "2413523960215843759"
+    },
+    "26388:2972": {
+      "name": "progress-bar",
+      "type": "COMPONENT_SET",
+      "properties": {
+        "size": {
+          "type": "VARIANT",
+          "default": "sm-24",
+          "options": [
+            "sm-24",
+            "md-32"
+          ]
+        }
+      },
+      "variants": {
+        "size=sm-24": {
+          "hash": "9050d4f7baf0",
+          "size": "230×24"
+        },
+        "size=md-32": {
+          "hash": "79ae0b9c333b",
+          "size": "309×32"
+        }
+      },
+      "syncedAt": "2026-10-24",
+      "figmaVersion": "2413894052724659728"
     },
     "26635:46469": {
       "name": "chip-effect--animation",
@@ -5296,6 +5549,312 @@
       },
       "syncedAt": "2026-10-23",
       "figmaVersion": "2413513101975547973"
+    },
+    "27099:4080": {
+      "name": "market-cell--v2",
+      "type": "COMPONENT_SET",
+      "properties": {
+        "hover": {
+          "type": "VARIANT",
+          "default": "off",
+          "options": [
+            "on",
+            "off"
+          ]
+        },
+        "lable": {
+          "type": "TEXT",
+          "default": "Very Long Bet Result"
+        },
+        "size": {
+          "type": "VARIANT",
+          "default": "outrights",
+          "options": [
+            "outrights",
+            "short",
+            "long",
+            "card"
+          ]
+        },
+        "state": {
+          "type": "VARIANT",
+          "default": "default",
+          "options": [
+            "empty",
+            "disabled",
+            "win",
+            "lose",
+            "default",
+            "selected",
+            "selected-bb"
+          ]
+        }
+      },
+      "variants": {
+        "size=outrights, state=default, hover=off": {
+          "hash": "47cc35ff4c1f",
+          "size": "160×48"
+        },
+        "size=short, state=default, hover=off": {
+          "hash": "1a39c0dae5bf",
+          "size": "80×48"
+        },
+        "size=long, state=default, hover=off": {
+          "hash": "a69a4821113d",
+          "size": "128×36"
+        },
+        "size=card, state=default, hover=off": {
+          "hash": "998e878bab3d",
+          "size": "128×36"
+        },
+        "size=short, state=selected-bb, hover=off": {
+          "hash": "81cbfc7a5fa6",
+          "size": "80×48"
+        },
+        "size=short, state=selected-bb, hover=on": {
+          "hash": "7c1a0de09bb4",
+          "size": "80×48"
+        },
+        "size=long, state=selected-bb, hover=off": {
+          "hash": "a73a911e1145",
+          "size": "128×36"
+        },
+        "size=card, state=selected-bb, hover=off": {
+          "hash": "7119a69584f8",
+          "size": "128×36"
+        },
+        "size=long, state=selected-bb, hover=on": {
+          "hash": "01a78c22627a",
+          "size": "128×36"
+        },
+        "size=card, state=selected-bb, hover=on": {
+          "hash": "7250846315b3",
+          "size": "128×36"
+        },
+        "size=short, state=empty, hover=off": {
+          "hash": "775a6aed526a",
+          "size": "80×48"
+        },
+        "size=short, state=empty, hover=on": {
+          "hash": "1b2bedd63007",
+          "size": "80×48"
+        },
+        "size=long, state=empty, hover=off": {
+          "hash": "5cc8081a33bf",
+          "size": "128×36"
+        },
+        "size=card, state=empty, hover=off": {
+          "hash": "59d8c9a56875",
+          "size": "128×36"
+        },
+        "size=long, state=empty, hover=on": {
+          "hash": "8fad8f64b567",
+          "size": "128×36"
+        },
+        "size=card, state=empty, hover=on": {
+          "hash": "cc16e7de9fb3",
+          "size": "128×36"
+        },
+        "size=short, state=lose, hover=off": {
+          "hash": "cc0293f7ba88",
+          "size": "80×48"
+        },
+        "size=short, state=lose, hover=on": {
+          "hash": "c829609e04f0",
+          "size": "80×48"
+        },
+        "size=long, state=lose, hover=off": {
+          "hash": "eb7f1096bfad",
+          "size": "128×36"
+        },
+        "size=card, state=lose, hover=off": {
+          "hash": "bee2a4fe50bc",
+          "size": "128×36"
+        },
+        "size=long, state=lose, hover=on": {
+          "hash": "f6e3c665e23a",
+          "size": "128×36"
+        },
+        "size=card, state=lose, hover=on": {
+          "hash": "93cf5a2e5699",
+          "size": "128×36"
+        },
+        "size=short, state=selected, hover=off": {
+          "hash": "7ab467684294",
+          "size": "80×48"
+        },
+        "size=long, state=selected, hover=off": {
+          "hash": "61ef6c0e1141",
+          "size": "128×36"
+        },
+        "size=card, state=selected, hover=off": {
+          "hash": "251aa31c113f",
+          "size": "128×36"
+        },
+        "size=short, state=selected, hover=on": {
+          "hash": "8ba76423394d",
+          "size": "80×48"
+        },
+        "size=long, state=selected, hover=on": {
+          "hash": "38fb76b12e0e",
+          "size": "128×36"
+        },
+        "size=card, state=selected, hover=on": {
+          "hash": "e482aaba48ad",
+          "size": "128×36"
+        },
+        "size=short, state=win, hover=off": {
+          "hash": "f3790ae5a80d",
+          "size": "80×48"
+        },
+        "size=short, state=win, hover=on": {
+          "hash": "2c8fc67f2fbc",
+          "size": "80×48"
+        },
+        "size=long, state=win, hover=off": {
+          "hash": "94ee36097b92",
+          "size": "128×36"
+        },
+        "size=card, state=win, hover=off": {
+          "hash": "68b4cef5a24d",
+          "size": "128×36"
+        },
+        "size=long, state=win, hover=on": {
+          "hash": "c973b6d82f67",
+          "size": "128×36"
+        },
+        "size=card, state=win, hover=on": {
+          "hash": "c44eee39cc60",
+          "size": "128×36"
+        },
+        "size=short, state=disabled, hover=off": {
+          "hash": "33f785ac6300",
+          "size": "80×48"
+        },
+        "size=short, state=disabled, hover=on": {
+          "hash": "51c6ec5a28cd",
+          "size": "80×48"
+        },
+        "size=long, state=disabled, hover=off": {
+          "hash": "302e144aa219",
+          "size": "128×36"
+        },
+        "size=card, state=disabled, hover=off": {
+          "hash": "7948f279d083",
+          "size": "128×36"
+        },
+        "size=long, state=disabled, hover=on": {
+          "hash": "4c0804f9bded",
+          "size": "128×36"
+        },
+        "size=card, state=disabled, hover=on": {
+          "hash": "c2b6eef486b7",
+          "size": "128×36"
+        },
+        "size=outrights, state=default, hover=on": {
+          "hash": "ec8006d97c9e",
+          "size": "160×48"
+        },
+        "size=short, state=default, hover=on": {
+          "hash": "268e6187036f",
+          "size": "80×48"
+        },
+        "size=long, state=default, hover=on": {
+          "hash": "61577c320a0d",
+          "size": "128×36"
+        },
+        "size=card, state=default, hover=on": {
+          "hash": "76aff361bccf",
+          "size": "128×36"
+        },
+        "size=outrights, state=selected, hover=off": {
+          "hash": "3ba8f9127ee1",
+          "size": "160×48"
+        },
+        "size=outrights, state=selected-bb, hover=off": {
+          "hash": "bb7629f3556d",
+          "size": "160×48"
+        },
+        "size=outrights, state=selected-bb, hover=on": {
+          "hash": "187acd73a218",
+          "size": "160×48"
+        },
+        "size=outrights, state=selected, hover=on": {
+          "hash": "df47449433d1",
+          "size": "160×48"
+        },
+        "size=outrights, state=disabled, hover=off": {
+          "hash": "b7a83ea1f941",
+          "size": "160×48"
+        },
+        "size=outrights, state=disabled, hover=on": {
+          "hash": "35f83219ccbe",
+          "size": "160×48"
+        },
+        "size=outrights, state=win, hover=off": {
+          "hash": "d4dec3f60234",
+          "size": "160×48"
+        },
+        "size=outrights, state=win, hover=on": {
+          "hash": "4742078a3690",
+          "size": "160×48"
+        },
+        "size=outrights, state=lose, hover=off": {
+          "hash": "ea2c7f6aef2c",
+          "size": "160×48"
+        },
+        "size=outrights, state=lose, hover=on": {
+          "hash": "da56b67e964d",
+          "size": "160×48"
+        },
+        "size=outrights, state=empty, hover=off": {
+          "hash": "dbc56b3bb034",
+          "size": "160×48"
+        },
+        "size=outrights, state=empty, hover=on": {
+          "hash": "25596715ed33",
+          "size": "160×48"
+        }
+      },
+      "syncedAt": "2026-10-24",
+      "figmaVersion": "2413884763789577161"
+    },
+    "27382:6137": {
+      "name": "tag",
+      "type": "COMPONENT_SET",
+      "properties": {},
+      "variants": {
+        "Property 1=Default": {
+          "hash": "e0733a52565a",
+          "size": "20×20"
+        },
+        "Property 1=Variant5": {
+          "hash": "d33e27162ee9",
+          "size": "102×20"
+        },
+        "Property 1=Variant7": {
+          "hash": "e04e0abffd2c",
+          "size": "42×20"
+        },
+        "Property 1=Variant6": {
+          "hash": "782dc4639cee",
+          "size": "99×20"
+        },
+        "Property 1=Variant8": {
+          "hash": "0138ad124518",
+          "size": "106×20"
+        },
+        "Property 1=Variant9": {
+          "hash": "32da1bf88b8a",
+          "size": "67×20"
+        },
+        "Property 1=Variant4": {
+          "hash": "2f0f56ba293c",
+          "size": "20×20"
+        }
+      },
+      "syncedAt": "2026-10-24",
+      "figmaVersion": "2413884763789577161"
     },
     "27838:34136": {
       "name": "skeleton-frame",

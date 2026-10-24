@@ -145,6 +145,7 @@ export const Playground: Story = {};
 
 /** Довгі назви посилань переносяться, сітка не роз’їжджається. */
 export const LongLabel: Story = {
+  parameters: { controls: { disable: true } },
   name: 'Long label',
   render: () => (
     <div style={{ width: WIDTHS.desk, maxWidth: '100%' }}>

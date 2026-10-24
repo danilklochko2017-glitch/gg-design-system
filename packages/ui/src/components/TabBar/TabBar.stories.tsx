@@ -59,6 +59,7 @@ export const Playground: Story = {};
 
 /** Довгі назви обрізаються трикрапкою — вкладки лишаються однакової ширини. */
 export const LongLabel: Story = {
+  parameters: { controls: { disable: true } },
   name: 'Long label',
   render: () => (
     <div style={{ maxWidth: 'calc(var(--size-40) * 9 + var(--size-14) + 1px)' }}>

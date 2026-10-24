@@ -14,6 +14,8 @@ export interface ContentBoxProps extends Omit<HTMLAttributes<HTMLElement>, 'titl
   /** Figma: button/rounded «All» — перехід до всього списку. З'являється, коли передано обробник. */
   onShowAll?: () => void;
   showAllLabel?: string;
+  /** Елементи в шапці перед «All»: фільтри-чипи (Figma «Main Page» → Promotions: Casino / Sports). */
+  actions?: ReactNode;
   /** Figma: `👀 pagination-bottom` — стрілки й позиція під каруселлю. */
   pagination?: boolean;
   /** Figma: width=fill — вміст на всю ширину, заголовок і пагінація з відступом 8px (мобільний). */
@@ -146,6 +148,7 @@ export function ContentBox({
   icon,
   onShowAll,
   showAllLabel = 'Усі',
+  actions,
   pagination = true,
   fill = false,
   headingLevel = 2,
@@ -196,6 +199,7 @@ export function ContentBox({
           )}
           <span data-text>{title}</span>
         </Heading>
+        {actions}
         {onShowAll && <RoundedButton onClick={onShowAll}>{showAllLabel}</RoundedButton>}
       </Header>
       <Track ref={setTrack} $fadeStart={state.start} $fadeEnd={state.end}>

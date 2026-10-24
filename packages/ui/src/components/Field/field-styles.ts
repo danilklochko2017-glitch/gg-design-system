@@ -106,7 +106,8 @@ export const FieldLeadingIcon = styled.span<{ $disabled: boolean }>`
   height: ${({ theme }) => theme.size['20']};
   color: ${({ theme, $disabled }) => ($disabled ? theme.content.usual.disabled : theme.content.usual.regular)};
 
-  svg {
+  svg,
+  img {
     width: 100%;
     height: 100%;
   }

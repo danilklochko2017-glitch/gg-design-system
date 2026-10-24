@@ -23,6 +23,17 @@ describe('Select', () => {
     expect(screen.queryByRole('listbox')).toBeNull();
   });
 
+  it('іконка варіанта — у рядку списку й у полі для вибраного', () => {
+    const withIcons: SelectOption[] = [
+      { value: 'eur', label: 'EUR', icon: <svg data-testid="icon-eur" /> },
+      { value: 'uah', label: 'UAH', icon: <svg data-testid="icon-uah" /> },
+    ];
+    const { combobox } = setup({ options: withIcons, defaultValue: 'eur' });
+    expect(screen.getByTestId('icon-eur')).toBeInTheDocument();
+    fireEvent.click(combobox);
+    expect(screen.getByRole('option', { name: 'UAH' })).toContainElement(screen.getByTestId('icon-uah'));
+  });
+
   it('вибір мишею', () => {
     const { combobox, onChange } = setup();
     fireEvent.click(combobox);

@@ -3,6 +3,7 @@ import { DSProvider } from '../provider';
 import { ProfileMenu } from '../components/ProfileMenu/ProfileMenu';
 import { AuthLayout } from './AuthLayout';
 import { CabinetLayout } from './CabinetLayout';
+import { HomeLayout } from './HomeLayout';
 
 describe('AuthLayout', () => {
   it('лого веде на головну, ✕ закриває шар', () => {
@@ -32,5 +33,19 @@ describe('CabinetLayout', () => {
     );
     expect(screen.getByRole('main')).toContainElement(screen.getByRole('heading', { name: 'Безпека' }));
     expect(screen.getByRole('link', { name: 'Безпека' })).toHaveAttribute('aria-current', 'page');
+  });
+});
+
+describe('HomeLayout', () => {
+  it('шапка й підвал поза main, секції — у main', () => {
+    render(
+      <HomeLayout header={<header>Шапка</header>} footer={<footer>Підвал</footer>}>
+        <h2>Слоти</h2>
+      </HomeLayout>,
+      { wrapper: DSProvider },
+    );
+    expect(screen.getByRole('main')).toContainElement(screen.getByRole('heading', { name: 'Слоти' }));
+    expect(screen.getByRole('main')).not.toContainElement(screen.getByRole('banner'));
+    expect(screen.getByRole('contentinfo')).toHaveTextContent('Підвал');
   });
 });

@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
 import * as Icons from '../../icons/icons.generated';
 import { Matrix, MatrixRow, matrixParameters } from '../../storybook/helpers';
+import { ListCell } from '../ListCell/ListCell';
 import { Header, type HeaderNavItem } from './Header';
 
 const navItems: HeaderNavItem[] = [
@@ -102,6 +103,34 @@ export const Playground: Story = {};
 export const LongLabel: Story = {
   name: 'Long label',
   args: { login: true, balance: '1 234 567 890,01 USDT', userName: 'Danylo Klochko-Kovalenko' },
+};
+
+/** Pre-hold (Figma «Депозит / Каса» 8411:160760, 8890:57863): іконка перед сумою й інформаційне вікно з розбивкою рахунків. */
+export const PreHoldBalance: Story = {
+  name: 'Pre-hold balance',
+  parameters: { controls: { disable: true } },
+  render: () => (
+    <div style={{ width: 1440, maxWidth: '100%', minHeight: 'calc(var(--size-40) * 6)' }}>
+      <Header
+        login
+        items={navItems}
+        value="casino"
+        balance="1 124,00 UAH"
+        balanceIcon={<Icons.CashboxHoldIcon style={{ color: 'var(--content-marker-feedback-warning)' }} />}
+        balanceMenuLabel="Баланс за рахунками"
+        balanceMenu={
+          <>
+            <ListCell ghost icon={<Icons.WalletIcon />} title="Реальний баланс" value="200 UAH" />
+            <ListCell ghost icon={<Icons.CashboxHoldIcon />} title="Очікує зарахування" value="324 UAH" />
+            <ListCell ghost icon={<Icons.BetsDefaultIcon />} title="Бонуси ставок" value="200 UAH" />
+            <ListCell ghost icon={<Icons.CasinoDefaultIcon />} title="Бонуси казино" value="200 UAH" />
+            <ListCell ghost icon={<Icons.WalletIcon />} title="До виведення" value="200 UAH" />
+          </>
+        }
+        userName="ID: 12345678"
+      />
+    </div>
+  ),
 };
 
 /** Ширина × no-login / login: як зникають «Застосунок» і вкладки. */

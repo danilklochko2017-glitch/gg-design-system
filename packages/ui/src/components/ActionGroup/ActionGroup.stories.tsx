@@ -62,6 +62,7 @@ export const Playground: Story = {};
 
 /** align=auto: та сама група у вузькому, середньому й широкому контейнері. */
 export const Auto: Story = {
+  parameters: { controls: { disable: true } },
   render: () => (
     <Matrix>
       {(

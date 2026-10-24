@@ -1,10 +1,10 @@
 'use client';
 
-import { useEffect, useState, type HTMLAttributes, type MouseEvent, type ReactNode } from 'react';
+import { useEffect, useId, useRef, useState, type HTMLAttributes, type MouseEvent, type ReactNode } from 'react';
 import styled, { css } from 'styled-components';
 import { assets } from '../../assets/assets.generated';
 import { Flag, type FlagCountry } from '../../flags/Flag';
-import { DepositIcon, MoreHorizontalIcon, NavigationProfileIcon, NotificationIcon, PhoneIcon } from '../../icons/icons.generated';
+import { DepositIcon, ExpandBottomIcon, MoreHorizontalIcon, NavigationProfileIcon, NotificationIcon, PhoneIcon } from '../../icons/icons.generated';
 import { Button } from '../Button/Button';
 import { ContextMenu } from '../ContextMenu/ContextMenu';
 
@@ -53,6 +53,15 @@ export interface HeaderProps extends Omit<HTMLAttributes<HTMLElement>, 'onSelect
 
   /** Баланс з кнопкою поповнення (login). */
   balance?: ReactNode;
+  /** Іконка 16px перед сумою — наприклад, pre-hold (CashboxHoldIcon), коли частина коштів чекає зарахування. */
+  balanceIcon?: ReactNode;
+  /**
+   * Інформаційне вікно під балансом (Figma «Депозит / Каса» 8890:57863): розбивка рахунків, зазвичай рядки ListCell.
+   * Кнопка балансу отримує шеврон і відкриває його; Escape і клік поза вікном закривають.
+   */
+  balanceMenu?: ReactNode;
+  /** Назва вікна для скринрідера. */
+  balanceMenuLabel?: string;
   onBalanceClick?: () => void;
   depositLabel?: string;
   onDeposit?: () => void;
@@ -272,17 +281,60 @@ const Wallet = styled.div`
   }
 `;
 
-/** Figma: _global-navigation/balance-button — відступи 12px, S-12 strong. */
-const Balance = styled.button`
+/** Обгортка гаманця й вікна балансу: вікно позиціюється від неї. */
+const WalletAnchor = styled.div`
+  position: relative;
+  display: inline-flex;
+  flex-shrink: 0;
+`;
+
+/** Figma 8890:57863: 320 завширшки, sunken-2, відступи 4, тінь floating. */
+const BalancePanel = styled.div`
+  position: absolute;
+  top: calc(100% + ${({ theme }) => theme.size['4']});
+  /* Праве ребро — на межі суми й «Поповнити» (відступ рахується при відкритті); вікно ширше за кнопку й відкривається вліво. */
+  right: 0;
+  z-index: 1000;
+  display: grid;
+  width: calc(${({ theme }) => theme.size['40']} * 8);
+  padding: ${({ theme }) => theme.size['4']};
+  border-radius: ${({ theme }) => theme.rounded.s};
+  background: ${({ theme }) => theme.bg.surface['sunken-2']};
+  box-shadow: ${({ theme }) => theme.shadow.floating};
+`;
+
+/** Figma: _header/balance-button — відступи 12 (з шевроном праворуч — 4), між іконкою, сумою й шевроном 4, S-12 strong. */
+const Balance = styled.button<{ $menu: boolean }>`
   display: inline-flex;
   align-items: center;
-  padding: 0 ${({ theme }) => theme.size['12']};
+  gap: ${({ theme }) => theme.size['4']};
+  padding: 0 ${({ theme, $menu }) => ($menu ? theme.size['4'] : theme.size['12'])} 0 ${({ theme }) => theme.size['12']};
   border: 0;
   background: none;
   color: ${({ theme }) => theme.content.usual.accent};
   font: ${({ theme }) => theme.typography.text['s-12-strong']};
   white-space: nowrap;
   cursor: pointer;
+
+  svg {
+    flex-shrink: 0;
+  }
+
+  [data-balance-icon] svg {
+    display: block;
+    width: ${({ theme }) => theme.size['16']};
+    height: ${({ theme }) => theme.size['16']};
+  }
+
+  [data-chevron] {
+    width: ${({ theme }) => theme.size['24']};
+    height: ${({ theme }) => theme.size['24']};
+    transition: transform 0.15s ease-out;
+  }
+
+  &[aria-expanded='true'] [data-chevron] {
+    transform: rotate(180deg);
+  }
 
   &:hover {
     background: ${({ theme }) => theme.bg.action['w-base']};
@@ -320,6 +372,9 @@ export function Header({
   notificationsLabel = 'Сповіщення',
   onNotifications,
   balance,
+  balanceIcon,
+  balanceMenu,
+  balanceMenuLabel = 'Баланс',
   onBalanceClick,
   depositLabel = 'Поповнити',
   onDeposit,
@@ -337,6 +392,31 @@ export function Header({
   const [end, setEnd] = useState<HTMLDivElement | null>(null);
   const [measure, setMeasure] = useState<HTMLDivElement | null>(null);
   const [layout, setLayout] = useState({ full: true, fit: Infinity });
+  const [balanceOpen, setBalanceOpen] = useState(false);
+  // Відступ вікна від правого краю гаманця: Figma — праве ребро вікна на межі суми й «Поповнити».
+  const [panelRight, setPanelRight] = useState(0);
+  const balanceId = useId();
+  const balanceRef = useRef<HTMLButtonElement>(null);
+  const anchorRef = useRef<HTMLDivElement>(null);
+
+  // Вікно балансу: Escape повертає фокус на кнопку, клік поза ним закриває.
+  useEffect(() => {
+    if (!balanceOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      setBalanceOpen(false);
+      balanceRef.current?.focus();
+    };
+    const onDown = (e: PointerEvent) => {
+      if (!anchorRef.current?.contains(e.target as Node)) setBalanceOpen(false);
+    };
+    document.addEventListener('keydown', onKey);
+    document.addEventListener('pointerdown', onDown);
+    return () => {
+      document.removeEventListener('keydown', onKey);
+      document.removeEventListener('pointerdown', onDown);
+    };
+  }, [balanceOpen]);
   const visible = items.slice(0, layout.fit);
   // У меню — з кінця, як у Figma: остання вкладка, що зникла, — перша під «Застосунком».
   const hidden = items.slice(layout.fit).reverse();
@@ -428,16 +508,40 @@ export function Header({
             <>
               {showNotifications && <Button variant="secondary" icon={<NotificationIcon />} aria-label={notificationsLabel} onClick={onNotifications} />}
               {balance !== undefined && (
-                <Wallet>
-                  <Balance type="button" onClick={onBalanceClick}>
-                    {balance}
-                  </Balance>
-                  {/* Figma: на mobile — лише іконка, на desktop — з підписом. Прихована кнопка (display: none) скринрідер не чує. */}
-                  <Button variant="finance" leadingIcon={<DepositIcon />} onClick={onDeposit} data-wide>
-                    {depositLabel}
-                  </Button>
-                  <Button variant="finance" icon={<DepositIcon />} aria-label={depositLabel} onClick={onDeposit} data-narrow />
-                </Wallet>
+                <WalletAnchor ref={anchorRef}>
+                  <Wallet>
+                    <Balance
+                      ref={balanceRef}
+                      type="button"
+                      $menu={Boolean(balanceMenu)}
+                      aria-expanded={balanceMenu ? balanceOpen : undefined}
+                      aria-controls={balanceMenu && balanceOpen ? balanceId : undefined}
+                      onClick={() => {
+                        if (balanceMenu) {
+                          const anchor = anchorRef.current?.getBoundingClientRect();
+                          const button = balanceRef.current?.getBoundingClientRect();
+                          if (anchor && button) setPanelRight(anchor.right - button.right);
+                          setBalanceOpen(!balanceOpen);
+                        }
+                        onBalanceClick?.();
+                      }}
+                    >
+                      {balanceIcon && <span data-balance-icon>{balanceIcon}</span>}
+                      {balance}
+                      {balanceMenu && <ExpandBottomIcon data-chevron aria-hidden />}
+                    </Balance>
+                    {/* Figma: на mobile — лише іконка, на desktop — з підписом. Прихована кнопка (display: none) скринрідер не чує. */}
+                    <Button variant="finance" leadingIcon={<DepositIcon />} onClick={onDeposit} data-wide>
+                      {depositLabel}
+                    </Button>
+                    <Button variant="finance" icon={<DepositIcon />} aria-label={depositLabel} onClick={onDeposit} data-narrow />
+                  </Wallet>
+                  {balanceMenu && balanceOpen && (
+                    <BalancePanel id={balanceId} role="region" aria-label={balanceMenuLabel} style={{ right: panelRight }}>
+                      {balanceMenu}
+                    </BalancePanel>
+                  )}
+                </WalletAnchor>
               )}
               {showUser && userName && (
                 <Button variant="secondary" leadingIcon={<NavigationProfileIcon />} onClick={onUserClick} data-wide>

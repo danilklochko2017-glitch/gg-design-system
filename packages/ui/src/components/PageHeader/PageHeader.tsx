@@ -216,10 +216,12 @@ const SectionTitle = styled.h2`
   color: ${({ theme }) => theme.content.usual.accent};
 `;
 
+// Підзаголовок завжди сірий: M-14 regular, як у макетах команд (Responsible Gaming, кабінет).
+// У бібліотеці «🧩 Components» — 10px білий; розбіжність записано в INVENTORY.
 const SectionDescription = styled.p`
   margin: 0;
-  font: ${({ theme }) => theme.typography.caption['10-base']};
-  color: ${({ theme }) => theme.content.usual.accent};
+  font: ${({ theme }) => theme.typography.text['m-14-base']};
+  color: ${({ theme }) => theme.content.usual.regular};
 `;
 
 /** Заголовок підрозділу з описом. Figma: «🧩 Components» → layout/header-area-sub-desktop (21723:1042). */

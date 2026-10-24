@@ -154,7 +154,8 @@ export function ContextMenu({ children, items, width = 'calc(var(--size-40) * 5 
               />
             ))}
           </Panel>,
-          document.body,
+          // У модалці (<dialog> у верхньому шарі) — всередину неї, інакше меню опиниться під вікном.
+          reference?.closest('dialog') ?? document.body,
         )}
     </>
   );

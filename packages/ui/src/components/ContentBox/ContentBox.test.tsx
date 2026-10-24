@@ -17,6 +17,17 @@ describe('ContentBox', () => {
     expect(onShowAll).toHaveBeenCalledOnce();
   });
 
+  it('actions — у шапці перед «Усі»', () => {
+    render(
+      <ContentBox title="Акції" actions={<button type="button">Казино</button>} onShowAll={() => {}}>
+        <a href="#1">Акція 1</a>
+      </ContentBox>,
+      { wrapper: DSProvider },
+    );
+    const buttons = screen.getAllByRole('button').map((b) => b.textContent);
+    expect(buttons.slice(0, 2)).toEqual(['Казино', 'Усі']);
+  });
+
   it('без переповнення пагінації немає', () => {
     render(
       <ContentBox title="Ігри">

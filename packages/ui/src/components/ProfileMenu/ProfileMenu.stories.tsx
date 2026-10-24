@@ -142,6 +142,7 @@ export const Playground: Story = {};
 
 /** Довгі назви обрізаються трикрапкою, значення праворуч лишається видимим. */
 export const LongLabel: Story = {
+  parameters: { controls: { disable: true } },
   name: 'Long label',
   render: () => (
     <div style={{ width: 'calc(var(--size-40) * 7)' }}>
@@ -170,6 +171,7 @@ export const LongLabel: Story = {
 
 /** Figma: app banner — download, download-robot, update ios, update android. */
 export const AppBanner: Story = {
+  parameters: { controls: { disable: true } },
   name: 'App banner',
   render: () => (
     <div style={{ display: 'grid', gap: 'var(--size-8)', width: 'calc(var(--size-40) * 8 + var(--size-8))' }}>
