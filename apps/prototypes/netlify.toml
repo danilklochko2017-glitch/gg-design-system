@@ -1,9 +1,9 @@
-# Netlify: прототипи (Next.js). Base directory: apps/prototypes (Netlify сам пропонує його для монорепо).
-# pnpm у підпапці workspace ставить увесь workspace; токени збираємо явно перед Next.
-# Netlify сам підключає рантайм Next.js (OpenNext): /core/[screen] рендериться на льоту. Шляхи — відносно Base directory.
+# Netlify: прототипи (Next.js). Сайт: Base directory — корінь репозиторію, Package directory — apps/prototypes,
+# тож publish вказуємо від кореня. Токени збираємо явно перед Next.
+# Netlify сам підключає рантайм Next.js (OpenNext): /core/[screen] рендериться на льоту.
 [build]
   command = "pnpm --filter @gg/tokens build && pnpm --filter @gg/prototypes build"
-  publish = ".next"
+  publish = "apps/prototypes/.next"
 
 [build.environment]
   NODE_VERSION = "24"

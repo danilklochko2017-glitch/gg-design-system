@@ -42,7 +42,7 @@ pnpm build        # збирання Storybook і прототипів
 | Сайт | Base directory | Що збирає |
 | --- | --- | --- |
 | Storybook | `packages/ui` | токени + `pnpm --filter @gg/ui build` → `storybook-static` |
-| Прототипи | `apps/prototypes` | токени + `pnpm --filter @gg/prototypes build` → `.next` (рантайм Next.js від Netlify) |
+| Прототипи | корінь (Package directory `apps/prototypes`) | токени + `pnpm --filter @gg/prototypes build` → `apps/prototypes/.next` (рантайм Next.js від Netlify) |
 
 Netlify сам знаходить обидва проєкти в монорепо («Project to deploy»). Пуш у `main` оновлює сайти, кожен PR отримує власне превью (Deploy Previews).
 
