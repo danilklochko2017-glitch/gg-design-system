@@ -1,0 +1,119 @@
+'use client';
+
+import { Badge, CabinetLayout, GamificationWidget, Header, Icons, ProfileMenu, type CountryOption, type HeaderNavItem, type ProfileMenuItem } from '@gg/ui';
+import type { ReactNode } from 'react';
+
+const avatar = '/core/avatar.png';
+
+// Спільне для сторінок (Pages): шапка й меню кабінету англійською — мова інтерфейсу Core (рішення 24.10.2026).
+
+export const navItems: HeaderNavItem[] = [
+  { id: 'bets', label: 'Bets', icon: <Icons.BetsDefaultIcon />, href: '#bets' },
+  { id: 'live', label: 'Live Bets', icon: <Icons.LiveBetsBadgeIcon />, href: '#live' },
+  { id: 'casino', label: 'Casino', icon: <Icons.CasinoDefaultIcon />, href: '#casino' },
+  { id: 'live-casino', label: 'Live Casino', icon: <Icons.LiveCasinoIcon />, href: '#live-casino' },
+  { id: 'promo', label: 'Promotions', icon: <Icons.PromotionsIcon />, href: '#promo' },
+  { id: 'leagues', label: 'Leagues', icon: <Icons.LeaguesIcon />, href: '#leagues' },
+];
+
+export const languages: CountryOption[] = [
+  { value: 'en', label: 'English', country: 'greatbritain', hint: 'EN' },
+  { value: 'uk', label: 'Українська', country: 'ukraine', hint: 'UA' },
+];
+
+export const phoneCodes: CountryOption[] = [
+  { value: 'ua', label: 'Ukraine', country: 'ukraine', hint: '+380' },
+  { value: 'pl', label: 'Poland', country: 'poland', hint: '+48' },
+  { value: 'gb', label: 'United Kingdom', country: 'greatbritain', hint: '+44' },
+];
+
+export type CabinetSection =
+  | 'balance'
+  | 'cashbox'
+  | 'transactions'
+  | 'verification'
+  | 'payment-methods'
+  | 'personal'
+  | 'responsible'
+  | 'security'
+  | 'bets'
+  | 'games';
+
+const pending = (label: string) => (
+  <Badge variant="warning" lowContrast leadingIcon={<Icons.WarningIcon />}>
+    {label}
+  </Badge>
+);
+
+/** Меню кабінету з Figma: баланс і каса, акаунт, історії, розділи. Незавершені кроки активації — бейджі warning. */
+function menuGroups(current: CabinetSection, badges: Partial<Record<CabinetSection, string>>): ProfileMenuItem[][] {
+  const item = (id: CabinetSection, label: string, icon: ReactNode, extra: Partial<ProfileMenuItem> = {}): ProfileMenuItem => ({
+    id,
+    label,
+    icon,
+    href: `#${id}`,
+    selected: id === current,
+    badge: badges[id] ? pending(badges[id]) : undefined,
+    ...extra,
+  });
+  return [
+    [
+      item('balance', 'Balance', <Icons.WalletIcon />, { value: '1 124.00 UAH' }),
+      item('cashbox', 'Cashbox', <Icons.CashboxDefaultIcon />),
+      item('transactions', 'Transactions', <Icons.TransactionIcon />),
+    ],
+    [
+      item('verification', 'Verification', <Icons.VerifiedShieldUserIcon />),
+      item('payment-methods', 'Payment methods', <Icons.CardVerifDefaultIcon />),
+      item('personal', 'Personal information', <Icons.NavigationProfileIcon />),
+      item('responsible', 'Responsible gaming', <Icons.ShieldIcon />),
+      item('security', 'Security', <Icons.LockIcon />),
+    ],
+    [item('bets', 'Bets history', <Icons.BetsTimerIcon />), item('games', 'Game history', <Icons.CasinoTimerIcon />)],
+  ];
+}
+
+/** Сторінка кабінету в шапці й меню. badges — незавершені кроки: { 'payment-methods': 'Verify info' }. */
+export function CabinetChrome({
+  current,
+  badges = {},
+  children,
+}: {
+  current: CabinetSection;
+  badges?: Partial<Record<CabinetSection, string>>;
+  children: ReactNode;
+}) {
+  return (
+    <CabinetLayout
+      header={
+        <Header
+          login
+          items={navItems}
+          showGetApp
+          getAppLabel="Get app"
+          showLanguage
+          language="greatbritain"
+          languageLabel="Language: English"
+          showNotifications
+          balance="1 124.00 UAH"
+          depositLabel="Deposit"
+          showUser
+          userName="anna_anna"
+          moreLabel="More"
+        />
+      }
+      menu={
+        <ProfileMenu
+          size="md"
+          aria-label="Account"
+          widget={<GamificationWidget login name="anna_anna" userId="123456" avatar={avatar} league="Major" points="500/1 000" coins="100 000" />}
+          groups={menuGroups(current, badges)}
+          onLogout={() => {}}
+          logoutLabel="Logout"
+        />
+      }
+    >
+      {children}
+    </CabinetLayout>
+  );
+}

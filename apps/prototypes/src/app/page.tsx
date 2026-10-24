@@ -1,6 +1,7 @@
 'use client';
 
 import { Divider } from '@gg/ui';
+import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import type { Prototype } from '@/mocks/handlers';
 
@@ -32,7 +33,10 @@ export default function Home() {
         <ul>
           {state.items.map((item) => (
             <li key={item.slug}>
-              {item.title} · екранів: {item.screens} · оновлено {item.updatedAt}
+              <Link href={`/${item.slug}`} style={{ color: 'var(--content-usual-brand)' }}>
+                {item.title}
+              </Link>{' '}
+              · екранів: {item.screens} · оновлено {item.updatedAt}
             </li>
           ))}
         </ul>

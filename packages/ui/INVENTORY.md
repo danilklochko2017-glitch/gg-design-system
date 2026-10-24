@@ -97,7 +97,7 @@
 Зроблено за макетом «Кабінет — Персональні дані» (окремий файл Figma, розділ Components). `figma:check` за ним не стежить — лише за «🧩 Components»; зміни звідти переносимо вручну.
 
 - ✅ `GamificationWidget` — gamification-widget: банер GG Leagues або картка гравця (ID з копіюванням, ліга, очки, монети, кінець сезону); `compact` — для згорнутого SideMenu.
-- ✅ `ProfileMenu` — menu-desktop / menu-mobile, app banner: `size` md 40px / lg 48px; баланс, швидкі плитки, групи пунктів, банер застосунку, вихід, підтримка з мовою (`CountrySelect`) і налаштуваннями.
+- ✅ `ProfileMenu` — menu-desktop / menu-mobile, app banner: `size` md 40px / lg 48px; поточний розділ — `selected` (як у SideMenu); баланс, швидкі плитки, групи пунктів, банер застосунку, вихід, підтримка з мовою (`CountrySelect`) і налаштуваннями.
 - Вибір мови (languge bottom sheet states у макеті) — це `CountrySelect`, окремого компонента не потрібно.
 
 ## 🛡 ВЕРИФІКАЦІЯ
@@ -108,3 +108,17 @@
 - ✅ `PaymentMethodCard` (Molecules) — cards: verify-card / verifyng / try-again / rejected / approved, `👀 placeholder-text`, `👀 description-text`, kebab — Button tertiary md 32 (у макеті кнопка 24, приведено до бібліотеки). Логотип методу (payment-methods) — проп `logo`: логотипів платіжок у бібліотеці іконок немає, у продукті приходять з каси.
 - ✅ `DocumentUpload` (Organisms) — verify-card-upload разом з verif-type: один загальний організм для будь-якого документа (виписка, документ особи з двома полями). verif-type окремо не використовується, тому окремим компонентом не став; mobile card/iban-less / more — `collapsible`.
 - title (кабінет) — не компонент: `PageHeader` layout=desktop зі слотом дії (історія Cabinet). Приведено до бібліотеки: «назад» і ✕ — Button secondary md (у макеті круглі 32 на sunken-2), фільтр — звичайний Select (у макеті dropdown/M 32px), підпис перемикача — праворуч, як у Switch (у макеті ліворуч).
+
+## 🧱 ШАБЛОНИ Й ЕКРАНИ (Core)
+
+Старі флоу Core (вхід, 2FA, OTP, налаштування, каса) перезібрано на бібліотечних компонентах: логіка — з макетів, вигляд — з бібліотеки. Мова інтерфейсу — англійська. Джерела — `teams/core/PATTERNS.md`.
+
+Нове в бібліотеці (ще не в «🧩 Components»):
+- ✅ `CodeInput` (Molecules/Input/Code) — OTP на FieldBox Input; замінює старі клітинки з «Реєстрація — Логін».
+- ✅ Таблиця за component sets з Figma: атоми `TableStatusIcon` (status), `TableCell` (content), `TableHeaderCell` (header); молекули `TableRow`, `TableSubRow` (table row, sub-row), `TableCardRow` (card row); організм `Table` (Organisms/Table) лише збирає частини — історія транзакцій з «Депозит / Каса / S2P»: таблиця на bg/surface/base поверх темнішої сторінки; на вузькому контейнері — картки (card row, 9227:65115), місце комірки задає `mobile` колонки, коротший вміст — `mobileCells`. ⚠ Підсвітка рядка — `warning-subtle` (24%), у макеті 10% — такого токена немає; через це сірий текст на підсвіченому рядку має контраст 3.18 (WCAG AA — 4.5). Також нижче AA кольори самої бібліотеки: червоний `feedback/error` на base — 3.78, білий текст на Button primary — 2.91, finance — 3.15. Потрібне рішення по токенах. Статуси з Figma (table row, sub-row, card row): Deposit — Successful / Pending credit / Rejected; Withdrawal — New / New · Canceling / On hold / Successful; статуси й дії налаштовуються в історіях Row, Sub-row і Card row.
+- ✅ `Pagination` (Molecules) — стрілки Button tertiary md (у макеті 24px).
+- ✅ `AuthLayout`, `CabinetLayout` (Templates/Layouts).
+
+Екрани — у прототипах (`apps/prototypes/src/core`, адреса `/core`), не в Storybook: Login (форма, повторний вхід, 2FA), Phone confirmation, Personal information, Security, Responsible gaming (перегляд, редагування, помилки, confirm, модалка нових гравців, вихід), Cashbox (транзакції, виведення, депозит).
+
+Приведено до бібліотеки: соцкнопки — Button secondary xl з логотипом; «Max» у полях лімітів — Button outline-orange md; рядок методу 2FA — ListCell з бейджем і перемикачем; «назад» і ✕ — Button secondary. Блок полів депозиту — віджет аутсорс-партнера, показано знімком з макета без змін.

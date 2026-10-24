@@ -29,6 +29,8 @@ export interface ProfileMenuItem {
   chevron?: boolean;
   /** Figma: state=disabled — розділ недоступний, доки гравець не ввійшов чи не пройшов верифікацію. */
   disabled?: boolean;
+  /** Поточний розділ кабінету: брендова лінія ліворуч і брендовий підпис, як у SideMenu (aria-current="page"). */
+  selected?: boolean;
 }
 
 export interface ProfileMenuQuickLink {
@@ -149,6 +151,12 @@ const rowStyles = css<{ $size: ProfileMenuSize; $danger?: boolean }>`
   &[aria-disabled='true'] {
     color: ${({ theme }) => theme.content.usual.disabled};
     cursor: not-allowed;
+  }
+
+  /* Поточний розділ — як selected у SideMenu: лінія 1px border/usual/brand ліворуч, підпис і іконка брендові. */
+  &[aria-current='page'] {
+    box-shadow: inset 1px 0 0 ${({ theme }) => theme.border.usual.brand};
+    color: ${({ theme }) => theme.content.usual.brand};
   }
 
   &:focus-visible {
@@ -350,11 +358,11 @@ function Row({ item, size }: { item: ProfileMenuItem; size: ProfileMenuSize }) {
     );
   }
   return item.href ? (
-    <RowLink href={item.href} $size={size} onClick={item.onClick}>
+    <RowLink href={item.href} $size={size} aria-current={item.selected ? 'page' : undefined} onClick={item.onClick}>
       {content}
     </RowLink>
   ) : (
-    <RowButton type="button" $size={size} onClick={item.onClick}>
+    <RowButton type="button" $size={size} aria-current={item.selected ? 'page' : undefined} onClick={item.onClick}>
       {content}
     </RowButton>
   );

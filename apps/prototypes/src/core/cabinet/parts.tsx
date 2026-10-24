@@ -1,0 +1,83 @@
+'use client';
+
+import { Button, Icons, PageHeader } from '@gg/ui';
+
+const { CloseIcon } = Icons;
+import type { ReactNode } from 'react';
+import styled from 'styled-components';
+
+// Спільна розкладка сторінок кабінету: шапка сторінки, картки-секції, сітка полів.
+
+/** Шапка сторінки кабінету: PageHeader desktop, праворуч — закриття ✕ (Button secondary md). */
+export function CabinetTitle({ title, onBack, action }: { title: ReactNode; onBack?: () => void; action?: ReactNode }) {
+  return (
+    <PageHeader
+      title={title}
+      layout="desktop"
+      onBack={onBack}
+      backLabel="Back"
+      action={
+        <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--size-24)' }}>
+          {action}
+          <Button variant="secondary" size="md" icon={<CloseIcon />} aria-label="Close" />
+        </div>
+      }
+    />
+  );
+}
+
+/** Картка-секція: sunken-1, rounded M; розділи всередині — через лінію w-base. */
+export const Panel = styled.section`
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: ${({ theme }) => theme.rounded.m};
+  background: ${({ theme }) => theme.bg.surface['sunken-1']};
+
+  & > * + * {
+    box-shadow: inset 0 1px 0 ${({ theme }) => theme.border.usual['w-base']};
+  }
+`;
+
+export const Block = styled.div<{ $gap?: '8' | '12' | '16' | '24' }>`
+  display: flex;
+  flex-direction: column;
+  gap: ${({ theme, $gap = '16' }) => theme.size[$gap]};
+  padding: ${({ theme }) => theme.size['16']};
+`;
+
+/** Сітка полів: дві колонки, на вузькому — одна. */
+export const Fields = styled.div<{ $cols?: 2 | 3 }>`
+  display: grid;
+  grid-template-columns: repeat(${({ $cols = 2 }) => $cols}, minmax(0, 1fr));
+  gap: ${({ theme }) => theme.size['16']};
+
+  @media (max-width: 47.99em) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+`;
+
+export const Row = styled.div<{ $justify?: 'start' | 'end' | 'between' }>`
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: ${({ $justify = 'start' }) => ({ start: 'flex-start', end: 'flex-end', between: 'space-between' })[$justify]};
+  gap: ${({ theme }) => theme.size['8']};
+`;
+
+export const Lead = styled.p`
+  margin: 0;
+  color: ${({ theme }) => theme.content.usual.regular};
+  font: ${({ theme }) => theme.typography.text['m-14-base']};
+`;
+
+export const Caption = styled.p`
+  margin: 0;
+  color: ${({ theme }) => theme.content.usual.regular};
+  font: ${({ theme }) => theme.typography.text['s-12-base']};
+`;
+
+export const Label = styled.p`
+  margin: 0;
+  font: ${({ theme }) => theme.typography.text['m-14-strong']};
+`;

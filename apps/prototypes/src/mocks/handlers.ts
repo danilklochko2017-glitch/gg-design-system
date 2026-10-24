@@ -11,7 +11,7 @@ export interface Prototype {
 export const handlers = [
   http.get('/api/prototypes', () =>
     HttpResponse.json<Prototype[]>([
-      { slug: 'example', title: 'Приклад екрана', screens: 1, updatedAt: '2026-10-21' },
+      { slug: 'core', title: 'Core — реєстрація, вхід, кабінет, каса', screens: 6, updatedAt: '2026-10-24' },
     ]),
   ),
 ];
