@@ -6,7 +6,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import styled, { css } from 'styled-components';
 import { FlowContext, type FlowApi } from '@/core/flow';
-import { FlowProviders, flows } from '@/core/flows';
+import { FlowProviders, flows, jiraUrl } from '@/core/flows';
 
 const { ChevronLeftIcon, ChevronRightIcon, CloseIcon, ExternalLinkIcon, MenuIcon, RetryIcon } = Icons;
 
@@ -161,6 +161,14 @@ const StepButton = styled.button<{ $active: boolean }>`
   }
 `;
 
+/** Екран продукту в кроках флоу задачі. */
+const Section = styled.p`
+  margin: ${({ theme }) => theme.size['8']} 0 ${({ theme }) => theme.size['2']};
+  padding-left: ${({ theme }) => theme.size['16']};
+  color: ${({ theme }) => theme.content.usual.regular};
+  font: ${({ theme }) => theme.typography.text['s-12-strong']};
+`;
+
 const Note = styled.p`
   margin: 0 0 ${({ theme }) => theme.size['8']};
   padding: ${({ theme }) => theme.size['8']} ${({ theme }) => theme.size['12']};
@@ -249,42 +257,50 @@ export function FlowView({ slug, initialStep }: { slug: string; initialStep?: st
 
       {hidden ? (
         <Show>
-          <Button variant="secondary" size="md" icon={<MenuIcon />} aria-label="Show prototype panel" onClick={() => setHidden(false)} />
+          <Button variant="secondary" size="md" icon={<MenuIcon />} aria-label="Показати панель прототипу" onClick={() => setHidden(false)} />
         </Show>
       ) : (
-        <Bar aria-label="Prototype">
-          <Button variant="tertiary" size="md" icon={<MenuIcon />} aria-label="All flows and steps" aria-expanded={drawer} onClick={() => setDrawer(true)} />
+        <Bar aria-label="Прототип">
+          <Button variant="tertiary" size="md" icon={<MenuIcon />} aria-label="Усі флоу й кроки" aria-expanded={drawer} onClick={() => setDrawer(true)} />
           <Current type="button" onClick={() => setDrawer(true)}>
             <span>
-              {flow.title} · step {index + 1} of {flow.steps.length}
+              {flow.title} · крок {index + 1} з {flow.steps.length}
             </span>
             <span>{step.label}</span>
           </Current>
-          <Button variant="tertiary" size="md" icon={<ChevronLeftIcon />} aria-label="Previous step" disabled={index === 0} onClick={() => go(flow.steps[index - 1]!.id)} />
+          <Button variant="tertiary" size="md" icon={<ChevronLeftIcon />} aria-label="Попередній крок" disabled={index === 0} onClick={() => go(flow.steps[index - 1]!.id)} />
           <Button
             variant="tertiary"
             size="md"
             icon={<ChevronRightIcon />}
-            aria-label="Next step"
+            aria-label="Наступний крок"
             disabled={index === flow.steps.length - 1}
             onClick={() => go(flow.steps[index + 1]!.id)}
           />
-          <Button variant="tertiary" size="md" icon={<RetryIcon />} aria-label="Restart flow" onClick={api.restart} />
-          <FigmaLink href={flow.figma} target="_blank" rel="noreferrer">
-            Figma
-            <ExternalLinkIcon aria-hidden />
-          </FigmaLink>
-          <Button variant="tertiary" size="md" icon={<CloseIcon />} aria-label="Hide prototype panel" onClick={() => setHidden(true)} />
+          <Button variant="tertiary" size="md" icon={<RetryIcon />} aria-label="Почати флоу спочатку" onClick={api.restart} />
+          {flow.task && (
+            <FigmaLink href={jiraUrl(flow.task.key)} target="_blank" rel="noreferrer">
+              Jira
+              <ExternalLinkIcon aria-hidden />
+            </FigmaLink>
+          )}
+          {flow.figma && (
+            <FigmaLink href={flow.figma} target="_blank" rel="noreferrer">
+              Figma
+              <ExternalLinkIcon aria-hidden />
+            </FigmaLink>
+          )}
+          <Button variant="tertiary" size="md" icon={<CloseIcon />} aria-label="Сховати панель прототипу" onClick={() => setHidden(true)} />
         </Bar>
       )}
 
       {drawer && (
         <>
           <Scrim onClick={() => setDrawer(false)} />
-          <Drawer aria-label="Flows">
+          <Drawer aria-label="Флоу">
             <DrawerHead>
-              <Link href="/core">Core prototypes</Link>
-              <Button variant="tertiary" size="md" icon={<CloseIcon />} aria-label="Close" onClick={() => setDrawer(false)} />
+              <Link href="/core">Прототипи Core</Link>
+              <Button variant="tertiary" size="md" icon={<CloseIcon />} aria-label="Закрити" onClick={() => setDrawer(false)} />
             </DrawerHead>
             <DrawerBody>
               {groups.map((group) => (
@@ -295,12 +311,14 @@ export function FlowView({ slug, initialStep }: { slug: string; initialStep?: st
                     .map((f) => (
                       <div key={f.slug}>
                         <FlowLink href={`/core/${f.slug}`} $active={f.slug === slug} onClick={() => setDrawer(false)}>
-                          {f.title}
+                          {f.task ? `${f.task.key} · ${f.title}` : f.title}
                         </FlowLink>
                         {f.slug === slug && (
                           <Steps>
-                            {f.steps.map((s) => (
+                            {f.steps.map((s, i) => (
                               <li key={s.id}>
+                                {/* Екран продукту — над першим кроком групи; лічильник кроків наскрізний. */}
+                                {s.section && s.section !== f.steps[i - 1]?.section && <Section>{s.section}</Section>}
                                 <StepButton type="button" $active={s.id === step.id} aria-current={s.id === step.id ? 'step' : undefined} onClick={() => go(s.id)}>
                                   {s.label}
                                 </StepButton>

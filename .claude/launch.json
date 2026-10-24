@@ -1,0 +1,17 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "gg-prototypes",
+      "runtimeExecutable": "pnpm",
+      "runtimeArgs": ["--filter", "@gg/prototypes", "dev"],
+      "port": 3000
+    },
+    {
+      "name": "gg-storybook",
+      "runtimeExecutable": "pnpm",
+      "runtimeArgs": ["--filter", "@gg/ui", "storybook", "--no-open"],
+      "port": 6006
+    }
+  ]
+}

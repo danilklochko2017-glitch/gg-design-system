@@ -7,11 +7,24 @@ import { createContext, useContext, type ComponentType } from 'react';
 
 export interface FlowStep {
   id: string;
-  /** Назва кроку в навігаторі (англійською, як інтерфейс). */
+  /** Назва кроку в навігаторі — українською, як уся навігація прототипів (екрани продукту — англійською). */
   label: string;
   /** Що відбувається на кроці й тестові дані (умови, коди, промокоди) — показується в навігаторі. */
   note?: string;
+  /** Екран продукту, до якого належить крок, — у флоу задачі кроки групуються за ним у навігаторі й індексі. */
+  section?: string;
   Component: ComponentType;
+}
+
+/** Кроки, згруповані за section підряд; start — номер першого кроку групи (наскрізна нумерація). */
+export function stepSections(steps: FlowStep[]): { section?: string; start: number; steps: FlowStep[] }[] {
+  const groups: { section?: string; start: number; steps: FlowStep[] }[] = [];
+  steps.forEach((s, i) => {
+    const last = groups[groups.length - 1];
+    if (last && last.section === s.section) last.steps.push(s);
+    else groups.push({ section: s.section, start: i + 1, steps: [s] });
+  });
+  return groups;
 }
 
 export interface FlowApi {

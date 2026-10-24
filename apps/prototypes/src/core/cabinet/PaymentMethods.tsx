@@ -111,17 +111,17 @@ function InfoModals({ open, onOpen, onClose }: { open: Info; onOpen: (i: Info) =
   const close = <ActionGroup primary={{ label: 'Close', onClick: onClose }} />;
   return (
     <>
-      <Modal open={open === 'why'} onClose={onClose} title="Why do we ask for documents?" closeLabel="Close" actions={close}>
+      <Modal open={open === 'why'} onClose={onClose} title="Why do we ask for documents?" closeLabel="Close" backLabel="Back" actions={close}>
         We operate officially and strictly follow all security regulations and Ukrainian laws:
         <Reasons>
           <li>Law No. 768-IX prohibits deposits from third parties. This ensures your game balance stays secure with your own payment methods only.</li>
           <li>Under Law No. 361-IX, we perform due diligence on all payments. This is a standard safety procedure that protects your funds and ensures smooth payouts.</li>
         </Reasons>
       </Modal>
-      <Modal open={open === 'no-access'} onClose={onClose} title="No access to the card?" closeLabel="Close" actions={close}>
+      <Modal open={open === 'no-access'} onClose={onClose} title="No access to the card?" closeLabel="Close" backLabel="Back" actions={close}>
         If you’re having trouble accessing your card or banking app, please <TextLink href="#support">contact support</TextLink>. We’ll guide you on what to do next.
       </Modal>
-      <Modal open={open === 'banks'} onClose={onClose} size="lg" title="How to get a bank statement" closeLabel="Close" actions={close}>
+      <Modal open={open === 'banks'} onClose={onClose} size="lg" title="How to get a bank statement" closeLabel="Close" backLabel="Back" actions={close}>
         <Banks>
           {BANKS.map((bank, i) => (
             <ListCell key={bank} ghost divider={i < BANKS.length - 1} title={bank} chevron onClick={() => onOpen(bank === 'Monobank' ? 'monobank' : 'banks')} />
@@ -260,18 +260,18 @@ const infoStep = (info: Info) => () => <MethodsPage info={info} />;
 export const steps: FlowStep[] = [
   {
     id: 'methods',
-    label: 'Payment methods',
+    label: 'Платіжні методи',
     note: '«Verify method» → завантаження виписки. Меню ⋯ — пояснення. Після надсилання метод стає «Verifying…».',
     Component: infoStep(null),
   },
   {
     id: 'verify',
-    label: 'Verify method · upload',
+    label: 'Підтвердження методу · завантаження',
     note: 'Лише один PDF до 5 МБ: інший файл — помилка завантаження. «Submit document» активна після успішного завантаження → тост і сітка.',
     Component: VerifyStep,
   },
-  { id: 'why', label: 'Why documents?', note: 'Меню ⋯ → «Why do we ask for documents?».', Component: infoStep('why') },
-  { id: 'no-access', label: 'No access to the card?', note: 'Меню ⋯ → «No access to the card?».', Component: infoStep('no-access') },
-  { id: 'banks', label: 'How to get a statement', note: 'Список банків; Monobank → кроки.', Component: infoStep('banks') },
-  { id: 'monobank', label: 'Monobank steps', note: '«Back» — до списку банків.', Component: infoStep('monobank') },
+  { id: 'why', label: 'Чому документи?', note: 'Меню ⋯ → «Why do we ask for documents?».', Component: infoStep('why') },
+  { id: 'no-access', label: 'Немає доступу до картки?', note: 'Меню ⋯ → «No access to the card?».', Component: infoStep('no-access') },
+  { id: 'banks', label: 'Як отримати виписку', note: 'Список банків; Monobank → кроки.', Component: infoStep('banks') },
+  { id: 'monobank', label: 'Кроки Monobank', note: '«Back» — до списку банків.', Component: infoStep('monobank') },
 ];

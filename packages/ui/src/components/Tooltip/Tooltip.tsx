@@ -1,9 +1,12 @@
 'use client';
 
 import { arrow, autoUpdate, flip, offset, shift, useFloating, type Placement } from '@floating-ui/react-dom';
-import { cloneElement, useEffect, useId, useRef, useState, type ReactElement, type ReactNode } from 'react';
+import { cloneElement, useContext, useEffect, useId, useRef, useState, type MouseEvent, type ReactElement, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import styled from 'styled-components';
+import { ActionGroup } from '../ActionGroup/ActionGroup';
+import { Modal, ModalDetailsContext } from '../Modal/Modal';
+import { useDesktop } from './useDesktop';
 
 export type TooltipSide = 'top' | 'bottom' | 'left' | 'right';
 export type TooltipAlign = 'start' | 'center' | 'end';
@@ -11,8 +14,15 @@ export type TooltipAlign = 'start' | 'center' | 'end';
 export interface TooltipProps {
   /** Figma: text. Рядок або абзаци <p> і список <ul>. */
   content: ReactNode;
-  /** Елемент, до якого прив'язана підказка. Має бути фокусованим (кнопка, посилання), щоб підказку бачили з клавіатури. */
-  children: ReactElement<{ 'aria-describedby'?: string }>;
+  /**
+   * Елемент, до якого прив'язана підказка. Має бути фокусованим (кнопка, посилання), щоб підказку бачили з клавіатури.
+   * Якщо в нього своя дія (onClick), на mobile підказки немає — тап виконує дію (підказка лише дублює підпис).
+   */
+  children: ReactElement<{ 'aria-describedby'?: string; 'aria-label'?: string; 'aria-haspopup'?: 'dialog'; onClick?: (e: MouseEvent<HTMLElement>) => void }>;
+  /** Заголовок bottom sheet на mobile. Типово — aria-label елемента. */
+  title?: ReactNode;
+  /** Кнопка закриття bottom sheet на mobile: ✕ у шапці й «Закрити» внизу. */
+  closeLabel?: string;
   /** З якого боку від елемента. Figma: друга частина position (…-top / …-bottom), left / right. */
   side?: TooltipSide;
   /** Вирівнювання вздовж елемента. Figma: перша частина position (left- / center- / right-). Для side left / right — лише center. */
@@ -90,10 +100,45 @@ const arrowSide = {
 
 /**
  * Підказка. Figma: «🧩 Components» → tooltip (9850:17).
- * Відкривається наведенням і фокусом, закривається Escape; текст пов'язаний з елементом через aria-describedby.
- * Позиціювання — @floating-ui: біля краю екрана підказка перевертається на інший бік і зсувається, щоб не обрізатися.
+ * Desktop (від md): відкривається наведенням і фокусом, закривається Escape; текст пов'язаний з елементом через aria-describedby.
+ * Mobile (вужче md): наведення немає — тап відкриває bottom sheet (Modal, притиснутий до низу) з тим самим текстом і «Закрити».
+ * Усередині модалки другу модалку не відкриваємо: підказка стає вкладеним екраном того ж вікна з «назад» у шапці.
  */
-export function Tooltip({ content, children, side = 'top', align = 'center', icon, open: openProp, onOpenChange }: TooltipProps) {
+export function Tooltip({ title, closeLabel = 'Закрити', ...props }: TooltipProps) {
+  const desktop = useDesktop();
+  const showInModal = useContext(ModalDetailsContext);
+  const [sheet, setSheet] = useState(false);
+  const { children, content } = props;
+  if (desktop) return <FloatingTooltip {...props} />;
+  // Своя дія в елемента — підказка лише дублює підпис; на mobile тап виконує дію.
+  if (children.props.onClick) return children;
+  const heading = title ?? children.props['aria-label'];
+  return (
+    <>
+      {cloneElement(children, {
+        'aria-haspopup': 'dialog',
+        onClick: () => (showInModal ? showInModal({ title: heading, content }) : setSheet(true)),
+      })}
+      {!showInModal &&
+        // Портал — щоб <dialog> не опинився всередині <p> чи <span> поруч з елементом.
+        createPortal(
+          <Modal
+            open={sheet}
+            onClose={() => setSheet(false)}
+            title={heading}
+            closeLabel={closeLabel}
+            actions={<ActionGroup primary={{ label: closeLabel, onClick: () => setSheet(false) }} />}
+          >
+            {content}
+          </Modal>,
+          document.body,
+        )}
+    </>
+  );
+}
+
+/** Desktop: плаваюча підказка. Позиціювання — @floating-ui: біля краю екрана перевертається на інший бік і зсувається, щоб не обрізатися. */
+function FloatingTooltip({ content, children, side = 'top', align = 'center', icon, open: openProp, onOpenChange }: Omit<TooltipProps, 'title' | 'closeLabel'>) {
   const [openState, setOpenState] = useState(false);
   const open = openProp ?? openState;
   const id = useId();

@@ -64,7 +64,7 @@ function ChangePasswordModal({ open, onClose }: { open: boolean; onClose: () => 
       open={open}
       onClose={onClose}
       title="Please enter a new password"
-      closeLabel="Close"
+      closeLabel="Close" backLabel="Back"
       actions={<ActionGroup primary={{ label: 'Change', disabled: !ready, loading: checking, onClick: submit }} />}
     >
       <Stack $gap="16">
@@ -229,11 +229,11 @@ function ChangePasswordState() {
 
 /** Кроки флоу: стартові стани екрана, далі — взаємодія на самому екрані. */
 export const steps: FlowStep[] = [
-  { id: 'default', label: 'Default', note: 'До верифікації: дані можна редагувати, у меню — бейдж «Verify info».', Component: DefaultState },
-  { id: 'verified', label: 'Verified', note: 'Після верифікації: ім\'я, дата народження й стать заблоковані.', Component: VerifiedState },
+  { id: 'default', label: 'Типовий стан', note: 'До верифікації: дані можна редагувати, у меню — бейдж «Verify info».', Component: DefaultState },
+  { id: 'verified', label: 'Після верифікації', note: 'Після верифікації: ім\'я, дата народження й стать заблоковані.', Component: VerifiedState },
   {
     id: 'change-password',
-    label: 'Change password',
+    label: 'Зміна пароля',
     note: `Старий пароль ${WRONG_PASSWORD} — «Incorrect password». Новий — правила як у реєстрації (цифра, латиниця, ≥ 6), не такий, як старий; підтвердження має збігатися. «Change» → тост і закриття.`,
     Component: ChangePasswordState,
   },

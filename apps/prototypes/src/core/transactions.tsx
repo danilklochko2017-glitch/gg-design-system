@@ -158,7 +158,7 @@ export function transactionSubRow(action: Exclude<TransactionAction, 'auto'>, in
       <Inline>
         {sub.note}
         {info && action === 'verify-urgent' && (
-          <Tooltip content="Verification confirms that the payment method belongs to you. It is required by law.">
+          <Tooltip closeLabel="Close" content="Verification confirms that the payment method belongs to you. It is required by law.">
             <Button variant="tertiary" size="md" icon={<InfoIcon />} aria-label="Why verify?" />
           </Tooltip>
         )}

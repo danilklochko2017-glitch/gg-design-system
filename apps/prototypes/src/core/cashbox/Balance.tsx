@@ -439,7 +439,7 @@ function BalancePage({ pending, explain = false }: { pending: boolean; explain?:
                     <CashboxHoldIcon />
                   </HoldIcon>
                   <span data-text>For funds to be credited to your game balance, please verify your payment method within 2 days.</span>
-                  <Tooltip content="What happens if you don’t verify">
+                  <Tooltip closeLabel="Close" content="What happens if you don’t verify">
                     <Button variant="tertiary" size="md" icon={<InfoIcon />} aria-label="What happens if you don’t verify" onClick={() => go('verification-info')} />
                   </Tooltip>
                 </PendingText>
@@ -477,7 +477,7 @@ function BalancePage({ pending, explain = false }: { pending: boolean; explain?:
         open={explain}
         onClose={() => go('pending-credit')}
         title="Payment method verification"
-        closeLabel="Close"
+        closeLabel="Close" backLabel="Back"
         actions={<ActionGroup primary={{ label: 'Verify payment method', onClick: verify }} />}
       >
         If you do not verify your payment method within 2 days, the payment will be canceled, and the funds will become available again in the bank account used for the
@@ -491,10 +491,10 @@ function BalancePage({ pending, explain = false }: { pending: boolean; explain?:
 export const steps: FlowStep[] = [
   {
     id: 'pending-credit',
-    label: 'Pending credit',
+    label: 'Очікує зарахування',
     note: 'Депозит із непідтвердженого методу — у «Pending credit». «Verify payment method» → флоу підтвердження методу; «i» — що буде без підтвердження.',
     Component: () => <BalancePage pending />,
   },
-  { id: 'verification-info', label: 'What if I don’t verify', note: '2 дні на підтвердження, інакше платіж скасовано.', Component: () => <BalancePage pending explain /> },
-  { id: 'credited', label: 'Method verified · funds credited', note: 'Метод підтверджено: 324 UAH зараховано на ігровий баланс.', Component: () => <BalancePage pending={false} /> },
+  { id: 'verification-info', label: 'Що, якщо не підтвердити', note: '2 дні на підтвердження, інакше платіж скасовано.', Component: () => <BalancePage pending explain /> },
+  { id: 'credited', label: 'Метод підтверджено · кошти зараховано', note: 'Метод підтверджено: 324 UAH зараховано на ігровий баланс.', Component: () => <BalancePage pending={false} /> },
 ];

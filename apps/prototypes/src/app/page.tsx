@@ -2,45 +2,34 @@
 
 import { Divider } from '@gg/ui';
 import Link from 'next/link';
-import { useEffect, useState } from 'react';
-import type { Prototype } from '@/mocks/handlers';
+import { flows } from '@/core/flows';
 
-type State =
-  | { status: 'loading' }
-  | { status: 'error' }
-  | { status: 'ready'; items: Prototype[] };
+// Індекс прототипів: команди й посилання на їхні індекси. Список — з реєстрів флоу, а не з API:
+// на Netlify моки MSW вимкнені, тож запит /api/prototypes там отримував 404 і сторінка показувала помилку.
+const teams = [
+  {
+    slug: 'core',
+    title: 'Core — реєстрація, вхід, кабінет, каса',
+    flows: flows.filter((f) => !f.task).length,
+    tasks: flows.filter((f) => f.task).length,
+  },
+];
 
-// Тимчасовий індекс прототипів: перевіряє, що токени, компоненти і моки MSW працюють разом.
-// Текст і верстка без компонентів з packages/ui заміняться на етапі 4.
 export default function Home() {
-  const [state, setState] = useState<State>({ status: 'loading' });
-
-  useEffect(() => {
-    fetch('/api/prototypes')
-      .then((res) => (res.ok ? res.json() : Promise.reject(res)))
-      .then((items: Prototype[]) => setState({ status: 'ready', items }))
-      .catch(() => setState({ status: 'error' }));
-  }, []);
-
   return (
     <main style={{ padding: 'var(--spacing-box-content-left-right)', maxWidth: '40rem' }}>
       <h1 style={{ font: 'var(--typography-headline-h1)', color: 'var(--content-usual-accent)' }}>Прототипи</h1>
       <Divider />
-      {state.status === 'loading' && <p>Завантаження…</p>}
-      {state.status === 'error' && <p>Не вдалося завантажити список прототипів.</p>}
-      {state.status === 'ready' && state.items.length === 0 && <p>Прототипів поки немає.</p>}
-      {state.status === 'ready' && state.items.length > 0 && (
-        <ul>
-          {state.items.map((item) => (
-            <li key={item.slug}>
-              <Link href={`/${item.slug}`} style={{ color: 'var(--content-usual-brand)' }}>
-                {item.title}
-              </Link>{' '}
-              · екранів: {item.screens} · оновлено {item.updatedAt}
-            </li>
-          ))}
-        </ul>
-      )}
+      <ul>
+        {teams.map((team) => (
+          <li key={team.slug}>
+            <Link href={`/${team.slug}`} style={{ color: 'var(--content-usual-brand)' }}>
+              {team.title}
+            </Link>{' '}
+            · флоу: {team.flows} · задач: {team.tasks}
+          </li>
+        ))}
+      </ul>
     </main>
   );
 }
