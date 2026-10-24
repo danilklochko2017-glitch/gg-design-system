@@ -1,6 +1,6 @@
 'use client';
 
-import { AmountInput, Button, Icons, InlineAlert, Input, Pagination, SectionHeader, Table, Tabs } from '@gg/ui';
+import { ActionGroup, AmountInput, Button, Icons, InlineAlert, Input, Modal, Pagination, SectionHeader, Table, Tabs, Tooltip } from '@gg/ui';
 import { useState } from 'react';
 import styled from 'styled-components';
 import { transactionColumns, transactionRows } from '../transactions';
@@ -64,10 +64,45 @@ const Limits = styled(TextLink)`
   }
 `;
 
-function Withdraw() {
-  const [amount, setAmount] = useState('');
-  const [card, setCard] = useState('');
+type WithdrawModal = 'profile' | 'terms' | null;
+
+// Figma «Депозит / Каса / S2P» → EN - UA product (931:86553): незаповнений профіль — «Complete profile setup» одразу при вході;
+// заповнений — після «Withdraw» умови виведення з податком. Mobile — те саме вікно знизу (Modal сам стає bottom sheet).
+function WithdrawModals({ open, onClose }: { open: WithdrawModal; onClose: () => void }) {
+  return (
+    <>
+      <Modal
+        open={open === 'profile'}
+        onClose={onClose}
+        title="Complete profile setup"
+        closeLabel="Close"
+        actions={<ActionGroup primary={{ label: 'Complete profile', onClick: onClose }} />}
+      >
+        To proceed, please verify your email address and complete all fields in the ‘Personal Info’ section.
+      </Modal>
+      <Modal
+        open={open === 'terms'}
+        onClose={onClose}
+        title="Withdrawal terms"
+        closeLabel="Close"
+        actions={<ActionGroup align="horizontal-centred" primary={{ label: 'Cancel', onClick: onClose }} secondary={{ label: 'Continue withdrawal', onClick: onClose }} />}
+      >
+        <span>
+          Please note: the withdrawal will be made in two transactions. A 23% tax will be charged on the winnings. Maximum tax amount: 1.65 UAH.{' '}
+          <Tooltip content="Personal income tax 18% and military levy 5% are withheld from winnings, as required by Ukrainian law.">
+            <Button variant="tertiary" size="md" icon={<InfoIcon />} aria-label="How the tax is calculated" style={{ verticalAlign: 'middle' }} />
+          </Tooltip>
+        </span>
+      </Modal>
+    </>
+  );
+}
+
+function Withdraw({ profileComplete = true, initialModal = null }: { profileComplete?: boolean; initialModal?: WithdrawModal }) {
+  const [amount, setAmount] = useState(initialModal === 'terms' ? '300' : '');
+  const [card, setCard] = useState(initialModal === 'terms' ? '4545 5523 4556 7890' : '');
   const [warning, setWarning] = useState(true);
+  const [modal, setModal] = useState<WithdrawModal>(profileComplete ? initialModal : 'profile');
   return (
     <Form>
       <SectionHeader
@@ -91,22 +126,23 @@ function Withdraw() {
         />
       )}
       <Row>
-        <Button variant="primary" size="xl" disabled={!amount || !card}>
+        <Button variant="primary" size="xl" disabled={!amount || !card} onClick={() => setModal(profileComplete ? 'terms' : 'profile')}>
           Withdraw
         </Button>
       </Row>
+      <WithdrawModals open={modal} onClose={() => setModal(null)} />
     </Form>
   );
 }
 
-function Cashbox({ tab: initial }: { tab: 'deposit' | 'withdraw' }) {
+function Cashbox({ tab: initial, profileComplete, initialModal }: { tab: 'deposit' | 'withdraw'; profileComplete?: boolean; initialModal?: WithdrawModal }) {
   const [tab, setTab] = useState<string>(initial);
   return (
     <CabinetChrome current="cashbox" badges={{ 'payment-methods': 'Verify info' }}>
       <CabinetTitle title="Cashbox" />
       <CashboxTabs value={tab} onChange={setTab} />
       {tab === 'withdraw' ? (
-        <Withdraw />
+        <Withdraw profileComplete={profileComplete} initialModal={initialModal} />
       ) : (
         <Partner role="region" aria-label="Deposit form by payment partner">
           <img src={partnerDeposit} alt="Deposit form: payment method, amount, card details" />
@@ -134,8 +170,19 @@ function TransactionHistoryState() {
 }
 
 
+/** Виведення: профіль заповнений; після «Withdraw» — умови виведення. */
 function WithdrawalState() {
   return <Cashbox tab="withdraw" />;
+}
+
+/** Профіль не заповнений: одразу при вході — «Complete profile setup». */
+function WithdrawalProfileState() {
+  return <Cashbox tab="withdraw" profileComplete={false} />;
+}
+
+/** Профіль заповнений, натиснули «Withdraw»: умови виведення з податком. */
+function WithdrawalTermsState() {
+  return <Cashbox tab="withdraw" initialModal="terms" />;
 }
 
 
@@ -148,6 +195,8 @@ function DepositState() {
 /** Стани екрана для перемикача в прототипі. */
 export const states = [
   { id: 'transaction-history', label: 'Transaction history', note: 'Історія транзакцій: рядки, що чекають дії гравця, підсвічені; під рядком — що зробити.', Component: TransactionHistoryState },
-  { id: 'withdrawal', label: 'Withdrawal', note: '', Component: WithdrawalState },
+  { id: 'withdrawal', label: 'Withdrawal', note: 'Виведення: профіль заповнений; після «Withdraw» — умови виведення.', Component: WithdrawalState },
+  { id: 'withdrawal-profile', label: 'Withdrawal · profile incomplete', note: 'Профіль не заповнений: одразу при вході — «Complete profile setup».', Component: WithdrawalProfileState },
+  { id: 'withdrawal-terms', label: 'Withdrawal · terms', note: 'Профіль заповнений, натиснули «Withdraw»: умови виведення з податком.', Component: WithdrawalTermsState },
   { id: 'deposit', label: 'Deposit', note: 'Депозит: оболонка каси бібліотечна, поля — віджет партнера (знімок з макета).', Component: DepositState },
 ];
