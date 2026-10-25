@@ -57,17 +57,23 @@ const pending = (label: string) => (
   </Badge>
 );
 
+/** Бейдж пункту меню: рядок — незавершений крок (warning), елемент — як є (наприклад, бонус CustomBadge). */
+export type MenuBadges = Partial<Record<CabinetSection, ReactNode>>;
+
 /** Меню кабінету з Figma: баланс і каса, акаунт, історії, розділи. Незавершені кроки активації — бейджі warning. */
-function menuGroups(current: CabinetSection, badges: Partial<Record<CabinetSection, string>>): ProfileMenuItem[][] {
-  const item = (id: CabinetSection, label: string, icon: ReactNode, extra: Partial<ProfileMenuItem> = {}): ProfileMenuItem => ({
-    id,
-    label,
-    icon,
-    href: `#${id}`,
-    selected: id === current,
-    badge: badges[id] ? pending(badges[id]) : undefined,
-    ...extra,
-  });
+function menuGroups(current: CabinetSection, badges: MenuBadges): ProfileMenuItem[][] {
+  const item = (id: CabinetSection, label: string, icon: ReactNode, extra: Partial<ProfileMenuItem> = {}): ProfileMenuItem => {
+    const badge = badges[id];
+    return {
+      id,
+      label,
+      icon,
+      href: `#${id}`,
+      selected: id === current,
+      badge: typeof badge === 'string' ? pending(badge) : badge,
+      ...extra,
+    };
+  };
   return [
     [
       item('balance', 'Balance', <Icons.WalletIcon />, { value: '1 124.00 UAH' }),
@@ -86,7 +92,7 @@ function menuGroups(current: CabinetSection, badges: Partial<Record<CabinetSecti
 }
 
 /**
- * Сторінка кабінету в шапці й меню. badges — незавершені кроки: { 'payment-methods': 'Verify info' }.
+ * Сторінка кабінету в шапці й меню. badges — незавершені кроки: { 'payment-methods': 'Verify info' }, або свій бейдж (бонус).
  * header — додаткові властивості шапки (наприклад, pre-hold: balanceIcon і balanceMenu).
  */
 export function CabinetChrome({
@@ -96,7 +102,7 @@ export function CabinetChrome({
   children,
 }: {
   current: CabinetSection;
-  badges?: Partial<Record<CabinetSection, string>>;
+  badges?: MenuBadges;
   header?: Partial<HeaderProps>;
   children: ReactNode;
 }) {

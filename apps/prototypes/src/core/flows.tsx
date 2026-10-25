@@ -12,6 +12,7 @@ import * as Security from './cabinet/Security';
 import * as Balance from './cashbox/Balance';
 import * as Home from './home/Home';
 import * as Cashbox from './cashbox/Cashbox';
+import * as GGPROD12433 from './tasks/GGPROD-12433';
 import * as GGPROD14123 from './tasks/GGPROD-14123';
 import type { FlowStep } from './flow';
 import type { CoreFlow } from './slugs';
@@ -58,6 +59,15 @@ export const flows: Flow[] = [
     task: { key: 'GGPROD-14123', status: 'in-progress' },
     description: 'Бонус за підтвердження пошти й телефону та депозит: реєстрація, меню, персональні дані, виведення, попап успіху.',
     steps: GGPROD14123.steps,
+  },
+  {
+    slug: 'ggprod-12433',
+    title: 'Уніфікувати вигляд балансу',
+    group: 'Задачі',
+    task: { key: 'GGPROD-12433', status: 'in-progress' },
+    description: 'Однакові поля балансу на всіх платформах: веб (desktop і адаптив) і застосунок iOS / Android — додано Total і Pending withdrawal.',
+    figma: figma('UNRJ1lwImYbqdfwVMEORYC', '8411:136109'),
+    steps: GGPROD12433.steps,
   },
   {
     slug: 'home',

@@ -13,6 +13,8 @@ export interface FlowStep {
   note?: string;
   /** Екран продукту, до якого належить крок, — у флоу задачі кроки групуються за ним у навігаторі й індексі. */
   section?: string;
+  /** Платформа кроку: web (за замовчуванням) — студія показує desktop і 360; app — екран застосунку iOS / Android, лише 360. */
+  platform?: 'web' | 'app';
   Component: ComponentType;
 }
 
@@ -32,7 +34,7 @@ export interface FlowApi {
   step: string;
   /** Перейти на крок цього флоу (запис в історії браузера — «Назад» повертає крок). */
   go: (step: string) => void;
-  /** Перейти в інший флоу: /core/<flow>?step=<step>. */
+  /** Перейти в інший флоу: /core/<flow>?step=<step>. У флоу задачі нічого не робить — задача не веде в інші флоу. */
   goFlow: (flow: string, step?: string) => void;
   /** Почати флоу спочатку: перший крок, дані скинуто. */
   restart: () => void;

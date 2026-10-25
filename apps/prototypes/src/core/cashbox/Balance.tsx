@@ -1,28 +1,63 @@
 'use client';
 
-import { ActionGroup, Button, Icons, InlineAlert, Modal, ProgressBar, SectionHeader, Switch, TimerSmall, Tooltip } from '@gg/ui';
+import {
+  ActionGroup,
+  Button,
+  Header,
+  Icons,
+  InlineAlert,
+  ListCell,
+  Modal,
+  PageHeader,
+  ProgressBar,
+  SectionHeader,
+  Switch,
+  TabBar,
+  TimerSmall,
+  Tooltip,
+  type TabBarItem,
+} from '@gg/ui';
 import { useState, type ReactNode } from 'react';
 import styled from 'styled-components';
 import { CabinetTitle } from '../cabinet/parts';
 import { useFlow, type FlowStep } from '../flow';
 import { CabinetChrome } from '../shared';
 
-const { BetsDefaultIcon, CasinoDefaultIcon, CashboxHoldIcon, InfoIcon, InstantGamesIcon, WalletIcon } = Icons;
+const { BetsDefaultIcon, CasinoDefaultIcon, CashboxHoldIcon, InfoIcon, InstantGamesIcon, WalletIcon, WithdrawalsProcessIcon } = Icons;
+
+/** Рахунки гравця в UAH. Доступно до виведення — реальний баланс; виведення в очікуванні вже списане й у загальний баланс не входить. */
+interface Funds {
+  real: number;
+  /** Pre-hold: депозит із непідтвердженого методу, входить у загальний баланс. */
+  pendingCredit: number;
+  pendingWithdrawal: number;
+  casino: number;
+  betting: number;
+  insta: number;
+}
+
+/** Загальний баланс: реальний + очікує зарахування + бонуси. */
+const total = (f: Funds) => f.real + f.pendingCredit + f.casino + f.betting + f.insta;
+
+/** Сума у форматі шапки: 1 124.00 UAH. */
+const money = (amount: number) => `${amount.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ' ')} UAH`;
+
+const BONUSES = { casino: 200, betting: 200, insta: 200 };
+/** Pre-hold: 324 UAH чекають підтвердження методу. */
+const PRE_HOLD: Funds = { real: 200, pendingCredit: 324, pendingWithdrawal: 0, ...BONUSES };
+/** Метод підтверджено: 324 UAH зараховано на реальний баланс, загальний не змінився. */
+const CREDITED: Funds = { real: 524, pendingCredit: 0, pendingWithdrawal: 0, ...BONUSES };
 
 // Figma «Депозит / Каса / S2P» → «Desktop: сторінка балансу та віджет балансу» (8411:136109):
 // pre-hold — депозит із непідтвердженого методу лежить у «Pending credit», доки гравець не підтвердить метод (2 дні).
-// Розміри — з макета; блоки в одній картці з лініями замість зазорів 2px (так домовлено), кнопки — бібліотечні.
+// Розміри — з макета; блоки картки — окремі плашки з зазором 2px, як у Figma (крізь зазор видно тло сторінки), кнопки — бібліотечні.
 
+/** Картка балансу: блоки один під одним через 2px, спільне заокруглення обрізає крайні. */
 const Card = styled.section`
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  gap: ${({ theme }) => theme.size['2']};
   overflow: hidden;
   border-radius: ${({ theme }) => theme.rounded.m};
-  background: ${({ theme }) => theme.bg.surface.base};
-
-  & > * + * {
-    box-shadow: inset 0 1px 0 ${({ theme }) => theme.border.usual['w-base']};
-  }
 `;
 
 /** Figma «top»: відступи 24, сума ліворуч, кнопки праворуч. */
@@ -33,6 +68,7 @@ const Total = styled.div`
   justify-content: space-between;
   gap: ${({ theme }) => theme.size['24']};
   padding: ${({ theme }) => theme.size['24']};
+  background: ${({ theme }) => theme.bg.surface.base};
 
   button {
     /* Figma: кнопки 128 завширшки. */
@@ -40,7 +76,7 @@ const Total = styled.div`
   }
 
   /* Figma mobile (8411:224911): кнопки під сумою, між ними 32. */
-  @media (max-width: 47.99em) {
+  @container (max-width: 47.99em) {
     flex-direction: column;
     align-items: flex-start;
     gap: ${({ theme }) => theme.size['32']};
@@ -73,9 +109,7 @@ const Sum = styled.p`
 // Pre-hold: тло warning-subtle, лінія warning 1px лише ліворуч (Figma: individual stroke left 1, inside).
 const Pending = styled.div`
   background: ${({ theme }) => theme.bg.marker.feedback['warning-subtle']};
-  box-shadow:
-    inset 1px 0 0 ${({ theme }) => theme.border.marker.feedback.warning},
-    inset 0 1px 0 ${({ theme }) => theme.border.usual['w-base']} !important;
+  box-shadow: inset 1px 0 0 ${({ theme }) => theme.border.marker.feedback.warning};
 
   & > div {
     padding: ${({ theme }) => theme.size['16']};
@@ -89,7 +123,7 @@ const PendingRow = styled.div`
   gap: ${({ theme }) => theme.size['24']};
 
   /* Figma mobile: відступи 12 / 16, кнопка на всю ширину під текстом, між ними 12. */
-  @media (max-width: 47.99em) {
+  @container (max-width: 47.99em) {
     flex-direction: column;
     align-items: stretch;
     gap: ${({ theme }) => theme.size['12']};
@@ -107,7 +141,7 @@ const PendingText = styled.div`
   color: ${({ theme }) => theme.content.usual.accent};
 
   /* Figma mobile: текст займає все місце, «i» праворуч, іконка й «i» — по верху тексту. */
-  @media (max-width: 47.99em) {
+  @container (max-width: 47.99em) {
     align-items: flex-start;
 
     & > [data-text] {
@@ -134,25 +168,22 @@ const HoldIcon = styled.span`
   }
 `;
 
+/** Ряд плиток через 2px; плитки бонусів — на sunken-1, решта — на base. */
 const Tiles = styled.div<{ $cols: number; $sunken?: boolean }>`
   display: grid;
   grid-template-columns: repeat(${({ $cols }) => $cols}, minmax(0, 1fr));
-  background: ${({ theme, $sunken }) => ($sunken ? theme.bg.surface['sunken-1'] : 'transparent')};
+  gap: ${({ theme }) => theme.size['2']};
 
-  & > * + * {
-    box-shadow: inset 1px 0 0 ${({ theme }) => theme.border.usual['w-base']};
+  & > * {
+    background: ${({ theme, $sunken }) => ($sunken ? theme.bg.surface['sunken-1'] : theme.bg.surface.base)};
   }
 
-  /* Figma mobile: плитки бонусів одна під одною. */
-  ${({ $cols, theme }) =>
+  /* Figma mobile: плитки одна під одною. */
+  ${({ $cols }) =>
     $cols > 2 &&
     `
-    @media (max-width: 47.99em) {
+    @container (max-width: 47.99em) {
       grid-template-columns: minmax(0, 1fr);
-
-      & > * + * {
-        box-shadow: inset 0 1px 0 ${theme.border.usual['w-base']};
-      }
     }
   `}
 `;
@@ -225,7 +256,7 @@ const BonusRow = styled.div`
     grid-area: switch;
   }
 
-  @media (max-width: 47.99em) {
+  @container (max-width: 47.99em) {
     grid-template-areas:
       'name switch'
       'timer amount'
@@ -261,7 +292,7 @@ const BonusName = styled.span`
     background: currentColor;
   }
 
-  @media (max-width: 47.99em) {
+  @container (max-width: 47.99em) {
     i,
     [data-desktop] {
       display: none;
@@ -277,7 +308,7 @@ const Wager = styled.div`
   width: calc(${({ theme }) => theme.size['40']} * 6 + ${({ theme }) => theme.size['18']});
 
   /* Figma mobile: на всю ширину під лінією, відступи 16. */
-  @media (max-width: 47.99em) {
+  @container (max-width: 47.99em) {
     width: auto;
     justify-self: stretch;
     margin: ${({ theme }) => `${theme.size['8']} calc(-1 * ${theme.size['16']}) calc(-1 * ${theme.size['16']})`};
@@ -388,35 +419,98 @@ function MenuRow({ icon, title, value }: { icon: ReactNode; title: string; value
   );
 }
 
-/** Шапка в pre-hold (Figma 8411:160760, 8890:57863): іконка pre-hold перед сумою й інформаційне вікно з розбивкою рахунків. */
-const PENDING_HEADER = {
+/**
+ * Шапка в pre-hold (Figma 8411:160760, 8890:57863): іконка pre-hold перед сумою й інформаційне вікно з розбивкою рахунків.
+ * unified (GGPROD-12433) — поля як на всіх платформах: «Available for withdrawal» і «Pending withdrawal».
+ */
+const pendingHeader = (f: Funds, unified: boolean) => ({
   balanceIcon: <HoldMark />,
   balanceMenuLabel: 'Balance breakdown',
   balanceMenu: (
     <>
-      <MenuRow icon={<WalletIcon />} title="Real balance" value="200.00 UAH" />
-      <MenuRow icon={<HoldMark />} title="Pending credit" value="324.00 UAH" />
-      <MenuRow icon={<BetsDefaultIcon />} title="Betting bonuses" value="200.00 UAH" />
-      <MenuRow icon={<CasinoDefaultIcon />} title="Casino bonuses" value="200.00 UAH" />
-      <MenuRow icon={<WalletIcon />} title="Withdrawal" value="200.00 UAH" />
+      <MenuRow icon={<WalletIcon />} title="Real balance" value={money(f.real)} />
+      <MenuRow icon={<HoldMark />} title="Pending credit" value={money(f.pendingCredit)} />
+      <MenuRow icon={<BetsDefaultIcon />} title="Betting bonuses" value={money(f.betting)} />
+      <MenuRow icon={<CasinoDefaultIcon />} title="Casino bonuses" value={money(f.casino)} />
+      <MenuRow icon={<WalletIcon />} title={unified ? 'Available for withdrawal' : 'Withdrawal'} value={money(f.real)} />
+      {unified && <MenuRow icon={<WithdrawalsProcessIcon />} title="Pending withdrawal" value={money(f.pendingWithdrawal)} />}
     </>
   ),
-};
+});
 
-/** Баланс. pending — депозит із непідтвердженого методу ще в «Pending credit»; інакше метод підтверджено й кошти зараховано. */
-function BalancePage({ pending, explain = false }: { pending: boolean; explain?: boolean }) {
+/** Pre-hold: сума, що чекає зарахування, пояснення з «i» й підтвердження методу. */
+function PendingNotice({ funds, onInfo, onVerify }: { funds: Funds; onInfo: () => void; onVerify: () => void }) {
+  return (
+    <Pending>
+      <div>
+        <Name>Pending credit</Name>
+        <Sum>{money(funds.pendingCredit)}</Sum>
+      </div>
+      <PendingRow>
+        <PendingText>
+          <HoldIcon aria-hidden>
+            <CashboxHoldIcon />
+          </HoldIcon>
+          <span data-text>For funds to be credited to your game balance, please verify your payment method within 2 days.</span>
+          <Tooltip closeLabel="Close" content="What happens if you don’t verify">
+            <Button variant="tertiary" size="md" icon={<InfoIcon />} aria-label="What happens if you don’t verify" onClick={onInfo} />
+          </Tooltip>
+        </PendingText>
+        <Button variant="primary" size="md" onClick={onVerify}>
+          Verify payment method
+        </Button>
+      </PendingRow>
+    </Pending>
+  );
+}
+
+/** Що буде, якщо не підтвердити метод. */
+function VerificationInfo({ open, onClose, onVerify }: { open: boolean; onClose: () => void; onVerify: () => void }) {
+  return (
+    <Modal
+      open={open}
+      onClose={onClose}
+      title="Payment method verification"
+      closeLabel="Close"
+      backLabel="Back"
+      actions={<ActionGroup primary={{ label: 'Verify payment method', onClick: onVerify }} />}
+    >
+      If you do not verify your payment method within 2 days, the payment will be canceled, and the funds will become available again in the bank account used for the
+      transaction.
+    </Modal>
+  );
+}
+
+/**
+ * Баланс у вебі (desktop і адаптив). pending — депозит із непідтвердженого методу ще в «Pending credit»; інакше метод підтверджено й кошти зараховано.
+ * unified — GGPROD-12433: однакові поля на всіх платформах (додано «Pending withdrawal», «Withdrawal» → «Available for withdrawal»);
+ * pendingWithdrawal — сума заявок на виведення, що ще обробляються.
+ */
+export function BalancePage({
+  pending,
+  explain = false,
+  unified = false,
+  pendingWithdrawal = 0,
+}: {
+  pending: boolean;
+  explain?: boolean;
+  unified?: boolean;
+  pendingWithdrawal?: number;
+}) {
   const { go, goFlow } = useFlow();
+  const funds: Funds = { ...(pending ? PRE_HOLD : CREDITED), pendingWithdrawal };
   const verify = () => goFlow('payment-methods', 'verify');
   return (
-    <CabinetChrome current="balance" badges={pending ? { 'payment-methods': 'Verify info' } : {}} header={pending ? PENDING_HEADER : undefined}>
+    <CabinetChrome current="balance" badges={pending ? { 'payment-methods': 'Verify info' } : {}} header={pending ? pendingHeader(funds, unified) : undefined}>
       <CabinetTitle title="Balance" />
       <Page>
-        {!pending && <InlineAlert variant="success" title="Payment method verified. Funds have been credited to your game balance." />}
+        {/* Успіх підтвердження — лише одразу після pre-hold; у флоу задачі звичайна сторінка балансу. */}
+        {!pending && !unified && <InlineAlert variant="success" title="Payment method verified. Funds have been credited to your game balance." />}
         <Card>
           <Total>
             <div>
               <Name>Total balance</Name>
-              <Amount>{pending ? '1124.00' : '1448.00'} UAH</Amount>
+              <Amount>{money(total(funds))}</Amount>
             </div>
             <Buttons>
               <Button variant="outline" size="xl" onClick={() => goFlow('cashbox', 'withdraw')}>
@@ -427,37 +521,17 @@ function BalancePage({ pending, explain = false }: { pending: boolean; explain?:
               </Button>
             </Buttons>
           </Total>
-          {pending && (
-            <Pending>
-              <div>
-                <Name>Pending credit</Name>
-                <Sum>324 UAH</Sum>
-              </div>
-              <PendingRow>
-                <PendingText>
-                  <HoldIcon aria-hidden>
-                    <CashboxHoldIcon />
-                  </HoldIcon>
-                  <span data-text>For funds to be credited to your game balance, please verify your payment method within 2 days.</span>
-                  <Tooltip closeLabel="Close" content="What happens if you don’t verify">
-                    <Button variant="tertiary" size="md" icon={<InfoIcon />} aria-label="What happens if you don’t verify" onClick={() => go('verification-info')} />
-                  </Tooltip>
-                </PendingText>
-                <Button variant="primary" size="md" onClick={verify}>
-                  Verify payment method
-                </Button>
-              </PendingRow>
-            </Pending>
-          )}
-          <Tiles $cols={2}>
-            <Value label="Real balance" value={pending ? '200 UAH' : '524 UAH'} />
-            <Value label="Withdrawal" value={pending ? '200 UAH' : '524 UAH'} />
+          {pending && <PendingNotice funds={funds} onInfo={() => go('verification-info')} onVerify={verify} />}
+          <Tiles $cols={unified ? 3 : 2}>
+            <Value label="Real balance" value={money(funds.real)} />
+            <Value label={unified ? 'Available for withdrawal' : 'Withdrawal'} value={money(funds.real)} />
+            {unified && <Value label="Pending withdrawal" value={money(funds.pendingWithdrawal)} />}
           </Tiles>
           {/* Figma: плитки бонусів — на sunken-1, темніші за верх картки. */}
           <Tiles $cols={3} $sunken>
-            <Value label="Casino bonuses" value="200 UAH" icon={<CasinoDefaultIcon aria-hidden />} />
-            <Value label="Betting bonuses" value="200 UAH" icon={<BetsDefaultIcon aria-hidden />} />
-            <Value label="Bonus Insta Games" value="200 UAH" icon={<InstantGamesIcon aria-hidden />} />
+            <Value label="Casino bonuses" value={money(funds.casino)} icon={<CasinoDefaultIcon aria-hidden />} />
+            <Value label="Betting bonuses" value={money(funds.betting)} icon={<BetsDefaultIcon aria-hidden />} />
+            <Value label="Bonus Insta Games" value={money(funds.insta)} icon={<InstantGamesIcon aria-hidden />} />
           </Tiles>
         </Card>
         <Section>
@@ -473,17 +547,145 @@ function BalancePage({ pending, explain = false }: { pending: boolean; explain?:
           <Bonus icon={<InstantGamesIcon aria-hidden />} amount="52.00" />
         </Section>
       </Page>
-      <Modal
-        open={explain}
-        onClose={() => go('pending-credit')}
-        title="Payment method verification"
-        closeLabel="Close" backLabel="Back"
-        actions={<ActionGroup primary={{ label: 'Verify payment method', onClick: verify }} />}
-      >
-        If you do not verify your payment method within 2 days, the payment will be canceled, and the funds will become available again in the bank account used for the
-        transaction.
-      </Modal>
+      <VerificationInfo open={explain} onClose={() => go('pending-credit')} onVerify={verify} />
     </CabinetChrome>
+  );
+}
+
+// Застосунок iOS / Android (GGPROD-12433): екран «My balance» як у застосунку, на компонентах бібліотеки.
+// Прототип показує його завжди у ширині телефона (360), незалежно від вікна.
+
+/** Тло навколо телефона. */
+const AppStage = styled.div`
+  display: flex;
+  justify-content: center;
+  min-height: 100vh;
+  background: ${({ theme }) => theme.bg.surface['sunken-2']};
+`;
+
+/** Екран застосунку 360: шапка, вміст, Tab bar притиснутий до низу. */
+const AppScreen = styled.div`
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: calc(${({ theme }) => theme.size['40']} * 9);
+  min-height: 100vh;
+  container-type: inline-size;
+  background: ${({ theme }) => theme.bg.surface['sunken-2']};
+  color: ${({ theme }) => theme.content.usual.accent};
+`;
+
+/** Вміст: відступи 16, блоки один під одним через 24. */
+const AppContent = styled.main`
+  display: grid;
+  flex: 1;
+  align-content: start;
+  gap: ${({ theme }) => theme.size['24']};
+  padding: ${({ theme }) => `0 ${theme.size['16']} ${theme.size['24']}`};
+`;
+
+const AppTabBar = styled.div`
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+`;
+
+/** Pre-hold у застосунку: сума вже є рядком у списку — у плашці лише пояснення й дія. */
+const AppNotice = styled(Card)`
+  ${Pending} > div:first-child {
+    display: none;
+  }
+`;
+
+/** «Withdraw» і «Deposit» навпіл на всю ширину, між ними 12. */
+const Wide = styled.div`
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: ${({ theme }) => theme.size['12']};
+
+  button {
+    width: 100%;
+  }
+`;
+
+/** Рядок рахунку: іконка й назва — сірі, як у застосунку (у ListCell вони білі — передаємо вміст уже з кольором). */
+const Muted = styled.span`
+  display: inline-flex;
+  color: ${({ theme }) => theme.content.usual.regular};
+`;
+
+/** Сума праворуч: M-14 strong, біла; загальний баланс — зелений. */
+const RowSum = styled.span<{ $total?: boolean }>`
+  font: ${({ theme }) => theme.typography.text['m-14-strong']};
+  color: ${({ theme, $total }) => ($total ? theme.content.marker.feedback.success : theme.content.usual.accent)};
+`;
+
+function AccountRow({ icon, title, value, total: isTotal }: { icon: ReactNode; title: string; value: number; total?: boolean }) {
+  return <ListCell ghost icon={<Muted>{icon}</Muted>} title={<Muted>{title}</Muted>} value={<RowSum $total={isTotal}>{money(value)}</RowSum>} />;
+}
+
+const BonusList = styled.div`
+  display: grid;
+  gap: ${({ theme }) => theme.size['16']};
+`;
+
+const tabs: TabBarItem[] = [
+  { id: 'home', label: 'Home', icon: <Icons.CoreMainNavigationHomeIcon />, href: '#home' },
+  { id: 'casino', label: 'Casino', icon: <CasinoDefaultIcon />, href: '#casino' },
+  { id: 'bets', label: 'Bets', icon: <BetsDefaultIcon />, href: '#bets' },
+  { id: 'promo', label: 'Promotions', icon: <Icons.PromotionsIcon />, href: '#promo' },
+  { id: 'menu', label: 'Menu', icon: <Icons.MenuIcon />, href: '#menu' },
+];
+
+/**
+ * Баланс у застосунку iOS / Android: «назад» і «My balance», рядки рахунків (іконка, назва, сума праворуч),
+ * «Withdraw» і «Deposit» навпіл, картки бонусів і Tab bar. Бонуси — одним рядком, як зараз у застосунку.
+ * Кроки «i» й закриття підказки — app-verification-info і app-pre-hold у флоу задачі.
+ */
+export function AppBalancePage({ pending, explain = false, pendingWithdrawal = 0 }: { pending: boolean; explain?: boolean; pendingWithdrawal?: number }) {
+  const { go, goFlow } = useFlow();
+  const funds: Funds = { ...(pending ? PRE_HOLD : CREDITED), pendingWithdrawal };
+  const verify = () => goFlow('payment-methods', 'verify');
+  return (
+    <AppStage>
+      <AppScreen>
+        <Header login balance={money(total(funds))} balanceIcon={pending ? <HoldMark /> : undefined} depositLabel="Deposit" showNotifications />
+        <AppContent>
+          <PageHeader layout="center" title="My balance" onBack={() => {}} backLabel="Back" />
+          <div>
+            <AccountRow icon={<WalletIcon />} title="Total balance" value={total(funds)} total />
+            <AccountRow icon={<WalletIcon />} title="Real balance" value={funds.real} />
+            {/* Іконка pre-hold лишається жовтою, як у шапці. */}
+            {pending && <ListCell ghost icon={<HoldMark />} title={<Muted>Pending credit</Muted>} value={<RowSum>{money(funds.pendingCredit)}</RowSum>} />}
+            <AccountRow icon={<BetsDefaultIcon />} title="Bonuses" value={funds.casino + funds.betting + funds.insta} />
+            <AccountRow icon={<WalletIcon />} title="Available for withdrawal" value={funds.real} />
+            <AccountRow icon={<WithdrawalsProcessIcon />} title="Pending withdrawal" value={funds.pendingWithdrawal} />
+          </div>
+          {pending && (
+            <AppNotice>
+              <PendingNotice funds={funds} onInfo={() => go('app-verification-info')} onVerify={verify} />
+            </AppNotice>
+          )}
+          <Wide>
+            <Button variant="outline" size="xl" onClick={() => goFlow('cashbox', 'withdraw')}>
+              Withdraw
+            </Button>
+            <Button variant="finance" size="xl" onClick={() => goFlow('cashbox', 'deposit')}>
+              Deposit
+            </Button>
+          </Wide>
+          <BonusList>
+            <Bonus icon={<BetsDefaultIcon aria-hidden />} amount="52.00" />
+            <Bonus icon={<CasinoDefaultIcon aria-hidden />} amount="52.00" />
+            <Bonus icon={<InstantGamesIcon aria-hidden />} amount="52.00" />
+          </BonusList>
+        </AppContent>
+        <AppTabBar>
+          <TabBar items={tabs} value="menu" aria-label="Main navigation" />
+        </AppTabBar>
+      </AppScreen>
+      <VerificationInfo open={explain} onClose={() => go('app-pre-hold')} onVerify={verify} />
+    </AppStage>
   );
 }
 
@@ -496,5 +698,5 @@ export const steps: FlowStep[] = [
     Component: () => <BalancePage pending />,
   },
   { id: 'verification-info', label: 'Що, якщо не підтвердити', note: '2 дні на підтвердження, інакше платіж скасовано.', Component: () => <BalancePage pending explain /> },
-  { id: 'credited', label: 'Метод підтверджено · кошти зараховано', note: 'Метод підтверджено: 324 UAH зараховано на ігровий баланс.', Component: () => <BalancePage pending={false} /> },
+  { id: 'credited', label: 'Метод підтверджено · кошти зараховано', note: 'Метод підтверджено: 324.00 UAH зараховано на реальний баланс, загальний баланс не змінився — 1 124.00 UAH.', Component: () => <BalancePage pending={false} /> },
 ];

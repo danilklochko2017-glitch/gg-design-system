@@ -370,15 +370,26 @@ function ConfirmPhoneStep() {
  * Екран коду з Viber чи SMS. 000000 — невірний код; будь-які інші 6 цифр — далі на головну.
  * bonus — блок під текстом про номер: бонус за підтвердження контактів (флоу задачі GGPROD-14123);
  * onChangeNumber — куди веде «Change phone number» з іншого флоу (типово — крок форми реєстрації);
- * onClose — куди веде ✕ без підтвердження (типово — крок головної цього флоу).
+ * onClose — куди веде ✕ без підтвердження (типово — крок головної цього флоу);
+ * onSuccess — що після правильного коду (типово — головна; з персональних даних — назад у кабінет).
  */
-export function ConfirmPhoneScreen({ bonus, onChangeNumber, onClose }: { bonus?: ReactNode; onChangeNumber?: () => void; onClose?: () => void }) {
+export function ConfirmPhoneScreen({
+  bonus,
+  onChangeNumber,
+  onClose,
+  onSuccess,
+}: {
+  bonus?: ReactNode;
+  onChangeNumber?: () => void;
+  onClose?: () => void;
+  onSuccess?: () => void;
+}) {
   const { go } = useFlow();
   const [account] = useFlowData<Account>('account', { login: '(67) 123-4567', mode: 'phone', country: 'ua' });
   const dial = phoneCodes.find((c) => c.value === account.country)?.hint ?? '';
   return (
     <AuthPage art="/core/auth/lock.png" caption={null} onClose={onClose ?? (() => go('home'))}>
-      <CodeScreen title="Confirm phone number" onSuccess={() => go('home')}>
+      <CodeScreen title="Confirm phone number" onSuccess={onSuccess ?? (() => go('home'))}>
         <Muted>
           A message with a verification code has been sent to your number{' '}
           <strong>

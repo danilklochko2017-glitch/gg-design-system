@@ -1,11 +1,11 @@
 'use client';
 
-import { ActionGroup, Button, Input, Modal, PhoneInput, RadioCard, Select, useToast } from '@gg/ui';
+import { ActionGroup, Button, Input, Modal, PhoneInput, RadioCard, Select, useToast, type InputAction } from '@gg/ui';
 import { useState, type ReactNode } from 'react';
 import { PasswordField, passwordRules, passwordValid, Stack } from '../auth/parts';
 import { useFlow } from '../flow';
 import type { FlowStep } from '../flow';
-import { CabinetChrome, phoneCodes, type CabinetSection } from '../shared';
+import { CabinetChrome, phoneCodes, type MenuBadges } from '../shared';
 import { Block, CabinetTitle, Caption, Fields, Label, Lead, Panel, Row } from './parts';
 
 // Figma «Кабінет — Персональні дані» → core/personal-info (10181:47624). Поля, вибори й кнопки — бібліотечні.
@@ -109,17 +109,29 @@ function ChangePasswordModal({ open, onClose }: { open: boolean; onClose: () => 
 
 /**
  * Сторінка Personal information. badges — бейджі меню кабінету (типово «Verify info» до верифікації);
+ * contactActions — дія в полі телефону чи пошти («Confirm», флоу задачі GGPROD-14123); поки дія є, підказки про зміну контакту немає;
+ * bonus — банер бонусу за контакти: тоді він і контакти — першим блоком сторінки;
  * children — модалка іншого флоу поверх сторінки (Responsible gaming).
  */
 export function PersonalInformation({
   verified,
   changePassword = false,
   badges,
+  contactActions,
+  bonus,
+  contactsConfirmed,
+  bonusWithContacts = true,
   children,
 }: {
   verified?: boolean;
   changePassword?: boolean;
-  badges?: Partial<Record<CabinetSection, string>>;
+  badges?: MenuBadges;
+  contactActions?: { phone?: InputAction; email?: InputAction };
+  bonus?: ReactNode;
+  /** Контакти, підтверджені раніше: під ними підказка про зміну, навіть поки є банер бонусу. */
+  contactsConfirmed?: { phone?: boolean; email?: boolean };
+  /** Контакти — разом із банером бонусу вгорі. false — контакти вже підтверджено, лишились інші умови: банер угорі сам, контакти на звичному місці. */
+  bonusWithContacts?: boolean;
   children?: ReactNode;
 }) {
   // Після верифікації ім'я, дата народження й стать заблоковані — змінює лише підтримка.
@@ -127,11 +139,41 @@ export function PersonalInformation({
   const toast = useToast();
   const { go } = useFlow();
   const base = verified ? 'verified' : 'default';
+  const contacts = (
+    <Fields>
+      <PhoneInput
+        label="Phone number"
+        countries={phoneCodes}
+        defaultCountry="ua"
+        countryLabel="Country code"
+        defaultValue="66 123 45 67"
+        disabled
+        // «Confirm» — Input action, як «Apply» у PromocodeInput; поле лишається заблокованим, кнопка — активна.
+        action={contactActions?.phone}
+        // Підказка про зміну — лише для підтвердженого контакту: поки є «Confirm» чи банер бонусу за контакти, її немає.
+        helpText={contactActions?.phone || (bonus && !contactsConfirmed?.phone) ? undefined : 'To change your phone number, please contact our Customer Support team.'}
+      />
+      <Input
+        label="E-mail"
+        defaultValue="design@example.com"
+        disabled
+        action={contactActions?.email}
+        helpText={contactActions?.email || (bonus && !contactsConfirmed?.email) ? undefined : 'To change your e-mail address, please contact our Customer Support team.'}
+      />
+    </Fields>
+  );
   return (
     <CabinetChrome current="personal" badges={badges ?? (verified ? {} : { verification: 'Verify info' })}>
       <CabinetTitle title="Personal information" />
       <Lead>Protect your account and funds with an extra layer of security.</Lead>
       <Panel>
+        {/* Бонус за контакти доступний — банер і контакти вгорі сторінки; умови виконано — контакти на звичному місці внизу. */}
+        {bonus && (
+          <Block>
+            {bonus}
+            {bonusWithContacts && contacts}
+          </Block>
+        )}
         <Block>
           <Fields>
             <Input label="ID" value="32432E32" readOnly copyable copyLabel="Copy ID" />
@@ -167,40 +209,22 @@ export function PersonalInformation({
         <Block>
           <Select label="Social status" options={statuses} defaultValue="employed" />
         </Block>
-        <Block>
-          <Fields>
-            <PhoneInput
-              label="Phone number"
-              countries={phoneCodes}
-              defaultCountry="ua"
-              countryLabel="Country code"
-              defaultValue="66 123 45 67"
-              disabled
-              helpText="To change your phone number, please contact our Customer Support team."
-            />
-            <Input label="E-mail" defaultValue="design@example.com" disabled helpText="To change your e-mail address, please contact our Customer Support team." />
-          </Fields>
-        </Block>
-        <Block>
-          <Row $justify="between">
-            <Stack $gap="8">
-              <Label>Link your account to social networks:</Label>
-              <Row>
-                {(Object.keys(social) as (keyof typeof social)[]).map((key) => (
-                  <Button key={key} variant="secondary" size="md" icon={<img src={social[key]} alt="" />} aria-label={`Link ${key === 'x' ? 'X' : key}`} />
-                ))}
-              </Row>
-            </Stack>
-            <Row>
-              <Button variant="secondary" size="xl" onClick={() => go('change-password')}>
-                Change password
-              </Button>
-              <Button variant="primary" size="xl" onClick={() => toast.show({ variant: 'success', title: 'Changes saved' })}>
-                Save changes
-              </Button>
-            </Row>
+        {(!bonus || !bonusWithContacts) && <Block>{contacts}</Block>}
+        <Block $gap="8">
+          <Label>Link your account to social networks:</Label>
+          <Row>
+            {(Object.keys(social) as (keyof typeof social)[]).map((key) => (
+              <Button key={key} variant="secondary" size="md" icon={<img src={social[key]} alt="" />} aria-label={`Link ${key === 'x' ? 'X' : key}`} />
+            ))}
           </Row>
         </Block>
+        {/* Дії сторінки — Action group окремим розділом: лінію над ним малює Panel, тому без власного divider.
+            Ширина сама обирає розкладку: на desktop — праворуч рядком, на mobile — стовпчиком на всю ширину. */}
+        <ActionGroup
+          divider={false}
+          primary={{ label: 'Save changes', onClick: () => toast.show({ variant: 'success', title: 'Changes saved' }) }}
+          secondary={{ label: 'Change password', onClick: () => go('change-password') }}
+        />
       </Panel>
       <ChangePasswordModal open={changePassword} onClose={() => go(base)} />
       {children}

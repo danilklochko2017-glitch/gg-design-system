@@ -117,7 +117,8 @@ const Section = styled.section`
 
 const Pair = styled.div`
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(calc(${({ theme }) => theme.size['40']} * 10), 1fr));
+  /* min(100%, …): на вузькому екрані колонка не ширша за контейнер — без горизонтального скролу на 360. */
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(${({ theme }) => theme.size['40']} * 10)), 1fr));
   gap: ${({ theme }) => theme.size['16']};
 `;
 
