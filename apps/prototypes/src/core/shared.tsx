@@ -8,7 +8,6 @@ import {
   Icons,
   ProfileMenu,
   TabBar,
-  TimeBar,
   type CountryOption,
   type HeaderNavItem,
   type HeaderProps,
@@ -135,7 +134,7 @@ export function CabinetChrome({
   return (
     <CabinetLayout
       tabBar={mobileTabBar('menu')}
-      timeBar={<TimeBar />}
+      timeBar
       header={
         <Header
           login

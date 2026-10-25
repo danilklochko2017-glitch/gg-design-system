@@ -13,7 +13,6 @@ import {
   Footer,
   GameCard,
   Header,
-  TimeBar,
   HomeLayout,
   Icons,
   LeagueCard,
@@ -406,7 +405,7 @@ export function HomePage({ guest = false }: { guest?: boolean }) {
         <Footer {...homeFooter} />
       }
       tabBar={mobileTabBar('home')}
-      timeBar={<TimeBar />}
+      timeBar
     >
       <Slider aria-label="Promotions" pagination>
         <Banner>

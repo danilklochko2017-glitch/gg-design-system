@@ -596,6 +596,11 @@ const AppTabBar = styled.div`
   z-index: 100;
 `;
 
+/** Годинник під Tab bar застосунку — на тлі Tab bar (surface/sunken-2), а не шапки. */
+const AppClock = styled(TimeBar)`
+  background: ${({ theme }) => theme.bg.surface['sunken-2']};
+`;
+
 /** Pre-hold у застосунку: сума вже є рядком у списку — у плашці лише пояснення й дія. */
 const AppNotice = styled(Card)`
   ${Pending} > div:first-child {
@@ -684,7 +689,7 @@ export function AppBalancePage({ pending, explain = false, pendingWithdrawal = 0
         {/* Під Tab bar застосунку — годинник, як у продукті iOS / Android. */}
         <AppTabBar>
           {mobileTabBar('menu')}
-          <TimeBar />
+          <AppClock />
         </AppTabBar>
       </AppScreen>
       <VerificationInfo open={explain} onClose={() => go('app-pre-hold')} onVerify={verify} />
