@@ -64,7 +64,7 @@
 | mask-gradient/horizontal · vertical · mask-slot · arrows | 22743:3445 · 23532:23862 · 25343:1514 · 24242:1926 | 3 · 2 · 2 · 1 | size · direction | 2 | ✅ `ScrollArea` — fade s / l / step з боку прихованого вмісту, arrows |
 | slider/slider · pagination · slider-position | 17048:1714 · 16550:21132 · 16550:5800 | 2 · 3 · 2 | state · position · scroll | 2 | ✅ `Slider` (WAI-ARIA carousel, автогортання з паузою); pagination і slider-position — у `ContentBox`. slider-dots (23903:12355) — не потрібен (рішення 23.10.2026) |
 | timer/timer-big · timer-small · date-range | 21044:1162 · 22983:7158 · 21046:1945 | 4 · 4 · 2 | state: active/expired · color | 2 | ✅ `TimerBig` · `TimerSmall` · `DateRange` · хук `useCountdown` (role=timer) |
-| time-bar | 16707:692 | 2 | device: desktop/mobile | — | не переносимо: годинник у статус-барі телефона з макетів, не частина інтерфейсу |
+| time-bar | 16707:692 | 2 | device: desktop/mobile | 1 | ✅ `TimeBar` — поточний час щосекунди; слот `timeBar` у HomeLayout / CabinetLayout (mobile, над шапкою), у застосунку — під Tab bar. На mobile у Figma шрифт 8px — токена немає, у коді caption/10 |
 | tile/global-navigation · quick-navigation | 15232:2036 · 16392:2325 | 3 · 2 | state · device | 2 (Card) | ✅ `NavTile` (градієнтна обводка) · `QuickNavTile` |
 | tile/tile | 20020:1356 | 2 | state | — | не потрібен (рішення 23.10.2026) |
 
@@ -104,7 +104,7 @@
 - ✅ `LeagueCard` — GG League: state login (аватар, прогрес `ProgressBar`, монети, плитки досягнень; іконки — найближчі з ❖ System icons) і not login (`state="guest"`, 12380:177255: арт, аватар-приклад, «Create an avatar», плитки 260×108 на action/base 60% з розмиттям).
 - ✅ `AppBanner` — Our Applications: заголовок 40/40 — у шкалі немає, взято headline h1.
 - ✅ `TournamentShowcase` — Top Tournaments: картки подій — бібліотечний `EventCard` замість старого «Prematch».
-- ✅ `HomeLayout` (Templates) — шапка 64, вміст 1280 по центру, відступи 24.
+- ✅ `HomeLayout` (Templates) — шапка 64, вміст 1280 по центру, відступи 24; шапка прилипає згори, `tabBar` (mobile) — знизу.
 - Звірено з продуктом ggbet.ua (24.10.2026): порядок секцій, картки ігор 176 (текст S-12), подій 400 зі смугою турніру й ринками «1x2» / «Фора», експреси 264 з бустом на кнопці, провайдери 120×64 на action/base, вітрина турнірів — чипи турнірів, картки 400 з гортанням, кнопка secondary. ⚠ Шапка: у продукті 48px, у Figma і `Header` — 64 (не змінювали: рішення за дизайн-командою). Плитки навігації — бібліотечний `NavTile` md (tile/global-navigation: градієнтна обводка, іконка 34, бейдж New), як у продукті; іконки GG.FAN і Скарбнички — найближчі з ❖ System icons.
 - Розбіжності макета з бібліотекою (приведено до бібліотеки): картки матчів «Prematch» і кнопки «Markets» → `EventCard` і `MarketCell` (market-cell--v2); «Express / Betbuilder» з іншої бібліотеки → `ExpressCard` (card-2); банер — `Slider`, навігація — `QuickNavTile`, секції — `ContentBox`.
 
@@ -148,7 +148,7 @@
 - ✅ Таблиця за component sets з Figma: атоми `TableStatusIcon` (status), `TableCell` (content), `TableHeaderCell` (header); молекули `TableRow`, `TableSubRow` (table row, sub-row), `TableCardRow` (card row); організм `Table` (Organisms/Table) лише збирає частини — історія транзакцій з «Депозит / Каса / S2P»: таблиця на bg/surface/base поверх темнішої сторінки; на вузькому контейнері — картки (card row, 9227:65115), місце комірки задає `mobile` колонки, коротший вміст — `mobileCells`. ⚠ Підсвітка рядка — `warning-subtle` (24%), у макеті 10% — такого токена немає; через це сірий текст на підсвіченому рядку має контраст 3.18 (WCAG AA — 4.5). Також нижче AA кольори самої бібліотеки: червоний `feedback/error` на base — 3.78, білий текст на Button primary — 2.91, finance — 3.15. Потрібне рішення по токенах. Статуси з Figma (table row, sub-row, card row): Deposit — Successful / Pending credit / Rejected; Withdrawal — New / New · Canceling / On hold / Successful; статуси й дії налаштовуються в історіях Row, Sub-row і Card row.
 - ✅ `Pagination` (Molecules) — стрілки Button tertiary md (у макеті 24px).
 - ✅ `BonusBanner` (Molecules/Bonus banner) — бонус за дію (GGPROD-14123, бонус за підтвердження контактів). Розвиток банера зі старого «Реєстрація — Логін» (`KaEDLcjy4h1YDaVY77UiM6`, 5567:6472): градієнт bottom-sheet/default на surface/base, обводка brand 40% замість суцільної, 3D-подарунок 48 зі свіченням (ассет `bonus/gift-3d`, 4×), крапковий патерн у куті, заголовок h3 замість тексту 14 по центру; «i» з тултипом → текстова дія «Details» з модалкою (типово); «i» лишився варіантом `info` — одразу за заголовком, на mobile — bottom sheet. Сірий текст угорі градієнта — 4.4:1, тому вгорі лише білий заголовок.
-- ✅ `AuthLayout`, `CabinetLayout` (Templates/Layouts).
+- ✅ `AuthLayout`, `CabinetLayout` (Templates/Layouts); у CabinetLayout шапка прилипає згори, `tabBar` (mobile) — знизу.
 
 Екрани — у прототипах (`apps/prototypes/src/core`, адреса `/core`), не в Storybook: Login (форма, повторний вхід, 2FA), Phone confirmation, Personal information, Security, Responsible gaming (перегляд, редагування, помилки, confirm, модалка нових гравців, вихід), Cashbox (транзакції, виведення, депозит).
 

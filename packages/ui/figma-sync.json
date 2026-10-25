@@ -3813,6 +3813,32 @@
       "syncedAt": "2026-10-23",
       "figmaVersion": "2413513101975547973"
     },
+    "16707:692": {
+      "name": "time-bar",
+      "type": "COMPONENT_SET",
+      "properties": {
+        "device": {
+          "type": "VARIANT",
+          "default": "mobile",
+          "options": [
+            "desktop",
+            "mobile"
+          ]
+        }
+      },
+      "variants": {
+        "device=mobile": {
+          "hash": "6fe58a546b3d",
+          "size": "360×16"
+        },
+        "device=desktop": {
+          "hash": "7af7b99a3d8c",
+          "size": "360×16"
+        }
+      },
+      "syncedAt": "2026-10-25",
+      "figmaVersion": "2414320766846128592"
+    },
     "17048:1714": {
       "name": "slider/slider",
       "type": "COMPONENT_SET",

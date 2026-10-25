@@ -81,6 +81,8 @@ export { NavTile, QuickNavTile } from './components/Tile/Tile';
 export type { NavTileProps, QuickNavTileProps } from './components/Tile/Tile';
 export { TabBar } from './components/TabBar/TabBar';
 export type { TabBarItem, TabBarProps } from './components/TabBar/TabBar';
+export { TimeBar } from './components/TimeBar/TimeBar';
+export type { TimeBarDevice, TimeBarProps } from './components/TimeBar/TimeBar';
 export { Header } from './components/Header/Header';
 export type { HeaderNavItem, HeaderProps } from './components/Header/Header';
 export { SideMenu } from './components/SideMenu/SideMenu';

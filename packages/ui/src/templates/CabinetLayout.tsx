@@ -10,6 +10,10 @@ export interface CabinetLayoutProps extends HTMLAttributes<HTMLDivElement> {
   menu?: ReactNode;
   /** Сторінка кабінету: PageHeader layout="desktop" і вміст. */
   children: ReactNode;
+  /** Нижня навігація mobile — <TabBar />: прилипає до низу, видно лише вужче 780px (разом із мобільною шапкою). */
+  tabBar?: ReactNode;
+  /** Годинник над мобільною шапкою — <TimeBar />: прилипає разом зі шапкою, видно лише вужче 780px. */
+  timeBar?: ReactNode;
 }
 
 // Як у продукті (ggbet.ua): уся сторінка разом зі шапкою — у контейнері до 1984px по центру (1984 = 32 × 62),
@@ -44,6 +48,31 @@ const Body = styled.div`
   }
 `;
 
+/** Шапка прилипає до верху сторінки — на mobile й desktop. */
+const Top = styled.div`
+  position: sticky;
+  top: 0;
+  z-index: 100;
+`;
+
+/** Годинник над шапкою (TimeBar) — лише на mobile; тло — у самого TimeBar, як у шапки. */
+const Clock = styled.div`
+  @container (min-width: 48.75em) {
+    display: none;
+  }
+`;
+
+/** Нижня навігація (TabBar) прилипає до низу; лише разом із мобільною шапкою — вужче 780px. */
+const Bottom = styled.div`
+  position: sticky;
+  bottom: 0;
+  z-index: 100;
+
+  @container (min-width: 48.75em) {
+    display: none;
+  }
+`;
+
 const Main = styled.main`
   display: flex;
   flex-direction: column;
@@ -51,16 +80,23 @@ const Main = styled.main`
   min-width: 0;
 `;
 
-/** Шаблон кабінету: шапка, меню профілю й сторінка. Figma: «Кабінет — Персональні дані», «Депозит / Каса / S2P». */
-export function CabinetLayout({ header, menu, children, ...rest }: CabinetLayoutProps) {
+/**
+ * Шаблон кабінету: шапка, меню профілю й сторінка. Figma: «Кабінет — Персональні дані», «Депозит / Каса / S2P».
+ * Шапка завжди згори екрана, Tab bar на mobile — завжди внизу; вміст гортається між ними.
+ */
+export function CabinetLayout({ header, menu, children, tabBar, timeBar, ...rest }: CabinetLayoutProps) {
   return (
     <Root {...rest}>
       <Page>
-        {header}
+        <Top>
+          {timeBar && <Clock>{timeBar}</Clock>}
+          {header}
+        </Top>
         <Body>
           {menu && <div data-menu>{menu}</div>}
           <Main>{children}</Main>
         </Body>
+        {tabBar && <Bottom>{tabBar}</Bottom>}
       </Page>
     </Root>
   );

@@ -48,4 +48,15 @@ describe('HomeLayout', () => {
     expect(screen.getByRole('main')).not.toContainElement(screen.getByRole('banner'));
     expect(screen.getByRole('contentinfo')).toHaveTextContent('Підвал');
   });
+
+  it('Tab bar — поза main, після підвалу', () => {
+    render(
+      <HomeLayout header={<header>Шапка</header>} tabBar={<nav aria-label="Main navigation">Tab bar</nav>}>
+        <h2>Слоти</h2>
+      </HomeLayout>,
+      { wrapper: DSProvider },
+    );
+    expect(screen.getByRole('navigation', { name: 'Main navigation' })).toBeInTheDocument();
+    expect(screen.getByRole('main')).not.toContainElement(screen.getByRole('navigation', { name: 'Main navigation' }));
+  });
 });
