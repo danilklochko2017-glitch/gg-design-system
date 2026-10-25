@@ -166,7 +166,7 @@ export function PersonalInformation({
     <CabinetChrome current="personal" badges={badges ?? (verified ? {} : { verification: 'Verify info' })}>
       <CabinetTitle title="Personal information" />
       <Lead>Protect your account and funds with an extra layer of security.</Lead>
-      <Panel>
+      <Panel $split>
         {/* Бонус за контакти доступний — банер і контакти вгорі сторінки; умови виконано — контакти на звичному місці внизу. */}
         {bonus && (
           <Block>
@@ -218,7 +218,7 @@ export function PersonalInformation({
             ))}
           </Row>
         </Block>
-        {/* Дії сторінки — Action group окремим розділом: лінію над ним малює Panel, тому без власного divider.
+        {/* Дії сторінки — Action group окремою плашкою: розділи Panel $split ідуть через зазор 2px, тому без власного divider.
             Ширина сама обирає розкладку: на desktop — праворуч рядком, на mobile — стовпчиком на всю ширину. */}
         <ActionGroup
           divider={false}

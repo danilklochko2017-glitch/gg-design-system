@@ -143,7 +143,8 @@ export function AuthPage({ art = promo, caption, onClose, children }: { art?: st
     <AuthLayout
       art={art ? <img src={art} alt="" /> : undefined}
       artCaption={caption ?? (art === promo ? promoCaption : undefined)}
-      aside={<CountrySelect options={languages} defaultValue="en" aria-label="Language" size="md" align="end" />}
+      // Вибір мови lg-40 — одна висота з кнопкою ✕ поруч у рядку лого.
+      aside={<CountrySelect options={languages} defaultValue="en" aria-label="Language" size="lg" align="end" />}
       onClose={onClose ?? (() => {})}
       closeLabel="Close"
       logoLabel="GGBET home"

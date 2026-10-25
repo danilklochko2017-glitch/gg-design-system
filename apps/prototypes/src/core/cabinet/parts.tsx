@@ -33,17 +33,31 @@ const HeaderActions = styled.div`
   gap: ${({ theme }) => theme.size['24']};
 `;
 
-/** Картка-секція: sunken-1, rounded M; розділи всередині — через лінію w-base. */
-export const Panel = styled.section`
+/**
+ * Картка-секція: sunken-1, rounded M; розділи всередині — через лінію w-base.
+ * $split — розділи окремими плашками через 2px без ліній (крізь зазор видно тло сторінки), як картка балансу.
+ */
+export const Panel = styled.section<{ $split?: boolean }>`
   display: flex;
   flex-direction: column;
   overflow: hidden;
   border-radius: ${({ theme }) => theme.rounded.m};
-  background: ${({ theme }) => theme.bg.surface['sunken-1']};
+  ${({ theme, $split }) =>
+    $split
+      ? `
+    gap: ${theme.size['2']};
 
-  & > * + * {
-    box-shadow: inset 0 1px 0 ${({ theme }) => theme.border.usual['w-base']};
-  }
+    & > * {
+      background: ${theme.bg.surface['sunken-1']};
+    }
+  `
+      : `
+    background: ${theme.bg.surface['sunken-1']};
+
+    & > * + * {
+      box-shadow: inset 0 1px 0 ${theme.border.usual['w-base']};
+    }
+  `}
 `;
 
 export const Block = styled.div<{ $gap?: '8' | '12' | '16' | '24' }>`

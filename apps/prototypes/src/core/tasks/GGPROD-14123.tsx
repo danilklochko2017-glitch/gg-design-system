@@ -55,15 +55,16 @@ const conditions = ({ phone, email }: Confirmed) => [
 /**
  * Банер бонусу за контакти: сума, «i» з деталями, умови бейджами й кнопка наступної умови праворуч
  * («Confirm phone» → «Confirm email» → «Deposit»).
+ * steps={false} — без бейджів, умови повністю в описі: на екрані, де можна виконати лише одну умову (код для телефону після реєстрації).
  */
-function ContactBonusBanner({ confirmed = {}, button }: { confirmed?: Confirmed; button?: BonusBannerButton }) {
+function ContactBonusBanner({ confirmed = {}, button, steps = true }: { confirmed?: Confirmed; button?: BonusBannerButton; steps?: boolean }) {
   return (
     <BonusBanner
       role="note"
       aria-label="Bonus for confirming contacts"
       title={`Get ${money(BONUS)} bonus`}
-      description="Confirm your contacts and make a deposit to claim it."
-      steps={conditions(confirmed)}
+      description={steps ? 'Confirm your contacts and make a deposit to claim it.' : 'Confirm your phone number and email, then make a deposit to claim it.'}
+      steps={steps ? conditions(confirmed) : undefined}
       stepsLabel="Bonus conditions"
       info={bonusInfo(BONUS)}
       infoTitle="Bonus details"
@@ -78,7 +79,7 @@ function ConfirmPhoneStep() {
   const { goFlow } = useFlow();
   return (
     <ConfirmPhoneScreen
-      bonus={<ContactBonusBanner />}
+      bonus={<ContactBonusBanner steps={false} />}
       onChangeNumber={() => goFlow('registration', 'sign-up')}
       onClose={() => goFlow('home', 'authorized')}
     />
@@ -188,7 +189,7 @@ export const steps: FlowStep[] = [
     id: 'confirm-phone',
     section: REGISTRATION,
     label: 'Банер бонусу',
-    note: `Після реєстрації телефоном. Банер бонусу: сума з бекенду, валюта — акаунта (тут 5.00 EUR); «i» за заголовком — умови в підказці (на mobile — bottom sheet); умови бейджами, ще не виконані. Код 000000 — помилка, будь-які інші 6 цифр — головна з тостом. ✕ — головна без тосту. Тексти банера й підказки — чернетка, на вичитку.`,
+    note: `Після реєстрації телефоном. Банер бонусу: сума з бекенду, валюта — акаунта (тут 5.00 EUR); «i» за заголовком — умови в підказці (на mobile — bottom sheet); без бейджів умов — тут можна підтвердити лише телефон, умови — в описі. Код 000000 — помилка, будь-які інші 6 цифр — головна з тостом. ✕ — головна без тосту. Тексти банера й підказки — чернетка, на вичитку.`,
     Component: ConfirmPhoneStep,
   },
   { id: 'home', section: REGISTRATION, label: 'Після підтвердження', note: 'Код підтверджено — авторизована головна й тост «Phone number confirmed».', Component: HomeStep },

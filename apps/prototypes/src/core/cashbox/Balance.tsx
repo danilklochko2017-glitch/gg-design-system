@@ -3,7 +3,6 @@
 import {
   ActionGroup,
   Button,
-  Header,
   TimeBar,
   Icons,
   InlineAlert,
@@ -74,10 +73,10 @@ const Total = styled.div`
     min-width: calc(${({ theme }) => theme.size['32']} * 4);
   }
 
-  /* Figma mobile (8411:224911): кнопки під сумою, між ними 32. */
+  /* Figma mobile (8411:224911): кнопки під сумою, між ними 32; ряд кнопок — на всю ширину, однакові відступи ліворуч і праворуч. */
   @container (max-width: 47.99em) {
     flex-direction: column;
-    align-items: flex-start;
+    align-items: stretch;
     gap: ${({ theme }) => theme.size['32']};
   }
 `;
@@ -377,9 +376,16 @@ const HoldMark = styled(CashboxHoldIcon)`
 `;
 
 /** Кнопки «Withdraw» і «Deposit»: між ними 12. */
+/** Withdraw і Deposit: на desktop — по 128, на mobile — порівну на всю ширину картки. */
 const Buttons = styled.div`
   display: flex;
   gap: ${({ theme }) => theme.size['12']};
+
+  @container (max-width: 47.99em) {
+    & > button {
+      flex: 1;
+    }
+  }
 `;
 
 // Рядок вікна балансу (Figma 8890:57863): 32 заввишки, відступи 4, між іконкою й назвою 4;
@@ -583,13 +589,6 @@ const AppContent = styled.main`
 `;
 
 
-/** Шапка застосунку завжди згори екрана. */
-const AppHeader = styled.div`
-  position: sticky;
-  top: 0;
-  z-index: 100;
-`;
-
 const AppTabBar = styled.div`
   position: sticky;
   bottom: 0;
@@ -635,6 +634,19 @@ function AccountRow({ icon, title, value, total: isTotal }: { icon: ReactNode; t
   return <ListCell ghost icon={<Muted>{icon}</Muted>} title={<Muted>{title}</Muted>} value={<RowSum $total={isTotal}>{money(value)}</RowSum>} />;
 }
 
+/**
+ * Figma «my balance» (UNRJ1lwImYbqdfwVMEORYC, 10756:20561): шапка «My balance» на всю ширину екрана (кнопка «назад» — 8 від краю),
+ * під нею через 8 — рядки рахунків 40 у полях 16.
+ */
+const AppAccounts = styled.div`
+  display: grid;
+  gap: ${({ theme }) => theme.size['8']};
+
+  & > :first-child {
+    margin: 0 calc(-1 * ${({ theme }) => theme.size['16']});
+  }
+`;
+
 const BonusList = styled.div`
   display: grid;
   gap: ${({ theme }) => theme.size['16']};
@@ -642,7 +654,7 @@ const BonusList = styled.div`
 
 
 /**
- * Баланс у застосунку iOS / Android: «назад» і «My balance», рядки рахунків (іконка, назва, сума праворуч),
+ * Баланс у застосунку iOS / Android: без шапки GGBET, як у продукті — одразу «назад» і «My balance», рядки рахунків (іконка, назва, сума праворуч),
  * «Withdraw» і «Deposit» навпіл, картки бонусів і Tab bar. Бонуси — одним рядком, як зараз у застосунку.
  * Кроки «i» й закриття підказки — app-verification-info і app-pre-hold у флоу задачі.
  */
@@ -653,10 +665,8 @@ export function AppBalancePage({ pending, explain = false, pendingWithdrawal = 0
   return (
     <AppStage>
       <AppScreen>
-        <AppHeader>
-          <Header login balance={money(total(funds))} balanceIcon={pending ? <HoldMark /> : undefined} depositLabel="Deposit" showNotifications />
-        </AppHeader>
         <AppContent>
+          <AppAccounts>
           <PageHeader layout="center" title="My balance" onBack={() => {}} backLabel="Back" />
           <div>
             <AccountRow icon={<WalletIcon />} title="Total balance" value={total(funds)} total />
@@ -667,6 +677,7 @@ export function AppBalancePage({ pending, explain = false, pendingWithdrawal = 0
             <AccountRow icon={<WalletIcon />} title="Available for withdrawal" value={funds.real} />
             <AccountRow icon={<WithdrawalsProcessIcon />} title="Pending withdrawal" value={funds.pendingWithdrawal} />
           </div>
+          </AppAccounts>
           {pending && (
             <AppNotice>
               <PendingNotice funds={funds} onInfo={() => go('app-verification-info')} onVerify={verify} />

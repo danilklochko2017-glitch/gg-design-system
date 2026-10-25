@@ -1,11 +1,13 @@
 'use client';
 
-import type { Ref } from 'react';
-import styled from 'styled-components';
+import { useEffect, useRef, useState, type CSSProperties, type Ref } from 'react';
+import styled, { useTheme } from 'styled-components';
 
 // Симуляція iPhone 16 для студії: екран 393 × 852 (точки iOS), Dynamic Island, статус-бар (9:41, мережа, Wi-Fi, батарея)
 // і індикатор Home у безпечній зоні знизу. Екран продукту — у кадрі між статус-баром і цією зоною, гортається всередині, як у Safari на телефоні.
 // Це оформлення студії, не компонент бібліотеки: кольори — з теми, розміри пристрою — з Apple (iPhone 16).
+// Статус-бар і безпечна зона знизу — кольору сторінки під ними (як у Safari на телефоні): тло читаємо з кадру, верхній і нижній край;
+// значки й час — світлі на темному тлі й темні на світлому.
 
 /** Розміри iPhone 16 у точках: екран, статус-бар, безпечна зона знизу (з індикатором Home), рамка, заокруглення екрана. */
 export const IPHONE = { width: 393, height: 852, statusBar: 54, homeArea: 34, bezel: 12, radius: 55 } as const;
@@ -63,8 +65,8 @@ const StatusBar = styled.div`
   justify-content: space-between;
   height: ${IPHONE.statusBar}px;
   padding: 0 ${({ theme }) => theme.size['32']} 0 calc(${({ theme }) => theme.size['40']} + ${({ theme }) => theme.size['12']});
-  background: ${({ theme }) => theme.bg.action['sunken-5']};
-  color: ${({ theme }) => theme.content.usual.accent};
+  background: var(--phone-top, ${({ theme }) => theme.bg.action['sunken-5']});
+  color: var(--phone-ink, ${({ theme }) => theme.content.usual.accent});
 
   time {
     font: ${({ theme }) => theme.typography.text['l-16-strong']};
@@ -100,7 +102,7 @@ const HomeArea = styled.div`
   position: relative;
   flex: none;
   height: ${IPHONE.homeArea}px;
-  background: ${({ theme }) => theme.bg.surface['sunken-2']};
+  background: var(--phone-bottom, ${({ theme }) => theme.bg.surface['sunken-2']});
 `;
 
 /** Індикатор Home — посередині безпечної зони. */
@@ -111,7 +113,7 @@ const HomeIndicator = styled.span`
   width: 139px;
   height: 5px;
   border-radius: 3px;
-  background: ${({ theme }) => theme.content.usual.accent};
+  background: var(--phone-ink-bottom, ${({ theme }) => theme.content.usual.accent});
   transform: translateX(-50%);
   pointer-events: none;
 `;
@@ -147,15 +149,65 @@ function Battery() {
   );
 }
 
+/** Перше непрозоре тло під точкою кадру (від елемента вгору до кореня); кадр з іншого походження — null. */
+function backgroundAt(frame: HTMLIFrameElement, y: 'top' | 'bottom'): string | null {
+  try {
+    const doc = frame.contentDocument;
+    const win = frame.contentWindow;
+    if (!doc || !win) return null;
+    let el: Element | null = doc.elementFromPoint(win.innerWidth / 2, y === 'top' ? 1 : win.innerHeight - 1);
+    while (el) {
+      const color = win.getComputedStyle(el).backgroundColor;
+      if (color && color !== 'transparent' && !/rgba\(.*,\s*0\)$/.test(color)) return color;
+      el = el.parentElement;
+    }
+    return win.getComputedStyle(doc.documentElement).backgroundColor || null;
+  } catch {
+    return null;
+  }
+}
+
+/** Світле тло — темні значки (відносна яркість за sRGB). */
+function isLight(color: string): boolean {
+  const [r = 0, g = 0, b = 0] = (color.match(/[\d.]+/g) ?? []).map(Number);
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b > 140;
+}
+
+/** Кольори країв сторінки в кадрі екрана: оновлюються, поки кадр живий (кроки флоу змінюють сторінку без перезавантаження). */
+function useEdgeColors(screen: { current: HTMLDivElement | null }) {
+  const [edges, setEdges] = useState<{ top: string | null; bottom: string | null }>({ top: null, bottom: null });
+  useEffect(() => {
+    const read = () => {
+      const node = screen.current?.querySelector('iframe');
+      if (!node) return;
+      const top = backgroundAt(node, 'top');
+      const bottom = backgroundAt(node, 'bottom');
+      setEdges((prev) => (prev.top === top && prev.bottom === bottom ? prev : { top, bottom }));
+    };
+    read();
+    const timer = window.setInterval(read, 500);
+    return () => window.clearInterval(timer);
+  }, [screen]);
+  return edges;
+}
+
 /**
  * iPhone 16 з екраном продукту. scale — масштаб усього пристрою (студія вписує його у висоту полотна, дошка — мініатюра).
  * Мініатюра не інтерактивна: кадр без фокуса й кліків.
  */
 export function IPhone16({ src, title, scale = 1, frameRef, thumb = false }: { src: string; title: string; scale?: number; frameRef?: Ref<HTMLIFrameElement>; thumb?: boolean }) {
+  const theme = useTheme();
+  const screen = useRef<HTMLDivElement | null>(null);
+  const edges = useEdgeColors(screen);
+  const dark = theme.content.usual['on-light'];
+  const vars = {
+    ...(edges.top && { '--phone-top': edges.top, ...(isLight(edges.top) && { '--phone-ink': dark }) }),
+    ...(edges.bottom && { '--phone-bottom': edges.bottom, ...(isLight(edges.bottom) && { '--phone-ink-bottom': dark }) }),
+  } as CSSProperties;
   return (
     <Slot $scale={scale}>
       <Body $scale={scale}>
-        <Screen>
+        <Screen ref={screen} style={vars}>
           <StatusBar aria-hidden>
             <time>9:41</time>
             <Island />

@@ -1,6 +1,6 @@
 'use client';
 
-import { Badge, Button, Icons, Tabs, type BadgeVariant } from '@gg/ui';
+import { Badge, Button, Icons, Tabs, Tooltip, type BadgeVariant } from '@gg/ui';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useEffectEvent, useRef, useState, useSyncExternalStore } from 'react';
@@ -10,7 +10,7 @@ import { flows, jiraUrl, taskStatusLabel, type Flow, type TaskStatus } from '@/c
 import { isFrameMessage, isStepKey, type FrameMessage } from './FlowView';
 import { DEVICE, IPhone16 } from './Phone';
 
-const { ChevronLeftIcon, ChevronRightIcon, ExternalLinkIcon, MenuIcon, RetryIcon } = Icons;
+const { ChevronLeftIcon, ChevronRightIcon, CloseIcon, ExternalLinkIcon, InfoIcon, MenuIcon, RetryIcon } = Icons;
 
 // Студія прототипів: ліворуч — задачі й розділи з кроками, згори — флоу, крок, ширина (Desktop / Mobile — симуляція iPhone 16) і режим задачі
 // (Кроки / Дошка), посередині — екран у кадрі потрібної ширини, нічим не перекритий, знизу — нотатка кроку.
@@ -266,10 +266,14 @@ const Canvas = styled.div<{ $mobile: boolean }>`
   }
 `;
 
-/** Нотатка кроку. */
+/** Нотатка кроку; ✕ праворуч ховає її (для всіх флоу, як і кнопка «i» в панелі). */
 const NoteBar = styled.div`
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: ${({ theme }) => theme.size['16']};
   margin: 0;
-  padding: ${({ theme }) => `${theme.size['16']} ${theme.size['24']}`};
+  padding: ${({ theme }) => `${theme.size['16']} ${theme.size['16']} ${theme.size['16']} ${theme.size['24']}`};
   background: ${({ theme }) => theme.bg.surface['raised-1']};
   box-shadow: inset 0 1px 0 ${({ theme }) => theme.border.usual['w-base']};
   color: ${({ theme }) => theme.content.usual.regular};
@@ -468,6 +472,20 @@ export function useSidebar(): [boolean, () => void] {
   return [collapsed, toggle];
 }
 
+const readNotesHidden = () => readLocal('gg-studio-notes') === '0';
+
+/** Нотатки кроків: показані, доки їх не сховали; вибір запам'ятовується для всіх флоу. */
+export function useNotes(): [boolean, () => void] {
+  const preferred = useSyncExternalStore(noop, () => !readNotesHidden(), () => true);
+  const [toggled, setToggled] = useState<boolean | null>(null);
+  const shown = toggled ?? preferred;
+  const toggle = () => {
+    writeLocal('gg-studio-notes', shown ? '0' : '1');
+    setToggled(!shown);
+  };
+  return [shown, toggle];
+}
+
 /**
  * Бічна колонка — лише простір відкритого флоу: у задачі — задачі, у флоу розділу — прототипи продукту за розділами;
  * у відкритого флоу — кроки за екранами. Шапка веде назад на індекс, у ту саму вкладку.
@@ -525,6 +543,7 @@ export function Studio({ slug, initialStep }: { slug: string; initialStep?: stri
   const [viewport, setViewport] = useState<Viewport>(params.get('vp') === 'mobile' ? 'mobile' : 'desktop');
   const [mode, setMode] = useState<Mode>(flow.task && params.get('view') === 'board' ? 'board' : 'steps');
   const [collapsed, toggleSidebar] = useSidebar();
+  const [notesShown, toggleNotes] = useNotes();
   const frame = useRef<HTMLIFrameElement>(null);
   // Телефон вписуємо у висоту полотна (з відступами 24), щоб iPhone було видно цілком; більше справжнього розміру — ні.
   const canvas = useRef<HTMLDivElement>(null);
@@ -659,6 +678,9 @@ export function Studio({ slug, initialStep }: { slug: string; initialStep?: stri
                 <Button variant="tertiary" size="md" icon={<ChevronLeftIcon />} aria-label="Попередній крок" disabled={index === 0} onClick={prev} />
                 <Button variant="tertiary" size="md" icon={<ChevronRightIcon />} aria-label="Наступний крок" disabled={index === flow.steps.length - 1} onClick={next} />
                 <Button variant="tertiary" size="md" icon={<RetryIcon />} aria-label="Почати флоу спочатку" onClick={() => send({ source: 'gg-proto', type: 'restart' })} />
+                <Tooltip content="Опис та інформація стосовно цієї сторінки" side="bottom" closeLabel="Закрити">
+                  <Button variant="tertiary" size="md" icon={<InfoIcon />} aria-label="Опис кроку" aria-pressed={notesShown} onClick={toggleNotes} />
+                </Tooltip>
               </Cluster>
             </>
           )}
@@ -690,9 +712,10 @@ export function Studio({ slug, initialStep }: { slug: string; initialStep?: stri
           </Canvas>
         )}
 
-        {mode === 'steps' && step.note && (
+        {mode === 'steps' && notesShown && step.note && (
           <NoteBar>
             <p>{step.note}</p>
+            <Button variant="tertiary" size="md" icon={<CloseIcon />} aria-label="Сховати опис кроків" onClick={toggleNotes} />
           </NoteBar>
         )}
       </Main>
