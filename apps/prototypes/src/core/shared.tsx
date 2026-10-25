@@ -1,6 +1,20 @@
 'use client';
 
-import { Badge, CabinetLayout, GamificationWidget, Header, Icons, ProfileMenu, type CountryOption, type HeaderNavItem, type HeaderProps, type ProfileMenuItem } from '@gg/ui';
+import {
+  Badge,
+  CabinetLayout,
+  GamificationWidget,
+  Header,
+  Icons,
+  ProfileMenu,
+  TabBar,
+  TimeBar,
+  type CountryOption,
+  type HeaderNavItem,
+  type HeaderProps,
+  type ProfileMenuItem,
+  type TabBarItem,
+} from '@gg/ui';
 import type { ReactNode } from 'react';
 import styled from 'styled-components';
 
@@ -27,6 +41,18 @@ export const navItems: HeaderNavItem[] = [
   { id: 'promo', label: 'Promotions', icon: <Icons.PromotionsIcon />, href: '#promo' },
   { id: 'leagues', label: 'Leagues', icon: <Icons.LeaguesIcon />, href: '#leagues' },
 ];
+
+/** Нижня навігація mobile (Tab bar): розділи продукту. */
+export const tabItems: TabBarItem[] = [
+  { id: 'home', label: 'Home', icon: <Icons.CoreMainNavigationHomeIcon />, href: '#home' },
+  { id: 'casino', label: 'Casino', icon: <Icons.CasinoDefaultIcon />, href: '#casino' },
+  { id: 'bets', label: 'Bets', icon: <Icons.BetsDefaultIcon />, href: '#bets' },
+  { id: 'promo', label: 'Promotions', icon: <Icons.PromotionsIcon />, href: '#promo' },
+  { id: 'menu', label: 'Menu', icon: <Icons.MenuIcon />, href: '#menu' },
+];
+
+/** Tab bar для шаблонів: поточний розділ — value (головна — home, кабінет — menu). */
+export const mobileTabBar = (value: string) => <TabBar items={tabItems} value={value} aria-label="Main navigation" />;
 
 export const languages: CountryOption[] = [
   { value: 'en', label: 'English', country: 'greatbritain', hint: 'EN' },
@@ -108,6 +134,8 @@ export function CabinetChrome({
 }) {
   return (
     <CabinetLayout
+      tabBar={mobileTabBar('menu')}
+      timeBar={<TimeBar />}
       header={
         <Header
           login

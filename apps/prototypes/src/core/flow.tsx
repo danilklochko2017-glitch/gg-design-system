@@ -13,7 +13,7 @@ export interface FlowStep {
   note?: string;
   /** Екран продукту, до якого належить крок, — у флоу задачі кроки групуються за ним у навігаторі й індексі. */
   section?: string;
-  /** Платформа кроку: web (за замовчуванням) — студія показує desktop і 360; app — екран застосунку iOS / Android, лише 360. */
+  /** Платформа кроку: web (за замовчуванням) — студія показує Desktop і iPhone 16 (393 × 852); app — екран застосунку iOS / Android, лише iPhone 16. */
   platform?: 'web' | 'app';
   Component: ComponentType;
 }

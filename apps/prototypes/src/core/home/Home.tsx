@@ -13,6 +13,7 @@ import {
   Footer,
   GameCard,
   Header,
+  TimeBar,
   HomeLayout,
   Icons,
   LeagueCard,
@@ -32,7 +33,7 @@ import {
 import { useState, type ReactNode } from 'react';
 import styled from 'styled-components';
 import { useFlow, type FlowStep } from '../flow';
-import { navItems } from '../shared';
+import { mobileTabBar, navItems } from '../shared';
 import { homeFooter } from './footer';
 
 // Головна після входу чи реєстрації. Джерела: Figma «Main Page» → Авторизований — PGT Mix (11992:102107) і живий продукт ggbet.ua
@@ -404,6 +405,8 @@ export function HomePage({ guest = false }: { guest?: boolean }) {
       footer={
         <Footer {...homeFooter} />
       }
+      tabBar={mobileTabBar('home')}
+      timeBar={<TimeBar />}
     >
       <Slider aria-label="Promotions" pagination>
         <Banner>

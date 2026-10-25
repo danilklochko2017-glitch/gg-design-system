@@ -66,7 +66,8 @@ export const flows: Flow[] = [
     group: 'Задачі',
     task: { key: 'GGPROD-12433', status: 'in-progress' },
     description: 'Однакові поля балансу на всіх платформах: веб (desktop і адаптив) і застосунок iOS / Android — додано Total і Pending withdrawal.',
-    figma: figma('UNRJ1lwImYbqdfwVMEORYC', '8411:136109'),
+    // Макети задачі — секція «GGPROD-12433 · Desktop: баланс» на сторінці Web задачі (не pre-hold 8411:136109).
+    figma: figma('UNRJ1lwImYbqdfwVMEORYC', '10753:5'),
     steps: GGPROD12433.steps,
   },
   {

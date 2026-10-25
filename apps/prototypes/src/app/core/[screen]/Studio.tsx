@@ -8,10 +8,11 @@ import styled, { css } from 'styled-components';
 import { stepSections, type FlowStep } from '@/core/flow';
 import { flows, jiraUrl, taskStatusLabel, type Flow, type TaskStatus } from '@/core/flows';
 import { isFrameMessage, isStepKey, type FrameMessage } from './FlowView';
+import { DEVICE, IPhone16 } from './Phone';
 
 const { ChevronLeftIcon, ChevronRightIcon, ExternalLinkIcon, MenuIcon, RetryIcon } = Icons;
 
-// Студія прототипів: ліворуч — задачі й розділи з кроками, згори — флоу, крок, ширина (Desktop / 360) і режим задачі
+// Студія прототипів: ліворуч — задачі й розділи з кроками, згори — флоу, крок, ширина (Desktop / Mobile — симуляція iPhone 16) і режим задачі
 // (Кроки / Дошка), посередині — екран у кадрі потрібної ширини, нічим не перекритий, знизу — нотатка кроку.
 // Дошка задачі — усі кроки й платформи поруч мініатюрами, як сторінка Figma; клік відкриває крок.
 
@@ -20,13 +21,15 @@ type Mode = 'steps' | 'board';
 
 const statusBadge: Record<TaskStatus, BadgeVariant> = { 'in-progress': 'warning', review: 'info', done: 'success' };
 
-/** Ширини кадру й мініатюр: desktop — 1440, mobile і застосунок — 360. */
+/** Кадри й мініатюри: desktop — 1440 завширшки; mobile і застосунок — симуляція iPhone 16 (393 × 852), вміст гортається всередині. */
 const DESKTOP = 1440;
-const MOBILE = 360;
+/** Мініатюра телефона — тієї ж висоти, що й desktop (900 × 0.25). */
+const THUMB_PHONE_SCALE = (900 * 0.25) / DEVICE.height;
 
 const frameUrl = (slug: string, step: string, thumb = false) => `/core/${slug}?step=${step}&frame=1${thumb ? '&thumb=1' : ''}`;
 
-const Root = styled.div<{ $collapsed: boolean }>`
+/** Каркас студії й індексу: бічна колонка і робоча область. */
+export const StudioRoot = styled.div<{ $collapsed: boolean }>`
   display: grid;
   grid-template-columns: ${({ $collapsed, theme }) => ($collapsed ? 'minmax(0, 1fr)' : `calc(${theme.size['40']} * 7) minmax(0, 1fr)`)};
   height: 100vh;
@@ -76,7 +79,7 @@ const Group = styled.p`
 const item = css`
   display: block;
   width: 100%;
-  padding: ${({ theme }) => theme.size['8']};
+  padding: ${({ theme }) => `${theme.size['8']} ${theme.size['12']}`};
   border: 0;
   border-radius: ${({ theme }) => theme.rounded.s};
   background: none;
@@ -84,9 +87,10 @@ const item = css`
   text-align: left;
   text-decoration: none;
   cursor: pointer;
+  transition: background 0.15s, color 0.15s;
 
   &:hover {
-    background: ${({ theme }) => theme.bg.surface['raised-2']};
+    background: ${({ theme }) => theme.bg.action['w-active']};
   }
 
   &:focus-visible {
@@ -94,10 +98,21 @@ const item = css`
   }
 `;
 
+/** Вибраний флоу — помаранчеве тло 16% і смуга бренду ліворуч; текст відступає від смуги на 16. */
+const selected = css`
+  background: ${({ theme }) => theme.bg.action['o-active']};
+  box-shadow: inset 3px 0 0 ${({ theme }) => theme.border.usual.brand};
+
+  &:hover {
+    background: ${({ theme }) => theme.bg.action['o-active']};
+  }
+`;
+
 const FlowLink = styled(Link)<{ $active: boolean }>`
   ${item};
+  padding-left: ${({ theme }) => theme.size['16']};
   font: ${({ theme }) => theme.typography.text['m-14-strong']};
-  ${({ $active, theme }) => $active && `background: ${theme.bg.surface['raised-2']};`}
+  ${({ $active }) => $active && selected}
 
   small {
     display: block;
@@ -118,9 +133,23 @@ const StepButton = styled.button<{ $active: boolean }>`
   ${item};
   display: flex;
   gap: ${({ theme }) => theme.size['8']};
-  padding-left: ${({ theme }) => theme.size['16']};
-  color: ${({ theme, $active }) => ($active ? theme.content.usual.brand : theme.content.usual.regular)};
+  padding-left: ${({ theme }) => theme.size['24']};
+  color: ${({ theme, $active }) => ($active ? theme.content.usual.accent : theme.content.usual.regular)};
   font: ${({ theme }) => theme.typography.text['m-14-base']};
+
+  /* Крок усередині вибраної задачі — сірим: світліше тло, текст білий. */
+  &:hover {
+    background: ${({ theme }) => theme.bg.action['w-base']};
+    color: ${({ theme }) => theme.content.usual.accent};
+  }
+
+  ${({ $active, theme }) =>
+    $active &&
+    `
+    &, &:hover {
+      background: ${theme.bg.action['w-active']};
+    }
+  `}
 
   span:first-child {
     min-width: ${({ theme }) => theme.size['16']};
@@ -129,8 +158,8 @@ const StepButton = styled.button<{ $active: boolean }>`
 
 /** Екран продукту (чи платформа) над групою кроків. */
 const Section = styled.p`
-  margin: ${({ theme }) => theme.size['8']} 0 ${({ theme }) => theme.size['2']};
-  padding-left: ${({ theme }) => theme.size['16']};
+  margin: ${({ theme }) => theme.size['12']} 0 ${({ theme }) => theme.size['4']};
+  padding-left: ${({ theme }) => theme.size['24']};
   color: ${({ theme }) => theme.content.usual.regular};
   font: ${({ theme }) => theme.typography.text['s-12-strong']};
 `;
@@ -142,7 +171,8 @@ const Main = styled.main`
   min-height: 0;
 `;
 
-const Toolbar = styled.header`
+/** Верхня строка робочої області (студія й індекс). */
+export const Toolbar = styled.header`
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -217,45 +247,41 @@ const OutLink = styled.a`
   }
 `;
 
-/** Полотно: кадр desktop — на всю площу, 360 — по центру з рамкою. */
+/** Полотно: кадр desktop — на всю площу, mobile — iPhone 16 по центру, вписаний у висоту полотна. */
 const Canvas = styled.div<{ $mobile: boolean }>`
   display: flex;
+  align-items: flex-start;
   justify-content: center;
   min-height: 0;
   overflow: auto;
   padding: ${({ $mobile, theme }) => ($mobile ? theme.size['24'] : 0)};
 
-  iframe {
+  & > iframe {
     display: block;
     flex: none;
-    width: ${({ $mobile }) => ($mobile ? `${MOBILE}px` : '100%')};
+    width: 100%;
     height: 100%;
     border: 0;
     background: ${({ theme }) => theme.bg.surface['sunken-2']};
-    ${({ $mobile, theme }) =>
-      $mobile &&
-      `
-      border-radius: ${theme.rounded.m};
-      box-shadow: 0 0 0 1px ${theme.border.usual['w-base']};
-    `}
   }
 `;
 
-const NoteBar = styled.p`
+/** Нотатка кроку. */
+const NoteBar = styled.div`
   margin: 0;
-  padding: ${({ theme }) => theme.size['8']} ${({ theme }) => theme.size['16']};
+  padding: ${({ theme }) => `${theme.size['16']} ${theme.size['24']}`};
   background: ${({ theme }) => theme.bg.surface['raised-1']};
   box-shadow: inset 0 1px 0 ${({ theme }) => theme.border.usual['w-base']};
   color: ${({ theme }) => theme.content.usual.regular};
   font: ${({ theme }) => theme.typography.text['s-12-base']};
   white-space: pre-line;
 
-  kbd {
-    padding: 0 ${({ theme }) => theme.size['4']};
-    border-radius: ${({ theme }) => theme.rounded.s};
-    background: ${({ theme }) => theme.bg.surface['raised-2']};
-    font: inherit;
+  p {
+    max-width: calc(${({ theme }) => theme.size['40']} * 24);
+    margin: 0;
+    font: ${({ theme }) => theme.typography.text['m-14-base']};
   }
+
 `;
 
 const BoardRoot = styled.div`
@@ -350,6 +376,24 @@ const Thumb = styled.div<{ $w: number; $h: number; $scale: number }>`
   }
 `;
 
+/** Мініатюра iPhone 16 з підписом. */
+const PhoneThumb = styled.figure`
+  position: relative;
+  margin: 0;
+
+  figcaption {
+    position: absolute;
+    left: 50%;
+    bottom: ${({ theme }) => theme.size['12']};
+    padding: 0 ${({ theme }) => theme.size['4']};
+    border-radius: ${({ theme }) => theme.rounded.s};
+    background: ${({ theme }) => theme.bg.surface['raised-2']};
+    color: ${({ theme }) => theme.content.usual.regular};
+    font: ${({ theme }) => theme.typography.caption['10-base']};
+    transform: translateX(-50%);
+  }
+`;
+
 function Thumbnail({ slug, step, width, height, scale, caption }: { slug: string; step: string; width: number; height: number; scale: number; caption: string }) {
   return (
     <Thumb as="figure" $w={width} $h={height} $scale={scale} style={{ margin: 0 }}>
@@ -374,7 +418,10 @@ function Board({ flow, onOpen }: { flow: Flow; onOpen: (step: FlowStep) => void 
                 </span>
                 <Thumbs>
                   {s.platform !== 'app' && <Thumbnail slug={flow.slug} step={s.id} width={DESKTOP} height={900} scale={0.25} caption="Desktop" />}
-                  <Thumbnail slug={flow.slug} step={s.id} width={MOBILE} height={780} scale={0.29} caption={s.platform === 'app' ? 'App' : '360'} />
+                  <PhoneThumb>
+                    <IPhone16 src={frameUrl(flow.slug, s.id, true)} title={s.platform === 'app' ? 'App' : 'Mobile'} scale={THUMB_PHONE_SCALE} thumb />
+                    <figcaption>{s.platform === 'app' ? 'App' : 'Mobile'}</figcaption>
+                  </PhoneThumb>
                 </Thumbs>
                 {s.note && <small>{s.note}</small>}
               </Card>
@@ -409,6 +456,66 @@ const readCollapsed = () => {
   return saved ? saved === '1' : window.innerWidth < 1024;
 };
 
+/** Згорнута бічна колонка: збережений вибір, інакше — згорнута на вузькому вікні. */
+export function useSidebar(): [boolean, () => void] {
+  const preferred = useSyncExternalStore(noop, readCollapsed, () => false);
+  const [toggled, setToggled] = useState<boolean | null>(null);
+  const collapsed = toggled ?? preferred;
+  const toggle = () => {
+    writeLocal('gg-studio-collapsed', collapsed ? '0' : '1');
+    setToggled(!collapsed);
+  };
+  return [collapsed, toggle];
+}
+
+/**
+ * Бічна колонка — лише простір відкритого флоу: у задачі — задачі, у флоу розділу — прототипи продукту за розділами;
+ * у відкритого флоу — кроки за екранами. Шапка веде назад на індекс, у ту саму вкладку.
+ */
+export function StudioSidebar({ slug, current, onStep, onCollapse }: { slug: string; current?: string; onStep?: (step: FlowStep) => void; onCollapse: () => void }) {
+  const task = Boolean(flows.find((f) => f.slug === slug)?.task);
+  const space = flows.filter((f) => Boolean(f.task) === task);
+  const groups = [...new Set(space.map((f) => f.group))];
+  return (
+    <Sidebar aria-label={task ? 'Задачі' : 'Прототипи продукту'}>
+      <SidebarHead>
+        <Link href={`/core?tab=${task ? 'tasks' : 'product'}`}>← {task ? 'Задачі' : 'Прототипи продукту'}</Link>
+        <Button variant="tertiary" size="md" icon={<MenuIcon />} aria-label="Сховати панель" onClick={onCollapse} />
+      </SidebarHead>
+      <SidebarBody aria-label="Флоу й кроки">
+        {groups.map((group) => (
+          <section key={group}>
+            {!task && <Group>{group}</Group>}
+            {space
+              .filter((f) => f.group === group)
+              .map((f) => (
+                <div key={f.slug}>
+                  <FlowLink href={`/core/${f.slug}`} $active={f.slug === slug} aria-current={f.slug === slug ? 'page' : undefined}>
+                    {f.task && <small>{f.task.key}</small>}
+                    {f.title}
+                  </FlowLink>
+                  {f.slug === slug && onStep && (
+                    <Steps>
+                      {f.steps.map((s, i) => (
+                        <li key={s.id}>
+                          {s.section && s.section !== f.steps[i - 1]?.section && <Section>{s.section}</Section>}
+                          <StepButton type="button" $active={s.id === current} aria-current={s.id === current ? 'step' : undefined} onClick={() => onStep(s)}>
+                            <span>{i + 1}.</span>
+                            <span>{s.label}</span>
+                          </StepButton>
+                        </li>
+                      ))}
+                    </Steps>
+                  )}
+                </div>
+              ))}
+          </section>
+        ))}
+      </SidebarBody>
+    </Sidebar>
+  );
+}
+
 export function Studio({ slug, initialStep }: { slug: string; initialStep?: string }) {
   const router = useRouter();
   const params = useSearchParams();
@@ -417,11 +524,19 @@ export function Studio({ slug, initialStep }: { slug: string; initialStep?: stri
   const [current, setCurrent] = useState(flow.steps.some((s) => s.id === first) ? first! : flow.steps[0]!.id);
   const [viewport, setViewport] = useState<Viewport>(params.get('vp') === 'mobile' ? 'mobile' : 'desktop');
   const [mode, setMode] = useState<Mode>(flow.task && params.get('view') === 'board' ? 'board' : 'steps');
-  // Згорнута панель: збережений вибір, інакше — згорнута на вузькому вікні.
-  const preferred = useSyncExternalStore(noop, readCollapsed, () => false);
-  const [toggled, setToggled] = useState<boolean | null>(null);
-  const collapsed = toggled ?? preferred;
+  const [collapsed, toggleSidebar] = useSidebar();
   const frame = useRef<HTMLIFrameElement>(null);
+  // Телефон вписуємо у висоту полотна (з відступами 24), щоб iPhone було видно цілком; більше справжнього розміру — ні.
+  const canvas = useRef<HTMLDivElement>(null);
+  const [canvasHeight, setCanvasHeight] = useState(0);
+  useEffect(() => {
+    const el = canvas.current;
+    if (!el || typeof ResizeObserver === 'undefined') return;
+    const observer = new ResizeObserver(([entry]) => setCanvasHeight(entry!.contentRect.height));
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [mode]);
+  const phoneScale = canvasHeight ? Math.min(1, canvasHeight / DEVICE.height) : 1;
   // Адреса кадру — з кроку на момент появи кадру; далі кроки міняє сам кадр (дані флоу живуть у ньому).
   const [frameStep, setFrameStep] = useState(current);
 
@@ -475,11 +590,6 @@ export function Studio({ slug, initialStep }: { slug: string; initialStep?: stri
     };
   }, []);
 
-  const toggleSidebar = () => {
-    writeLocal('gg-studio-collapsed', collapsed ? '0' : '1');
-    setToggled(!collapsed);
-  };
-
   const openFromBoard = (s: FlowStep) => {
     setCurrent(s.id);
     setFrameStep(s.id);
@@ -492,53 +602,9 @@ export function Studio({ slug, initialStep }: { slug: string; initialStep?: stri
     setMode(value as Mode);
   };
 
-  const groups = [...new Set(flows.map((f) => f.group))];
-
   return (
-    <Root $collapsed={collapsed}>
-      {!collapsed && (
-        <Sidebar aria-label="Прототипи">
-          <SidebarHead>
-            <Link href="/core">Прототипи Core</Link>
-            <Button variant="tertiary" size="md" icon={<MenuIcon />} aria-label="Сховати панель" onClick={toggleSidebar} />
-          </SidebarHead>
-          <SidebarBody aria-label="Флоу й кроки">
-            {groups.map((group) => (
-              <section key={group}>
-                <Group>{group}</Group>
-                {flows
-                  .filter((f) => f.group === group)
-                  .map((f) => (
-                    <div key={f.slug}>
-                      <FlowLink href={`/core/${f.slug}`} $active={f.slug === slug} aria-current={f.slug === slug ? 'page' : undefined}>
-                        {f.task && <small>{f.task.key}</small>}
-                        {f.title}
-                      </FlowLink>
-                      {f.slug === slug && (
-                        <Steps>
-                          {f.steps.map((s, i) => (
-                            <li key={s.id}>
-                              {s.section && s.section !== f.steps[i - 1]?.section && <Section>{s.section}</Section>}
-                              <StepButton
-                                type="button"
-                                $active={s.id === current}
-                                aria-current={s.id === current ? 'step' : undefined}
-                                onClick={() => (mode === 'board' ? openFromBoard(s) : goStep(s.id))}
-                              >
-                                <span>{i + 1}.</span>
-                                <span>{s.label}</span>
-                              </StepButton>
-                            </li>
-                          ))}
-                        </Steps>
-                      )}
-                    </div>
-                  ))}
-              </section>
-            ))}
-          </SidebarBody>
-        </Sidebar>
-      )}
+    <StudioRoot $collapsed={collapsed}>
+      {!collapsed && <StudioSidebar slug={slug} current={current} onStep={(s) => (mode === 'board' ? openFromBoard(s) : goStep(s.id))} onCollapse={toggleSidebar} />}
 
       <Main>
         <Toolbar>
@@ -548,7 +614,7 @@ export function Studio({ slug, initialStep }: { slug: string; initialStep?: stri
               {flow.task && (
                 <>
                   {flow.task.key}
-                  <Badge size="sm" variant={statusBadge[flow.task.status]}>
+                  <Badge size="xxs" variant={statusBadge[flow.task.status]}>
                     {taskStatusLabel[flow.task.status]}
                   </Badge>
                 </>
@@ -574,7 +640,7 @@ export function Studio({ slug, initialStep }: { slug: string; initialStep?: stri
           {mode === 'steps' && (
             <>
               {app ? (
-                <Fixed>Застосунок · 360</Fixed>
+                <Fixed>Застосунок · Mobile</Fixed>
               ) : (
                 <Segment>
                 <Tabs
@@ -584,7 +650,7 @@ export function Studio({ slug, initialStep }: { slug: string; initialStep?: stri
                   onChange={(v) => setViewport(v as Viewport)}
                   items={[
                     { value: 'desktop', label: 'Desktop' },
-                    { value: 'mobile', label: '360' },
+                    { value: 'mobile', label: 'Mobile' },
                   ]}
                 />
                 </Segment>
@@ -615,18 +681,21 @@ export function Studio({ slug, initialStep }: { slug: string; initialStep?: stri
         {mode === 'board' ? (
           <Board flow={flow} onOpen={openFromBoard} />
         ) : (
-          <Canvas $mobile={mobile}>
-            <iframe ref={frame} src={frameUrl(slug, frameStep)} title={`${flow.title}: ${step.label}`} />
+          <Canvas $mobile={mobile} ref={canvas}>
+            {mobile ? (
+              <IPhone16 src={frameUrl(slug, frameStep)} title={`${flow.title}: ${step.label}`} frameRef={frame} scale={phoneScale} />
+            ) : (
+              <iframe ref={frame} src={frameUrl(slug, frameStep)} title={`${flow.title}: ${step.label}`} />
+            )}
           </Canvas>
         )}
 
-        {mode === 'steps' && (
+        {mode === 'steps' && step.note && (
           <NoteBar>
-            {step.note ? `${step.note}  ` : ''}
-            <kbd>←</kbd> <kbd>→</kbd> — кроки
+            <p>{step.note}</p>
           </NoteBar>
         )}
       </Main>
-    </Root>
+    </StudioRoot>
   );
 }

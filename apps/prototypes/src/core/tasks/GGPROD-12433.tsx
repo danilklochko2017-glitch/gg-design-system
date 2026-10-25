@@ -6,6 +6,7 @@ import type { FlowStep } from '../flow';
 // GGPROD-12433: уніфікувати вигляд балансу — на всіх платформах однакова інформація без зміни UI, лише додати те, чого бракує:
 // загальний баланс, реальний баланс, доступно до виведення, виведення в очікуванні, бонуси (як зараз).
 // «Pending withdrawal» показуємо завжди, навіть 0.00 UAH; у загальний баланс не входить (сума вже списана із заявкою).
+// Макети задачі — Figma 10753:5 (сторінки Web, iOS, Android задачі).
 // Веб (desktop і адаптив) — картка з Figma 8411:136109: додано плитку «Pending withdrawal», «Withdrawal» → «Available for withdrawal»,
 // так само у вікні балансу в шапці; на вузькому екрані плитки — одна під одною.
 // Застосунок iOS / Android — UI застосунку не змінюємо: «My balance», рядки рахунків, «Withdraw» і «Deposit», картки бонусів, Tab bar
@@ -29,7 +30,7 @@ export const steps: FlowStep[] = [
     section: APP,
     platform: 'app',
     label: 'Усі поля балансу',
-    note: 'Екран застосунку 360: Total balance (зелений), Real balance, Bonuses, Available for withdrawal, Pending withdrawal.',
+    note: 'Екран застосунку (iPhone 16): Total balance (зелений), Real balance, Bonuses, Available for withdrawal, Pending withdrawal.',
     Component: () => <AppBalancePage pending={false} />,
   },
 ];

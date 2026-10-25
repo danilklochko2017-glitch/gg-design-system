@@ -4,6 +4,7 @@ import {
   ActionGroup,
   Button,
   Header,
+  TimeBar,
   Icons,
   InlineAlert,
   ListCell,
@@ -12,16 +13,14 @@ import {
   ProgressBar,
   SectionHeader,
   Switch,
-  TabBar,
   TimerSmall,
   Tooltip,
-  type TabBarItem,
 } from '@gg/ui';
 import { useState, type ReactNode } from 'react';
 import styled from 'styled-components';
 import { CabinetTitle } from '../cabinet/parts';
 import { useFlow, type FlowStep } from '../flow';
-import { CabinetChrome } from '../shared';
+import { CabinetChrome, mobileTabBar } from '../shared';
 
 const { BetsDefaultIcon, CasinoDefaultIcon, CashboxHoldIcon, InfoIcon, InstantGamesIcon, WalletIcon, WithdrawalsProcessIcon } = Icons;
 
@@ -553,7 +552,7 @@ export function BalancePage({
 }
 
 // Застосунок iOS / Android (GGPROD-12433): екран «My balance» як у застосунку, на компонентах бібліотеки.
-// Прототип показує його завжди у ширині телефона (360), незалежно від вікна.
+// У студії крок застосунку завжди в симуляції iPhone 16 (393 × 852).
 
 /** Тло навколо телефона. */
 const AppStage = styled.div`
@@ -563,12 +562,11 @@ const AppStage = styled.div`
   background: ${({ theme }) => theme.bg.surface['sunken-2']};
 `;
 
-/** Екран застосунку 360: шапка, вміст, Tab bar притиснутий до низу. */
+/** Екран застосунку на всю ширину кадру телефона: шапка, вміст, Tab bar притиснутий до низу. */
 const AppScreen = styled.div`
   display: flex;
   flex-direction: column;
   width: 100%;
-  max-width: calc(${({ theme }) => theme.size['40']} * 9);
   min-height: 100vh;
   container-type: inline-size;
   background: ${({ theme }) => theme.bg.surface['sunken-2']};
@@ -584,10 +582,18 @@ const AppContent = styled.main`
   padding: ${({ theme }) => `0 ${theme.size['16']} ${theme.size['24']}`};
 `;
 
+
+/** Шапка застосунку завжди згори екрана. */
+const AppHeader = styled.div`
+  position: sticky;
+  top: 0;
+  z-index: 100;
+`;
+
 const AppTabBar = styled.div`
   position: sticky;
   bottom: 0;
-  z-index: 1;
+  z-index: 100;
 `;
 
 /** Pre-hold у застосунку: сума вже є рядком у списку — у плашці лише пояснення й дія. */
@@ -629,13 +635,6 @@ const BonusList = styled.div`
   gap: ${({ theme }) => theme.size['16']};
 `;
 
-const tabs: TabBarItem[] = [
-  { id: 'home', label: 'Home', icon: <Icons.CoreMainNavigationHomeIcon />, href: '#home' },
-  { id: 'casino', label: 'Casino', icon: <CasinoDefaultIcon />, href: '#casino' },
-  { id: 'bets', label: 'Bets', icon: <BetsDefaultIcon />, href: '#bets' },
-  { id: 'promo', label: 'Promotions', icon: <Icons.PromotionsIcon />, href: '#promo' },
-  { id: 'menu', label: 'Menu', icon: <Icons.MenuIcon />, href: '#menu' },
-];
 
 /**
  * Баланс у застосунку iOS / Android: «назад» і «My balance», рядки рахунків (іконка, назва, сума праворуч),
@@ -649,7 +648,9 @@ export function AppBalancePage({ pending, explain = false, pendingWithdrawal = 0
   return (
     <AppStage>
       <AppScreen>
-        <Header login balance={money(total(funds))} balanceIcon={pending ? <HoldMark /> : undefined} depositLabel="Deposit" showNotifications />
+        <AppHeader>
+          <Header login balance={money(total(funds))} balanceIcon={pending ? <HoldMark /> : undefined} depositLabel="Deposit" showNotifications />
+        </AppHeader>
         <AppContent>
           <PageHeader layout="center" title="My balance" onBack={() => {}} backLabel="Back" />
           <div>
@@ -680,8 +681,10 @@ export function AppBalancePage({ pending, explain = false, pendingWithdrawal = 0
             <Bonus icon={<InstantGamesIcon aria-hidden />} amount="52.00" />
           </BonusList>
         </AppContent>
+        {/* Під Tab bar застосунку — годинник, як у продукті iOS / Android. */}
         <AppTabBar>
-          <TabBar items={tabs} value="menu" aria-label="Main navigation" />
+          {mobileTabBar('menu')}
+          <TimeBar />
         </AppTabBar>
       </AppScreen>
       <VerificationInfo open={explain} onClose={() => go('app-pre-hold')} onVerify={verify} />
