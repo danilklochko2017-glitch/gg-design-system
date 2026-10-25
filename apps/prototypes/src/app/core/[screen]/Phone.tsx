@@ -149,19 +149,31 @@ function Battery() {
   );
 }
 
-/** Перше непрозоре тло під точкою кадру (від елемента вгору до кореня); кадр з іншого походження — null. */
+/**
+ * Тло краю кадру. Під точкою краю — закріплений елемент (липка шапка, Tab bar): його тло. Інакше під краєм гортається вміст —
+ * беремо тло сторінки (найзовнішнє непрозоре), щоб колір статус-бару не блимав при прокрутці. Кадр з іншого походження — null.
+ */
 function backgroundAt(frame: HTMLIFrameElement, y: 'top' | 'bottom'): string | null {
   try {
     const doc = frame.contentDocument;
     const win = frame.contentWindow;
     if (!doc || !win) return null;
     let el: Element | null = doc.elementFromPoint(win.innerWidth / 2, y === 'top' ? 1 : win.innerHeight - 1);
-    while (el) {
-      const color = win.getComputedStyle(el).backgroundColor;
-      if (color && color !== 'transparent' && !/rgba\(.*,\s*0\)$/.test(color)) return color;
+    let nearest: string | null = null;
+    let outermost: string | null = null;
+    // html і body — лише запасний варіант: тло сторінки задає її каркас (екран застосунку, кабінет).
+    while (el && el !== doc.body && el !== doc.documentElement) {
+      const style = win.getComputedStyle(el);
+      const color = style.backgroundColor;
+      if (color && color !== 'transparent' && !/rgba\(.*,\s*0\)$/.test(color)) {
+        nearest ??= color;
+        outermost = color;
+      }
+      if ((style.position === 'sticky' || style.position === 'fixed') && nearest) return nearest;
       el = el.parentElement;
     }
-    return win.getComputedStyle(doc.documentElement).backgroundColor || null;
+    const body = win.getComputedStyle(doc.body).backgroundColor;
+    return outermost ?? (body && !/rgba\(.*,\s*0\)$/.test(body) ? body : win.getComputedStyle(doc.documentElement).backgroundColor || null);
   } catch {
     return null;
   }

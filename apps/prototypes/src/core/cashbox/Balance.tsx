@@ -3,7 +3,6 @@
 import {
   ActionGroup,
   Button,
-  TimeBar,
   Icons,
   InlineAlert,
   ListCell,
@@ -20,6 +19,7 @@ import styled from 'styled-components';
 import { CabinetTitle } from '../cabinet/parts';
 import { useFlow, type FlowStep } from '../flow';
 import { CabinetChrome, mobileTabBar } from '../shared';
+import { AppClock, AppContent, AppScreen, AppStage, AppTabBar } from '../app';
 
 const { BetsDefaultIcon, CasinoDefaultIcon, CashboxHoldIcon, InfoIcon, InstantGamesIcon, WalletIcon, WithdrawalsProcessIcon } = Icons;
 
@@ -559,46 +559,6 @@ export function BalancePage({
 
 // Застосунок iOS / Android (GGPROD-12433): екран «My balance» як у застосунку, на компонентах бібліотеки.
 // У студії крок застосунку завжди в симуляції iPhone 16 (393 × 852).
-
-/** Тло навколо телефона. */
-const AppStage = styled.div`
-  display: flex;
-  justify-content: center;
-  min-height: 100vh;
-  background: ${({ theme }) => theme.bg.surface['sunken-2']};
-`;
-
-/** Екран застосунку на всю ширину кадру телефона: шапка, вміст, Tab bar притиснутий до низу. */
-const AppScreen = styled.div`
-  display: flex;
-  flex-direction: column;
-  width: 100%;
-  min-height: 100vh;
-  container-type: inline-size;
-  background: ${({ theme }) => theme.bg.surface['sunken-2']};
-  color: ${({ theme }) => theme.content.usual.accent};
-`;
-
-/** Вміст: відступи 16, блоки один під одним через 24. */
-const AppContent = styled.main`
-  display: grid;
-  flex: 1;
-  align-content: start;
-  gap: ${({ theme }) => theme.size['24']};
-  padding: ${({ theme }) => `0 ${theme.size['16']} ${theme.size['24']}`};
-`;
-
-
-const AppTabBar = styled.div`
-  position: sticky;
-  bottom: 0;
-  z-index: 100;
-`;
-
-/** Годинник під Tab bar застосунку — на тлі Tab bar (surface/sunken-2), а не шапки. */
-const AppClock = styled(TimeBar)`
-  background: ${({ theme }) => theme.bg.surface['sunken-2']};
-`;
 
 /** Pre-hold у застосунку: сума вже є рядком у списку — у плашці лише пояснення й дія. */
 const AppNotice = styled(Card)`

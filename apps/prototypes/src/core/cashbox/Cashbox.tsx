@@ -1,12 +1,14 @@
 'use client';
 
-import { ActionGroup, AmountInput, Button, Icons, InlineAlert, Input, Modal, Pagination, SectionHeader, Table, Tabs, Tooltip, useToast } from '@gg/ui';
+import { ActionGroup, AmountInput, Button, Icons, InlineAlert, Input, Modal, PageHeader, Pagination, SectionHeader, Table, Tabs, Tooltip, useToast } from '@gg/ui';
 import { useRef, useState, type ReactNode } from 'react';
 import { useFlow, useFlowData, type FlowStep } from '../flow';
 import styled from 'styled-components';
 import { transactionColumns, transactionRows } from '../transactions';
 import { TextLink } from '../auth/parts';
 import { CabinetTitle, Row } from '../cabinet/parts';
+import { StickyActions } from '../actions';
+import { AppChrome } from '../app';
 import { CabinetChrome, InfoSlot } from '../shared';
 import { money, parseAmount, TaxSummary, type WithdrawBalance } from './TaxSummary';
 
@@ -75,6 +77,13 @@ interface WithdrawValues {
 }
 const EMPTY_FORM: WithdrawValues = { amount: '', card: '' };
 
+/** Поле з помилкою — на середину екрана (не під зафіксованими діями й Tab bar), потім фокус без ще одного стрибка. */
+function reveal(field: HTMLInputElement | null) {
+  if (!field) return;
+  field.scrollIntoView({ block: 'center', behavior: 'smooth' });
+  field.focus({ preventScroll: true });
+}
+
 /** Сторінка каси з вкладками: перемикання вкладок — кроки флоу (deposit / withdraw). onTab — інша реакція на вкладку (флоу задачі). */
 export function CashboxPage({ tab, onTab, children }: { tab: 'deposit' | 'withdraw'; onTab?: (tab: string) => void; children: ReactNode }) {
   const { go } = useFlow();
@@ -97,10 +106,32 @@ export interface WithdrawTax {
 }
 
 /**
+ * Каса в застосунку iOS / Android: без шапки GGBET — «назад» і «Cashbox» по центру на всю ширину екрана, вкладки, вміст;
+ * знизу Tab bar з годинником. onTab — реакція на вкладку.
+ */
+export function AppCashboxPage({ tab, onTab, children }: { tab: 'deposit' | 'withdraw'; onTab?: (tab: string) => void; children: ReactNode }) {
+  const { go } = useFlow();
+  return (
+    <AppChrome>
+      <AppTitle>
+        <PageHeader layout="center" title="Cashbox" onBack={() => {}} backLabel="Back" />
+      </AppTitle>
+      <CashboxTabs value={tab} onChange={onTab ?? ((v) => go(v === 'deposit' ? 'deposit' : 'withdraw'))} />
+      {children}
+    </AppChrome>
+  );
+}
+
+/** Шапка екрана застосунку на всю ширину (поля вмісту 16 — назовні). */
+const AppTitle = styled.div`
+  margin: 0 calc(-1 * ${({ theme }) => theme.size['16']}) calc(-1 * ${({ theme }) => theme.size['16']});
+`;
+
+/**
  * Форма виведення як у продукті: доступна сума й «Limits and terms», поля на всю ширину, попередження, кнопка.
  * onWithdraw — що робить «Withdraw»: умови (профіль заповнено) чи «Complete profile setup».
  * tax — секція Tax (GGPROD-6778): доступна сума — з балансу, сума понад доступну — помилка поля, без помилки — що гравець отримає.
- * З tax «Withdraw» завжди активна: натискання з порожнім полем підсвічує його помилкою й ставить у нього фокус.
+ * З tax «Withdraw» завжди активна: натискання з порожнім полем підсвічує його помилкою, гортає до нього й ставить у нього фокус.
  * dataKey — ключ введеного у флоу (кроки з різним балансом не ділять одне поле).
  */
 export function WithdrawForm({
@@ -128,11 +159,12 @@ export function WithdrawForm({
   const noAmount = tax !== undefined && submitted && !amount;
   const noCard = tax !== undefined && submitted && !form.card.trim();
   const amountError = tooMuch ? `The amount exceeds your available balance. Enter up to ${money(available)}.` : noAmount ? 'Enter the withdrawal amount.' : undefined;
+  const disabled = !tax && (!form.amount || !form.card);
   const withdraw = () => {
     if (!tax) return onWithdraw();
     setSubmitted(true);
-    if (!amount || tooMuch) return amountRef.current?.focus();
-    if (!form.card.trim()) return cardRef.current?.focus();
+    if (!amount || tooMuch) return reveal(amountRef.current);
+    if (!form.card.trim()) return reveal(cardRef.current);
     onWithdraw();
   };
   return (
@@ -177,11 +209,14 @@ export function WithdrawForm({
           closeLabel="Close"
         />
       )}
-      <Row>
-        <Button variant="primary" size="xl" disabled={!tax && (!form.amount || !form.card)} onClick={withdraw}>
-          Withdraw
-        </Button>
-      </Row>
+      {/* На телефоні (застосунок і mobile-адаптив) — ActionGroup на всю ширину, зафіксований над Tab bar; на desktop — кнопка в рядку. */}
+      <StickyActions sticky={<ActionGroup align="vertical-centred" primary={{ label: 'Withdraw', onClick: withdraw, disabled }} />}>
+        <Row>
+          <Button variant="primary" size="xl" disabled={disabled} onClick={withdraw}>
+            Withdraw
+          </Button>
+        </Row>
+      </StickyActions>
       {children}
     </Form>
   );

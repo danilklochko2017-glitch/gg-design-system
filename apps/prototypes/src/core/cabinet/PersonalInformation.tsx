@@ -3,6 +3,7 @@
 import { ActionGroup, Button, Input, Modal, PhoneInput, RadioCard, Select, useToast, type InputAction } from '@gg/ui';
 import { useState, type ReactNode } from 'react';
 import { PasswordField, passwordRules, passwordValid, Stack } from '../auth/parts';
+import { StickyActions } from '../actions';
 import { useFlow } from '../flow';
 import type { FlowStep } from '../flow';
 import { CabinetChrome, phoneCodes, type MenuBadges } from '../shared';
@@ -219,12 +220,14 @@ export function PersonalInformation({
           </Row>
         </Block>
         {/* Дії сторінки — Action group окремою плашкою: розділи Panel $split ідуть через зазор 2px, тому без власного divider.
-            Ширина сама обирає розкладку: на desktop — праворуч рядком, на mobile — стовпчиком на всю ширину. */}
-        <ActionGroup
-          divider={false}
-          primary={{ label: 'Save changes', onClick: () => toast.show({ variant: 'success', title: 'Changes saved' }) }}
-          secondary={{ label: 'Change password', onClick: () => go('change-password') }}
-        />
+            Ширина сама обирає розкладку: на desktop — праворуч рядком, на mobile — стовпчиком на всю ширину, зафіксовано над Tab bar. */}
+        <StickyActions>
+          <ActionGroup
+            divider={false}
+            primary={{ label: 'Save changes', onClick: () => toast.show({ variant: 'success', title: 'Changes saved' }) }}
+            secondary={{ label: 'Change password', onClick: () => go('change-password') }}
+          />
+        </StickyActions>
       </Panel>
       <ChangePasswordModal open={changePassword} onClose={() => go(base)} />
       {children}

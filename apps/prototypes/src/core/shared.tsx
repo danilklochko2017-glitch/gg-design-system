@@ -16,6 +16,7 @@ import {
 } from '@gg/ui';
 import type { ReactNode } from 'react';
 import styled from 'styled-components';
+import { ActionsProvider } from './actions';
 
 const avatar = '/core/avatar.png';
 
@@ -131,9 +132,17 @@ export function CabinetChrome({
   header?: Partial<HeaderProps>;
   children: ReactNode;
 }) {
+  // Дії сторінки (StickyActions) на mobile-адаптиві — зафіксовані над Tab bar.
   return (
+    <ActionsProvider>
+      {(actions) => (
     <CabinetLayout
-      tabBar={mobileTabBar('menu')}
+      tabBar={
+        <>
+          {actions}
+          {mobileTabBar('menu')}
+        </>
+      }
       timeBar
       header={
         <Header
@@ -166,5 +175,7 @@ export function CabinetChrome({
     >
       {children}
     </CabinetLayout>
+      )}
+    </ActionsProvider>
   );
 }

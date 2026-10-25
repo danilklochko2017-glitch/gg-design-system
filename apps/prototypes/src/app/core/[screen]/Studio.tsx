@@ -577,9 +577,22 @@ export function Studio({ slug, initialStep }: { slug: string; initialStep?: stri
 
   const send = (message: FrameMessage) => frame.current?.contentWindow?.postMessage(message, window.location.origin);
 
-  const goStep = (id: string) => {
+  // Крок у телефоні (застосунок чи Mobile) і на всю ширину — різні кадри. Коли перехід міняє кадр, новий кадр має одразу
+  // завантажитися з цим кроком: інакше він стартує зі старого frameStep, повідомляє його студії й повертає її назад.
+  const inPhone = (id: string, vp: Viewport = viewport) => flow.steps.find((s) => s.id === id)?.platform === 'app' || vp === 'mobile';
+  const moveTo = (id: string) => {
+    if (inPhone(id) !== mobile) setFrameStep(id);
     setCurrent(id);
+  };
+
+  const goStep = (id: string) => {
+    moveTo(id);
     send({ source: 'gg-proto', type: 'go', id });
+  };
+
+  const changeViewport = (vp: Viewport) => {
+    if (inPhone(current, vp) !== mobile) setFrameStep(current);
+    setViewport(vp);
   };
 
   const prev = () => index > 0 && goStep(flow.steps[index - 1]!.id);
@@ -588,7 +601,7 @@ export function Studio({ slug, initialStep }: { slug: string; initialStep?: stri
   // Обробники бачать свіжий крок і режим, а підписка — одна на весь час життя студії.
   const onMessage = useEffectEvent((e: MessageEvent) => {
     if (e.origin !== window.location.origin || !isFrameMessage(e.data) || e.source !== frame.current?.contentWindow) return;
-    if (e.data.type === 'step') setCurrent(e.data.id);
+    if (e.data.type === 'step') moveTo(e.data.id);
     // Кадр щойно завантажився: поки вантажився, студія могла перейти на інший крок.
     if (e.data.type === 'ready' && e.data.id !== current) send({ source: 'gg-proto', type: 'go', id: current });
     if (e.data.type === 'goFlow') router.push(`/core/${e.data.flow}${e.data.step ? `?step=${e.data.step}` : ''}`);
@@ -666,7 +679,7 @@ export function Studio({ slug, initialStep }: { slug: string; initialStep?: stri
                   variant="segment"
                   aria-label="Ширина екрана"
                   value={viewport}
-                  onChange={(v) => setViewport(v as Viewport)}
+                  onChange={(v) => changeViewport(v as Viewport)}
                   items={[
                     { value: 'desktop', label: 'Desktop' },
                     { value: 'mobile', label: 'Mobile' },
