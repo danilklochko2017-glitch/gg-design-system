@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import { DSProvider } from '../provider';
 import { ProfileMenu } from '../components/ProfileMenu/ProfileMenu';
 import { AuthLayout } from './AuthLayout';
@@ -47,6 +47,23 @@ describe('HomeLayout', () => {
     expect(screen.getByRole('main')).toContainElement(screen.getByRole('heading', { name: 'Слоти' }));
     expect(screen.getByRole('main')).not.toContainElement(screen.getByRole('banner'));
     expect(screen.getByRole('contentinfo')).toHaveTextContent('Підвал');
+  });
+
+  it('timeBar — годинник для mobile й desktop поза main', () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date(2026, 9, 25, 19, 41, 50));
+    render(
+      <HomeLayout header={<header>Шапка</header>} timeBar>
+        <h2>Слоти</h2>
+      </HomeLayout>,
+      { wrapper: DSProvider },
+    );
+    act(() => {
+      vi.advanceTimersByTime(0);
+    });
+    expect(screen.getAllByText('19:41:50')).toHaveLength(2);
+    expect(screen.getByRole('main').querySelector('time')).toBeNull();
+    vi.useRealTimers();
   });
 
   it('Tab bar — поза main, після підвалу', () => {

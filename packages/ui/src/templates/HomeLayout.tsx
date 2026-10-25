@@ -2,6 +2,7 @@
 
 import type { HTMLAttributes, ReactNode } from 'react';
 import styled from 'styled-components';
+import { TimeBar } from '../components/TimeBar/TimeBar';
 
 export interface HomeLayoutProps extends HTMLAttributes<HTMLDivElement> {
   /** Шапка сайту — <Header />. */
@@ -12,8 +13,8 @@ export interface HomeLayoutProps extends HTMLAttributes<HTMLDivElement> {
   footer?: ReactNode;
   /** Нижня навігація mobile — <TabBar />: прилипає до низу, видно лише вужче 780px (разом із мобільною шапкою). */
   tabBar?: ReactNode;
-  /** Годинник над мобільною шапкою — <TimeBar />: прилипає разом зі шапкою, видно лише вужче 780px. */
-  timeBar?: ReactNode;
+  /** Годинник (TimeBar): на mobile — над шапкою, прилипає разом із нею; на desktop — вертикально біля лівого краю екрана, внизу. */
+  timeBar?: boolean;
 }
 
 // Як у продукті (ggbet.ua): уся сторінка разом зі шапкою й підвалом — у контейнері до 1984px по центру (1984 = 32 × 62),
@@ -40,9 +41,23 @@ const Top = styled.div`
   z-index: 100;
 `;
 
-/** Годинник над шапкою (TimeBar) — лише на mobile; тло — у самого TimeBar, як у шапки. */
+/** Годинник над мобільною шапкою: TimeBar прозорий, тло — як у шапки, бо під ним гортається вміст. */
 const Clock = styled.div`
+  background: ${({ theme }) => theme.layout.canvas};
+
   @container (min-width: 48.75em) {
+    display: none;
+  }
+`;
+
+/** Годинник desktop — біля лівого краю екрана, знизу (Figma: time-bar, повернутий на 90°); на mobile — над шапкою. */
+const DesktopClock = styled.div`
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  z-index: 100;
+
+  @container (max-width: 48.74em) {
     display: none;
   }
 `;
@@ -75,17 +90,26 @@ const Main = styled.main`
  * Шаблон головної та вітрин: шапка, вміст 1280 по центру, підвал — усе в контейнері до 1984. Figma: «Main Page» → Desktop: вітрина.
  * Шапка завжди згори екрана, Tab bar на mobile — завжди внизу; вміст гортається між ними.
  */
-export function HomeLayout({ header, children, footer, tabBar, timeBar, ...rest }: HomeLayoutProps) {
+export function HomeLayout({ header, children, footer, tabBar, timeBar = false, ...rest }: HomeLayoutProps) {
   return (
     <Root {...rest}>
       <Page>
         <Top>
-          {timeBar && <Clock>{timeBar}</Clock>}
+          {timeBar && (
+            <Clock>
+              <TimeBar />
+            </Clock>
+          )}
           {header}
         </Top>
         <Main>{children}</Main>
         {footer}
         {tabBar && <Bottom>{tabBar}</Bottom>}
+        {timeBar && (
+          <DesktopClock>
+            <TimeBar device="desktop" />
+          </DesktopClock>
+        )}
       </Page>
     </Root>
   );

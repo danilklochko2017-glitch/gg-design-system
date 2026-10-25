@@ -6,7 +6,7 @@ import styled from 'styled-components';
 export type TimeBarDevice = 'desktop' | 'mobile';
 
 export interface TimeBarProps extends Omit<HTMLAttributes<HTMLDivElement>, 'children'> {
-  /** Figma: device — mobile (відступ 8) чи desktop (відступ 72). */
+  /** Figma: device — mobile (горизонтальна смуга, відступ 8) чи desktop (вертикальна смуга біля лівого краю, час за 72 від низу). */
   device?: TimeBarDevice;
   /** Фіксований час (історії, тести); без нього — поточний час, щосекунди. */
   time?: Date;
@@ -17,19 +17,29 @@ const format = (d: Date) => [d.getHours(), d.getMinutes(), d.getSeconds()].map((
 
 /**
  * Figma: time-bar (16707:692) — смуга 16 з поточним часом, caption/10 base, content/usual/regular.
- * Тло — як у шапки (layout/canvas), щоб годинник і шапка були однією смугою. У Figma на mobile шрифт 8px —
- * токена такого немає, тож caption/10, як на desktop.
+ * Тло прозоре — годинник завжди збігається з тим, що під ним (шапка, Tab bar, сторінка).
+ * Desktop — як у макетах (time-bar повернутий на 90°): вертикальна смуга, текст знизу вгору, за 72 від низу.
+ * У Figma на mobile шрифт 8px — токена такого немає, тож caption/10, як на desktop.
  */
 const Root = styled.div<{ $device: TimeBarDevice }>`
   display: flex;
   align-items: center;
-  height: ${({ theme }) => theme.size['16']};
-  padding-left: ${({ theme, $device }) => ($device === 'desktop' ? `calc(${theme.size['40']} + ${theme.size['32']})` : theme.size['8'])};
   overflow: hidden;
-  background: ${({ theme }) => theme.layout.canvas};
   color: ${({ theme }) => theme.content.usual.regular};
   font: ${({ theme }) => theme.typography.caption['10-base']};
   white-space: nowrap;
+  ${({ $device, theme }) =>
+    $device === 'desktop'
+      ? `
+    width: ${theme.size['16']};
+    padding-top: calc(${theme.size['40']} + ${theme.size['32']});
+    writing-mode: vertical-rl;
+    transform: rotate(180deg);
+  `
+      : `
+    height: ${theme.size['16']};
+    padding-left: ${theme.size['8']};
+  `}
 `;
 
 /** Поточний годинник: перший тік — після монтування, щоб сервер і клієнт не розходились. */

@@ -41,7 +41,8 @@ export const AllStates: Story = {
         </div>
       </MatrixRow>
       <MatrixRow label="desktop">
-        <div style={{ width: '22.5rem' }}>
+        {/* Desktop — вертикальна смуга біля лівого краю екрана, час за 72 від низу. */}
+        <div style={{ display: 'flex', alignItems: 'flex-end', height: '12.5rem' }}>
           <TimeBar device="desktop" time={FIGMA_TIME} />
         </div>
       </MatrixRow>

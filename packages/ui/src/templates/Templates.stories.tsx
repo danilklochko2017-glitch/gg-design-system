@@ -5,7 +5,6 @@ import * as Icons from '../icons/icons.generated';
 import { Header } from '../components/Header/Header';
 import { ProfileMenu } from '../components/ProfileMenu/ProfileMenu';
 import { TabBar } from '../components/TabBar/TabBar';
-import { TimeBar } from '../components/TimeBar/TimeBar';
 import { AuthLayout } from './AuthLayout';
 import { CabinetLayout } from './CabinetLayout';
 import { HomeLayout } from './HomeLayout';
@@ -84,7 +83,7 @@ export const Cabinet: Story = {
         />
       }
       tabBar={tabBar}
-      timeBar={<TimeBar />}
+      timeBar
     >
       <Slot $h={32}>Page header</Slot>
       <Slot $h={480}>Page content</Slot>
@@ -95,7 +94,7 @@ export const Cabinet: Story = {
 /** Шапка, секції 1280 по центру з відступом 24, підвал. Шапка й Tab bar (mobile) завжди на екрані, гортається вміст. */
 export const Home: Story = {
   render: () => (
-    <HomeLayout header={<Header login balance="1 124.00 UAH" userName="anna_anna" showUser showNotifications />} footer={<Slot $h={120}>Footer</Slot>} tabBar={tabBar} timeBar={<TimeBar />}>
+    <HomeLayout header={<Header login balance="1 124.00 UAH" userName="anna_anna" showUser showNotifications />} footer={<Slot $h={120}>Footer</Slot>} tabBar={tabBar} timeBar>
       <Slot $h={200}>Banner</Slot>
       <Slot $h={74}>Quick navigation</Slot>
       <Slot $h={250}>Content box: slots</Slot>

@@ -64,7 +64,7 @@
 | mask-gradient/horizontal · vertical · mask-slot · arrows | 22743:3445 · 23532:23862 · 25343:1514 · 24242:1926 | 3 · 2 · 2 · 1 | size · direction | 2 | ✅ `ScrollArea` — fade s / l / step з боку прихованого вмісту, arrows |
 | slider/slider · pagination · slider-position | 17048:1714 · 16550:21132 · 16550:5800 | 2 · 3 · 2 | state · position · scroll | 2 | ✅ `Slider` (WAI-ARIA carousel, автогортання з паузою); pagination і slider-position — у `ContentBox`. slider-dots (23903:12355) — не потрібен (рішення 23.10.2026) |
 | timer/timer-big · timer-small · date-range | 21044:1162 · 22983:7158 · 21046:1945 | 4 · 4 · 2 | state: active/expired · color | 2 | ✅ `TimerBig` · `TimerSmall` · `DateRange` · хук `useCountdown` (role=timer) |
-| time-bar | 16707:692 | 2 | device: desktop/mobile | 1 | ✅ `TimeBar` — поточний час щосекунди; слот `timeBar` у HomeLayout / CabinetLayout (mobile, над шапкою), у застосунку — під Tab bar. На mobile у Figma шрифт 8px — токена немає, у коді caption/10 |
+| time-bar | 16707:692 | 2 | device: desktop/mobile | 1 | ✅ `TimeBar` — поточний час щосекунди, тло прозоре; desktop — вертикально біля лівого краю, mobile — смуга над шапкою; прапорець `timeBar` у HomeLayout / CabinetLayout, у застосунку — під Tab bar. На mobile у Figma шрифт 8px — токена немає, у коді caption/10 |
 | tile/global-navigation · quick-navigation | 15232:2036 · 16392:2325 | 3 · 2 | state · device | 2 (Card) | ✅ `NavTile` (градієнтна обводка) · `QuickNavTile` |
 | tile/tile | 20020:1356 | 2 | state | — | не потрібен (рішення 23.10.2026) |
 
