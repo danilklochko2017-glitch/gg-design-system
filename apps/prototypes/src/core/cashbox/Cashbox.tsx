@@ -1,13 +1,14 @@
 'use client';
 
 import { ActionGroup, AmountInput, Button, Icons, InlineAlert, Input, Modal, Pagination, SectionHeader, Table, Tabs, Tooltip, useToast } from '@gg/ui';
-import { useState, type ReactNode } from 'react';
+import { useRef, useState, type ReactNode } from 'react';
 import { useFlow, useFlowData, type FlowStep } from '../flow';
 import styled from 'styled-components';
 import { transactionColumns, transactionRows } from '../transactions';
 import { TextLink } from '../auth/parts';
 import { CabinetTitle, Row } from '../cabinet/parts';
 import { CabinetChrome, InfoSlot } from '../shared';
+import { money, parseAmount, TaxSummary, type WithdrawBalance } from './TaxSummary';
 
 // Figma «Депозит / Каса / S2P»: історія транзакцій (9111:27039), виведення (1862:13811), депозит (5869:75775).
 // Блок полів депозиту робить аутсорс — показуємо його як є (знімок з макета), оновлюємо лише оболонку.
@@ -74,29 +75,70 @@ interface WithdrawValues {
 }
 const EMPTY_FORM: WithdrawValues = { amount: '', card: '' };
 
-/** Сторінка каси з вкладками: перемикання вкладок — кроки флоу (deposit / withdraw). */
-function CashboxPage({ tab, children }: { tab: 'deposit' | 'withdraw'; children: ReactNode }) {
+/** Сторінка каси з вкладками: перемикання вкладок — кроки флоу (deposit / withdraw). onTab — інша реакція на вкладку (флоу задачі). */
+export function CashboxPage({ tab, onTab, children }: { tab: 'deposit' | 'withdraw'; onTab?: (tab: string) => void; children: ReactNode }) {
   const { go } = useFlow();
   return (
     <CabinetChrome current="cashbox" badges={{ 'payment-methods': 'Verify info' }}>
       <CabinetTitle title="Cashbox" />
-      <CashboxTabs value={tab} onChange={(v) => go(v === 'deposit' ? 'deposit' : 'withdraw')} />
+      <CashboxTabs value={tab} onChange={onTab ?? ((v) => go(v === 'deposit' ? 'deposit' : 'withdraw'))} />
       {children}
     </CabinetChrome>
   );
 }
 
+/** Прапорець GGPROD-6778: секція Tax під полем суми за складом балансу. */
+export interface WithdrawTax {
+  balance: WithdrawBalance;
+  /** «Details» розгорнуто на старті. */
+  detailsOpen?: boolean;
+  /** Форму вже надсилали: порожні поля одразу з помилкою (огляд стану). */
+  submitted?: boolean;
+}
+
 /**
  * Форма виведення як у продукті: доступна сума й «Limits and terms», поля на всю ширину, попередження, кнопка.
  * onWithdraw — що робить «Withdraw»: умови (профіль заповнено) чи «Complete profile setup».
+ * tax — секція Tax (GGPROD-6778): доступна сума — з балансу, сума понад доступну — помилка поля, без помилки — що гравець отримає.
+ * З tax «Withdraw» завжди активна: натискання з порожнім полем підсвічує його помилкою й ставить у нього фокус.
+ * dataKey — ключ введеного у флоу (кроки з різним балансом не ділять одне поле).
  */
-export function WithdrawForm({ onWithdraw, fallback = EMPTY_FORM, children }: { onWithdraw: () => void; fallback?: WithdrawValues; children?: ReactNode }) {
-  const [form, setForm] = useFlowData<WithdrawValues>('withdraw', fallback);
+export function WithdrawForm({
+  onWithdraw,
+  fallback = EMPTY_FORM,
+  tax,
+  dataKey = 'withdraw',
+  children,
+}: {
+  onWithdraw: () => void;
+  fallback?: WithdrawValues;
+  tax?: WithdrawTax;
+  dataKey?: string;
+  children?: ReactNode;
+}) {
+  const [form, setForm] = useFlowData<WithdrawValues>(dataKey, fallback);
   const [warning, setWarning] = useState(true);
+  const available = tax ? tax.balance.winnings + tax.balance.deposit : 1124;
+  const amount = parseAmount(form.amount);
+  const tooMuch = tax !== undefined && amount > available;
+  // GGPROD-6778: після натискання «Withdraw» порожні поля — з помилкою; помилка зникає, щойно поле заповнено.
+  const [submitted, setSubmitted] = useState(tax?.submitted ?? false);
+  const amountRef = useRef<HTMLInputElement>(null);
+  const cardRef = useRef<HTMLInputElement>(null);
+  const noAmount = tax !== undefined && submitted && !amount;
+  const noCard = tax !== undefined && submitted && !form.card.trim();
+  const amountError = tooMuch ? `The amount exceeds your available balance. Enter up to ${money(available)}.` : noAmount ? 'Enter the withdrawal amount.' : undefined;
+  const withdraw = () => {
+    if (!tax) return onWithdraw();
+    setSubmitted(true);
+    if (!amount || tooMuch) return amountRef.current?.focus();
+    if (!form.card.trim()) return cardRef.current?.focus();
+    onWithdraw();
+  };
   return (
     <Form>
       <SectionHeader
-        title="Available to withdraw: 1 124 UAH"
+        title={tax ? `Available to withdraw: ${money(available)}` : 'Available to withdraw: 1 124 UAH'}
         action={
           <Limits href="#limits">
             Limits and terms
@@ -110,9 +152,22 @@ export function WithdrawForm({ onWithdraw, fallback = EMPTY_FORM, children }: { 
         currency="UAH"
         inputMode="decimal"
         value={form.amount}
+        ref={amountRef}
         onChange={(e) => setForm({ ...form, amount: e.target.value })}
+        status={amountError ? 'error' : undefined}
+        message={amountError}
       />
-      <Input label="Card number" placeholder="Enter card number" inputMode="numeric" value={form.card} onChange={(e) => setForm({ ...form, card: e.target.value })} />
+      {tax && amount > 0 && !tooMuch && <TaxSummary amount={amount} balance={tax.balance} detailsOpen={tax.detailsOpen} />}
+      <Input
+        ref={cardRef}
+        label="Card number"
+        placeholder="Enter card number"
+        inputMode="numeric"
+        value={form.card}
+        onChange={(e) => setForm({ ...form, card: e.target.value })}
+        status={noCard ? 'error' : undefined}
+        message={noCard ? 'Enter your card number.' : undefined}
+      />
       {warning && (
         <InlineAlert
           variant="warning"
@@ -123,7 +178,7 @@ export function WithdrawForm({ onWithdraw, fallback = EMPTY_FORM, children }: { 
         />
       )}
       <Row>
-        <Button variant="primary" size="xl" disabled={!form.amount || !form.card} onClick={onWithdraw}>
+        <Button variant="primary" size="xl" disabled={!tax && (!form.amount || !form.card)} onClick={withdraw}>
           Withdraw
         </Button>
       </Row>

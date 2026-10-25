@@ -3,6 +3,7 @@ export const coreFlows = [
   // Задачі Jira: ключ малими літерами.
   'ggprod-14123',
   'ggprod-12433',
+  'ggprod-6778',
   'home',
   'registration',
   'login',

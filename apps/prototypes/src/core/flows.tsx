@@ -14,6 +14,7 @@ import * as Home from './home/Home';
 import * as Cashbox from './cashbox/Cashbox';
 import * as GGPROD12433 from './tasks/GGPROD-12433';
 import * as GGPROD14123 from './tasks/GGPROD-14123';
+import * as GGPROD6778 from './tasks/GGPROD-6778';
 import type { FlowStep } from './flow';
 import type { CoreFlow } from './slugs';
 
@@ -69,6 +70,14 @@ export const flows: Flow[] = [
     // Макети задачі — секція «GGPROD-12433 · Desktop: баланс» на сторінці Web задачі (не pre-hold 8411:136109).
     figma: figma('UNRJ1lwImYbqdfwVMEORYC', '10753:5'),
     steps: GGPROD12433.steps,
+  },
+  {
+    slug: 'ggprod-6778',
+    title: 'Редизайн секції Tax',
+    group: 'Задачі',
+    task: { key: 'GGPROD-6778', status: 'in-progress' },
+    description: 'Під сумою виведення — скільки гравець отримає; комісія на невідіграний депозит і податок на виграш — смугою в «Details».',
+    steps: GGPROD6778.steps,
   },
   {
     slug: 'home',
