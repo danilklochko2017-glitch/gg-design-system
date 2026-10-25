@@ -99,17 +99,6 @@ export const WithSteps: Story = {
   args: { showSteps: true, done: 1, showAction: false, showInfo: true, description: 'Confirm your contacts and make a deposit to claim it.', buttonLabel: 'Confirm email' },
 };
 
-/** Mobile 328: опис переноситься, графіка лишається по центру; кнопка банера — під текстом. */
-export const Narrow: Story = {
-  parameters: { controls: { disable: true } },
-  render: () => (
-    <div style={{ display: 'grid', gap: 'var(--size-16)', width: 'calc(var(--size-40) * 8 + var(--size-8))' }}>
-      <BonusBanner title={TITLE} description={DESCRIPTION} action={{ label: 'Details', opensDialog: true }} />
-      <BonusBanner title={TITLE} description={DESCRIPTION} info={INFO} button={{ label: 'Підтвердити', opensDialog: true }} />
-    </div>
-  ),
-};
-
 /** Склад: лише заголовок, з умовами, з «Details», посилання, з «i», без патерну, інша графіка. */
 export const AllStates: Story = {
   name: 'Matrix',
