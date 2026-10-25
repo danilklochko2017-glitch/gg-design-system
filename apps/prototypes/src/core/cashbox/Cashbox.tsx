@@ -170,7 +170,7 @@ export function WithdrawForm({
   return (
     <Form>
       <SectionHeader
-        title={tax ? `Available to withdraw: ${money(available)}` : 'Available to withdraw: 1 124 UAH'}
+        title={`Available to withdraw: ${money(available)}`}
         action={
           <Limits href="#limits">
             Limits and terms

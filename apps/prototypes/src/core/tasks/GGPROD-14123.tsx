@@ -23,7 +23,7 @@ interface Bonus {
 }
 
 /** Сума у форматі шапки: 1 124.00 EUR. */
-const money = ({ amount, currency }: Bonus) => `${amount.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ' ')} ${currency}`;
+const money = ({ amount, currency }: Bonus) => `${amount.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, '\u00a0')}\u00a0${currency}`;
 
 const BONUS: Bonus = { amount: 5, currency: 'EUR' };
 

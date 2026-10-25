@@ -38,7 +38,7 @@ interface Funds {
 const total = (f: Funds) => f.real + f.pendingCredit + f.casino + f.betting + f.insta;
 
 /** Сума у форматі шапки: 1 124.00 UAH. */
-const money = (amount: number) => `${amount.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ' ')} UAH`;
+const money = (amount: number) => `${amount.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, '\u00a0')}\u00a0UAH`;
 
 const BONUSES = { casino: 200, betting: 200, insta: 200 };
 /** Pre-hold: 324 UAH чекають підтвердження методу. */
