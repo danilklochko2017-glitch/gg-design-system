@@ -353,14 +353,18 @@ function Window({
     if (!open) setDetails(null);
   }
 
-  // Поки вікно відкрите, сторінка під ним не прокручується.
+  // Поки вікно відкрите, сторінка під ним не прокручується. Смуга прокрутки зникає — її ширину віддаємо відступом праворуч,
+  // інакше сторінка під вікном смикається вправо.
   useEffect(() => {
     if (!open) return;
     const root = document.documentElement;
-    const previous = root.style.overflow;
+    const previous = { overflow: root.style.overflow, paddingRight: root.style.paddingRight };
+    const scrollbar = window.innerWidth - root.clientWidth;
     root.style.overflow = 'hidden';
+    if (scrollbar > 0) root.style.paddingRight = `${scrollbar}px`;
     return () => {
-      root.style.overflow = previous;
+      root.style.overflow = previous.overflow;
+      root.style.paddingRight = previous.paddingRight;
     };
   }, [open]);
 

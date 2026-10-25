@@ -51,6 +51,18 @@ describe('Modal', () => {
     rerender(<Modal open={false} onClose={onClose} title="Т" />);
     expect(document.documentElement.style.overflow).toBe('');
   });
+
+  it('ширину зниклої смуги прокрутки віддає відступом праворуч — сторінка не смикається', () => {
+    // jsdom: clientWidth = 0, тож «смуга» — уся ширина вікна; задаємо вікно 1024 і clientWidth 1009 (смуга 15).
+    vi.spyOn(document.documentElement, 'clientWidth', 'get').mockReturnValue(1009);
+    vi.stubGlobal('innerWidth', 1024);
+    const { rerender, onClose } = renderModal();
+    expect(document.documentElement.style.paddingRight).toBe('15px');
+    rerender(<Modal open={false} onClose={onClose} title="Т" />);
+    expect(document.documentElement.style.paddingRight).toBe('');
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+  });
 });
 
 describe('Modal із зображенням', () => {

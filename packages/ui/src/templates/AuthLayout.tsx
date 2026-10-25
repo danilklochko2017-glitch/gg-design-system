@@ -9,7 +9,7 @@ import { Button } from '../components/Button/Button';
 export interface AuthLayoutProps extends Omit<HTMLAttributes<HTMLDivElement>, 'title'> {
   /** Форма: заголовок, поля, кнопки. */
   children: ReactNode;
-  /** Промо-арт праворуч (desktop) чи банер згори (mobile): зазвичай <img />. */
+  /** Промо-арт праворуч, лише на desktop: на mobile у флоу реєстрації й входу картинок немає. Зазвичай <img />. */
   art?: ReactNode;
   /** Текст у смузі над артом (SEO-опис ліцензії й бонусу), як у продукті. */
   artCaption?: ReactNode;
@@ -24,7 +24,7 @@ export interface AuthLayoutProps extends Omit<HTMLAttributes<HTMLDivElement>, 't
 
 // Як у продукті (ggbet.ua, вхід): ліворуч 40% ширини (не менше 576) — колонка форми 576 притиснута до правого краю,
 // вміст 432 (75%) по центру з відступом 32 згори й знизу; праворуч 60% — смуга 64 під текст, нижче арт цілим (contain) від верху.
-// Mobile (< 48em): арт — банер 160 згори, форма під ним з відступом 16.
+// Mobile (< 48em): арту немає — лише форма; ✕ — у рядку лого, праворуч від вибору мови.
 const Root = styled.div`
   container-type: inline-size;
   position: relative;
@@ -40,7 +40,6 @@ const Grid = styled.div`
 
   @container (max-width: 48em) {
     grid-template-columns: 1fr;
-    grid-template-rows: auto 1fr;
   }
 `;
 
@@ -49,7 +48,6 @@ const Panel = styled.div`
   justify-content: flex-end;
 
   @container (max-width: 48em) {
-    grid-row: 2;
     justify-content: center;
   }
 `;
@@ -100,9 +98,7 @@ const Art = styled.div`
   top: 0;
 
   @container (max-width: 48em) {
-    grid-row: 1;
-    position: relative;
-    height: calc(${({ theme }) => theme.size['40']} * 4);
+    display: none;
   }
 `;
 
@@ -124,7 +120,7 @@ const Caption = styled.p`
   }
 `;
 
-// Арт цілим, від верху; на mobile — банер, заповнений від верху.
+// Арт цілим, від верху.
 const ArtImage = styled.div`
   position: relative;
   flex: 1;
@@ -138,22 +134,23 @@ const ArtImage = styled.div`
     object-fit: contain;
     object-position: top;
   }
-
-  @container (max-width: 48em) {
-    & > img {
-      object-fit: cover;
-    }
-  }
 `;
 
+/** Праворуч у рядку лого: вибір мови й ✕ (на mobile). */
+const TopActions = styled.div`
+  display: flex;
+  align-items: center;
+  gap: ${({ theme }) => theme.size['8']};
+`;
+
+// Desktop — ✕ над артом праворуч згори (відносно Root); mobile — у рядку лого, після вибору мови.
 const Close = styled.div`
   position: absolute;
   top: calc(${({ theme }) => theme.size['32']} * 2 + ${({ theme }) => theme.size['16']});
   right: ${({ theme }) => theme.size['24']};
 
   @container (max-width: 48em) {
-    top: ${({ theme }) => theme.size['16']};
-    right: ${({ theme }) => theme.size['16']};
+    position: static;
   }
 `;
 
@@ -182,7 +179,14 @@ export function AuthLayout({
                 <a href={logoHref} aria-label={logoLabel}>
                   <img src={assets['logo/gg']} alt="" />
                 </a>
-                {aside}
+                <TopActions>
+                  {aside}
+                  {onClose && (
+                    <Close>
+                      <Button variant="secondary" size="lg" icon={<CloseIcon />} aria-label={closeLabel} onClick={onClose} />
+                    </Close>
+                  )}
+                </TopActions>
               </Top>
               {children}
             </Content>
@@ -193,11 +197,6 @@ export function AuthLayout({
           <ArtImage>{art}</ArtImage>
         </Art>
       </Grid>
-      {onClose && (
-        <Close>
-          <Button variant="secondary" size="lg" icon={<CloseIcon />} aria-label={closeLabel} onClick={onClose} />
-        </Close>
-      )}
     </Root>
   );
 }
