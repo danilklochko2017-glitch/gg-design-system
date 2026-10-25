@@ -43,9 +43,14 @@ if (!buildOnly) {
   const items = set.children.map((node) => ({ id: node.id, name: slug(node.name.split('=')[1] ?? node.name), figma: `img/system-message, ${node.name}` }));
   const { images } = await api(`images/${FILE_KEY}?ids=${encodeURIComponent(items.map((i) => i.id).join(','))}&format=png&scale=${SCALE}`);
 
-  await rm(pngDir, { recursive: true, force: true });
+  // Ілюстрації без макета у Figma (local у маніфесті) лишаємо — решту перевантажуємо.
+  const previous = JSON.parse(await readFile(new URL('manifest.json', pngDir), 'utf8').catch(() => '{}'));
+  const local = Object.fromEntries(Object.entries(previous).filter(([, meta]) => meta.local));
   await mkdir(pngDir, { recursive: true });
-  const manifest = {};
+  for (const file of await readdir(pngDir)) {
+    if (file.endsWith('.png') && !local[file.replace(/\.png$/, '')]) await rm(new URL(file, pngDir));
+  }
+  const manifest = { ...local };
   for (const item of items) {
     const png = Buffer.from(await (await fetch(images[item.id])).arrayBuffer());
     await writeFile(new URL(`${item.name}.png`, pngDir), png);
@@ -64,7 +69,9 @@ for (const file of files) {
   total += data.length;
   const meta = manifest[name];
   lines.push(
-    `/** Figma: ${meta?.figma ?? name}${meta ? ` (${meta.id})` : ''}. ${SCALE}× від 120px. */`,
+    meta?.local
+      ? `/** ${meta.figma[0].toUpperCase()}${meta.figma.slice(1)}. ${SCALE}× від ${meta.size ?? 120}px. */`
+      : `/** Figma: ${meta?.figma ?? name}${meta ? ` (${meta.id})` : ''}. ${SCALE}× від 120px. */`,
     `export const ${pascal(name)}Illustration = ${JSON.stringify(`data:image/png;base64,${data.toString('base64')}`)};`,
   );
 }

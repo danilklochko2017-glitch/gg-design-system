@@ -18,6 +18,21 @@ import { FieldBox, FieldCaption, FieldLabel, FieldRoot, FieldTrailing, type Fiel
 
 export type InputStatus = FieldStatus;
 
+/** Кнопка дії в полі — як «Apply» у PromocodeInput: «Confirm» для телефону чи пошти. */
+export interface InputAction {
+  label: string;
+  /** Іконка ліворуч у кнопці — наприклад, подарунок біля «Confirm», коли за підтвердження є бонус. */
+  icon?: ReactNode;
+  onClick?: () => void;
+  /** Дія триває: спінер у кнопці. */
+  loading?: boolean;
+  disabled?: boolean;
+  /** Повна назва для скринрідера, коли label короткий: «Confirm phone number». */
+  ariaLabel?: string;
+  /** Дія відкриває модалку (код підтвердження) — aria-haspopup="dialog". */
+  opensDialog?: boolean;
+}
+
 export interface InputProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 'size'> {
   /** Figma: `👀 label`. */
   label?: ReactNode;
@@ -31,6 +46,11 @@ export interface InputProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 
   leadingText?: ReactNode;
   /** Свій елемент праворуч, після кнопок поля: показ пароля, «Застосувати», валюта. */
   trailing?: ReactNode;
+  /**
+   * Кнопка дії праворуч у полі — Button outline-orange md, як «Apply» у PromocodeInput. Активна й у заблокованому полі:
+   * «Confirm» біля непідтвердженого телефону чи пошти. ⚠ У вузькому полі (телефон з вибором країни) кнопка забирає місце в значення.
+   */
+  action?: InputAction;
   /** Окремий елемент ліворуч від поля, у тому ж рядку (inputs/phone — вибір країни). */
   addon?: ReactNode;
   /** Блок під полем, після підказки (inputs/password — правила пароля). Скринрідер зачитує його разом із полем. */
@@ -143,6 +163,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
     leadingIcon,
     leadingText,
     trailing,
+    action,
     addon,
     details,
     helpText,
@@ -229,6 +250,24 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
         </FieldTrailing>
       )}
       {trailing}
+      {action && (
+        <Button
+          variant="outline-orange"
+          size="md"
+          leadingIcon={action.icon}
+          loading={action.loading}
+          disabled={action.disabled}
+          aria-label={action.ariaLabel}
+          aria-haspopup={action.opensDialog ? 'dialog' : undefined}
+          onClick={(e) => {
+            // Клік по полю фокусує input — кнопці це не потрібно.
+            e.stopPropagation();
+            action.onClick?.();
+          }}
+        >
+          {action.label}
+        </Button>
+      )}
     </FieldBox>
   );
 

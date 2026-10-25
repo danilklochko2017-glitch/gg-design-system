@@ -37,6 +37,11 @@ export interface ModalProps extends Omit<HTMLAttributes<HTMLDialogElement>, 'tit
   media?: ReactNode;
   /** Figma: type=image — default, type=large-image — large: велике зображення на градієнтному фоні, заголовок по центру. */
   mediaSize?: ModalMediaSize;
+  /**
+   * Слот зображення за висотою вмісту, а не фіксований 120 / 328: для ілюстрації, меншої за слот
+   * (подарунок 200 у large-image), — без порожніх смуг над і під нею. Зверху 24 — місце під ✕.
+   */
+  mediaHug?: boolean;
   /** Вміст. Figma: content slot — прокручується, якщо не вміщається. */
   children?: ReactNode;
   /** Figma: action-group — кнопки внизу, зазвичай <ActionGroup />. */
@@ -145,11 +150,12 @@ const Body = styled.div<{ $sheet: boolean; $fullscreen: boolean; $size: ModalSiz
   }
 `;
 
-const Media = styled.div<{ $large: boolean }>`
+const Media = styled.div<{ $large: boolean; $hug: boolean }>`
   position: relative;
   flex-shrink: 0;
-  /* Figma: type=image — 120px; type=large-image — 328px. */
-  height: ${({ $large, theme }) => ($large ? `calc(${theme.size['40']} * 8 + ${theme.size['8']})` : `calc(${theme.size['40']} * 3)`)};
+  /* Figma: type=image — 120px; type=large-image — 328px. mediaHug — за вмістом, 24 зверху під ✕. */
+  height: ${({ $large, $hug, theme }) => ($hug ? 'auto' : $large ? `calc(${theme.size['40']} * 8 + ${theme.size['8']})` : `calc(${theme.size['40']} * 3)`)};
+  padding-top: ${({ $hug, theme }) => ($hug ? theme.size['24'] : 0)};
   overflow: hidden;
 
   img {
@@ -296,6 +302,7 @@ function Window({
   onBack,
   media,
   mediaSize = 'default',
+  mediaHug = false,
   children,
   actions,
   size = 'sm',
@@ -412,12 +419,12 @@ function Window({
               )}
               {media && mediaSize === 'large' ? (
                 <LargeBlock>
-                  <Media $large>{media}</Media>
+                  <Media $large $hug={mediaHug}>{media}</Media>
                   {title && header('centered', true)}
                 </LargeBlock>
               ) : (
                 <>
-                  {media && <Media $large={false}>{media}</Media>}
+                  {media && <Media $large={false} $hug={mediaHug}>{media}</Media>}
                   {title && header(headerAlign, false)}
                 </>
               )}

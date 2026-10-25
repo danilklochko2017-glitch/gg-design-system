@@ -2,10 +2,19 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import type { ComponentType } from 'react';
 import { useState } from 'react';
 import { fn } from 'storybook/test';
+import { BonusIcon } from '../../icons/icons.generated';
 import { matrixParameters, neutralOnly, toggleArg, withStatusOnly } from '../../storybook/helpers';
 import { Input, type InputProps, type InputStatus } from './Input';
 
-type Args = Omit<InputProps, 'status'> & { status: InputStatus | 'none'; showLabel: boolean; showHelpText: boolean; showMessage: boolean };
+type Args = Omit<InputProps, 'status' | 'action'> & {
+  status: InputStatus | 'none';
+  showLabel: boolean;
+  showHelpText: boolean;
+  showMessage: boolean;
+  showAction: boolean;
+  actionLabel: string;
+  onAction: () => void;
+};
 
 const meta = {
   title: 'Molecules/Input/Text',
@@ -28,6 +37,9 @@ const meta = {
     copyable: true,
     clearable: true,
     clearLabel: 'Очистити',
+    showAction: false,
+    actionLabel: 'Підтвердити',
+    onAction: fn(),
     onChange: fn(),
     onClear: fn(),
     onCopyValue: fn(),
@@ -49,6 +61,13 @@ const meta = {
     readOnly: { name: 'read-only', control: 'boolean', description: 'Figma: state=read-only — значення видно, але змінити не можна (номер рахунку, ID)' },
     copyable: { name: 'copy', control: 'boolean', description: 'Кнопка копіювання праворуч у заблокованому або read-only полі (у коді copyable)' },
     clearable: { control: 'boolean', description: 'Хрестик очищення в заповненому полі' },
+    showAction: {
+      name: 'action',
+      control: 'boolean',
+      description: 'Кнопка дії праворуч у полі (outline-orange md, як «Apply» у промокоді). Активна й у заблокованому полі — «Підтвердити» контакт',
+    },
+    actionLabel: toggleArg('showAction', 'Текст кнопки'),
+    onAction: { table: { disable: true } },
     clearLabel: { table: { disable: true } },
     defaultValue: { table: { disable: true } },
     onChange: { table: { disable: true } },
@@ -56,9 +75,10 @@ const meta = {
     copyLabel: { table: { disable: true } },
     onCopyValue: { table: { disable: true } },
   },
-  render: ({ status, showLabel, showHelpText, showMessage, label, helpText, message, ...args }) => (
+  render: ({ status, showLabel, showHelpText, showMessage, label, helpText, message, showAction, actionLabel, onAction, ...args }) => (
     <Input
       {...args}
+      action={showAction ? { label: actionLabel, onClick: onAction } : undefined}
       status={status === 'none' ? undefined : status}
       label={showLabel ? label : undefined}
       helpText={showHelpText ? helpText : undefined}
@@ -99,7 +119,21 @@ export const Controlled: Story = {
   render: (args) => <ControlledInput label={args.label} />,
 };
 
-/** Усі стани з Figma: default, filled, disabled і read-only (з кнопкою копіювання), error, warning, success. Hover і focus — мишею і Tab. */
+/** Кнопка дії в полі: непідтверджена пошта в профілі — поле заблоковане, «Підтвердити» активна (з подарунком, коли за підтвердження є бонус); після підтвердження кнопки немає. */
+export const WithAction: Story = {
+  name: 'With action',
+  parameters: { controls: { disable: true } },
+  render: () => (
+    <div style={{ display: 'grid', gap: 'var(--size-24)' }}>
+      <Input label="Електронна пошта" defaultValue="danylo@example.com" disabled action={{ label: 'Підтвердити', ariaLabel: 'Підтвердити пошту', opensDialog: true }} />
+      <Input label="Електронна пошта" defaultValue="danylo@example.com" disabled action={{ label: 'Підтвердити', icon: <BonusIcon />, ariaLabel: 'Підтвердити пошту й отримати бонус' }} />
+      <Input label="Електронна пошта" defaultValue="danylo@example.com" disabled action={{ label: 'Підтвердити', loading: true }} />
+      <Input label="Електронна пошта" defaultValue="danylo@example.com" disabled helpText="Щоб змінити пошту, зверніться до підтримки." />
+    </div>
+  ),
+};
+
+/** Усі стани з Figma: default, filled, disabled і read-only (з кнопкою копіювання), disabled з дією, error, warning, success. Hover і focus — мишею і Tab. */
 export const AllStates: Story = {
   name: 'Matrix',
   parameters: matrixParameters,
@@ -109,6 +143,7 @@ export const AllStates: Story = {
       <Input label="Label" defaultValue="Input text" helpText="Help text" />
       <Input label="Label" defaultValue="Input text" helpText="Help text" disabled copyable />
       <Input label="Label" defaultValue="Input text" helpText="Help text" readOnly copyable />
+      <Input label="Label" defaultValue="Input text" disabled action={{ label: 'Action' }} />
       <Input label="Label" placeholder="Placeholder" helpText="Help text" status="error" message="Feedback message" />
       <Input label="Label" defaultValue="Input text" helpText="Help text" status="warning" message="Feedback message" />
       <Input label="Label" defaultValue="Input text" helpText="Help text" status="success" message="Feedback message" />

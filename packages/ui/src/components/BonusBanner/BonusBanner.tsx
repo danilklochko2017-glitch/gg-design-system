@@ -3,9 +3,11 @@
 import type { HTMLAttributes, MouseEvent, ReactNode } from 'react';
 import styled from 'styled-components';
 import { assets } from '../../assets/assets.generated';
-import { InfoIcon } from '../../icons/icons.generated';
-import { Button } from '../Button/Button';
+import { CheckMarkIcon, InfoIcon } from '../../icons/icons.generated';
+import { Badge } from '../Badge/Badge';
+import { Button, type ButtonSize, type ButtonVariant } from '../Button/Button';
 import { Tooltip } from '../Tooltip/Tooltip';
+import { useDesktop } from '../Tooltip/useDesktop';
 
 export interface BonusBannerAction {
   label: string;
@@ -16,6 +18,28 @@ export interface BonusBannerAction {
   opensDialog?: boolean;
 }
 
+/** 3D-подарунок банера (192 px, 4× від 48) — і для інших бонусних місць: попап успіху, порожні стани бонусів. */
+export const bonusGiftImage: string = assets['bonus/gift-3d'];
+
+/** Умова бонусу: «Phone», «Deposit». */
+export interface BonusBannerStep {
+  /** Назва умови; виконаної — що зроблено: «Phone confirmed». */
+  label: ReactNode;
+  done: boolean;
+}
+
+export interface BonusBannerButton {
+  label: string;
+  /** Вид кнопки — будь-який бібліотечний. Типово primary: на теплому градієнті й крапках її видно найкраще. */
+  variant?: ButtonVariant;
+  /** Розмір на desktop: md-32, lg-40, xl-48. Типово lg. На mobile (вужче md) — завжди md на всю ширину банера. */
+  size?: ButtonSize;
+  onClick?: () => void;
+  /** Кнопка відкриває модалку (підтвердження з кодом) — aria-haspopup="dialog". */
+  opensDialog?: boolean;
+  loading?: boolean;
+}
+
 export interface BonusBannerProps extends Omit<HTMLAttributes<HTMLDivElement>, 'title'> {
   /** Заголовок із сумою: «Get 5.00 EUR bonus». */
   title: ReactNode;
@@ -23,6 +47,11 @@ export interface BonusBannerProps extends Omit<HTMLAttributes<HTMLDivElement>, '
   description?: ReactNode;
   /** Текстова дія в кінці опису: «Details» (модалка з деталями) чи посилання на правила. */
   action?: BonusBannerAction;
+  /**
+   * Кнопка дії банера — Button (типово primary lg): наступна умова бонусу («Confirm phone», «Deposit»). Праворуч від тексту,
+   * у вузькому банері — під ним. Головна дія банера; текстова action — для деталей.
+   */
+  button?: BonusBannerButton;
   /**
    * Деталі бонусу на «i» одразу за заголовком — замість чи разом з action. Desktop — Tooltip (наведення й фокус),
    * mobile (вужче md) — bottom sheet, як у Tooltip. Абзаци <p> і список <ul>.
@@ -32,6 +61,13 @@ export interface BonusBannerProps extends Omit<HTMLAttributes<HTMLDivElement>, '
   infoTitle?: string;
   /** Кнопка закриття bottom sheet на mobile. */
   closeLabel?: string;
+  /**
+   * Умови бонусу з прогресом — рядок Badge під описом, по порядку виконання: виконана — success з галочкою («Phone confirmed»),
+   * решта — neutral. Гравець одразу бачить, що виконано, а що лишилось; кнопка банера — наступна умова.
+   */
+  steps?: BonusBannerStep[];
+  /** Назва списку умов для скринрідера. */
+  stepsLabel?: string;
   /** Графіка ліворуч, 48×48. Типово — 3D-подарунок. */
   image?: string;
   /** Крапковий патерн у правому верхньому куті. */
@@ -45,6 +81,7 @@ const Root = styled.div<{ $pattern: boolean }>`
   position: relative;
   isolation: isolate;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: ${({ theme }) => theme.size['12']};
   padding: ${({ theme }) => `${theme.size['12']} ${theme.size['16']} ${theme.size['12']} ${theme.size['12']}`};
@@ -64,6 +101,30 @@ const Root = styled.div<{ $pattern: boolean }>`
     background-size: ${({ theme }) => `${theme.size['8']} ${theme.size['8']}`};
     mask-image: radial-gradient(circle at 100% 0, ${({ theme }) => theme.color.black}, transparent 35%);
     pointer-events: none;
+  }
+`;
+
+/** Графіка й текст — одна група; кнопка банера переноситься під неї, коли тексту лишається менше 240. */
+const Main = styled.div`
+  display: flex;
+  flex: 1 1 calc(${({ theme }) => theme.size['40']} * 6);
+  align-items: center;
+  gap: ${({ theme }) => theme.size['12']};
+  min-width: 0;
+`;
+
+/**
+ * Підкладка кнопки банера: суцільне тло, щоб крапковий патерн у куті не просвічував крізь прозорі кнопки (tertiary, outline).
+ * На mobile ($full) — окремим рядком на всю ширину банера, кнопка розтягнута.
+ */
+const ButtonSlot = styled.span<{ $full: boolean }>`
+  display: inline-flex;
+  flex: ${({ $full }) => ($full ? '1 1 100%' : 'none')};
+  border-radius: ${({ theme }) => theme.rounded.s};
+  background: ${({ theme }) => theme.bg.surface.base};
+
+  & > button {
+    width: ${({ $full }) => ($full ? '100%' : 'auto')};
   }
 `;
 
@@ -94,6 +155,16 @@ const Description = styled.p`
   margin: 0;
   font: ${({ theme }) => theme.typography.text['s-12-base']};
   color: ${({ theme }) => theme.content.usual.regular};
+`;
+
+/** Умови бонусу: бейджі в рядок під описом, переносяться у вузькому банері. */
+const StepList = styled.ul`
+  display: flex;
+  flex-wrap: wrap;
+  gap: ${({ theme }) => theme.size['4']};
+  margin: ${({ theme }) => theme.size['8']} 0 0;
+  padding: 0;
+  list-style: none;
 `;
 
 /** Дія — текстом брендового кольору, як посилання в описі Callout. */
@@ -128,18 +199,23 @@ const InfoSlot = styled.span`
   vertical-align: top;
 `;
 
-/** Банер бонусу: графіка, заголовок із сумою (і «i» з деталями), умови й текстова дія «Details». */
+/** Банер бонусу: графіка, заголовок із сумою (і «i» з деталями), умови, текстова дія «Details» і кнопка банера. */
 export function BonusBanner({
   title,
   description,
   action,
+  button,
   info,
   infoTitle = 'Деталі бонусу',
   closeLabel = 'Закрити',
-  image = assets['bonus/gift-3d'],
+  steps,
+  stepsLabel = 'Умови бонусу',
+  image = bonusGiftImage,
   pattern = true,
   ...rest
 }: BonusBannerProps) {
+  // Mobile (вужче md): кнопка під текстом на всю ширину й найменша (md-32) — щоб не перебивала банер.
+  const desktop = useDesktop(Boolean(button));
   const link = action && (
     <Action
       as={action.href ? 'a' : 'button'}
@@ -152,6 +228,7 @@ export function BonusBanner({
   );
   return (
     <Root $pattern={pattern} {...rest}>
+      <Main>
       <Art src={image} alt="" />
       <Text>
         <Title>
@@ -172,7 +249,32 @@ export function BonusBanner({
             {link}
           </Description>
         )}
+        {steps && steps.length > 0 && (
+          <StepList aria-label={stepsLabel}>
+            {steps.map((step, i) => (
+              <li key={i}>
+                <Badge size="sm" variant={step.done ? 'success' : 'neutral'} lowContrast leadingIcon={step.done ? <CheckMarkIcon /> : undefined}>
+                  {step.label}
+                </Badge>
+              </li>
+            ))}
+          </StepList>
+        )}
       </Text>
+      </Main>
+      {button && (
+        <ButtonSlot $full={!desktop}>
+          <Button
+            variant={button.variant ?? 'primary'}
+            size={desktop ? (button.size ?? 'lg') : 'md'}
+            loading={button.loading}
+            aria-haspopup={button.opensDialog ? 'dialog' : undefined}
+            onClick={button.onClick}
+          >
+            {button.label}
+          </Button>
+        </ButtonSlot>
+      )}
     </Root>
   );
 }

@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import type { ComponentType } from 'react';
-import { matrixParameters } from '../../storybook/helpers';
+import { matrixParameters, toggleArg } from '../../storybook/helpers';
 import type { CountryOption } from '../Select/CountrySelect';
 import { PhoneInput } from './PhoneInput';
 import { fieldArgs, fieldArgTypes, fieldProps, fieldWidth, matrixStyle, type FieldArgs } from './stories-shared';
@@ -13,20 +13,30 @@ const countries: CountryOption[] = [
   { value: 'us', label: 'United States', country: 'usa', hint: '+1' },
 ];
 
-type Args = FieldArgs & { showCountry: boolean };
+type Args = FieldArgs & { showCountry: boolean; showAction: boolean; actionLabel: string };
 
 const meta = {
   title: 'Molecules/Input/Phone',
   component: PhoneInput as unknown as ComponentType<Args>,
   // Порожній placeholder — підказкою стає маска країни «(XX) XXX-XXXX».
-  args: { ...fieldArgs('Телефон', ''), showCountry: true },
+  args: { ...fieldArgs('Телефон', ''), showCountry: true, showAction: false, actionLabel: 'Підтвердити' },
   argTypes: {
     ...fieldArgTypes,
     showCountry: { name: 'select-country', control: 'boolean', description: 'Figma: 👀 select-country — вибір країни ліворуч (у коді — коли передано countries)' },
+    showAction: { name: 'action', control: 'boolean', description: 'Кнопка дії праворуч у полі (outline-orange md) — «Підтвердити» непідтверджений номер; активна й у заблокованому полі' },
+    actionLabel: toggleArg('showAction', 'Текст кнопки'),
   },
-  render: ({ showCountry, ...args }) => {
+  render: ({ showCountry, showAction, actionLabel, ...args }) => {
     const props = fieldProps(args);
-    return <PhoneInput {...props} placeholder={props.placeholder || undefined} countries={showCountry ? countries : undefined} defaultCountry="ua" />;
+    return (
+      <PhoneInput
+        {...props}
+        placeholder={props.placeholder || undefined}
+        countries={showCountry ? countries : undefined}
+        defaultCountry="ua"
+        action={showAction ? { label: actionLabel, ariaLabel: 'Підтвердити номер', opensDialog: true } : undefined}
+      />
+    );
   },
   decorators: [fieldWidth],
   parameters: {
@@ -43,7 +53,7 @@ type Story = StoryObj<typeof meta>;
 
 export const Playground: Story = {};
 
-/** Figma: default, filled, disabled, error, success, warning. */
+/** Figma: default, filled, disabled, disabled з дією, error, success, warning. */
 export const AllStates: Story = {
   name: 'Matrix',
   parameters: matrixParameters,
@@ -52,6 +62,7 @@ export const AllStates: Story = {
       <PhoneInput label="Phone" countries={countries} defaultCountry="ua" />
       <PhoneInput label="Phone" defaultValue="671234567" countries={countries} defaultCountry="ua" />
       <PhoneInput label="Phone" defaultValue="671234567" countries={countries} defaultCountry="ua" disabled />
+      <PhoneInput label="Phone" defaultValue="671234567" countries={countries} defaultCountry="ua" disabled action={{ label: 'Action' }} />
       <PhoneInput label="Phone" defaultValue="6712" countries={countries} defaultCountry="ua" status="error" message="Feedback message" />
       <PhoneInput label="Phone" defaultValue="671234567" countries={countries} defaultCountry="ua" status="success" message="Feedback message" />
       <PhoneInput label="Phone" defaultValue="671234567" countries={countries} defaultCountry="ua" status="warning" message="Feedback message" />

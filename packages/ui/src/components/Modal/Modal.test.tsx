@@ -53,6 +53,26 @@ describe('Modal', () => {
   });
 });
 
+describe('Modal із зображенням', () => {
+  const media = (mediaHug?: boolean) => {
+    render(
+      <Modal open onClose={() => {}} title="Bonus conditions met!" media={<img data-testid="art" alt="" />} mediaSize="large" mediaHug={mediaHug} />,
+      { wrapper: DSProvider },
+    );
+    return getComputedStyle(screen.getByTestId('art').parentElement!);
+  };
+
+  it('large-image — слот фіксованої висоти', () => {
+    expect(media().height).not.toBe('auto');
+  });
+
+  it('mediaHug — слот за висотою вмісту, з відступом зверху під ✕', () => {
+    const slot = media(true);
+    expect(slot.height).toBe('auto');
+    expect(slot.paddingTop).not.toBe('0px');
+  });
+});
+
 describe('Modal без заголовка (type=custom)', () => {
   it('без шапки, лише вміст', () => {
     render(

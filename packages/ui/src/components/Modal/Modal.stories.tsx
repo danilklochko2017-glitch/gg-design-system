@@ -66,6 +66,12 @@ export const LargeImage: Story = {
   args: { mediaType: 'large-image', showSubtitle: true },
 };
 
+/** mediaHug: слот large-image за висотою ілюстрації — без порожніх смуг, коли вона менша за 328 (попап успіху бонусу). */
+export const LargeImageHug: Story = {
+  name: 'Large image · hug',
+  args: { mediaType: 'large-image', mediaHug: true, image: 'BonusGiftIllustration', title: 'Bonus conditions met!', showSubtitle: true },
+};
+
 /** Довгий вміст прокручується всередині, шапка й кнопки лишаються на місці. */
 export const LongContent: Story = {
   name: 'Long content',

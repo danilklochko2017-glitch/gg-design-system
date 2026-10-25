@@ -76,3 +76,22 @@ describe('Input', () => {
     expect(screen.queryByRole('button')).toBeNull();
   });
 });
+
+describe('Input з дією (action)', () => {
+  it('кнопка активна й у заблокованому полі, клік не фокусує поле', () => {
+    const onClick = vi.fn();
+    render(<Input label="Пошта" defaultValue="a@b.c" disabled action={{ label: 'Підтвердити', ariaLabel: 'Підтвердити пошту', opensDialog: true, onClick }} />, {
+      wrapper: DSProvider,
+    });
+    const button = screen.getByRole('button', { name: 'Підтвердити пошту' });
+    expect(button).toBeEnabled();
+    expect(button).toHaveAttribute('aria-haspopup', 'dialog');
+    fireEvent.click(button);
+    expect(onClick).toHaveBeenCalledOnce();
+  });
+
+  it('без action кнопки дії немає', () => {
+    render(<Input label="Пошта" defaultValue="a@b.c" disabled />, { wrapper: DSProvider });
+    expect(screen.queryByRole('button', { name: /Підтвердити/ })).toBeNull();
+  });
+});

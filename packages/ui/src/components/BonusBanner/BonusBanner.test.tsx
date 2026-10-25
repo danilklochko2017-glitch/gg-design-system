@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import { DSProvider } from '../../provider';
 import { BonusBanner } from './BonusBanner';
 
@@ -50,5 +50,58 @@ describe('BonusBanner', () => {
     expect(screen.getByText('Make a deposit to claim it.')).toBeInTheDocument();
     fireEvent.click(screen.getAllByRole('button', { name: 'Закрити' }).at(-1)!);
     expect(dialog).not.toHaveAttribute('open');
+  });
+});
+
+describe('BonusBanner — кнопка банера', () => {
+  it('кнопка відкриває діалог і викликає onClick', () => {
+    const onClick = vi.fn();
+    render(<BonusBanner title="T" button={{ label: 'Підтвердити', opensDialog: true, onClick }} />, { wrapper: DSProvider });
+    const button = screen.getByRole('button', { name: 'Підтвердити' });
+    expect(button).toHaveAttribute('aria-haspopup', 'dialog');
+    fireEvent.click(button);
+    expect(onClick).toHaveBeenCalledOnce();
+  });
+
+  it('вид і розмір кнопки — з пропсів, типово primary lg', () => {
+    const { rerender } = render(<BonusBanner title="T" button={{ label: 'Підтвердити' }} />, { wrapper: DSProvider });
+    const primaryLg = screen.getByRole('button', { name: 'Підтвердити' }).className;
+    rerender(<BonusBanner title="T" button={{ label: 'Підтвердити', variant: 'outline-orange', size: 'md' }} />);
+    expect(screen.getByRole('button', { name: 'Підтвердити' }).className).not.toBe(primaryLg);
+  });
+
+  it('умови — список бейджів під описом, по порядку, з назвою для скринрідера', () => {
+    render(
+      <BonusBanner
+        title="Get 5.00 EUR bonus"
+        description="Confirm your contacts and make a deposit to claim it."
+        stepsLabel="Bonus conditions"
+        steps={[
+          { label: 'Phone confirmed', done: true },
+          { label: 'Email', done: false },
+          { label: 'Deposit', done: false },
+        ]}
+      />,
+      { wrapper: DSProvider },
+    );
+    const list = screen.getByRole('list', { name: 'Bonus conditions' });
+    const items = within(list).getAllByRole('listitem');
+    expect(items.map((li) => li.textContent)).toEqual(['Phone confirmed', 'Email', 'Deposit']);
+    const description = screen.getByText('Confirm your contacts and make a deposit to claim it.');
+    expect(description.compareDocumentPosition(list) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  it('на mobile кнопка банера — md на всю ширину, на desktop — заданий розмір', () => {
+    viewport(false);
+    const { unmount } = render(<BonusBanner title="T" button={{ label: 'Confirm phone', size: 'xl' }} />, { wrapper: DSProvider });
+    const mobile = getComputedStyle(screen.getByRole('button', { name: 'Confirm phone' }));
+    expect(mobile.height).toBe('var(--size-32)');
+    expect(mobile.width).toBe('100%');
+    unmount();
+    viewport(true);
+    render(<BonusBanner title="T" button={{ label: 'Confirm email', size: 'xl' }} />, { wrapper: DSProvider });
+    const desktop = getComputedStyle(screen.getByRole('button', { name: 'Confirm email' }));
+    expect(desktop.height).not.toBe('var(--size-32)');
+    expect(desktop.width).not.toBe('100%');
   });
 });
