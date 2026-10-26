@@ -57,8 +57,21 @@ export const tabItems: TabBarItem[] = [
   { id: 'menu', label: 'Menu', icon: <Icons.MenuIcon />, href: '#menu' },
 ];
 
-/** Tab bar для шаблонів: поточний розділ — value (головна — home, кабінет — menu). */
-export const mobileTabBar = (value: string) => <TabBar items={tabItems} value={value} aria-label="Main navigation" />;
+/** Tab bar для шаблонів: поточний розділ — value (головна — home, кабінет — menu); onSelect — перехід кроком флоу. */
+export const mobileTabBar = (value: string, onSelect?: (id: string) => void) => (
+  <TabBar
+    items={tabItems}
+    value={value}
+    aria-label="Main navigation"
+    onSelect={
+      onSelect &&
+      ((id, e) => {
+        e.preventDefault();
+        onSelect(id);
+      })
+    }
+  />
+);
 
 export const languages: CountryOption[] = [
   { value: 'en', label: 'English', country: 'greatbritain', hint: 'EN' },
@@ -93,7 +106,7 @@ const pending = (label: string) => (
 export type MenuBadges = Partial<Record<CabinetSection, ReactNode>>;
 
 /** Меню кабінету з Figma: баланс і каса, акаунт, історії, розділи. Незавершені кроки активації — бейджі warning. */
-function menuGroups(current: CabinetSection, badges: MenuBadges, balance: string): ProfileMenuItem[][] {
+function menuGroups(current: CabinetSection | undefined, badges: MenuBadges, balance: string, onItem?: (id: CabinetSection) => void): ProfileMenuItem[][] {
   const item = (id: CabinetSection, label: string, icon: ReactNode, extra: Partial<ProfileMenuItem> = {}): ProfileMenuItem => {
     const badge = badges[id];
     return {
@@ -103,6 +116,12 @@ function menuGroups(current: CabinetSection, badges: MenuBadges, balance: string
       href: `#${id}`,
       selected: id === current,
       badge: typeof badge === 'string' ? pending(badge) : badge,
+      onClick: onItem
+        ? (e) => {
+            e.preventDefault();
+            onItem(id);
+          }
+        : undefined,
       ...extra,
     };
   };
@@ -123,22 +142,39 @@ function menuGroups(current: CabinetSection, badges: MenuBadges, balance: string
   ];
 }
 
+/** Меню профілю гравця: md — бічне меню кабінету (desktop), lg — окремий екран меню (mobile). */
+const accountMenu = (size: 'md' | 'lg', groups: ProfileMenuItem[][]) => (
+  <ProfileMenu
+    size={size}
+    aria-label="Account"
+    widget={<GamificationWidget login name="anna_anna" userId="123456" avatar={avatar} league="Major" points="500/1 000" coins="100 000" />}
+    groups={groups}
+    onLogout={() => {}}
+    logoutLabel="Logout"
+  />
+);
+
 /**
  * Сторінка кабінету в шапці й меню. badges — незавершені кроки: { 'payment-methods': 'Verify info' }, або свій бейдж (бонус).
  * header — додаткові властивості шапки (наприклад, pre-hold: balanceIcon і balanceMenu).
  * balance — баланс гравця в шапці й пункті Balance меню (після депозиту — більший).
+ * onMenuItem — пункти меню ведуть кроком флоу; onTab — вкладки Tab bar.
  */
 export function CabinetChrome({
   current,
   badges = {},
   balance = '1 124.00 UAH',
   header,
+  onMenuItem,
+  onTab,
   children,
 }: {
-  current: CabinetSection;
+  current?: CabinetSection;
   badges?: MenuBadges;
   balance?: string;
   header?: Partial<HeaderProps>;
+  onMenuItem?: (id: CabinetSection) => void;
+  onTab?: (id: string) => void;
   children: ReactNode;
 }) {
   // Дії сторінки (StickyActions) на mobile-адаптиві — зафіксовані над Tab bar.
@@ -149,7 +185,7 @@ export function CabinetChrome({
       tabBar={
         <>
           {actions}
-          {mobileTabBar('menu')}
+          {mobileTabBar('menu', onTab)}
         </>
       }
       timeBar
@@ -172,16 +208,7 @@ export function CabinetChrome({
           {...header}
         />
       }
-      menu={
-        <ProfileMenu
-          size="md"
-          aria-label="Account"
-          widget={<GamificationWidget login name="anna_anna" userId="123456" avatar={avatar} league="Major" points="500/1 000" coins="100 000" />}
-          groups={menuGroups(current, badges, balance)}
-          onLogout={() => {}}
-          logoutLabel="Logout"
-        />
-      }
+      menu={accountMenu('md', menuGroups(current, badges, balance, onMenuItem))}
     >
       {children}
     </CabinetLayout>
@@ -189,3 +216,32 @@ export function CabinetChrome({
     </ActionsProvider>
   );
 }
+
+/**
+ * Меню профілю на mobile — окремим екраном: Tab bar → «Menu». Пункти — кроки флоу (onMenuItem).
+ * На desktop меню й так ліворуч, тож тут воно в колонці сторінки, без дубля.
+ */
+export function MenuPage({
+  badges,
+  balance,
+  onMenuItem,
+  onTab,
+}: {
+  badges?: MenuBadges;
+  balance?: string;
+  onMenuItem: (id: CabinetSection) => void;
+  onTab?: (id: string) => void;
+}) {
+  return (
+    <CabinetChrome badges={badges} balance={balance} onMenuItem={onMenuItem} onTab={onTab}>
+      <MobileOnly>{accountMenu('lg', menuGroups(undefined, badges ?? {}, balance ?? '1 124.00 UAH', onMenuItem))}</MobileOnly>
+    </CabinetChrome>
+  );
+}
+
+/** Вміст лише на mobile: CabinetLayout ховає бічне меню вужче 64em (контейнер сторінки) — тут навпаки. */
+const MobileOnly = styled.div`
+  @container (min-width: 64em) {
+    display: none;
+  }
+`;

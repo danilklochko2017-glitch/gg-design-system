@@ -9,6 +9,7 @@ import { PersonalInformation } from '../cabinet/PersonalInformation';
 import { CashboxPage, DepositPage, DepositSuccess, ProfileIncompletePage } from '../cashbox/Cashbox';
 import { useFlow, type FlowStep } from '../flow';
 import { HomePage } from '../home/Home';
+import { MenuPage } from '../shared';
 
 // GGPROD-14123: бонус за підтвердження контактів на BET (на UA фіча вже є на проді). Макета немає — екрани зібрані
 // з бібліотеки за задачею. Умови на BET: підтвердити телефон і пошту (або один контакт, якщо другий уже підтверджено) і зробити депозит.
@@ -509,11 +510,25 @@ function WithdrawProfileStep() {
 
 /**
  * Крок окремого флоу: «Back to home» після депозиту — головна з балансом + 100 EUR, без попапу (телефон ще не підтверджено).
- * Іконка профілю в шапці — назад у «Personal information», де телефон уже можна ввести.
+ * Іконка профілю в шапці (desktop) — назад у «Personal information», де телефон уже можна ввести;
+ * на mobile — «Menu» у Tab bar, далі меню профілю.
  */
 function LatePhoneHomeStep() {
   const { go } = useFlow();
-  return <HomePage balance={BALANCE_DEPOSIT_ONLY} onUser={() => go('late-phone-after-deposit')} />;
+  return <HomePage balance={BALANCE_DEPOSIT_ONLY} onUser={() => go('late-phone-after-deposit')} onMenu={() => go('late-phone-menu')} />;
+}
+
+/** Крок окремого флоу (mobile): меню профілю з Tab bar. «Personal information» — телефон уже можна ввести; «Home» — головна. */
+function LatePhoneMenuStep() {
+  const { go } = useFlow();
+  return (
+    <MenuPage
+      badges={menuBonus}
+      balance={BALANCE_DEPOSIT_ONLY}
+      onMenuItem={(id) => id === 'personal' && go('late-phone-after-deposit')}
+      onTab={(id) => id === 'home' && go('late-phone-home')}
+    />
+  );
 }
 
 /** Крок: «Back to home» після депозиту — головна з новим балансом і попапом «Bonus conditions met!». */
@@ -655,8 +670,15 @@ export const steps: FlowStep[] = [
     id: 'late-phone-home',
     section: LATE_PHONE,
     label: 'Головна після депозиту',
-    note: 'Після «Back to home»: головна з балансом 1 224 EUR, без попапу — бонус ще не нараховано. Іконка профілю в шапці (anna_anna) → «Personal information», де телефон уже можна ввести й підтвердити.',
+    note: 'Після «Back to home»: головна з балансом 1 224 EUR, без попапу — бонус ще не нараховано. Desktop: іконка профілю в шапці (anna_anna) → «Personal information», де телефон уже можна ввести й підтвердити. Mobile: «Menu» у Tab bar → меню профілю.',
     Component: LatePhoneHomeStep,
+  },
+  {
+    id: 'late-phone-menu',
+    section: LATE_PHONE,
+    label: 'Меню профілю (mobile)',
+    note: 'Mobile: «Menu» у Tab bar на головній — меню профілю (Organisms/Navigation/Profile menu), біля «Personal information» бонус 5.00 EUR. «Personal information» → поле телефону вже можна заповнити; «Home» у Tab bar — назад на головну. Крок — для mobile-кадру студії.',
+    Component: LatePhoneMenuStep,
   },
   {
     id: 'late-phone-after-deposit',

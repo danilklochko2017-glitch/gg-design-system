@@ -382,9 +382,19 @@ function Heading({ id, icon, title, children }: { id: string; icon: ReactNode; t
 /**
  * Головна. guest — неавторизований відвідувач: шапка з Log in / Sign up і GG League-запрошення (Figma 12380:177255);
  * інакше — авторизований гравець з балансом і карткою GG League (12381:182907). balance — баланс у шапці (валюта флоу задачі);
- * onUser — іконка профілю в шапці (флоу задачі: перехід у «Personal information»).
+ * onUser — іконка профілю в шапці (флоу задачі: перехід у «Personal information»); onMenu — «Menu» у Tab bar (mobile: меню профілю).
  */
-export function HomePage({ guest = false, balance = '1 124.00 UAH', onUser }: { guest?: boolean; balance?: string; onUser?: () => void }) {
+export function HomePage({
+  guest = false,
+  balance = '1 124.00 UAH',
+  onUser,
+  onMenu,
+}: {
+  guest?: boolean;
+  balance?: string;
+  onUser?: () => void;
+  onMenu?: () => void;
+}) {
   const { goFlow } = useFlow();
   return (
     <HomeLayout
@@ -415,7 +425,7 @@ export function HomePage({ guest = false, balance = '1 124.00 UAH', onUser }: { 
       footer={
         <Footer {...homeFooter} />
       }
-      tabBar={mobileTabBar('home')}
+      tabBar={mobileTabBar('home', onMenu && ((id) => id === 'menu' && onMenu()))}
       timeBar
     >
       <Slider aria-label="Promotions" pagination>
