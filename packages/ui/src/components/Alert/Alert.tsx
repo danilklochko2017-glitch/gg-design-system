@@ -297,6 +297,7 @@ const Progress = styled.div<{ $duration: number; $paused: boolean }>`
 /**
  * Спливаюче повідомлення. Figma: alert/toast (23135:13946).
  * Закривається сам через `duration`; таймер стоїть, поки курсор або фокус на тості (WCAG 2.2.1 — час можна продовжити).
+ * Кнопка дії виконує `onAction` і закриває тост.
  * Розміщення на екрані й черга тостів — справа застосунку (контейнер з aria-live), тут — сам тост.
  */
 export function Toast({
@@ -355,7 +356,15 @@ export function Toast({
         </Leading>
         <Trailing>
           {actionLabel && (
-            <Button variant="secondary" size="md" onClick={onAction}>
+            // Дію виконано — тост закривається: інакше фокус лишається на кнопці й таймер стоїть, тост висить на новому екрані.
+            <Button
+              variant="secondary"
+              size="md"
+              onClick={() => {
+                onAction?.();
+                onClose();
+              }}
+            >
               {actionLabel}
             </Button>
           )}

@@ -47,20 +47,36 @@ describe('Modal', () => {
 
   it('поки відкрита, сторінка не прокручується', () => {
     const { rerender, onClose } = renderModal();
-    expect(document.documentElement.style.overflow).toBe('hidden');
+    expect(document.documentElement.style.overflowY).toBe('hidden');
     rerender(<Modal open={false} onClose={onClose} title="Т" />);
-    expect(document.documentElement.style.overflow).toBe('');
+    expect(document.documentElement.style.overflowY).toBe('');
+  });
+
+  it('після закриття повертає власний overflow-y сторінки', () => {
+    const root = document.documentElement;
+    root.style.overflowY = 'scroll';
+    const { rerender, onClose } = renderModal();
+    expect(root.style.overflowY).toBe('hidden');
+    rerender(<Modal open={false} onClose={onClose} title="Т" />);
+    expect(root.style.overflowY).toBe('scroll');
+    root.style.overflowY = '';
   });
 
   it('ширину зниклої смуги прокрутки віддає відступом праворуч — сторінка не смикається', () => {
-    // jsdom: clientWidth = 0, тож «смуга» — уся ширина вікна; задаємо вікно 1024 і clientWidth 1009 (смуга 15).
-    vi.spyOn(document.documentElement, 'clientWidth', 'get').mockReturnValue(1009);
-    vi.stubGlobal('innerWidth', 1024);
+    // jsdom не рахує ширину: зі смугою — 1009, без неї (overflow: hidden) — 1024, тобто смуга 15.
+    const root = document.documentElement;
+    vi.spyOn(root, 'clientWidth', 'get').mockImplementation(() => (root.style.overflowY === 'hidden' ? 1024 : 1009));
     const { rerender, onClose } = renderModal();
-    expect(document.documentElement.style.paddingRight).toBe('15px');
+    expect(root.style.paddingRight).toBe('15px');
     rerender(<Modal open={false} onClose={onClose} title="Т" />);
+    expect(root.style.paddingRight).toBe('');
+    vi.restoreAllMocks();
+  });
+
+  it('місце під смугу зарезервовано (scrollbar-gutter: stable) — ширина не змінилась, відступу немає', () => {
+    vi.spyOn(document.documentElement, 'clientWidth', 'get').mockReturnValue(1009);
+    renderModal();
     expect(document.documentElement.style.paddingRight).toBe('');
-    vi.unstubAllGlobals();
     vi.restoreAllMocks();
   });
 });

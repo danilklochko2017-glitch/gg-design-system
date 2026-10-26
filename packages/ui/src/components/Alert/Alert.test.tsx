@@ -52,13 +52,19 @@ describe('Toast', () => {
     expect(onClose).toHaveBeenCalledOnce();
   });
 
-  it('Escape і кнопка дії', () => {
+  it('Escape закриває тост', () => {
+    const onClose = vi.fn();
+    render(<Toast title="Ставку прийнято" duration={0} onClose={onClose} />, { wrapper: DSProvider });
+    fireEvent.keyDown(screen.getByRole('status'), { key: 'Escape' });
+    expect(onClose).toHaveBeenCalledOnce();
+  });
+
+  it('кнопка дії виконує дію й закриває тост — фокус на ній не тримає тост після переходу', () => {
     const onClose = vi.fn();
     const onAction = vi.fn();
-    render(<Toast title="Ставку прийнято" actionLabel="Скасувати" onAction={onAction} duration={0} onClose={onClose} />, { wrapper: DSProvider });
+    render(<Toast title="Ставку прийнято" actionLabel="Скасувати" onAction={onAction} onClose={onClose} />, { wrapper: DSProvider });
     fireEvent.click(screen.getByRole('button', { name: 'Скасувати' }));
     expect(onAction).toHaveBeenCalledOnce();
-    fireEvent.keyDown(screen.getByRole('status'), { key: 'Escape' });
     expect(onClose).toHaveBeenCalledOnce();
   });
 });

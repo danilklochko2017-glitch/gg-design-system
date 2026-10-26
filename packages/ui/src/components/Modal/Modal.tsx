@@ -353,17 +353,21 @@ function Window({
     if (!open) setDetails(null);
   }
 
-  // Поки вікно відкрите, сторінка під ним не прокручується. Смуга прокрутки зникає — її ширину віддаємо відступом праворуч,
-  // інакше сторінка під вікном смикається вправо.
+  // Поки вікно відкрите, сторінка під ним не прокручується. Якщо смуга прокрутки зникла — на скільки сторінка стала ширшою,
+  // стільки віддаємо відступом праворуч, інакше вона смикається вправо. Зі scrollbar-gutter: stable місце під смугу лишається — тоді 0.
   useEffect(() => {
     if (!open) return;
     const root = document.documentElement;
-    const previous = { overflow: root.style.overflow, paddingRight: root.style.paddingRight };
-    const scrollbar = window.innerWidth - root.clientWidth;
-    root.style.overflow = 'hidden';
-    if (scrollbar > 0) root.style.paddingRight = `${scrollbar}px`;
+    // Осі окремо, не скороченням overflow: сторінка могла мати свій overflow-y (напр. scroll) — після закриття він повертається.
+    const previous = { overflowX: root.style.overflowX, overflowY: root.style.overflowY, paddingRight: root.style.paddingRight };
+    const before = root.clientWidth;
+    root.style.overflowX = 'hidden';
+    root.style.overflowY = 'hidden';
+    const grown = root.clientWidth - before;
+    if (grown > 0) root.style.paddingRight = `${grown}px`;
     return () => {
-      root.style.overflow = previous.overflow;
+      root.style.overflowX = previous.overflowX;
+      root.style.overflowY = previous.overflowY;
       root.style.paddingRight = previous.paddingRight;
     };
   }, [open]);
