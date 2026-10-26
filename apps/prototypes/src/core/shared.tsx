@@ -33,6 +33,12 @@ export const InfoSlot = styled.span`
 
 // Спільне для сторінок (Pages): шапка й меню кабінету англійською — мова інтерфейсу Core (рішення 24.10.2026).
 
+/**
+ * Посилання лого в прототипах: без переходу. «/» у прототипах — індекс задач і флоу, а не головна продукту;
+ * до вибору повертаються лише стрілками «назад» студії.
+ */
+export const LOGO_HREF = '#';
+
 export const navItems: HeaderNavItem[] = [
   { id: 'bets', label: 'Bets', icon: <Icons.BetsDefaultIcon />, href: '#bets' },
   { id: 'live', label: 'Live Bets', icon: <Icons.LiveBetsBadgeIcon />, href: '#live' },
@@ -87,7 +93,7 @@ const pending = (label: string) => (
 export type MenuBadges = Partial<Record<CabinetSection, ReactNode>>;
 
 /** Меню кабінету з Figma: баланс і каса, акаунт, історії, розділи. Незавершені кроки активації — бейджі warning. */
-function menuGroups(current: CabinetSection, badges: MenuBadges): ProfileMenuItem[][] {
+function menuGroups(current: CabinetSection, badges: MenuBadges, balance: string): ProfileMenuItem[][] {
   const item = (id: CabinetSection, label: string, icon: ReactNode, extra: Partial<ProfileMenuItem> = {}): ProfileMenuItem => {
     const badge = badges[id];
     return {
@@ -102,7 +108,7 @@ function menuGroups(current: CabinetSection, badges: MenuBadges): ProfileMenuIte
   };
   return [
     [
-      item('balance', 'Balance', <Icons.WalletIcon />, { value: '1 124.00 UAH' }),
+      item('balance', 'Balance', <Icons.WalletIcon />, { value: balance }),
       item('cashbox', 'Cashbox', <Icons.CashboxDefaultIcon />),
       item('transactions', 'Transactions', <Icons.TransactionIcon />),
     ],
@@ -120,15 +126,18 @@ function menuGroups(current: CabinetSection, badges: MenuBadges): ProfileMenuIte
 /**
  * Сторінка кабінету в шапці й меню. badges — незавершені кроки: { 'payment-methods': 'Verify info' }, або свій бейдж (бонус).
  * header — додаткові властивості шапки (наприклад, pre-hold: balanceIcon і balanceMenu).
+ * balance — баланс гравця в шапці й пункті Balance меню (після депозиту — більший).
  */
 export function CabinetChrome({
   current,
   badges = {},
+  balance = '1 124.00 UAH',
   header,
   children,
 }: {
   current: CabinetSection;
   badges?: MenuBadges;
+  balance?: string;
   header?: Partial<HeaderProps>;
   children: ReactNode;
 }) {
@@ -147,6 +156,7 @@ export function CabinetChrome({
       header={
         <Header
           login
+          logoHref={LOGO_HREF}
           items={navItems}
           showGetApp
           getAppLabel="Get app"
@@ -154,7 +164,7 @@ export function CabinetChrome({
           language="greatbritain"
           languageLabel="Language: English"
           showNotifications
-          balance="1 124.00 UAH"
+          balance={balance}
           depositLabel="Deposit"
           showUser
           userName="anna_anna"
@@ -167,7 +177,7 @@ export function CabinetChrome({
           size="md"
           aria-label="Account"
           widget={<GamificationWidget login name="anna_anna" userId="123456" avatar={avatar} league="Major" points="500/1 000" coins="100 000" />}
-          groups={menuGroups(current, badges)}
+          groups={menuGroups(current, badges, balance)}
           onLogout={() => {}}
           logoutLabel="Logout"
         />

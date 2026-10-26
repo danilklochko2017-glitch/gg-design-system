@@ -9,15 +9,16 @@ import { TextLink } from '../auth/parts';
 import { CabinetTitle, Row } from '../cabinet/parts';
 import { StickyActions } from '../actions';
 import { AppChrome } from '../app';
-import { CabinetChrome, InfoSlot } from '../shared';
+import { CabinetChrome, InfoSlot, type MenuBadges } from '../shared';
 import { money, parseAmount, TaxSummary, type WithdrawBalance } from './TaxSummary';
 
 // Figma «Депозит / Каса / S2P»: історія транзакцій (9111:27039), виведення (1862:13811), депозит (5869:75775).
 // Блок полів депозиту робить аутсорс — показуємо його як є (знімок з макета), оновлюємо лише оболонку.
 
-const { InfoIcon } = Icons;
+const { CheckMarkIcon, HistoryIcon, InfoIcon } = Icons;
 
-const partnerDeposit = '/core/cashier/partner-deposit.png';
+/** Знімки заповненої форми партнера: гривня й євро (EUR — для флоу задач з бонусом у євро). */
+const partnerDeposit = { UAH: '/core/cashier/partner-deposit.png', EUR: '/core/cashier/partner-deposit-eur.png' } as const;
 
 const Form = styled.div`
   display: flex;
@@ -33,11 +34,36 @@ const Partner = styled.div`
   overflow: hidden;
   border-radius: ${({ theme }) => theme.rounded.m};
   background: ${({ theme }) => theme.bg.surface['b-base']};
+`;
+
+/** Знімок форми партнера в натуральну ширину (363) — над ним прозора кнопка «ОПЛАТИТИ». */
+const PartnerForm = styled.div`
+  position: relative;
+  width: 100%;
+  max-width: 363px;
 
   img {
     display: block;
     width: 100%;
-    max-width: calc(${({ theme }) => theme.size['24']} * 37);
+  }
+`;
+
+/** Кнопка поверх «ОПЛАТИТИ» на знімку (відсотки від його розмірів): невидима, з видимим фокусом. */
+const PayHotspot = styled.button`
+  position: absolute;
+  top: 84.3%;
+  left: 1.7%;
+  width: 91.8%;
+  height: 6.5%;
+  padding: 0;
+  border: 0;
+  border-radius: ${({ theme }) => theme.rounded.xs};
+  background: transparent;
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: 2px solid ${({ theme }) => theme.border.usual.accent};
+    outline-offset: 2px;
   }
 `;
 
@@ -84,11 +110,26 @@ function reveal(field: HTMLInputElement | null) {
   field.focus({ preventScroll: true });
 }
 
-/** Сторінка каси з вкладками: перемикання вкладок — кроки флоу (deposit / withdraw). onTab — інша реакція на вкладку (флоу задачі). */
-export function CashboxPage({ tab, onTab, children }: { tab: 'deposit' | 'withdraw'; onTab?: (tab: string) => void; children: ReactNode }) {
+/**
+ * Сторінка каси з вкладками: перемикання вкладок — кроки флоу (deposit / withdraw). onTab — інша реакція на вкладку (флоу задачі).
+ * badges — бейджі меню кабінету замість типового «Verify info» біля Payment methods; balance — баланс у шапці й меню.
+ */
+export function CashboxPage({
+  tab,
+  onTab,
+  badges,
+  balance,
+  children,
+}: {
+  tab: 'deposit' | 'withdraw';
+  onTab?: (tab: string) => void;
+  badges?: MenuBadges;
+  balance?: string;
+  children: ReactNode;
+}) {
   const { go } = useFlow();
   return (
-    <CabinetChrome current="cashbox" badges={{ 'payment-methods': 'Verify info' }}>
+    <CabinetChrome current="cashbox" badges={badges ?? { 'payment-methods': 'Verify info' }} balance={balance}>
       <CabinetTitle title="Cashbox" />
       <CashboxTabs value={tab} onChange={onTab ?? ((v) => go(v === 'deposit' ? 'deposit' : 'withdraw'))} />
       {children}
@@ -132,19 +173,21 @@ const AppTitle = styled.div`
  * onWithdraw — що робить «Withdraw»: умови (профіль заповнено) чи «Complete profile setup».
  * tax — секція Tax (GGPROD-6778): доступна сума — з балансу, сума понад доступну — помилка поля, без помилки — що гравець отримає.
  * З tax «Withdraw» завжди активна: натискання з порожнім полем підсвічує його помилкою, гортає до нього й ставить у нього фокус.
- * dataKey — ключ введеного у флоу (кроки з різним балансом не ділять одне поле).
+ * dataKey — ключ введеного у флоу (кроки з різним балансом не ділять одне поле); currency — валюта рахунку (флоу задачі в EUR).
  */
 export function WithdrawForm({
   onWithdraw,
   fallback = EMPTY_FORM,
   tax,
   dataKey = 'withdraw',
+  currency = 'UAH',
   children,
 }: {
   onWithdraw: () => void;
   fallback?: WithdrawValues;
   tax?: WithdrawTax;
   dataKey?: string;
+  currency?: string;
   children?: ReactNode;
 }) {
   const [form, setForm] = useFlowData<WithdrawValues>(dataKey, fallback);
@@ -158,7 +201,7 @@ export function WithdrawForm({
   const cardRef = useRef<HTMLInputElement>(null);
   const noAmount = tax !== undefined && submitted && !amount;
   const noCard = tax !== undefined && submitted && !form.card.trim();
-  const amountError = tooMuch ? `The amount exceeds your available balance. Enter up to ${money(available)}.` : noAmount ? 'Enter the withdrawal amount.' : undefined;
+  const amountError = tooMuch ? `The amount exceeds your available balance. Enter up to ${money(available, currency)}.` : noAmount ? 'Enter the withdrawal amount.' : undefined;
   const disabled = !tax && (!form.amount || !form.card);
   const withdraw = () => {
     if (!tax) return onWithdraw();
@@ -170,7 +213,7 @@ export function WithdrawForm({
   return (
     <Form>
       <SectionHeader
-        title={`Available to withdraw: ${money(available)}`}
+        title={`Available to withdraw: ${money(available, currency)}`}
         action={
           <Limits href="#limits">
             Limits and terms
@@ -181,7 +224,7 @@ export function WithdrawForm({
       <AmountInput
         label="Withdrawal amount"
         placeholder="Enter amount"
-        currency="UAH"
+        currency={currency}
         inputMode="decimal"
         value={form.amount}
         ref={amountRef}
@@ -240,25 +283,58 @@ function WithdrawFormStep() {
   );
 }
 
-/** Крок: профіль не заповнено — вікно одразу при вході у виведення; «Complete profile» веде в особисті дані. */
-function ProfileIncompleteStep() {
-  const { goFlow } = useFlow();
+/** Текст вікна й бонус — стовпчиком, між ними 16. */
+const ProfileModalBody = styled.div`
+  display: grid;
+  gap: ${({ theme }) => theme.size['16']};
+`;
+
+/**
+ * Виведення з незаповненим профілем: вікно «Complete profile setup» одразу при вході й після «Withdraw» (логіка й тригери — як у продукті).
+ * bonus — банер під текстом вікна (бонус за контакти, GGPROD-14123); onComplete — куди веде «Complete profile»;
+ * badges, balance, onTab, currency — бейджі меню, баланс, вкладки й валюта форми виведення флоу задачі.
+ */
+export function ProfileIncompletePage({
+  bonus,
+  onComplete,
+  badges,
+  balance,
+  onTab,
+  currency,
+}: {
+  bonus?: ReactNode;
+  onComplete: () => void;
+  badges?: MenuBadges;
+  balance?: string;
+  onTab?: (tab: string) => void;
+  currency?: string;
+}) {
   const [open, setOpen] = useState(true);
   return (
-    <CashboxPage tab="withdraw">
-      <WithdrawForm onWithdraw={() => setOpen(true)}>
+    <CashboxPage tab="withdraw" badges={badges} balance={balance} onTab={onTab}>
+      <WithdrawForm onWithdraw={() => setOpen(true)} currency={currency}>
         <Modal
           open={open}
           onClose={() => setOpen(false)}
           title="Complete profile setup"
-          closeLabel="Close" backLabel="Back"
-          actions={<ActionGroup primary={{ label: 'Complete profile', onClick: () => goFlow('personal-information') }} />}
+          closeLabel="Close"
+          backLabel="Back"
+          actions={<ActionGroup primary={{ label: 'Complete profile', onClick: onComplete }} />}
         >
-          To proceed, please verify your email address and complete all fields in the ‘Personal Info’ section.
+          <ProfileModalBody>
+            To proceed, please verify your email address and complete all fields in the ‘Personal Info’ section.
+            {bonus}
+          </ProfileModalBody>
         </Modal>
       </WithdrawForm>
     </CashboxPage>
   );
+}
+
+/** Крок: профіль не заповнено — вікно одразу при вході у виведення; «Complete profile» веде в особисті дані. */
+function ProfileIncompleteStep() {
+  const { goFlow } = useFlow();
+  return <ProfileIncompletePage onComplete={() => goFlow('personal-information')} />;
 }
 
 /** Крок: вхід у виведення — завжди спершу умови з податком. Головна дія — безпечна «Cancel» (назад до депозиту); «Continue withdrawal» — форма. */
@@ -305,14 +381,160 @@ function TransactionsStep() {
   );
 }
 
-/** Крок: депозит — оболонка каси бібліотечна, поля — віджет партнера (знімок з макета). */
-function DepositStep() {
+/**
+ * Депозит: оболонка каси бібліотечна, поля — віджет партнера (знімок заповненої форми: картка, 100 UAH, власник).
+ * onPay — «ОПЛАТИТИ»; badges — бейджі меню кабінету; balance — баланс у шапці й меню; currency — валюта форми;
+ * children — модалка поверх (результат оплати).
+ */
+export function DepositPage({
+  onPay,
+  badges,
+  balance,
+  currency = 'UAH',
+  onTab,
+  children,
+}: {
+  onPay: () => void;
+  badges?: MenuBadges;
+  balance?: string;
+  currency?: keyof typeof partnerDeposit;
+  /** Інша реакція на вкладки каси (флоу задачі). */
+  onTab?: (tab: string) => void;
+  children?: ReactNode;
+}) {
   return (
-    <CashboxPage tab="deposit">
+    <CashboxPage tab="deposit" badges={badges} balance={balance} onTab={onTab}>
       <Partner role="region" aria-label="Deposit form by payment partner">
-        <img src={partnerDeposit} alt="Deposit form: payment method, amount, card details" />
+        <PartnerForm>
+          <img src={partnerDeposit[currency]} alt={`Deposit form: card, 100 ${currency}, card details filled in`} />
+          <PayHotspot type="button" aria-label={`Pay 100 ${currency}`} onClick={onPay} />
+        </PartnerForm>
       </Partner>
+      {children}
     </CashboxPage>
+  );
+}
+
+/** Крок: депозит — «ОПЛАТИТИ» → екран успіху в касі: «Back to the game» — головна, «Transaction history» — історія. */
+function DepositStep() {
+  const { go, goFlow } = useFlow();
+  const [paid, setPaid] = useState(false);
+  if (paid) {
+    return (
+      <CashboxPage tab="deposit" balance="1 224.00 UAH">
+        <DepositSuccess
+          added="100.00 UAH"
+          details="Visa · #2301661-5521"
+          playLabel="Back to the game"
+          onPlay={() => goFlow('home', 'authorized')}
+          onHistory={() => go('transactions')}
+        />
+      </CashboxPage>
+    );
+  }
+  return <DepositPage onPay={() => setPaid(true)} />;
+}
+
+/** Екран успіху депозиту (Каса v.2, крок «Успіх»): у тому ж чорному блоці, що й форма партнера, по центру, до 400 завширшки. */
+const Success = styled.div`
+  display: grid;
+  justify-items: center;
+  gap: ${({ theme }) => theme.size['24']};
+  width: 100%;
+  max-width: calc(${({ theme }) => theme.size['40']} * 10);
+  margin: 0 auto;
+  /* Поля 24 з боків: на mobile кнопки не впираються в краї чорного блока. */
+  padding: calc(${({ theme }) => theme.size['40']} * 2) ${({ theme }) => theme.size['24']};
+  text-align: center;
+`;
+
+/** Зелене коло 56 з галочкою. */
+const SuccessIcon = styled.span`
+  display: grid;
+  place-items: center;
+  width: calc(${({ theme }) => theme.size['40']} + ${({ theme }) => theme.size['16']});
+  height: calc(${({ theme }) => theme.size['40']} + ${({ theme }) => theme.size['16']});
+  border-radius: 50%;
+  background: ${({ theme }) => theme.bg.marker.feedback.success};
+  color: ${({ theme }) => theme.content.usual['on-light']};
+
+  svg {
+    width: ${({ theme }) => theme.size['32']};
+    height: ${({ theme }) => theme.size['32']};
+  }
+`;
+
+const SuccessText = styled.div`
+  display: grid;
+  gap: ${({ theme }) => theme.size['8']};
+
+  h2 {
+    margin: 0;
+    font: ${({ theme }) => theme.typography.headline.h2};
+    color: ${({ theme }) => theme.content.usual.accent};
+  }
+
+  p {
+    margin: 0;
+    font: ${({ theme }) => theme.typography.text['m-14-base']};
+    color: ${({ theme }) => theme.content.usual.regular};
+  }
+`;
+
+const SuccessActions = styled.div`
+  display: grid;
+  gap: ${({ theme }) => theme.size['8']};
+  width: 100%;
+
+  button {
+    width: 100%;
+  }
+`;
+
+const SuccessNote = styled.p`
+  margin: 0;
+  font: ${({ theme }) => theme.typography.text['s-12-base']};
+  color: ${({ theme }) => theme.content.usual.regular};
+`;
+
+/**
+ * Успішний депозит (Каса v.2, «6 · Успіх»): галочка, «+сума added», метод і номер;
+ * головна дія — назад (до гри чи на головну), друга — історія транзакцій; підпис, куди поверне гравця.
+ */
+export function DepositSuccess({
+  added,
+  details,
+  playLabel,
+  onPlay,
+  onHistory,
+}: {
+  added: string;
+  details: string;
+  playLabel: string;
+  onPlay: () => void;
+  onHistory: () => void;
+}) {
+  return (
+    <Partner>
+    <Success role="status" aria-labelledby="deposit-success-title">
+      <SuccessIcon aria-hidden>
+        <CheckMarkIcon />
+      </SuccessIcon>
+      <SuccessText>
+        <h2 id="deposit-success-title">+{added} added</h2>
+        <p>Deposit successful · {details}</p>
+      </SuccessText>
+      <SuccessActions>
+        <Button variant="primary" size="xl" onClick={onPlay}>
+          {playLabel}
+        </Button>
+        <Button variant="secondary" size="xl" leadingIcon={<HistoryIcon />} onClick={onHistory}>
+          Transaction history
+        </Button>
+      </SuccessActions>
+      <SuccessNote>We’ll take you back to where you opened the cashbox</SuccessNote>
+    </Success>
+    </Partner>
   );
 }
 

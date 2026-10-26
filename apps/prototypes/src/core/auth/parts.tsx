@@ -14,7 +14,7 @@ import {
 } from '@gg/ui';
 import { useState, type KeyboardEvent, type ReactNode } from 'react';
 import styled from 'styled-components';
-import { languages } from '../shared';
+import { languages, LOGO_HREF } from '../shared';
 
 // Спільні частини сторінок авторизації: заголовок форми, соцмережі, код з SMS, поле пароля з усіма станами.
 
@@ -147,6 +147,7 @@ export function AuthPage({ art = promo, caption, onClose, children }: { art?: st
       aside={<CountrySelect options={languages} defaultValue="en" aria-label="Language" size="lg" align="end" />}
       onClose={onClose ?? (() => {})}
       closeLabel="Close"
+      logoHref={LOGO_HREF}
       logoLabel="GGBET home"
     >
       {children}

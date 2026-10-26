@@ -32,7 +32,7 @@ import {
 import { useState, type ReactNode } from 'react';
 import styled from 'styled-components';
 import { useFlow, type FlowStep } from '../flow';
-import { mobileTabBar, navItems } from '../shared';
+import { LOGO_HREF, mobileTabBar, navItems } from '../shared';
 import { homeFooter } from './footer';
 
 // Головна після входу чи реєстрації. Джерела: Figma «Main Page» → Авторизований — PGT Mix (11992:102107) і живий продукт ggbet.ua
@@ -83,11 +83,19 @@ const Slot = styled.div<{ $w: 'game' | 'event' | 'express' | 'promo' }>`
   }
 `;
 
+// Плитки в один рядок: не стискаються й не переносяться — рядок гортається вбік, як у продукті.
+// Відступ згори — під бейдж «New» (виходить за плитку на 9px), інакше прокрутка його обрізає; від'ємний margin повертає рядок на місце.
 const Nav = styled.nav`
   display: flex;
-  flex-wrap: wrap;
   gap: ${({ theme }) => theme.size['8']};
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding-top: ${({ theme }) => theme.size['12']};
+  margin-top: calc(-1 * ${({ theme }) => theme.size['12']});
 
+  & > * {
+    flex: none;
+  }
 `;
 
 // Слайд банера 1280×200, як у продукті; картинка заповнює слайд (Slider задає img 100%).
@@ -373,9 +381,10 @@ function Heading({ id, icon, title, children }: { id: string; icon: ReactNode; t
 
 /**
  * Головна. guest — неавторизований відвідувач: шапка з Log in / Sign up і GG League-запрошення (Figma 12380:177255);
- * інакше — авторизований гравець з балансом і карткою GG League (12381:182907).
+ * інакше — авторизований гравець з балансом і карткою GG League (12381:182907). balance — баланс у шапці (валюта флоу задачі);
+ * onUser — іконка профілю в шапці (флоу задачі: перехід у «Personal information»).
  */
-export function HomePage({ guest = false }: { guest?: boolean }) {
+export function HomePage({ guest = false, balance = '1 124.00 UAH', onUser }: { guest?: boolean; balance?: string; onUser?: () => void }) {
   const { goFlow } = useFlow();
   return (
     <HomeLayout
@@ -383,6 +392,7 @@ export function HomePage({ guest = false }: { guest?: boolean }) {
         // Гість — шапка без входу (Log in / Sign up), як у продукті для гостя; інакше — з балансом і профілем.
         <Header
           login={!guest}
+          logoHref={LOGO_HREF}
           items={navItems}
           showGetApp
           getAppLabel="Get app"
@@ -390,9 +400,10 @@ export function HomePage({ guest = false }: { guest?: boolean }) {
           language="greatbritain"
           languageLabel="Language: English"
           showNotifications={!guest}
-          balance="1 124.00 UAH"
+          balance={balance}
           depositLabel="Deposit"
           showUser={!guest}
+          onUserClick={onUser}
           userName="anna_anna"
           moreLabel="More"
           loginLabel="Log in"

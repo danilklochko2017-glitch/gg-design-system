@@ -116,8 +116,11 @@ function Consent() {
   );
 }
 
-/** Форма реєстрації. finish — після входу через соцмережу: без пароля, валюти й кнопок соцмереж. */
-function SignUpForm({ finish }: { finish?: boolean }) {
+/**
+ * Форма реєстрації. finish — після входу через соцмережу: без пароля, валюти й кнопок соцмереж.
+ * onSignUp — що після «Sign up» (типово — вітальний бонус; флоу задачі — одразу підтвердження пошти).
+ */
+function SignUpForm({ finish, onSignUp }: { finish?: boolean; onSignUp?: () => void }) {
   const { go, goFlow } = useFlow();
   const [account, setAccount] = useFlowData<Account>('account', { login: '', mode: 'email', country: 'ua' });
   const [login, setLogin] = useState(account.login);
@@ -198,7 +201,8 @@ function SignUpForm({ finish }: { finish?: boolean }) {
         disabled={!ready}
         onClick={() => {
           setAccount({ login, mode, country });
-          go('welcome');
+          if (onSignUp) onSignUp();
+          else go('welcome');
         }}
       >
         Sign up
@@ -208,12 +212,17 @@ function SignUpForm({ finish }: { finish?: boolean }) {
   );
 }
 
-function SignUpStep() {
+/** Екран реєстрації: форма на AuthLayout з промо-артом. onSignUp — що після «Sign up» (флоу задачі). */
+export function SignUpScreen({ onSignUp }: { onSignUp?: () => void }) {
   return (
     <AuthPage>
-      <SignUpForm />
+      <SignUpForm onSignUp={onSignUp} />
     </AuthPage>
   );
+}
+
+function SignUpStep() {
+  return <SignUpScreen />;
 }
 
 function FinishStep() {
@@ -330,11 +339,16 @@ const Strong = styled.p`
 /** Крок: підтвердження пошти. «Resend confirmation» — тост, «Check email» — лист відкрито, гравець на головній. */
 function ConfirmEmailStep() {
   const { go } = useFlow();
+  return <ConfirmEmailScreen onConfirm={() => go('home')} onClose={() => go('home')} />;
+}
+
+/** Екран підтвердження пошти: переваги підтвердженої пошти, «Resend confirmation» — тост, «Check email» — onConfirm. */
+export function ConfirmEmailScreen({ onConfirm, onClose }: { onConfirm: () => void; onClose: () => void }) {
   const toast = useToast();
   const [account] = useFlowData<Account>('account', EXAMPLE_EMAIL);
   const email = account.mode === 'email' ? account.login : EXAMPLE_EMAIL.login;
   return (
-    <AuthPage art="/core/auth/envelope.png" caption={null} onClose={() => go('home')}>
+    <AuthPage art="/core/auth/envelope.png" caption={null} onClose={onClose}>
       <Stack $gap="32">
         <Stack $gap="16">
           <H1>Email Confirmation</H1>
@@ -352,7 +366,7 @@ function ConfirmEmailStep() {
           <WideButton variant="outline" size="xl" onClick={() => toast.show({ variant: 'success', title: `Confirmation email sent to ${email}` })}>
             Resend confirmation
           </WideButton>
-          <WideButton variant="finance" size="xl" onClick={() => go('home')}>
+          <WideButton variant="finance" size="xl" onClick={onConfirm}>
             Check email
           </WideButton>
         </Stack>

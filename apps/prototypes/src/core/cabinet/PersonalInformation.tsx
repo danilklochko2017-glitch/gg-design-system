@@ -110,7 +110,7 @@ function ChangePasswordModal({ open, onClose }: { open: boolean; onClose: () => 
 
 /**
  * Сторінка Personal information. badges — бейджі меню кабінету (типово «Verify info» до верифікації);
- * contactActions — дія в полі телефону чи пошти («Confirm», флоу задачі GGPROD-14123); поки дія є, підказки про зміну контакту немає;
+ * contactActions — дія в полі телефону чи пошти («Confirm», флоу задачі GGPROD-14123); під заповненим заблокованим контактом — підказка про зміну;
  * bonus — банер бонусу за контакти: тоді він і контакти — першим блоком сторінки;
  * children — модалка іншого флоу поверх сторінки (Responsible gaming).
  */
@@ -120,8 +120,15 @@ export function PersonalInformation({
   badges,
   contactActions,
   bonus,
-  contactsConfirmed,
   bonusWithContacts = true,
+  restricted = false,
+  emailEntry,
+  email = 'design@example.com',
+  onSave,
+  balance,
+  phoneNote,
+  phone = '66 123 45 67',
+  phoneEntry,
   children,
 }: {
   verified?: boolean;
@@ -129,42 +136,89 @@ export function PersonalInformation({
   badges?: MenuBadges;
   contactActions?: { phone?: InputAction; email?: InputAction };
   bonus?: ReactNode;
-  /** Контакти, підтверджені раніше: під ними підказка про зміну, навіть поки є банер бонусу. */
-  contactsConfirmed?: { phone?: boolean; email?: boolean };
   /** Контакти — разом із банером бонусу вгорі. false — контакти вже підтверджено, лишились інші умови: банер угорі сам, контакти на звичному місці. */
   bonusWithContacts?: boolean;
+  /** Змінювати можна лише Display name і Social status, решту полів (і ID) заблоковано (флоу задачі GGPROD-14123). */
+  restricted?: boolean;
+  /** Пошти ще немає: поле порожнє й редаговане, без «Confirm» і підказки; «Save changes» її зберігає. */
+  emailEntry?: { value: string; onChange: (value: string) => void; error?: string };
+  /** Збережена пошта гравця (заблоковане поле); типово — design@example.com. */
+  email?: string;
+  /** Що робить «Save changes»; типово — тост «Changes saved». */
+  onSave?: () => void;
+  /** Баланс у шапці й меню кабінету (валюта флоу задачі). */
+  balance?: string;
+  /** Примітка під телефоном замість підказки про зміну: чому немає «Confirm» (країни, де телефон — лише після першого депозиту). */
+  phoneNote?: string;
+  /** Збережений номер (заблоковане поле); null — номера ще немає: порожнє заблоковане поле з плейсхолдером. */
+  phone?: string | null;
+  /** Номера ще немає, але його вже можна ввести: поле редаговане, без «Confirm»; «Save changes» його зберігає. */
+  phoneEntry?: { value: string; onChange: (value: string) => void; error?: string };
   children?: ReactNode;
 }) {
   // Після верифікації ім'я, дата народження й стать заблоковані — змінює лише підтримка.
-  const locked = verified;
+  const locked = verified || restricted;
   const toast = useToast();
   const { go } = useFlow();
   const base = verified ? 'verified' : 'default';
   const contacts = (
     <Fields>
-      <PhoneInput
-        label="Phone number"
-        countries={phoneCodes}
-        defaultCountry="ua"
-        countryLabel="Country code"
-        defaultValue="66 123 45 67"
-        disabled
-        // «Confirm» — Input action, як «Apply» у PromocodeInput; поле лишається заблокованим, кнопка — активна.
-        action={contactActions?.phone}
-        // Підказка про зміну — лише для підтвердженого контакту: поки є «Confirm» чи банер бонусу за контакти, її немає.
-        helpText={contactActions?.phone || (bonus && !contactsConfirmed?.phone) ? undefined : 'To change your phone number, please contact our Customer Support team.'}
-      />
-      <Input
-        label="E-mail"
-        defaultValue="design@example.com"
-        disabled
-        action={contactActions?.email}
-        helpText={contactActions?.email || (bonus && !contactsConfirmed?.email) ? undefined : 'To change your e-mail address, please contact our Customer Support team.'}
-      />
+      {phoneEntry ? (
+        <PhoneInput
+          // Різні key: після збереження поле монтується наново (кероване → заблоковане з defaultValue).
+          key="phone-entry"
+          label="Phone number"
+          countries={phoneCodes}
+          defaultCountry="ua"
+          countryLabel="Country code"
+          value={phoneEntry.value}
+          onValueChange={(formatted) => phoneEntry.onChange(formatted)}
+          status={phoneEntry.error ? 'error' : undefined}
+          message={phoneEntry.error}
+        />
+      ) : (
+        <PhoneInput
+          key={phone ? 'phone-saved' : 'phone-empty'}
+          label="Phone number"
+          countries={phoneCodes}
+          defaultCountry="ua"
+          countryLabel="Country code"
+          // Номера ще немає (реєстрація поштою) — порожнє заблоковане поле з плейсхолдером-маскою країни.
+          defaultValue={phone ?? undefined}
+          disabled
+          // «Confirm» — Input action, як «Apply» у PromocodeInput; поле лишається заблокованим, кнопка — активна.
+          action={contactActions?.phone}
+          // Заповнений контакт заблоковано — під ним підказка про зміну, і з «Confirm», і після підтвердження; phoneNote — замість неї.
+          helpText={phoneNote ?? (phone ? 'To change your phone number, please contact our Customer Support team.' : undefined)}
+        />
+      )}
+      {emailEntry ? (
+        <Input
+          // Різні key: після збереження поле монтується наново (кероване → заблоковане з defaultValue).
+          key="email-entry"
+          label="E-mail"
+          type="email"
+          placeholder="Enter your email"
+          autoComplete="email"
+          value={emailEntry.value}
+          onChange={(e) => emailEntry.onChange(e.target.value)}
+          status={emailEntry.error ? 'error' : undefined}
+          message={emailEntry.error}
+        />
+      ) : (
+        <Input
+          key="email-saved"
+          label="E-mail"
+          defaultValue={email}
+          disabled
+          action={contactActions?.email}
+          helpText="To change your e-mail address, please contact our Customer Support team."
+        />
+      )}
     </Fields>
   );
   return (
-    <CabinetChrome current="personal" badges={badges ?? (verified ? {} : { verification: 'Verify info' })}>
+    <CabinetChrome current="personal" badges={badges ?? (verified ? {} : { verification: 'Verify info' })} balance={balance}>
       <CabinetTitle title="Personal information" />
       <Lead>Protect your account and funds with an extra layer of security.</Lead>
       <Panel $split>
@@ -177,7 +231,7 @@ export function PersonalInformation({
         )}
         <Block>
           <Fields>
-            <Input label="ID" value="32432E32" readOnly copyable copyLabel="Copy ID" />
+            <Input label="ID" value="32432E32" readOnly copyable copyLabel="Copy ID" disabled={restricted} />
             <Input label="Display name" defaultValue="rar***" />
           </Fields>
         </Block>
@@ -202,10 +256,10 @@ export function PersonalInformation({
         </Block>
         <Block>
           <Fields>
-            <Select label="Country" options={countries} defaultValue="ua" />
-            <Input label="City / Town" defaultValue="Kyiv" />
+            <Select label="Country" options={countries} defaultValue="ua" disabled={restricted} />
+            <Input label="City / Town" defaultValue="Kyiv" disabled={restricted} />
           </Fields>
-          <Input label="Address" defaultValue="22 Khreshchatyk St" />
+          <Input label="Address" defaultValue="22 Khreshchatyk St" disabled={restricted} />
         </Block>
         <Block>
           <Select label="Social status" options={statuses} defaultValue="employed" />
@@ -224,7 +278,7 @@ export function PersonalInformation({
         <StickyActions>
           <ActionGroup
             divider={false}
-            primary={{ label: 'Save changes', onClick: () => toast.show({ variant: 'success', title: 'Changes saved' }) }}
+            primary={{ label: 'Save changes', onClick: onSave ?? (() => toast.show({ variant: 'success', title: 'Changes saved' })) }}
             secondary={{ label: 'Change password', onClick: () => go('change-password') }}
           />
         </StickyActions>
