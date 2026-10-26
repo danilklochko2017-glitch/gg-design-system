@@ -51,6 +51,12 @@ describe('Radio', () => {
     fireEvent.click(screen.getByText('Система'));
     expect(screen.getByRole('radio', { name: 'Система' })).toBeChecked();
   });
+
+  it('радіо-картка — підпис ліворуч, радіо праворуч (як у Figma)', () => {
+    render(<RadioCard name="c" label="Male" />, { wrapper: DSProvider });
+    const label = screen.getByText('Male');
+    expect(label.nextElementSibling).toHaveAttribute('aria-hidden');
+  });
 });
 
 describe('Switch', () => {

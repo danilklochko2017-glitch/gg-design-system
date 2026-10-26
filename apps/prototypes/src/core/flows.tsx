@@ -161,10 +161,15 @@ export const flows: Flow[] = [
   },
 ];
 
-/** Обгортка всіх флоу: тости переживають перехід між кроками («Limits successfully set» після підтвердження). */
+/**
+ * Обгортка всіх флоу: тости переживають перехід між кроками («Limits successfully set» після підтвердження).
+ * Тости — у правому верхньому куті поверх контенту, під шапкою (offsetTop 64: Header desktop 64, на mobile — годинник 16 і шапка 48),
+ * праворуч урівень із вмістом шапки — і на екрані, ширшому за сторінку (contentWidth 32 × 62, як у HomeLayout і CabinetLayout);
+ * на mobile — згори по центру.
+ */
 export function FlowProviders({ children }: { children: ReactNode }) {
   return (
-    <ToastProvider placement="bottom-right" label="Notifications">
+    <ToastProvider label="Notifications" offsetTop="calc(var(--size-32) * 2)" contentWidth="calc(var(--size-32) * 62)">
       {children}
     </ToastProvider>
   );

@@ -40,24 +40,24 @@ const Dot = styled.span`
 `;
 
 const dotStates = css`
-  input:checked + ${Dot} {
+  input:checked ~ ${Dot} {
     color: ${({ theme }) => theme.content.usual.brand};
   }
 
-  input:checked + ${Dot}::after {
+  input:checked ~ ${Dot}::after {
     transform: scale(1);
   }
 
-  &:hover input:not(:disabled) + ${Dot} {
+  &:hover input:not(:disabled) ~ ${Dot} {
     color: ${({ theme }) => theme.content.usual['brand-hover']};
   }
 
-  input:disabled + ${Dot} {
+  input:disabled ~ ${Dot} {
     color: ${({ theme }) => theme.content.usual.disabled};
   }
 
   /* У Figma немає — видимий фокус для клавіатури. */
-  input:focus-visible + ${Dot} {
+  input:focus-visible ~ ${Dot} {
     outline: 2px solid ${({ theme }) => theme.border.usual.accent};
     outline-offset: 2px;
   }
@@ -152,6 +152,7 @@ const Card = styled.label<{ $disabled: boolean; $size: 'lg' | 'md' }>`
   position: relative;
   display: inline-flex;
   align-items: center;
+  justify-content: space-between;
   gap: ${({ theme }) => theme.size['12']};
   min-height: ${({ theme, $size }) => ($size === 'md' ? theme.size['40'] : `calc(${theme.size['40']} + ${theme.size['4']})`)};
   padding: ${({ theme, $size }) => `${$size === 'md' ? theme.size['10'] : theme.size['12']} ${theme.size['24']}`};
@@ -168,22 +169,31 @@ const Card = styled.label<{ $disabled: boolean; $size: 'lg' | 'md' }>`
     background: ${({ theme }) => theme.bg.action['raised-3']};
   }
 
-  &:hover input:not(:disabled):not(:checked) + ${Dot} {
+  &:hover input:not(:disabled):not(:checked) ~ ${Dot} {
     color: ${({ theme }) => theme.content.usual.accent};
   }
 
-  &:hover input:checked:not(:disabled) + ${Dot} {
+  &:hover input:checked:not(:disabled) ~ ${Dot} {
     color: ${({ theme }) => theme.content.usual.brand};
   }
 `;
 
-/** Радіо-картка: радіо і текст на плашці. Figma: Selection Controls → selection-controls/radio-widget (9865:1165). */
+/** Підпис картки займає вільне місце — радіо притиснуте до правого краю. */
+const CardLabel = styled.span`
+  flex: 1;
+  min-width: 0;
+`;
+
+/**
+ * Радіо-картка: текст ліворуч, радіо праворуч на плашці. Figma: Selection Controls → selection-controls/radio-widget (9865:1165),
+ * як radio card у формі «Personal information».
+ */
 export const RadioCard = forwardRef<HTMLInputElement, RadioCardProps>(function RadioCard({ label, disabled = false, size = 'lg', className, ...rest }, ref) {
   return (
     <Card $disabled={disabled} $size={size} className={className}>
       <input ref={ref} type="radio" disabled={disabled} {...rest} />
+      <CardLabel>{label}</CardLabel>
       <Dot aria-hidden />
-      {label}
     </Card>
   );
 });

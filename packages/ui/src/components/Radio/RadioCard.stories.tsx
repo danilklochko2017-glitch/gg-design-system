@@ -27,7 +27,7 @@ const meta = {
       />
     );
   },
-  parameters: { docs: { description: { component: 'Figma: Selection Controls → selection-controls/radio-widget (9865:1165).' } } },
+  parameters: { docs: { description: { component: 'Текст ліворуч, радіо праворуч. Figma: Selection Controls → selection-controls/radio-widget (9865:1165).' } } },
 } satisfies Meta<typeof RadioCard>;
 
 export default meta;
