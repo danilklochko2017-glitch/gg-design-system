@@ -1,9 +1,10 @@
 'use client';
 
 import { useRouter, useSearchParams } from 'next/navigation';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { FlowContext, type FlowApi } from '@/core/flow';
 import { FlowProviders, flows } from '@/core/flows';
+import { CommentsLayer } from './Comments';
 import { Studio } from './Studio';
 
 // Флоу прототипу: /core/<flow>?step=<id> — студія (навігація навколо екрана), сам екран — у кадрі /core/<flow>?step=<id>&frame=1.
@@ -17,7 +18,11 @@ export type FrameMessage =
   | { source: 'gg-proto'; type: 'goFlow'; flow: string; step?: string }
   | { source: 'gg-proto'; type: 'key'; key: 'ArrowLeft' | 'ArrowRight' }
   | { source: 'gg-proto'; type: 'go'; id: string }
-  | { source: 'gg-proto'; type: 'restart' };
+  | { source: 'gg-proto'; type: 'restart' }
+  // Коментарі: студія вмикає режим, кадр повідомляє кількість відкритих коментарів на кроці й вихід з режиму (Escape).
+  | { source: 'gg-proto'; type: 'comments'; on: boolean }
+  | { source: 'gg-proto'; type: 'comments-count'; count: number }
+  | { source: 'gg-proto'; type: 'comments-exit' };
 
 export const isFrameMessage = (data: unknown): data is FrameMessage => typeof data === 'object' && data !== null && (data as { source?: unknown }).source === 'gg-proto';
 
@@ -39,12 +44,32 @@ function Frame({ slug, initialStep, thumb }: { slug: string; initialStep?: strin
   );
   const step = flow.steps[index]!;
   const [data, setDataState] = useState<Record<string, unknown>>({});
+  const [commenting, setCommenting] = useState(false);
   const parent = typeof window !== 'undefined' && window.parent !== window ? window.parent : null;
+  const tellStudio = useCallback((message: FrameMessage) => parent?.postMessage(message, window.location.origin), [parent]);
+  const onCount = useCallback((count: number) => tellStudio({ source: 'gg-proto', type: 'comments-count', count }), [tellStudio]);
+  const onExit = useCallback(() => tellStudio({ source: 'gg-proto', type: 'comments-exit' }), [tellStudio]);
 
   // Крок — у пошуковому параметрі: pushState синхронізується з роутером Next, «Назад» у браузері повертає крок.
   const go = useCallback((id: string) => {
     window.history.pushState(null, '', `?step=${id}&frame=1`);
+  }, []);
+
+  // Новий крок — згори сторінки. Прокрутка після рендеру нового кроку, до відмальовки: інакше стара сторінка спершу
+  // стрибає вгору, а вже потім змінюється на нову — контент смикається.
+  useLayoutEffect(() => {
     window.scrollTo(0, 0);
+  }, [step.id]);
+
+  // Смуга прокрутки — завжди (на короткій сторінці неактивна): коротка сторінка (кабінет на високому екрані) без смуги інакше ширша
+  // за довгу (головну), і при переході між ними весь вміст стрибає вбік на ширину смуги. scrollbar-gutter на корені Chromium тут не враховує.
+  useLayoutEffect(() => {
+    const root = document.documentElement;
+    const previous = root.style.overflowY;
+    root.style.overflowY = 'scroll';
+    return () => {
+      root.style.overflowY = previous;
+    };
   }, []);
 
   const api: FlowApi = useMemo(
@@ -93,6 +118,7 @@ function Frame({ slug, initialStep, thumb }: { slug: string; initialStep?: strin
       if (e.origin !== window.location.origin || !isFrameMessage(e.data)) return;
       if (e.data.type === 'go') go(e.data.id);
       if (e.data.type === 'restart') api.restart();
+      if (e.data.type === 'comments') setCommenting(e.data.on);
     };
     const onKey = (e: KeyboardEvent) => {
       if (isStepKey(e)) parent?.postMessage({ source: 'gg-proto', type: 'key', key: e.key } satisfies FrameMessage, window.location.origin);
@@ -110,6 +136,8 @@ function Frame({ slug, initialStep, thumb }: { slug: string; initialStep?: strin
     <FlowContext.Provider value={api}>
       <FlowProviders>
         <View key={step.id} />
+        {/* Коментарі — лише в кадрі студії, не в мініатюрах дошки. */}
+        {!thumb && parent && <CommentsLayer flow={slug} step={step.id} active={commenting} onCount={onCount} onExit={onExit} />}
       </FlowProviders>
     </FlowContext.Provider>
   );

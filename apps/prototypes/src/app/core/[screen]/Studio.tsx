@@ -7,10 +7,11 @@ import { useEffect, useEffectEvent, useRef, useState, useSyncExternalStore } fro
 import styled, { css } from 'styled-components';
 import { stepSections, type FlowStep } from '@/core/flow';
 import { flows, jiraUrl, taskStatusLabel, type Flow, type TaskStatus } from '@/core/flows';
+import type { ProtoComment } from '@/core/comments/types';
 import { isFrameMessage, isStepKey, type FrameMessage } from './FlowView';
 import { DEVICE, IPhone16 } from './Phone';
 
-const { ChevronLeftIcon, ChevronRightIcon, CloseIcon, ExternalLinkIcon, InfoIcon, MenuIcon, RetryIcon } = Icons;
+const { ChevronLeftIcon, ChevronRightIcon, CloseIcon, ExternalLinkIcon, InfoIcon, MenuIcon, MessageIcon, RetryIcon } = Icons;
 
 // Студія прототипів: ліворуч — задачі й розділи з кроками, згори — флоу, крок, ширина (Desktop / Mobile — симуляція iPhone 16) і режим задачі
 // (Кроки / Дошка), посередині — екран у кадрі потрібної ширини, нічим не перекритий, знизу — нотатка кроку.
@@ -153,6 +154,22 @@ const StepButton = styled.button<{ $active: boolean }>`
 
   span:first-child {
     min-width: ${({ theme }) => theme.size['16']};
+  }
+`;
+
+/** Відкриті коментарі на кроці (усіх ширин): іконка повідомлення й кількість, брендовим кольором — праворуч у рядку кроку. */
+const CommentMark = styled.span`
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: ${({ theme }) => theme.size['2']};
+  margin-left: auto;
+  color: ${({ theme }) => theme.content.usual.brand};
+  font: ${({ theme }) => theme.typography.text['s-12-strong']};
+
+  svg {
+    width: ${({ theme }) => theme.size['16']};
+    height: ${({ theme }) => theme.size['16']};
   }
 `;
 
@@ -490,7 +507,20 @@ export function useNotes(): [boolean, () => void] {
  * Бічна колонка — лише простір відкритого флоу: у задачі — задачі, у флоу розділу — прототипи продукту за розділами;
  * у відкритого флоу — кроки за екранами. Шапка веде назад на індекс, у ту саму вкладку.
  */
-export function StudioSidebar({ slug, current, onStep, onCollapse }: { slug: string; current?: string; onStep?: (step: FlowStep) => void; onCollapse: () => void }) {
+export function StudioSidebar({
+  slug,
+  current,
+  onStep,
+  onCollapse,
+  commentCounts = {},
+}: {
+  slug: string;
+  current?: string;
+  onStep?: (step: FlowStep) => void;
+  onCollapse: () => void;
+  /** Відкриті коментарі за кроками відкритого флоу. */
+  commentCounts?: Record<string, number>;
+}) {
   const task = Boolean(flows.find((f) => f.slug === slug)?.task);
   const space = flows.filter((f) => Boolean(f.task) === task);
   const groups = [...new Set(space.map((f) => f.group))];
@@ -520,6 +550,12 @@ export function StudioSidebar({ slug, current, onStep, onCollapse }: { slug: str
                           <StepButton type="button" $active={s.id === current} aria-current={s.id === current ? 'step' : undefined} onClick={() => onStep(s)}>
                             <span>{i + 1}.</span>
                             <span>{s.label}</span>
+                            {commentCounts[s.id] ? (
+                              <CommentMark aria-label={`Коментарів: ${commentCounts[s.id]}`}>
+                                <MessageIcon aria-hidden />
+                                {commentCounts[s.id]}
+                              </CommentMark>
+                            ) : null}
                           </StepButton>
                         </li>
                       ))}
@@ -544,6 +580,27 @@ export function Studio({ slug, initialStep }: { slug: string; initialStep?: stri
   const [mode, setMode] = useState<Mode>(flow.task && params.get('view') === 'board' ? 'board' : 'steps');
   const [collapsed, toggleSidebar] = useSidebar();
   const [notesShown, toggleNotes] = useNotes();
+  // Режим коментарів (як у Figma): клік у кадрі — точка, протяжка — зона. Кількість — відкриті коментарі на кроці й ширині.
+  const [commenting, setCommenting] = useState(false);
+  const [commentCount, setCommentCount] = useState(0);
+  // Відкриті коментарі за кроками — для позначок у списку кроків. Кадр повідомляє кількість після кожної зміни — тоді перечитуємо.
+  const [commentCounts, setCommentCounts] = useState<Record<string, number>>({});
+  const [commentsRev, setCommentsRev] = useState(0);
+  useEffect(() => {
+    let alive = true;
+    fetch(`/api/comments?flow=${encodeURIComponent(slug)}`, { cache: 'no-store' })
+      .then((res) => (res.ok ? (res.json() as Promise<ProtoComment[]>) : null))
+      .then((list) => {
+        if (!alive || !list) return;
+        const counts: Record<string, number> = {};
+        for (const c of list) if (!c.resolved) counts[c.step] = (counts[c.step] ?? 0) + 1;
+        setCommentCounts(counts);
+      })
+      .catch(() => {});
+    return () => {
+      alive = false;
+    };
+  }, [slug, commentsRev]);
   const frame = useRef<HTMLIFrameElement>(null);
   // Телефон вписуємо у висоту полотна (з відступами 24), щоб iPhone було видно цілком; більше справжнього розміру — ні.
   const canvas = useRef<HTMLDivElement>(null);
@@ -595,6 +652,11 @@ export function Studio({ slug, initialStep }: { slug: string; initialStep?: stri
     setViewport(vp);
   };
 
+  const toggleComments = (on: boolean) => {
+    setCommenting(on);
+    send({ source: 'gg-proto', type: 'comments', on });
+  };
+
   const prev = () => index > 0 && goStep(flow.steps[index - 1]!.id);
   const next = () => index < flow.steps.length - 1 && goStep(flow.steps[index + 1]!.id);
 
@@ -604,6 +666,13 @@ export function Studio({ slug, initialStep }: { slug: string; initialStep?: stri
     if (e.data.type === 'step') moveTo(e.data.id);
     // Кадр щойно завантажився: поки вантажився, студія могла перейти на інший крок.
     if (e.data.type === 'ready' && e.data.id !== current) send({ source: 'gg-proto', type: 'go', id: current });
+    // Новий кадр (інша ширина) не знає про режим коментарів — передаємо знову.
+    if (e.data.type === 'ready' && commenting) send({ source: 'gg-proto', type: 'comments', on: true });
+    if (e.data.type === 'comments-count') {
+      setCommentCount(e.data.count);
+      setCommentsRev((rev) => rev + 1);
+    }
+    if (e.data.type === 'comments-exit') toggleComments(false);
     if (e.data.type === 'goFlow') router.push(`/core/${e.data.flow}${e.data.step ? `?step=${e.data.step}` : ''}`);
     if (e.data.type === 'key') (e.data.key === 'ArrowLeft' ? prev : next)();
   });
@@ -636,7 +705,15 @@ export function Studio({ slug, initialStep }: { slug: string; initialStep?: stri
 
   return (
     <StudioRoot $collapsed={collapsed}>
-      {!collapsed && <StudioSidebar slug={slug} current={current} onStep={(s) => (mode === 'board' ? openFromBoard(s) : goStep(s.id))} onCollapse={toggleSidebar} />}
+      {!collapsed && (
+        <StudioSidebar
+          slug={slug}
+          current={current}
+          onStep={(s) => (mode === 'board' ? openFromBoard(s) : goStep(s.id))}
+          onCollapse={toggleSidebar}
+          commentCounts={commentCounts}
+        />
+      )}
 
       <Main>
         <Toolbar>
@@ -693,6 +770,18 @@ export function Studio({ slug, initialStep }: { slug: string; initialStep?: stri
                 <Button variant="tertiary" size="md" icon={<RetryIcon />} aria-label="Почати флоу спочатку" onClick={() => send({ source: 'gg-proto', type: 'restart' })} />
                 <Tooltip content="Опис та інформація стосовно цієї сторінки" side="bottom" closeLabel="Закрити">
                   <Button variant="tertiary" size="md" icon={<InfoIcon />} aria-label="Опис кроку" aria-pressed={notesShown} onClick={toggleNotes} />
+                </Tooltip>
+                <Tooltip content="Коментарі: клік на екрані — точка, протяжка — зона. Escape — вийти" side="bottom" closeLabel="Закрити">
+                  <Button
+                    variant={commenting ? 'primary' : 'tertiary'}
+                    size="md"
+                    leadingIcon={<MessageIcon />}
+                    aria-label={`Коментарі${commentCount ? `: ${commentCount}` : ''}`}
+                    aria-pressed={commenting}
+                    onClick={() => toggleComments(!commenting)}
+                  >
+                    {commentCount || undefined}
+                  </Button>
                 </Tooltip>
               </Cluster>
             </>

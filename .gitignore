@@ -8,3 +8,6 @@ next-env.d.ts
 *.log
 .DS_Store
 .playwright-mcp/
+
+# Коментарі до прототипів локально (next dev поза Netlify)
+apps/prototypes/.comments/

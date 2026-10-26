@@ -12,6 +12,7 @@
   "dependencies": {
     "@gg/tokens": "workspace:*",
     "@gg/ui": "workspace:*",
+    "@netlify/blobs": "11.1.6",
     "next": "^16.4.2",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
