@@ -509,11 +509,23 @@ function WithdrawProfileStep() {
 
 /**
  * Крок окремого флоу: «Back to home» після депозиту — головна з балансом + 100 EUR, без попапу (телефон ще не підтверджено).
- * Іконка профілю в шапці (desktop) — назад у «Personal information», де телефон уже можна ввести;
- * на mobile — «Menu» у Tab bar, далі меню профілю.
+ * Тост «Deposit successful»: «Continue» — у «Personal information», де телефон уже можна ввести й підтвердити.
+ * Також іконка профілю в шапці (desktop) або «Menu» у Tab bar (mobile), далі меню профілю.
  */
 function LatePhoneHomeStep() {
   const { go } = useFlow();
+  const toast = useToast();
+  useEffect(() => {
+    // Як «Email confirmed»: лишилась одна умова — телефон, її гравець побачить у банері на «Personal information».
+    toast.show({
+      id: 'deposit-successful',
+      variant: 'success',
+      title: 'Deposit successful',
+      description: 'Your bonus awaits.',
+      actionLabel: 'Continue',
+      onAction: () => go('late-phone-after-deposit'),
+    });
+  }, [toast, go]);
   return <HomePage balance={BALANCE_DEPOSIT_ONLY} onUser={() => go('late-phone-after-deposit')} onMenu={() => go('late-phone-menu')} />;
 }
 
@@ -669,7 +681,7 @@ export const steps: FlowStep[] = [
     id: 'late-phone-home',
     section: LATE_PHONE,
     label: 'Головна після депозиту',
-    note: 'Після «Back to home»: головна з балансом 1 224 EUR, без попапу — бонус ще не нараховано. Desktop: іконка профілю в шапці (anna_anna) → «Personal information», де телефон уже можна ввести й підтвердити. Mobile: «Menu» у Tab bar → меню профілю.',
+    note: 'Після «Back to home»: головна з балансом 1 224 EUR, без попапу — бонус ще не нараховано. Тост «Deposit successful» · «Your bonus awaits.»: «Continue» → «Personal information», де телефон уже можна ввести й підтвердити. Також desktop: іконка профілю в шапці (anna_anna) → «Personal information», де телефон уже можна ввести й підтвердити. Mobile: «Menu» у Tab bar → меню профілю.',
     Component: LatePhoneHomeStep,
   },
   {
