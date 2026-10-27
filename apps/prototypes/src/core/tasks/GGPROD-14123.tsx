@@ -231,7 +231,7 @@ function ConfirmPhoneModal({ to, onClose, onDone }: { to: string; onClose: () =>
  * «Personal information» з бонусом за контакти: у меню — бонус біля пункту, угорі — банер і поля телефону та пошти.
  * Кнопка банера — наступна умова: «Confirm phone» → «Confirm email» → «Deposit» (каса). «Confirm» — і в кожному непідтвердженому полі.
  * Телефон — кодом із Viber чи SMS, пошта — посиланням у листі. Після підтвердження — тост, бейдж умови зелений, під полем — підказка про зміну.
- * Обидва підтверджено — контакти на звичному місці внизу, на банері «Deposit».
+ * Обидва підтверджено — контакти лишаються вгорі під банером, на банері «Deposit»; на звичне місце внизу — лише коли бонус отримано (і депозит).
  * Змінювати можна лише Display name і Social status (і пошту, поки її немає), решту полів заблоковано.
  * noEmail — після реєстрації телефоном пошти ще немає: поле порожнє, без «Confirm»; гравець вводить пошту й тисне «Save changes» —
  * поле блокується, з'являються «Confirm» і підказка про зміну. Кнопка банера до того — «Add email» (фокус на полі).
@@ -348,7 +348,6 @@ function BonusContactsPage({
       }
       email={email}
       onSave={save}
-      bonusWithContacts={!(confirmed.phone && confirmed.email)}
       bonus={allDone ? undefined : <ContactBonusBanner confirmed={confirmed} button={button} phoneLast={phoneAfterDeposit} />}
     >
       {modal === 'email' && <ConfirmEmailModal to={email} onClose={() => setModal(undefined)} onDone={() => confirm('email')} />}
@@ -587,7 +586,7 @@ export const steps: FlowStep[] = [
     id: 'pi-contacts-done',
     section: PERSONAL,
     label: 'Контакти підтверджено',
-    note: 'Бейджі Phone і Email зелені, на банері «Deposit» → крок «Депозит». Банер угорі сам, контакти — на звичному місці внизу з підказками; бонус у меню лишається до депозиту.',
+    note: 'Бейджі Phone і Email зелені, на банері «Deposit» → крок «Депозит». Контакти лишаються вгорі під банером (заблоковані, з підказками) — на звичне місце внизу переходять лише після депозиту, коли бонус отримано; бонус у меню лишається до депозиту.',
     Component: () => <BonusContactsPage initial={{ phone: true, email: true }} />,
   },
   {

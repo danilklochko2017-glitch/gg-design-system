@@ -120,7 +120,6 @@ export function PersonalInformation({
   badges,
   contactActions,
   bonus,
-  bonusWithContacts = true,
   restricted = false,
   emailEntry,
   email = 'design@example.com',
@@ -136,8 +135,6 @@ export function PersonalInformation({
   badges?: MenuBadges;
   contactActions?: { phone?: InputAction; email?: InputAction };
   bonus?: ReactNode;
-  /** Контакти — разом із банером бонусу вгорі. false — контакти вже підтверджено, лишились інші умови: банер угорі сам, контакти на звичному місці. */
-  bonusWithContacts?: boolean;
   /** Змінювати можна лише Display name і Social status, решту полів (і ID) заблоковано (флоу задачі GGPROD-14123). */
   restricted?: boolean;
   /** Пошти ще немає: поле порожнє й редаговане, без «Confirm» і підказки; «Save changes» її зберігає. */
@@ -222,11 +219,12 @@ export function PersonalInformation({
       <CabinetTitle title="Personal information" />
       <Lead>Protect your account and funds with an extra layer of security.</Lead>
       <Panel $split>
-        {/* Бонус за контакти доступний — банер і контакти вгорі сторінки; умови виконано — контакти на звичному місці внизу. */}
+        {/* Бонус за контакти доступний (поки не виконано всі умови, з депозитом) — банер і контакти вгорі сторінки;
+            бонус отримано — контакти на звичному місці внизу. */}
         {bonus && (
           <Block>
             {bonus}
-            {bonusWithContacts && contacts}
+            {contacts}
           </Block>
         )}
         <Block>
@@ -264,7 +262,7 @@ export function PersonalInformation({
         <Block>
           <Select label="Social status" options={statuses} defaultValue="employed" />
         </Block>
-        {(!bonus || !bonusWithContacts) && <Block>{contacts}</Block>}
+        {!bonus && <Block>{contacts}</Block>}
         <Block $gap="8">
           <Label>Link your account to social networks:</Label>
           <Row>
