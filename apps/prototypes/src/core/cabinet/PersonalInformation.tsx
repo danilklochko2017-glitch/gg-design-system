@@ -128,6 +128,7 @@ export function PersonalInformation({
   phoneNote,
   phone = '66 123 45 67',
   phoneEntry,
+  phoneCountry = 'ua',
   children,
 }: {
   verified?: boolean;
@@ -151,6 +152,8 @@ export function PersonalInformation({
   phone?: string | null;
   /** Номера ще немає, але його вже можна ввести: поле редаговане, без «Confirm»; «Save changes» його зберігає. */
   phoneEntry?: { value: string; onChange: (value: string) => void; error?: string };
+  /** Країна телефону (код з phoneCodes): прапор, код і маска номера; типово — Україна. */
+  phoneCountry?: string;
   children?: ReactNode;
 }) {
   // Після верифікації ім'я, дата народження й стать заблоковані — змінює лише підтримка.
@@ -166,7 +169,7 @@ export function PersonalInformation({
           key="phone-entry"
           label="Phone number"
           countries={phoneCodes}
-          defaultCountry="ua"
+          defaultCountry={phoneCountry}
           countryLabel="Country code"
           value={phoneEntry.value}
           onValueChange={(formatted) => phoneEntry.onChange(formatted)}
@@ -178,7 +181,7 @@ export function PersonalInformation({
           key={phone ? 'phone-saved' : 'phone-empty'}
           label="Phone number"
           countries={phoneCodes}
-          defaultCountry="ua"
+          defaultCountry={phoneCountry}
           countryLabel="Country code"
           // Номера ще немає (реєстрація поштою) — порожнє заблоковане поле з плейсхолдером-маскою країни.
           defaultValue={phone ?? undefined}

@@ -42,6 +42,12 @@ type Contact = 'phone' | 'email';
 /** Виконані умови бонусу: підтверджені контакти й депозит. */
 type Confirmed = Partial<Record<Contact | 'deposit', boolean>>;
 
+/** Код країни й номер гравця за замовчуванням: Україна — основний флоу, Індія — телефон лише після депозиту. */
+const PHONES = {
+  ua: { dial: '+380', number: '66 123 45 67' },
+  in: { dial: '+91', number: '(98) 765 43210' },
+};
+
 /** Примітка під телефоном у країнах, де його підтверджують лише після першого депозиту. */
 const PHONE_AFTER_DEPOSIT = 'Make your first deposit to be able to confirm your phone number.';
 
@@ -235,8 +241,9 @@ function ConfirmPhoneModal({ to, onClose, onDone }: { to: string; onClose: () =>
  * Змінювати можна лише Display name і Social status (і пошту, поки її немає), решту полів заблоковано.
  * noEmail — після реєстрації телефоном пошти ще немає: поле порожнє, без «Confirm»; гравець вводить пошту й тисне «Save changes» —
  * поле блокується, з'являються «Confirm» і підказка про зміну. Кнопка банера до того — «Add email» (фокус на полі).
- * phoneAfterDeposit — країна зі списку, де телефон підтверджують лише після першого депозиту: до депозиту біля телефону немає «Confirm»,
- * під полем — примітка; порядок умов — пошта → депозит → телефон, «Deposit» веде в onDeposit. Усі умови виконано — попап бонусу тут же.
+ * phoneAfterDeposit — країна зі списку (Індія), де телефон підтверджують лише після першого депозиту: до депозиту номер можна ввести
+ * й зберегти, але без «Confirm» — збережений номер заблоковано, під ним примітка про депозит; порядок умов — пошта → депозит → телефон,
+ * «Deposit» веде в onDeposit. Усі умови виконано — попап бонусу тут же.
  * initial — виконане раніше (контакти, депозит); open — відкрите вікно підтвердження цього контакту.
  */
 function BonusContactsPage({
@@ -247,37 +254,51 @@ function BonusContactsPage({
   phoneAfterDeposit = false,
   onDeposit,
   noPhone = false,
+  phoneDraft,
+  country = 'ua',
+  justSaved = false,
 }: {
+  /** Окремий крок одразу після «Save changes»: тост «Changes saved» при відкритті. */
+  justSaved?: boolean;
   initial?: Confirmed;
   open?: Contact;
   noEmail?: boolean;
+  /** Країна гравця (код з phoneCodes): прапор, код і маска номера. */
+  country?: 'ua' | 'in';
+  /** Окремий крок: номер уже введено в порожнє поле, але ще не збережено. */
+  phoneDraft?: string;
   /** Країни, де телефон підтверджують лише після першого депозиту. */
   phoneAfterDeposit?: boolean;
   /** Куди веде «Deposit» на банері; типово — крок «Депозит» основного флоу. */
   onDeposit?: () => void;
-  /** Номера ще немає (реєстрація поштою): до депозиту — порожнє заблоковане поле, після — ввести, «Save changes», далі «Confirm». */
+  /** Номера ще немає (реєстрація поштою): поле порожнє й редаговане, «Save changes» його зберігає; «Confirm» — після депозиту. */
   noPhone?: boolean;
-  /** Окремий крок: у порожнє поле пошти вже введено значення, «Save changes» показав помилку. */
-  emailDraft?: { value: string; error: string };
+  /** Окремий крок: у порожнє поле пошти вже введено значення, ще не збережене; error — «Save changes» показав помилку. */
+  emailDraft?: { value: string; error?: string };
 }) {
   const { go } = useFlow();
   const toast = useToast();
+  // Той самий id — повторний показ (StrictMode, «Назад») оновлює тост, а не множить.
+  useEffect(() => {
+    if (justSaved) toast.show({ id: 'changes-saved', variant: 'success', title: 'Changes saved' });
+  }, [justSaved, toast]);
   const [confirmed, setConfirmed] = useState<Confirmed>(initial);
   const [modal, setModal] = useState<Contact | undefined>(open);
   const [email, setEmail] = useState(emailDraft?.value ?? (noEmail ? '' : DEFAULT_EMAIL));
   const [emailSaved, setEmailSaved] = useState(!noEmail && !emailDraft);
   const [emailError, setEmailError] = useState<string | undefined>(emailDraft?.error);
-  const [phone, setPhone] = useState(noPhone ? '' : '66 123 45 67');
+  const [phone, setPhone] = useState(noPhone ? (phoneDraft ?? '') : PHONES[country].number);
   const [phoneSaved, setPhoneSaved] = useState(!noPhone);
   const [phoneError, setPhoneError] = useState<string>();
   // Телефон до першого депозиту підтвердити не можна (країни зі списку) — ні «Confirm», ні кнопки банера.
+  // Ввести й зберегти номер можна й до депозиту: після «Save changes» поле блокується, під ним — примітка про депозит.
   const phoneLocked = phoneAfterDeposit && !confirmed.deposit && !confirmed.phone;
   const allDone = Boolean(confirmed.phone && confirmed.email && confirmed.deposit);
   const [popup, setPopup] = useState(allDone);
   // «Confirm» — лише біля збереженого контакту: номер ще треба ввести й зберегти, як і пошту.
   const action = (c: Contact): InputAction | undefined =>
     confirmed[c] || (c === 'phone' && (phoneLocked || !phoneSaved)) ? undefined : { label: 'Confirm', opensDialog: true, onClick: () => setModal(c) };
-  const phoneEntry = !phoneSaved && !phoneLocked;
+  const phoneEntry = !phoneSaved;
   const order: (Contact | 'deposit')[] = phoneAfterDeposit ? ['email', 'deposit', 'phone'] : ['phone', 'email', 'deposit'];
   const next = order.find((c) => !confirmed[c]);
   const focusEmail = () => document.querySelector<HTMLInputElement>('input[type="email"]')?.focus();
@@ -319,8 +340,9 @@ function BonusContactsPage({
       badges={allDone ? {} : menuBonus}
       balance={allDone ? BALANCE_AFTER_DEPOSIT : confirmed.deposit ? BALANCE_DEPOSIT_ONLY : BALANCE}
       restricted
-      phoneNote={phoneLocked ? PHONE_AFTER_DEPOSIT : undefined}
+      phoneNote={phoneLocked && phoneSaved ? PHONE_AFTER_DEPOSIT : undefined}
       phone={phoneSaved ? phone : null}
+      phoneCountry={country}
       phoneEntry={
         phoneEntry
           ? {
@@ -351,7 +373,7 @@ function BonusContactsPage({
       bonus={allDone ? undefined : <ContactBonusBanner confirmed={confirmed} button={button} phoneLast={phoneAfterDeposit} />}
     >
       {modal === 'email' && <ConfirmEmailModal to={email} onClose={() => setModal(undefined)} onDone={() => confirm('email')} />}
-      {modal === 'phone' && <ConfirmPhoneModal to={`+380 ${phone}`} onClose={() => setModal(undefined)} onDone={() => confirm('phone')} />}
+      {modal === 'phone' && <ConfirmPhoneModal to={`${PHONES[country].dial} ${phone}`} onClose={() => setModal(undefined)} onDone={() => confirm('phone')} />}
       <BonusSuccessModal open={popup} onClose={() => setPopup(false)} />
     </PersonalInformation>
   );
@@ -374,10 +396,16 @@ function LateSignUpStep() {
   return <SignUpScreen onSignUp={() => go('late-confirm-email')} />;
 }
 
-/** Крок окремого флоу: підтвердження пошти. «Check email» (лист відкрито, пошту підтверджено) чи ✕ — головна. */
+/** Крок окремого флоу: підтвердження пошти з банером бонусу під адресою. «Check email» (лист відкрито, пошту підтверджено) чи ✕ — головна. */
 function LateConfirmEmailStep() {
   const { go } = useFlow();
-  return <ConfirmEmailScreen onConfirm={() => go('late-email-home')} onClose={() => go('late-email-home')} />;
+  return (
+    <ConfirmEmailScreen
+      bonus={<ContactBonusBanner steps={false} />}
+      onConfirm={() => go('late-email-home')}
+      onClose={() => go('late-email-home')}
+    />
+  );
 }
 
 /** Крок окремого флоу: головна після підтвердження пошти — тост; іконка профілю в шапці — «Personal information». */
@@ -398,9 +426,10 @@ function LateEmailHomeStep() {
   return <HomePage balance={BALANCE} onUser={() => go('late-phone-pi')} />;
 }
 
-function LatePhonePage(props: { initial: Confirmed; open?: Contact; noPhone?: boolean }) {
+/** «Personal information» окремого флоу: Індія, телефон підтверджують лише після першого депозиту. */
+function LatePhonePage(props: { initial: Confirmed; open?: Contact; noPhone?: boolean; phoneDraft?: string; justSaved?: boolean }) {
   const { go } = useFlow();
-  return <BonusContactsPage {...props} phoneAfterDeposit onDeposit={() => go('late-phone-deposit')} />;
+  return <BonusContactsPage {...props} country="in" phoneAfterDeposit onDeposit={() => go('late-phone-deposit')} />;
 }
 
 /** Ілюстрація в слоті large-image: подарунок 200×200 по центру; слот за висотою ілюстрації (mediaHug), без порожніх смуг. */
@@ -509,7 +538,7 @@ function WithdrawProfileStep() {
 
 /**
  * Крок окремого флоу: «Back to home» після депозиту — головна з балансом + 100 EUR, без попапу (телефон ще не підтверджено).
- * Тост «Deposit successful»: «Continue» — у «Personal information», де телефон уже можна ввести й підтвердити.
+ * Тост «Deposit successful»: «Continue» — у «Personal information», де збережений номер уже можна підтвердити.
  * Також іконка профілю в шапці (desktop) або «Menu» у Tab bar (mobile), далі меню профілю.
  */
 function LatePhoneHomeStep() {
@@ -529,7 +558,7 @@ function LatePhoneHomeStep() {
   return <HomePage balance={BALANCE_DEPOSIT_ONLY} onUser={() => go('late-phone-after-deposit')} onMenu={() => go('late-phone-menu')} />;
 }
 
-/** Крок окремого флоу (mobile): меню профілю з Tab bar. «Personal information» — телефон уже можна ввести; «Home» — головна. */
+/** Крок окремого флоу (mobile): меню профілю з Tab bar. «Personal information» — збережений номер уже можна підтвердити; «Home» — головна. */
 function LatePhoneMenuStep() {
   const { go } = useFlow();
   return (
@@ -581,11 +610,18 @@ export const steps: FlowStep[] = [
     Component: () => <BonusContactsPage initial={{ phone: true }} noEmail emailDraft={{ value: 'player@', error: 'Enter a valid email, for example name@example.com' }} />,
   },
   {
+    id: 'pi-email-filled',
+    section: PERSONAL,
+    label: 'Пошту введено',
+    note: 'Правильну пошту введено, ще не збережено: поле редаговане, без «Confirm» і підказки; на банері ще «Add email». «Save changes» — поле блокується, тост «Changes saved».',
+    Component: () => <BonusContactsPage initial={{ phone: true }} noEmail emailDraft={{ value: DEFAULT_EMAIL }} />,
+  },
+  {
     id: 'pi-email-saved',
     section: PERSONAL,
     label: 'Пошту збережено',
     note: 'Після «Save changes»: поле пошти заблоковано, у ньому «Confirm», під ним — підказка про зміну; на банері «Add email» став «Confirm email». Тост «Changes saved».',
-    Component: () => <BonusContactsPage initial={{ phone: true }} />,
+    Component: () => <BonusContactsPage initial={{ phone: true }} justSaved />,
   },
   {
     id: 'pi-email-confirm',
@@ -643,7 +679,7 @@ export const steps: FlowStep[] = [
     id: 'late-confirm-email',
     section: LATE_PHONE,
     label: 'Підтвердження пошти',
-    note: 'Екран «Email Confirmation» з введеною поштою. «Resend confirmation» — тост; «Check email» (лист відкрито, пошту підтверджено) чи ✕ → головна.',
+    note: 'Екран «Email Confirmation» з введеною поштою, під нею — банер бонусу без бейджів умов. «Resend confirmation» — тост; «Check email» (лист відкрито, пошту підтверджено) чи ✕ → головна.',
     Component: LateConfirmEmailStep,
   },
   {
@@ -657,10 +693,26 @@ export const steps: FlowStep[] = [
     id: 'late-phone-pi',
     section: LATE_PHONE,
     label: 'Телефон до депозиту',
-    note: `Після іконки профілю на головній. Реєстрація поштою — її підтверджено; номера ще немає.
-Поле телефону порожнє й заблоковане (плейсхолдер — маска номера країни), без «Confirm», під ним — примітка «Make your first deposit to be able to confirm your phone number.».
+    note: `Після іконки профілю на головній. Країна — Індія (+91); реєстрація поштою — її підтверджено; номера ще немає.
+Поле телефону порожнє й редаговане (плейсхолдер — маска номера Індії), без «Confirm» і без примітки: номер можна ввести вже зараз.
 Умови бейджами в порядку цього флоу: Email confirmed · Deposit · Phone. Кнопка банера — «Deposit» → каса. Тексти — чернетка, на вичитку.`,
     Component: () => <LatePhonePage initial={{ email: true }} noPhone />,
+  },
+  {
+    id: 'late-phone-pi-filled',
+    section: LATE_PHONE,
+    label: 'Телефон введено до депозиту',
+    note: `Номер +91 (98) 765 43210 введено, ще не збережено: у полі ✕ очищення. «Save changes» → поле блокується, під ним — примітка про депозит.
+Порожній чи короткий номер — помилка під полем.`,
+    Component: () => <LatePhonePage initial={{ email: true }} noPhone phoneDraft="(98) 765 43210" />,
+  },
+  {
+    id: 'late-phone-pi-saved',
+    section: LATE_PHONE,
+    label: 'Телефон збережено до депозиту',
+    note: `Після «Save changes»: тост «Changes saved», номер у заблокованому полі без «Confirm», під ним — «Make your first deposit to be able to confirm your phone number.».
+Кнопка банера — «Deposit» → каса.`,
+    Component: () => <LatePhonePage initial={{ email: true }} justSaved />,
   },
   {
     id: 'late-phone-deposit',
@@ -681,36 +733,29 @@ export const steps: FlowStep[] = [
     id: 'late-phone-home',
     section: LATE_PHONE,
     label: 'Головна після депозиту',
-    note: 'Після «Back to home»: головна з балансом 1 224 EUR, без попапу — бонус ще не нараховано. Тост «Deposit successful» · «Your bonus awaits.»: «Continue» → «Personal information», де телефон уже можна ввести й підтвердити. Також desktop: іконка профілю в шапці (anna_anna) → «Personal information», де телефон уже можна ввести й підтвердити. Mobile: «Menu» у Tab bar → меню профілю.',
+    note: 'Після «Back to home»: головна з балансом 1 224 EUR, без попапу — бонус ще не нараховано. Тост «Deposit successful» · «Your bonus awaits.»: «Continue» → «Personal information», де збережений номер уже можна підтвердити. Також desktop: іконка профілю в шапці (anna_anna) → «Personal information», де збережений номер уже можна підтвердити. Mobile: «Menu» у Tab bar → меню профілю.',
     Component: LatePhoneHomeStep,
   },
   {
     id: 'late-phone-menu',
     section: LATE_PHONE,
     label: 'Меню профілю (mobile)',
-    note: 'Mobile: «Menu» у Tab bar на головній — меню профілю (Organisms/Navigation/Profile menu), біля «Personal information» бонус 5.00 EUR. «Personal information» → поле телефону вже можна заповнити; «Home» у Tab bar — назад на головну. Крок — для mobile-кадру студії.',
+    note: 'Mobile: «Menu» у Tab bar на головній — меню профілю (Organisms/Navigation/Profile menu), біля «Personal information» бонус 5.00 EUR. «Personal information» → збережений номер уже можна підтвердити; «Home» у Tab bar — назад на головну. Крок — для mobile-кадру студії.',
     Component: LatePhoneMenuStep,
   },
   {
     id: 'late-phone-after-deposit',
     section: LATE_PHONE,
-    label: 'Після депозиту · ввести телефон',
-    note: `Депозит є: примітка зникла, поле телефону стало редагованим (порожнє, плейсхолдер — маска номера). Бейджі Email confirmed · Deposit made · Phone, на банері «Add phone» (фокус на полі).
-Номер → «Save changes» → поле блокується, з'являються «Confirm» і підказка про зміну. Порожній чи короткий номер — помилка під полем.`,
-    Component: () => <LatePhonePage initial={{ email: true, deposit: true }} noPhone />,
-  },
-  {
-    id: 'late-phone-saved',
-    section: LATE_PHONE,
-    label: 'Телефон збережено',
-    note: 'Після «Save changes»: номер у заблокованому полі, у ньому «Confirm», під ним — підказка про зміну; на банері «Confirm phone».',
+    label: 'Після депозиту · телефон збережено',
+    note: `Депозит є, номер +91 (98) 765 43210 збережено ще до депозиту: примітка зникла, у полі з'явився «Confirm», під ним — підказка про зміну.
+Бейджі Email confirmed · Deposit made · Phone, на банері «Confirm phone». «Confirm» у полі чи на банері — вікно коду.`,
     Component: () => <LatePhonePage initial={{ email: true, deposit: true }} />,
   },
   {
     id: 'late-phone-code',
     section: LATE_PHONE,
     label: 'Код для телефону',
-    note: 'Код із Viber чи SMS. Код 000000 — помилка, інші 6 цифр — усі умови виконано: попап бонусу тут же, на «Personal information».',
+    note: 'Код із Viber чи SMS на +91 (98) 765 43210. Код 000000 — помилка, інші 6 цифр — усі умови виконано: попап бонусу тут же, на «Personal information».',
     Component: () => <LatePhonePage initial={{ email: true, deposit: true }} open="phone" />,
   },
   {

@@ -82,6 +82,7 @@ export const phoneCodes: CountryOption[] = [
   { value: 'ua', label: 'Ukraine', country: 'ukraine', hint: '+380' },
   { value: 'pl', label: 'Poland', country: 'poland', hint: '+48' },
   { value: 'gb', label: 'United Kingdom', country: 'greatbritain', hint: '+44' },
+  { value: 'in', label: 'India', country: 'india', hint: '+91' },
 ];
 
 export type CabinetSection =

@@ -343,7 +343,8 @@ function ConfirmEmailStep() {
 }
 
 /** Екран підтвердження пошти: переваги підтвердженої пошти, «Resend confirmation» — тост, «Check email» — onConfirm. */
-export function ConfirmEmailScreen({ onConfirm, onClose }: { onConfirm: () => void; onClose: () => void }) {
+/** bonus — блок під адресою: бонус за підтвердження контактів (флоу задачі GGPROD-14123). */
+export function ConfirmEmailScreen({ onConfirm, onClose, bonus }: { onConfirm: () => void; onClose: () => void; bonus?: ReactNode }) {
   const toast = useToast();
   const [account] = useFlowData<Account>('account', EXAMPLE_EMAIL);
   const email = account.mode === 'email' ? account.login : EXAMPLE_EMAIL.login;
@@ -354,6 +355,7 @@ export function ConfirmEmailScreen({ onConfirm, onClose }: { onConfirm: () => vo
           <H1>Email Confirmation</H1>
           <Email>{email}</Email>
         </Stack>
+        {bonus}
         <Stack $gap="16">
           <Strong>A confirmed email address allows you to:</Strong>
           <Benefits>
