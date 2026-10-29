@@ -9,6 +9,7 @@ import { PersonalInformation } from '../cabinet/PersonalInformation';
 import { CashboxPage, DepositPage, DepositSuccess, ProfileIncompletePage } from '../cashbox/Cashbox';
 import { useFlow, type FlowStep } from '../flow';
 import { HomePage } from '../home/Home';
+import { GiftAnimationsPage } from './GGPROD-14123-gift';
 import { MenuPage } from '../shared';
 
 // GGPROD-14123: бонус за підтвердження контактів на BET (на UA фіча вже є на проді). Макета немає — екрани зібрані
@@ -385,6 +386,7 @@ const DEPOSIT = 'Каса · депозит';
 const SUCCESS = 'Умови виконано';
 const WITHDRAW = 'Каса · виведення (окремий екран)';
 const LATE_PHONE = 'Телефон лише після депозиту (окремий флоу)';
+const IDEAS = 'Ідеї · анімація банера';
 
 /**
  * Окремий флоу: країна зі списку, де телефон підтверджують лише після першого депозиту. Гравець реєструвався поштою — її підтверджено,
@@ -764,5 +766,13 @@ export const steps: FlowStep[] = [
     label: 'Умови виконано',
     note: 'Попап «Bonus conditions met!» на «Personal information»: 5.00 EUR у My bonuses, «Play» закриває. Банера й бонусу в меню немає, баланс 1 229 EUR (депозит 100 + бонус 5).',
     Component: () => <LatePhonePage initial={{ phone: true, email: true, deposit: true }} />,
+  },
+  {
+    id: 'gift-animation',
+    section: IDEAS,
+    label: 'Анімація подарунка: 5 варіантів',
+    note: `Ідея: подарунок на банері відкривається з конфеті. П'ять варіантів у коді — відкриття з феєрверком, струс і вибух, конфеті-дощ, сяйво й сума, спокійна петля.
+Анімація — при наведенні на будь-яку частину банера (і на кнопку) чи по «Повторити»; коробка й кришка — окремі шари з Higgsfield. Із «зменшити рух» у системі анімації вимкнено. Не частина флоу — на обговорення.`,
+    Component: () => <GiftAnimationsPage amount={money(BONUS)} />,
   },
 ];
