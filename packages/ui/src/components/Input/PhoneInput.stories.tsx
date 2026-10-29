@@ -11,6 +11,7 @@ const countries: CountryOption[] = [
   { value: 'de', label: 'Deutschland', country: 'germany', hint: '+49' },
   { value: 'gb', label: 'United Kingdom', country: 'greatbritain', hint: '+44' },
   { value: 'us', label: 'United States', country: 'usa', hint: '+1' },
+  { value: 'in', label: 'India', country: 'india', hint: '+91' },
 ];
 
 type Args = FieldArgs & { showCountry: boolean; showAction: boolean; actionLabel: string };

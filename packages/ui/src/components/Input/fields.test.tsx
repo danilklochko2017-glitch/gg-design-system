@@ -84,4 +84,15 @@ describe('PhoneInput', () => {
     fireEvent.change(field, { target: { value: '06' } });
     expect(field.value).toBe('(06');
   });
+
+  it('Індія: прапор і маска на 10 цифр', () => {
+    render(<PhoneInput label="Телефон" countries={[{ value: 'in', label: 'India', country: 'india', hint: '+91' }]} defaultCountry="in" />, {
+      wrapper: DSProvider,
+    });
+    const field = screen.getByLabelText('Телефон') as HTMLInputElement;
+    expect(screen.getByText('+91')).toBeInTheDocument();
+    expect(field).toHaveAttribute('placeholder', '(XX) XXX XXXXX');
+    fireEvent.change(field, { target: { value: '9876543210' } });
+    expect(field.value).toBe('(98) 765 43210');
+  });
 });

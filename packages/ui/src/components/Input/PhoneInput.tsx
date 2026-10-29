@@ -26,6 +26,7 @@ const MASKS: Record<string, string> = {
   gb: 'XXXX XXXXXX',
   de: 'XXX XXXXXXXX',
   us: '(XXX) XXX-XXXX',
+  in: '(XX) XXX XXXXX',
 };
 const FALLBACK_MASK = 'XXX XXX XXXX';
 
