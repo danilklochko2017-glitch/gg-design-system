@@ -1,6 +1,6 @@
 'use client';
 
-import { ActionGroup, BonusBanner, BonusGiftIllustration, CodeInput, CustomBadge, Modal, useToast, type BonusBannerButton, type InputAction } from '@gg/ui';
+import { ActionGroup, BonusGiftIllustration, CodeInput, CustomBadge, Modal, useToast, type BonusBannerButton, type InputAction } from '@gg/ui';
 import { useEffect, useState } from 'react';
 import styled from 'styled-components';
 import { Muted, ResendCode, Stack, TextLink, WRONG_CODE } from '../auth/parts';
@@ -9,7 +9,7 @@ import { PersonalInformation } from '../cabinet/PersonalInformation';
 import { CashboxPage, DepositPage, DepositSuccess, ProfileIncompletePage } from '../cashbox/Cashbox';
 import { useFlow, type FlowStep } from '../flow';
 import { HomePage } from '../home/Home';
-import { GiftAnimationsPage } from './GGPROD-14123-gift';
+import { AnimatedGiftBanner, GiftAnimationsPage } from './GGPROD-14123-gift';
 import { MenuPage } from '../shared';
 
 // GGPROD-14123: бонус за підтвердження контактів на BET (на UA фіча вже є на проді). Макета немає — екрани зібрані
@@ -79,7 +79,7 @@ const conditions = ({ phone, email, deposit }: Confirmed, phoneLast = false) => 
 };
 
 /**
- * Банер бонусу за контакти: сума, «i» з деталями, умови бейджами й кнопка наступної умови праворуч
+ * Банер бонусу за контакти (подарунок відкривається при появі й ще раз за 5 с): сума, «i» з деталями, умови бейджами й кнопка наступної умови праворуч
  * («Confirm phone» → «Confirm email» → «Deposit»).
  * steps={false} — без бейджів, умови повністю в описі (лише те, що лишилось): на екрані реєстрації й у вікні «Complete profile setup».
  * info={false} — без «i»: деталі гравець побачить на «Personal information», куди веде дія екрана (вікно «Complete profile setup»).
@@ -99,7 +99,7 @@ function ContactBonusBanner({
   phoneLast?: boolean;
 }) {
   return (
-    <BonusBanner
+    <AnimatedGiftBanner
       role="note"
       aria-label="Bonus for confirming contacts"
       title={`Get ${money(BONUS)} bonus`}

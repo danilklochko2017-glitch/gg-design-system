@@ -1,13 +1,16 @@
 'use client';
 
-import { BonusBanner, Button } from '@gg/ui';
-import { useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { BonusBanner, Button, type BonusBannerProps } from '@gg/ui';
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import styled, { css, keyframes } from 'styled-components';
 
 // GGPROD-14123 · ідеї: анімація відкриття подарунка з монетою на банері бонусу. Три варіанти в коді, без відео:
 // коробка й кришка — окремі шари; у коробці — купка монет, з неї виринає монета бонусу, у боки — кілька монет і конфеті в кольорах токенів.
 // Банер — бібліотечний BonusBanner з прозорою графікою, анімований подарунок лежить поверх місця графіки (вимірюємо його позицію),
-// тож конфеті може вилітати за межі банера. Якщо варіант оберуть — у бібліотеці з'явиться властивість для власної графіки банера.
+// тож конфеті може вилітати за межі банера. Основний варіант — burst: він у всіх флоу задачі, грає при появі банера й повторюється один раз за 5 с.
+
+/** Пауза до єдиного повтору анімації на екранах, мс. */
+const REPEAT = 5000;
 
 /** Прозора картинка 1×1: місце графіки банера лишається, малюємо поверх нього. */
 const BLANK = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
@@ -100,6 +103,7 @@ const Stage = styled.div`
   width: calc(${({ theme }) => theme.size['40']} + ${({ theme }) => theme.size['8']});
   height: calc(${({ theme }) => theme.size['40']} + ${({ theme }) => theme.size['8']});
   transform: translate(-50%, -50%);
+  pointer-events: none;
 `;
 
 const Tilt = styled.div`
@@ -109,7 +113,8 @@ const Tilt = styled.div`
   filter: drop-shadow(0 0 ${({ theme }) => theme.size['12']} color-mix(in srgb, ${({ theme }) => theme.bg.action.brand} 50%, transparent));
 `;
 
-const Part = styled.img`
+// decoding sync: сцена монтується заново на кожному повторі — картинка малюється одразу, без мерехтіння.
+const Part = styled.img.attrs({ decoding: 'sync' })`
   position: absolute;
   inset: 0;
   width: 100%;
@@ -209,8 +214,8 @@ const shake = keyframes`
 
 const lidFly = keyframes`
   0%, 34% { transform: translate(0, 0) rotate(0); opacity: 1; }
-  55% { transform: translate(40%, -170%) rotate(70deg); opacity: 1; }
-  75% { transform: translate(70%, -240%) rotate(140deg); opacity: 0; }
+  55% { transform: translate(20%, -85%) rotate(70deg); opacity: 1; }
+  75% { transform: translate(35%, -120%) rotate(140deg); opacity: 0; }
   88% { transform: translate(0, -40%) rotate(0); opacity: 0; }
   100% { transform: translate(0, 0) rotate(0); opacity: 1; }
 `;
@@ -521,23 +526,16 @@ const Wrap = styled.div`
 `;
 
 /**
- * Банер бонусу з анімованим подарунком. Анімацію запускає кнопка на сторінці: run — номер запуску, новий номер перезапускає її.
- * prefers-reduced-motion вимикає все.
+ * Банер бонусу з анімованим подарунком. Без run анімація грає при появі банера й повторюється один раз за 5 с (екрани флоу);
+ * run — номер запуску кнопкою на сторінці варіантів, новий номер перезапускає анімацію. prefers-reduced-motion вимикає все.
  */
 export function AnimatedGiftBanner({
-  variant,
+  variant = 'burst',
   run,
-  title,
-  description,
-  steps,
-  button,
-}: {
-  variant: GiftVariant;
-  run: number;
-  title: ReactNode;
-  description: ReactNode;
-  steps: { label: string; done: boolean }[];
-  button: { label: string };
+  ...banner
+}: Omit<BonusBannerProps, 'image'> & {
+  variant?: GiftVariant;
+  run?: number;
 }) {
   const wrap = useRef<HTMLDivElement>(null);
   const [spot, setSpot] = useState<{ left: number; top: number; height: number }>();
@@ -557,13 +555,26 @@ export function AnimatedGiftBanner({
     ro.observe(el);
     return () => ro.disconnect();
   }, []);
+  const [auto, setAuto] = useState(0);
+  const manual = run !== undefined;
+  useEffect(() => {
+    if (manual || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const tick = () => setAuto((r) => r + 1);
+    const first = setTimeout(tick, 0);
+    const again = setTimeout(tick, REPEAT);
+    return () => {
+      clearTimeout(first);
+      clearTimeout(again);
+    };
+  }, [manual]);
+  const current = run ?? auto;
   // До першого запуску подарунок закритий і нерухомий.
-  const active = run > 0;
+  const active = current > 0;
   return (
     <Wrap ref={wrap}>
-      <BonusBanner image={BLANK} title={title} description={description} steps={steps} stepsLabel="Bonus conditions" button={button} />
+      <BonusBanner image={BLANK} {...banner} />
       {spot && active && variant === 'rain' && (
-        <RainLayer key={`rain-${run}`} style={{ '--h': `${spot.height}px` } as CSSProperties}>
+        <RainLayer key={`rain-${current}`} style={{ '--h': `${spot.height}px` } as CSSProperties}>
           {RAIN.map((p, i) => (
             <Bit
               key={i}
@@ -584,7 +595,7 @@ export function AnimatedGiftBanner({
         </RainLayer>
       )}
       {spot && (
-        <Stage key={`stage-${variant}-${run}`} style={{ left: spot.left, top: spot.top }} aria-hidden>
+        <Stage key={`stage-${variant}-${current}`} style={{ left: spot.left, top: spot.top }} aria-hidden>
           <Gift variant={active ? variant : 'still'} />
         </Stage>
       )}
@@ -657,7 +668,7 @@ const VARIANTS: { id: GiftVariant; name: string; about: string }[] = [
   },
   {
     id: 'burst',
-    name: '2 · Струс і вибух',
+    name: '2 · Струс і вибух (основний)',
     about: 'Подарунок тремтить, кришка злітає вбік, спалах і конфеті на всі боки, з коробки виринає монета бонусу, у боки — кілька монет. Найемоційніший — для моменту, коли бонус уже нараховано.',
   },
   {
@@ -696,6 +707,7 @@ export function GiftAnimationsPage({ amount }: { amount: string }) {
               run={runs[v.id]}
               title={`Get ${amount} bonus`}
               description="Confirm your contacts and make a deposit to claim it."
+              stepsLabel="Bonus conditions"
               steps={[
                 { label: 'Phone confirmed', done: true },
                 { label: 'Email', done: false },
