@@ -1,18 +1,18 @@
 'use client';
 
-import { BonusBanner, Button, CustomBadge } from '@gg/ui';
-import { useCallback, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { BonusBanner, Button } from '@gg/ui';
+import { useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import styled, { css, keyframes } from 'styled-components';
 
-// GGPROD-14123 · ідеї: анімація відкриття подарунка з конфеті на банері бонусу. П'ять варіантів у коді, без відео:
-// кришка й коробка — та сама картинка bonus/gift-3d, розрізана clip-path по лінії кришки; конфеті — частинки в кольорах токенів.
+// GGPROD-14123 · ідеї: анімація відкриття подарунка з монетою на банері бонусу. Три варіанти в коді, без відео:
+// коробка й кришка — окремі шари; у коробці — купка монет, з неї виринає монета бонусу, у боки — кілька монет і конфеті в кольорах токенів.
 // Банер — бібліотечний BonusBanner з прозорою графікою, анімований подарунок лежить поверх місця графіки (вимірюємо його позицію),
 // тож конфеті може вилітати за межі банера. Якщо варіант оберуть — у бібліотеці з'явиться властивість для власної графіки банера.
 
 /** Прозора картинка 1×1: місце графіки банера лишається, малюємо поверх нього. */
 const BLANK = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
 
-export type GiftVariant = 'pop' | 'burst' | 'rain' | 'glow' | 'loop';
+export type GiftVariant = 'glow' | 'burst' | 'rain';
 /** Варіант, що грає, або still — закритий подарунок у спокої. */
 type GiftState = GiftVariant | 'still';
 
@@ -100,7 +100,6 @@ const Stage = styled.div`
   width: calc(${({ theme }) => theme.size['40']} + ${({ theme }) => theme.size['8']});
   height: calc(${({ theme }) => theme.size['40']} + ${({ theme }) => theme.size['8']});
   transform: translate(-50%, -50%);
-  cursor: pointer;
 `;
 
 const Tilt = styled.div`
@@ -130,18 +129,69 @@ const Lid = styled(Part)`
 
 /* ---------- Ключові кадри ---------- */
 
+const pileRise = keyframes`
+  from { transform: translateY(18%); }
+  to { transform: translateY(0); }
+`;
+
+// Кидок кришки (1,75 с): коробка стискається, кришка злітає й швидко крутиться, зависає вгорі й повільно обертається, падає,
+// коробка пружинить. Кришка опускається разом зі стиснутою коробкою.
+const lidToss = keyframes`
+  0% { transform: translateY(0) rotate(0); }
+  8.5% { transform: translateY(8%) rotate(0); animation-timing-function: cubic-bezier(0.1, 0.7, 0.3, 1); }
+  24% { transform: translateY(-120%) rotate(390deg); animation-timing-function: linear; }
+  45% { transform: translateY(-128%) rotate(510deg); animation-timing-function: linear; }
+  70% { transform: translateY(-122%) rotate(600deg); animation-timing-function: cubic-bezier(0.6, 0, 0.9, 0.5); }
+  88.5% { transform: translateY(8%) rotate(720deg); }
+  93% { transform: translateY(-4%) rotate(720deg); }
+  100% { transform: translateY(0) rotate(720deg); }
+`;
+
+const boxToss = keyframes`
+  0%, 100% { transform: scale(1, 1); }
+  8.5% { transform: scale(1.08, 0.86); }
+  14% { transform: scale(0.96, 1.1); }
+  22%, 84% { transform: scale(1, 1); }
+  88.5% { transform: scale(1.08, 0.86); }
+  93% { transform: scale(0.96, 1.08); }
+`;
+
+/** Монета бонусу виглядає з коробки, поки кришка в повітрі: вилітає й повільно обертається, ховається перед падінням кришки. */
+const coinPeek = keyframes`
+  0%, 13% { transform: translate(-50%, 60%) rotateY(0) scale(0.8); opacity: 0; }
+  15% { opacity: 1; }
+  25% { transform: translate(-50%, -50%) rotateY(180deg) scale(1.1); }
+  31% { transform: translate(-50%, -50%) rotateY(270deg) scale(1); }
+  72% { transform: translate(-50%, -50%) rotateY(720deg) scale(1); opacity: 1; }
+  80% { opacity: 1; }
+  84%, 100% { transform: translate(-50%, 60%) rotateY(720deg) scale(0.8); opacity: 0; }
+`;
+
+const beam = keyframes`
+  0%, 12% { transform: translateX(-50%) scaleY(0); opacity: 0; }
+  30% { transform: translateX(-50%) scaleY(1); opacity: 1; }
+  70% { transform: translateX(-50%) scaleY(1); opacity: 0.8; }
+  100% { transform: translateX(-50%) scaleY(0.6); opacity: 0; }
+`;
+
+/** Монета вилітає з коробки, обертаючись навколо вертикальної осі. */
+const coinFly = keyframes`
+  0% { transform: translate(-50%, -50%) scale(0.75); opacity: 0; }
+  4%, 70% { opacity: 1; }
+  55% {
+    transform: translate(-50%, -50%) translate(calc(var(--dx) * var(--u)), calc(var(--dy) * var(--u))) rotateY(calc(var(--rot) * 0.6));
+  }
+  100% {
+    transform: translate(-50%, -50%) translate(calc(var(--dx) * var(--u) * 1.15), calc((var(--dy) + var(--fall)) * var(--u))) rotateY(var(--rot));
+    opacity: 0;
+  }
+`;
+
 const squash = keyframes`
   0%, 100% { transform: scale(1, 1); }
   15% { transform: scale(1.08, 0.88); }
   35% { transform: scale(0.95, 1.06); }
   55% { transform: scale(1, 1); }
-`;
-
-const lidPop = keyframes`
-  0%, 15% { transform: translateY(0) rotate(0); }
-  35% { transform: translateY(-42%) rotate(-16deg); }
-  70% { transform: translateY(-36%) rotate(-12deg); }
-  90%, 100% { transform: translateY(0) rotate(0); }
 `;
 
 const shake = keyframes`
@@ -167,42 +217,8 @@ const flash = keyframes`
 
 const lidHinge = keyframes`
   0% { transform: rotate(0); }
-  20%, 75% { transform: rotate(-58deg); }
+  20%, 75% { transform: rotate(-85deg); }
   100% { transform: rotate(0); }
-`;
-
-const lidHover = keyframes`
-  0% { transform: translateY(0); }
-  20%, 70% { transform: translateY(-36%) rotate(-5deg); }
-  45% { transform: translateY(-42%) rotate(-2deg); }
-  100% { transform: translateY(0); }
-`;
-
-const beam = keyframes`
-  0%, 12% { transform: translateX(-50%) scaleY(0); opacity: 0; }
-  30% { transform: translateX(-50%) scaleY(1); opacity: 1; }
-  70% { transform: translateX(-50%) scaleY(1); opacity: 0.8; }
-  100% { transform: translateX(-50%) scaleY(0.6); opacity: 0; }
-`;
-
-const floatUp = keyframes`
-  0%, 20% { transform: translate(-50%, 0) scale(0.6); opacity: 0; }
-  35% { transform: translate(-50%, -60%) scale(1); opacity: 1; }
-  80% { transform: translate(-50%, -150%) scale(1); opacity: 1; }
-  100% { transform: translate(-50%, -190%) scale(1); opacity: 0; }
-`;
-
-// Петля 4 с: спокій, підстрибує, кришка визирає — і знову спокій.
-const loopHop = keyframes`
-  0%, 70%, 100% { transform: translateY(0); }
-  76% { transform: translateY(-18%) scale(0.98, 1.04); }
-  82% { transform: translateY(0) scale(1.05, 0.95); }
-  86% { transform: translateY(0) scale(1, 1); }
-`;
-
-const loopLid = keyframes`
-  0%, 74%, 96%, 100% { transform: translateY(0) rotate(0); }
-  80%, 90% { transform: translateY(-16%) rotate(-8deg); }
 `;
 
 /** Злет частинки з подарунка: вгору по дузі, далі падає й гасне. */
@@ -215,17 +231,6 @@ const fly = keyframes`
   }
   100% {
     transform: translate(-50%, -50%) translate(calc(var(--dx) * var(--u) * 1.15), calc((var(--dy) + var(--fall)) * var(--u))) rotate(var(--rot));
-    opacity: 0;
-  }
-`;
-
-// Та сама траєкторія в петлі 4 с: частинки видно лише коли кришка визирає.
-const flyLoop = keyframes`
-  0%, 78% { transform: translate(-50%, -50%) scale(0); opacity: 0; }
-  80% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
-  92% { opacity: 1; }
-  100% {
-    transform: translate(-50%, -50%) translate(calc(var(--dx) * var(--u)), calc((var(--dy) + var(--fall)) * var(--u))) rotate(var(--rot));
     opacity: 0;
   }
 `;
@@ -254,7 +259,7 @@ const shapes = {
   `,
 };
 
-const Bit = styled.span<{ $shape: Piece['shape']; $color: ConfettiColor; $mode: 'burst' | 'loop' | 'rain' }>`
+const Bit = styled.span<{ $shape: Piece['shape']; $color: ConfettiColor; $mode: 'burst' | 'rain' }>`
   position: absolute;
   ${({ $shape }) => shapes[$shape]};
   background: ${({ theme, $color }) => ($color === 'white' ? theme.content.usual.accent : $color === 'freebet' ? theme.bg.marker.bet.freebet : theme.bg.marker.feedback[$color])};
@@ -268,23 +273,16 @@ const Bit = styled.span<{ $shape: Piece['shape']; $color: ConfettiColor; $mode: 
           opacity: 0;
           animation: ${fall} var(--duration) cubic-bezier(0.3, 0.1, 0.6, 1) var(--delay) both;
         `
-      : $mode === 'loop'
-        ? css`
-            left: 50%;
-            top: 38%;
-            opacity: 0;
-            animation: ${flyLoop} 4s ease-out infinite;
-          `
-        : css`
-            left: 50%;
-            top: 38%;
-            opacity: 0;
-            animation: ${fly} var(--duration) cubic-bezier(0.15, 0.7, 0.4, 1) var(--delay) both;
-          `}
+      : css`
+          left: 50%;
+          top: 38%;
+          opacity: 0;
+          animation: ${fly} var(--duration) cubic-bezier(0.15, 0.7, 0.4, 1) var(--delay) both;
+        `}
 `;
 
 /** Конфеті навколо подарунка — поза банером, може вилітати за його межі. */
-function Confetti({ pieces, mode, startAt = 0 }: { pieces: Piece[]; mode: 'burst' | 'loop'; startAt?: number }) {
+function Confetti({ pieces, startAt = 0 }: { pieces: Piece[]; startAt?: number }) {
   return (
     <>
       {pieces.map((p, i) => (
@@ -292,7 +290,7 @@ function Confetti({ pieces, mode, startAt = 0 }: { pieces: Piece[]; mode: 'burst
           key={i}
           $shape={p.shape}
           $color={p.color}
-          $mode={mode}
+          $mode="burst"
           style={
             {
               '--dx': p.dx,
@@ -309,7 +307,55 @@ function Confetti({ pieces, mode, startAt = 0 }: { pieces: Piece[]; mode: 'burst
   );
 }
 
-/* ---------- Сцени п'яти варіантів ---------- */
+/* ---------- Монети ---------- */
+
+/** Монета бібліотеки (gamification/coin). */
+const COIN = '/core/bonus/coin.png';
+
+// Отвір коробки на полотні: задній кут (50%, 29%), бокові (21%, 40%) і (79.5%, 40%), передній (50%, 51%).
+// Купку обрізаємо лише по передньому краю: спереду її ховає стінка коробки, ззаду монети виглядають над бортом.
+const COIN_PILE = [
+  [38, 31, -14], [50, 30, 10], [62, 31, 18],
+  [30, 36, 12], [44, 36, -8], [57, 36, 16], [70, 36, -12],
+  [37, 41, 8], [50, 41, -16], [63, 41, 10],
+  [44, 45, 14], [56, 45, -10],
+] as const;
+
+const PileClip = styled.div`
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  clip-path: polygon(21% 40%, 50% 51%, 79.5% 40%, 79.5% 0, 21% 0);
+`;
+
+/** Монети в коробці: піднімаються, коли кришка відкривається. */
+const PileRise = styled.div<{ $delay: number }>`
+  position: absolute;
+  inset: 0;
+  animation: ${pileRise} 500ms cubic-bezier(0.2, 0.9, 0.3, 1.2) ${({ $delay }) => $delay}ms both;
+`;
+
+const PileCoin = styled.img`
+  position: absolute;
+  width: 22%;
+  height: 22%;
+  transform: translate(-50%, -50%) rotate(var(--tilt));
+`;
+
+/** Монета, що вилітає з коробки. */
+const FlyCoin = styled.img`
+  position: absolute;
+  left: 50%;
+  top: 38%;
+  width: ${({ theme }) => theme.size['12']};
+  height: ${({ theme }) => theme.size['12']};
+  pointer-events: none;
+  --u: ${({ theme }) => theme.size['4']};
+  opacity: 0;
+  animation: ${coinFly} var(--duration) cubic-bezier(0.15, 0.7, 0.4, 1) var(--delay) both;
+`;
+
+/* ---------- Сцени трьох варіантів ---------- */
 
 const Glow = styled.span`
   position: absolute;
@@ -317,7 +363,7 @@ const Glow = styled.span`
   border-radius: 50%;
   background: radial-gradient(circle, color-mix(in srgb, ${({ theme }) => theme.bg.marker.feedback.warning} 80%, transparent), transparent 70%);
   opacity: 0;
-  animation: ${flash} 1600ms ease-out both;
+  animation: ${flash} 1600ms ease-out 300ms both;
   pointer-events: none;
 `;
 
@@ -328,78 +374,78 @@ const Beam = styled.span`
   width: 70%;
   height: 260%;
   transform-origin: 50% 100%;
-  background: linear-gradient(
-    to top,
-    color-mix(in srgb, ${({ theme }) => theme.bg.marker.feedback.warning} 70%, transparent),
-    transparent
-  );
+  background: linear-gradient(to top, color-mix(in srgb, ${({ theme }) => theme.bg.marker.feedback.warning} 70%, transparent), transparent);
   filter: blur(${({ theme }) => theme.size['4']});
   opacity: 0;
-  animation: ${beam} 2200ms ease-out both;
+  animation: ${beam} 1750ms ease-out both;
   pointer-events: none;
 `;
 
-const Amount = styled.span`
+/** Вікно монети бонусу: обрізане лише переднім краєм коробки, тож монета виринає з-за стінки. */
+const BonusCoinClip = styled.div`
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  clip-path: polygon(-30% 40%, 21% 40%, 50% 51%, 79.5% 40%, 130% 40%, 130% -100%, -30% -100%);
+  pointer-events: none;
+`;
+
+/** Монета бонусу: заготовка без символів (Higgsfield) — без суми й валюти, одна анімація на всі валюти. */
+const BonusCoin = styled.span<{ $delay: number }>`
   position: absolute;
   left: 50%;
-  bottom: 90%;
-  z-index: 3;
+  top: -4%;
+  width: ${({ theme }) => theme.size['24']};
+  height: ${({ theme }) => theme.size['24']};
+  background: url('/core/bonus/coin-blank.png') center / contain no-repeat;
   opacity: 0;
-  animation: ${floatUp} 2200ms ease-out both;
-  white-space: nowrap;
-  pointer-events: none;
+  animation: ${coinPeek} 1750ms linear ${({ $delay }) => $delay}ms both;
 `;
 
 const BoxAnim = styled(Box)<{ $v: GiftState }>`
-  ${({ $v }) =>
-    $v === 'pop'
-      ? css`animation: ${squash} 1600ms ease-in-out both;`
-      : $v === 'glow' || $v === 'rain'
-        ? css`animation: ${squash} 900ms ease-in-out both;`
-        : ''}
+  ${({ $v }) => ($v === 'rain' ? css`animation: ${squash} 900ms ease-in-out both;` : $v === 'glow' ? css`animation: ${boxToss} 1750ms ease-in-out both;` : '')}
 `;
 
 const LidAnim = styled(Lid)<{ $v: GiftState }>`
   ${({ $v }) =>
-    $v === 'pop'
-      ? css`animation: ${lidPop} 1800ms cubic-bezier(0.3, 0.7, 0.4, 1) both;`
-      : $v === 'burst'
-        ? css`animation: ${lidFly} 2400ms ease-out both;`
-        : $v === 'rain'
+    $v === 'burst'
+      ? css`animation: ${lidFly} 2400ms ease-out both;`
+      : $v === 'rain'
+        ? css`
+            transform-origin: 6% 50%;
+            animation: ${lidHinge} 2600ms ease-in-out both;
+          `
+        : $v === 'glow'
           ? css`
-              transform-origin: 6% 50%;
-              animation: ${lidHinge} 2600ms ease-in-out both;
+              transform-origin: 50% 33%;
+              animation: ${lidToss} 1750ms both;
             `
-          : $v === 'glow'
-            ? css`animation: ${lidHover} 2200ms ease-in-out both;`
-            : $v === 'loop'
-              ? css`animation: ${loopLid} 4s ease-in-out infinite;`
-              : ''}
+          : ''}
 `;
 
 const Shaker = styled.div<{ $v: GiftState }>`
   position: absolute;
   inset: 0;
-  ${({ $v }) =>
-    $v === 'burst'
-      ? css`animation: ${shake} 1400ms ease-in-out both;`
-      : $v === 'loop'
-        ? css`animation: ${loopHop} 4s ease-in-out infinite;`
-        : ''}
+  ${({ $v }) => ($v === 'burst' ? css`animation: ${shake} 1400ms ease-in-out both;` : '')}
 `;
 
-// Конфеті кожного варіанта — свій сніп; рахуємо один раз.
-const PIECES: Record<Exclude<GiftVariant, 'rain'>, { pieces: Piece[]; startAt: number }> = {
-  pop: { pieces: burst(26, 7, -160, -20, [6, 14], 8), startAt: 280 },
-  burst: { pieces: burst(36, 11, -180, 180, [8, 18], 6), startAt: 560 },
-  glow: { pieces: burst(12, 23, -120, -60, [8, 16], 4), startAt: 450 },
-  loop: { pieces: burst(10, 31, -150, -30, [4, 9], 4), startAt: 0 },
-};
+// Конфеті й монети кожного варіанта; рахуємо один раз. START — коли кришка вже відкрилась, COIN_DELAY — зсув монети бонусу.
+// «Сяйво»: помірно й у боки — центр над коробкою лишається вільним для монети бонусу.
+const sides = (count: number, seed: number, reach: [number, number], fall: number) => [
+  ...burst(count, seed, -170, -115, reach, fall),
+  ...burst(count, seed + 1, -65, -10, reach, fall),
+];
+const coins = (count: number, seed: number, reach: [number, number], fall: number) =>
+  sides(count, seed, reach, fall).map((p, i) => ({ ...p, delay: i * 70, duration: p.duration + 200 }));
+const COINS: Record<GiftVariant, Piece[]> = { glow: coins(3, 61, [7, 13], 7), burst: coins(3, 71, [8, 15], 8), rain: coins(3, 81, [7, 13], 7) };
+const CONFETTI: Partial<Record<GiftVariant, Piece[]>> = { glow: sides(7, 23, [6, 12], 5), burst: burst(36, 11, -180, 180, [8, 18], 6) };
+const START: Record<GiftVariant, number> = { glow: 240, burst: 800, rain: 420 };
+const COIN_DELAY: Record<GiftVariant, number> = { glow: 0, burst: 590, rain: 200 };
 const RAIN = rain(48, 5);
 
-/** Подарунок одного варіанта; still — закритий, без анімації (до першого наведення). */
-function Gift({ variant, amount }: { variant: GiftState; amount: string }) {
-  const conf = variant === 'rain' || variant === 'still' ? undefined : PIECES[variant];
+/** Подарунок одного варіанта; still — закритий, без анімації (до першого запуску). */
+function Gift({ variant }: { variant: GiftState }) {
+  const confetti = variant === 'still' ? undefined : CONFETTI[variant];
   return (
     <>
       {variant === 'glow' && <Beam />}
@@ -407,15 +453,42 @@ function Gift({ variant, amount }: { variant: GiftState; amount: string }) {
       <Shaker $v={variant}>
         <Tilt>
           <BoxAnim src={GIFT_BOX} alt="" $v={variant} />
+          {variant !== 'still' && (
+            <PileClip>
+              <PileRise $delay={START[variant] - 200}>
+                {COIN_PILE.map(([x, y, tilt], i) => (
+                  <PileCoin key={i} src={COIN} alt="" style={{ left: `${x}%`, top: `${y}%`, '--tilt': `${tilt}deg` } as CSSProperties} />
+                ))}
+              </PileRise>
+            </PileClip>
+          )}
+          {variant !== 'still' && (
+            <BonusCoinClip>
+              <BonusCoin $delay={COIN_DELAY[variant]} />
+            </BonusCoinClip>
+          )}
           <LidAnim src={GIFT_LID} alt="" $v={variant} />
         </Tilt>
       </Shaker>
-      {conf && <Confetti pieces={conf.pieces} mode={variant === 'loop' ? 'loop' : 'burst'} startAt={conf.startAt} />}
-      {variant === 'glow' && (
-        <Amount>
-          <CustomBadge variant="bonus">+{amount}</CustomBadge>
-        </Amount>
-      )}
+      {confetti && variant !== 'still' && <Confetti pieces={confetti} startAt={START[variant]} />}
+      {variant !== 'still' &&
+        COINS[variant].map((p, i) => (
+          <FlyCoin
+            key={i}
+            src={COIN}
+            alt=""
+            style={
+              {
+                '--dx': p.dx,
+                '--dy': p.dy,
+                '--fall': p.fall,
+                '--rot': `${p.rot}deg`,
+                '--delay': `${START[variant] + p.delay}ms`,
+                '--duration': `${p.duration}ms`,
+              } as CSSProperties
+            }
+          />
+        ))}
     </>
   );
 }
@@ -441,23 +514,19 @@ const Wrap = styled.div`
 `;
 
 /**
- * Банер бонусу з анімованим подарунком. Анімація — при наведенні на будь-яку частину банера (і на кнопку), фокусі з клавіатури,
- * кліку по подарунку й «Повторити» (replay); loop — нескінченна спокійна петля. prefers-reduced-motion вимикає все.
+ * Банер бонусу з анімованим подарунком. Анімацію запускає кнопка на сторінці: run — номер запуску, новий номер перезапускає її.
+ * prefers-reduced-motion вимикає все.
  */
 export function AnimatedGiftBanner({
   variant,
-  amount,
   run,
-  onReplay,
   title,
   description,
   steps,
   button,
 }: {
   variant: GiftVariant;
-  amount: string;
   run: number;
-  onReplay: () => void;
   title: ReactNode;
   description: ReactNode;
   steps: { label: string; done: boolean }[];
@@ -481,18 +550,10 @@ export function AnimatedGiftBanner({
     ro.observe(el);
     return () => ro.disconnect();
   }, []);
-  const replay = useCallback(() => variant !== 'loop' && onReplay(), [variant, onReplay]);
-  // До першого наведення подарунок закритий і нерухомий; петля грає завжди.
-  const active = variant === 'loop' || run > 0;
+  // До першого запуску подарунок закритий і нерухомий.
+  const active = run > 0;
   return (
-    // Наведення на будь-яку частину банера (і на кнопку) чи фокус з клавіатури, що прийшов ззовні, — програти ще раз.
-    <Wrap
-      ref={wrap}
-      onMouseEnter={replay}
-      onFocus={(e) => {
-        if (!e.currentTarget.contains(e.relatedTarget as Node | null)) replay();
-      }}
-    >
+    <Wrap ref={wrap}>
       <BonusBanner image={BLANK} title={title} description={description} steps={steps} stepsLabel="Bonus conditions" button={button} />
       {spot && active && variant === 'rain' && (
         <RainLayer key={`rain-${run}`} style={{ '--h': `${spot.height}px` } as CSSProperties}>
@@ -516,15 +577,15 @@ export function AnimatedGiftBanner({
         </RainLayer>
       )}
       {spot && (
-        <Stage key={`stage-${variant}-${run}`} style={{ left: spot.left, top: spot.top }} onClick={replay} aria-hidden>
-          <Gift variant={active ? variant : 'still'} amount={amount} />
+        <Stage key={`stage-${variant}-${run}`} style={{ left: spot.left, top: spot.top }} aria-hidden>
+          <Gift variant={active ? variant : 'still'} />
         </Stage>
       )}
     </Wrap>
   );
 }
 
-/* ---------- Сторінка з п'ятьма варіантами ---------- */
+/* ---------- Сторінка з трьома варіантами ---------- */
 
 const Page = styled.main`
   min-height: 100vh;
@@ -583,45 +644,33 @@ const CardHead = styled.div`
 
 const VARIANTS: { id: GiftVariant; name: string; about: string }[] = [
   {
-    id: 'pop',
-    name: '1 · Відкриття з феєрверком',
-    about: 'Коробка стискається, кришка підскакує й нахиляється, угору вилітає віяло конфеті, кришка повертається. Класичний варіант — коротко (1,8 с) і зрозуміло.',
+    id: 'glow',
+    name: '1 · Сяйво й сума',
+    about: 'Коробка стискається, кришка злітає й крутиться в повітрі, падає назад, коробка пружинить. Поки кришка вгорі, з коробки виринає монета бонусу, у боки розлітаються кілька монет і конфеті.',
   },
   {
     id: 'burst',
     name: '2 · Струс і вибух',
-    about: 'Подарунок тремтить (очікування), кришка злітає вбік, спалах і конфеті на всі боки. Найемоційніший — для моменту, коли бонус уже нараховано.',
+    about: 'Подарунок тремтить, кришка злітає вбік, спалах і конфеті на всі боки, з коробки виринає монета бонусу, у боки — кілька монет. Найемоційніший — для моменту, коли бонус уже нараховано.',
   },
   {
     id: 'rain',
     name: '3 · Конфеті-дощ',
-    about: 'Кришка відкидається на «петлі», конфеті падає згори по всьому банеру й не виходить за його межі. Святково, але не заважає сусіднім блокам.',
-  },
-  {
-    id: 'glow',
-    name: '4 · Сяйво й сума',
-    about: 'Кришка піднімається, з коробки б’є тепле світло, вилітає сума бонусу «+5.00 EUR» і трохи конфеті. Акцент на винагороді, а не на святі.',
-  },
-  {
-    id: 'loop',
-    name: '5 · Спокійна петля',
-    about: 'Раз на 4 с подарунок підстрибує, кришка визирає й випускає кілька конфеті. Для банера, що висить постійно: привертає увагу, але не набридає.',
+    about: 'Кришка відкидається на «петлі», з коробки виринає монета бонусу, у боки — кілька монет, конфеті падає згори по всьому банеру.',
   },
 ];
 
-/** Крок-ідея: п'ять варіантів анімації на однаковому банері. Подарунок перезапускає анімацію наведенням чи кліком, кожен банер — «Повторити». */
+/** Крок-ідея: три варіанти анімації на однаковому банері, кожен запускається своєю кнопкою. */
 export function GiftAnimationsPage({ amount }: { amount: string }) {
-  const [runs, setRuns] = useState<Record<GiftVariant, number>>({ pop: 0, burst: 0, rain: 0, glow: 0, loop: 0 });
-  const replay = (id: GiftVariant) => setRuns((r) => ({ ...r, [id]: r[id] + 1 }));
+  const [runs, setRuns] = useState<Record<GiftVariant, number>>({ glow: 0, burst: 0, rain: 0 });
   return (
     <Page>
       <Column>
         <Head>
           <h1>Анімація подарунка на банері</h1>
           <p>
-            П’ять варіантів відкриття коробки з конфеті. Наведіть курсор на будь-яку частину банера (і на кнопку) — подарунок
-            відкривається; ще раз — знову наведіть чи натисніть «Повторити». Коробку й кришку згенеровано в Higgsfield окремими шарами.
-            Із системним «зменшити рух» (prefers-reduced-motion) анімації вимкнено.
+            Три варіанти відкриття коробки: у ній монети, виринає монета бонусу. Анімацію запускає кнопка «Запустити». Коробку й кришку
+            згенеровано в Higgsfield окремими шарами. Із системним «зменшити рух» (prefers-reduced-motion) анімації вимкнено.
           </p>
         </Head>
         {VARIANTS.map((v) => (
@@ -631,17 +680,13 @@ export function GiftAnimationsPage({ amount }: { amount: string }) {
                 <h2 id={`gift-${v.id}`}>{v.name}</h2>
                 <p>{v.about}</p>
               </div>
-              {v.id !== 'loop' && (
-                <Button variant="secondary" size="md" onClick={() => replay(v.id)}>
-                  Повторити
-                </Button>
-              )}
+              <Button variant="secondary" size="md" onClick={() => setRuns((r) => ({ ...r, [v.id]: r[v.id] + 1 }))}>
+                Запустити
+              </Button>
             </CardHead>
             <AnimatedGiftBanner
               variant={v.id}
-              amount={amount}
               run={runs[v.id]}
-              onReplay={() => replay(v.id)}
               title={`Get ${amount} bonus`}
               description="Confirm your contacts and make a deposit to claim it."
               steps={[
