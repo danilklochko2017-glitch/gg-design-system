@@ -59,6 +59,7 @@ export const flows: Flow[] = [
     group: 'Задачі',
     task: { key: 'GGPROD-14123', status: 'in-progress' },
     description: 'Бонус за підтвердження пошти й телефону та депозит: реєстрація, меню, персональні дані, виведення, попап успіху.',
+    figma: figma('8a0Bjtsbu6tWIuzVFdtm4Y', '10255:2858'),
     steps: GGPROD14123.steps,
   },
   {

@@ -134,17 +134,23 @@ const pileRise = keyframes`
   to { transform: translateY(0); }
 `;
 
-// Кидок кришки (1,75 с): коробка стискається, кришка злітає й швидко крутиться, зависає вгорі й повільно обертається, падає,
-// коробка пружинить. Кришка опускається разом зі стиснутою коробкою.
+/** Тривалість кидка кришки, мс: кришка, коробка й монета бонусу «Сяйва» йдуть синхронно. */
+const TOSS = 1520;
+
+// Кидок кришки: коробка стискається, кришка злітає, зависає вгорі, падає, коробка пружинить.
+// Кришка опускається разом зі стиснутою коробкою. Політ і оберт — окремі анімації: оберт один і з однією кривою, без ривків швидкості.
 const lidToss = keyframes`
-  0% { transform: translateY(0) rotate(0); }
-  8.5% { transform: translateY(8%) rotate(0); animation-timing-function: cubic-bezier(0.1, 0.7, 0.3, 1); }
-  24% { transform: translateY(-120%) rotate(390deg); animation-timing-function: linear; }
-  45% { transform: translateY(-128%) rotate(510deg); animation-timing-function: linear; }
-  70% { transform: translateY(-122%) rotate(600deg); animation-timing-function: cubic-bezier(0.6, 0, 0.9, 0.5); }
-  88.5% { transform: translateY(8%) rotate(720deg); }
-  93% { transform: translateY(-4%) rotate(720deg); }
-  100% { transform: translateY(0) rotate(720deg); }
+  0% { translate: 0 0; }
+  8.5% { translate: 0 8%; animation-timing-function: cubic-bezier(0.12, 0.75, 0.25, 1); }
+  47% { translate: 0 -128%; animation-timing-function: cubic-bezier(0.7, 0, 0.95, 0.6); }
+  88.5% { translate: 0 8%; }
+  93% { translate: 0 -4%; }
+  100% { translate: 0 0; }
+`;
+
+const lidSpin = keyframes`
+  0%, 8.5% { rotate: 0deg; animation-timing-function: cubic-bezier(0.37, 0, 0.63, 1); }
+  88.5%, 100% { rotate: 360deg; }
 `;
 
 const boxToss = keyframes`
@@ -377,7 +383,7 @@ const Beam = styled.span`
   background: linear-gradient(to top, color-mix(in srgb, ${({ theme }) => theme.bg.marker.feedback.warning} 70%, transparent), transparent);
   filter: blur(${({ theme }) => theme.size['4']});
   opacity: 0;
-  animation: ${beam} 1750ms ease-out both;
+  animation: ${beam} ${TOSS}ms ease-out both;
   pointer-events: none;
 `;
 
@@ -391,7 +397,7 @@ const BonusCoinClip = styled.div`
 `;
 
 /** Монета бонусу: заготовка без символів (Higgsfield) — без суми й валюти, одна анімація на всі валюти. */
-const BonusCoin = styled.span<{ $delay: number }>`
+const BonusCoin = styled.span<{ $delay: number; $duration: number }>`
   position: absolute;
   left: 50%;
   top: -4%;
@@ -399,11 +405,11 @@ const BonusCoin = styled.span<{ $delay: number }>`
   height: ${({ theme }) => theme.size['24']};
   background: url('/core/bonus/coin-blank.png') center / contain no-repeat;
   opacity: 0;
-  animation: ${coinPeek} 1750ms linear ${({ $delay }) => $delay}ms both;
+  animation: ${coinPeek} ${({ $duration }) => $duration}ms linear ${({ $delay }) => $delay}ms both;
 `;
 
 const BoxAnim = styled(Box)<{ $v: GiftState }>`
-  ${({ $v }) => ($v === 'rain' ? css`animation: ${squash} 900ms ease-in-out both;` : $v === 'glow' ? css`animation: ${boxToss} 1750ms ease-in-out both;` : '')}
+  ${({ $v }) => ($v === 'rain' ? css`animation: ${squash} 900ms ease-in-out both;` : $v === 'glow' ? css`animation: ${boxToss} ${TOSS}ms ease-in-out both;` : '')}
 `;
 
 const LidAnim = styled(Lid)<{ $v: GiftState }>`
@@ -418,7 +424,7 @@ const LidAnim = styled(Lid)<{ $v: GiftState }>`
         : $v === 'glow'
           ? css`
               transform-origin: 50% 33%;
-              animation: ${lidToss} 1750ms both;
+              animation: ${lidToss} ${TOSS}ms both, ${lidSpin} ${TOSS}ms both;
             `
           : ''}
 `;
@@ -439,8 +445,9 @@ const coins = (count: number, seed: number, reach: [number, number], fall: numbe
   sides(count, seed, reach, fall).map((p, i) => ({ ...p, delay: i * 70, duration: p.duration + 200 }));
 const COINS: Record<GiftVariant, Piece[]> = { glow: coins(3, 61, [7, 13], 7), burst: coins(3, 71, [8, 15], 8), rain: coins(3, 81, [7, 13], 7) };
 const CONFETTI: Partial<Record<GiftVariant, Piece[]>> = { glow: sides(7, 23, [6, 12], 5), burst: burst(36, 11, -180, 180, [8, 18], 6) };
-const START: Record<GiftVariant, number> = { glow: 240, burst: 800, rain: 420 };
+const START: Record<GiftVariant, number> = { glow: 210, burst: 800, rain: 420 };
 const COIN_DELAY: Record<GiftVariant, number> = { glow: 0, burst: 590, rain: 200 };
+const COIN_DURATION: Record<GiftVariant, number> = { glow: TOSS, burst: 1750, rain: 1750 };
 const RAIN = rain(48, 5);
 
 /** Подарунок одного варіанта; still — закритий, без анімації (до першого запуску). */
@@ -464,7 +471,7 @@ function Gift({ variant }: { variant: GiftState }) {
           )}
           {variant !== 'still' && (
             <BonusCoinClip>
-              <BonusCoin $delay={COIN_DELAY[variant]} />
+              <BonusCoin $delay={COIN_DELAY[variant]} $duration={COIN_DURATION[variant]} />
             </BonusCoinClip>
           )}
           <LidAnim src={GIFT_LID} alt="" $v={variant} />
