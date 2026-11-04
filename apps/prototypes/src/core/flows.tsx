@@ -14,6 +14,7 @@ import * as Home from './home/Home';
 import * as Cashbox from './cashbox/Cashbox';
 import * as GGPROD12433 from './tasks/GGPROD-12433';
 import * as GGPROD14123 from './tasks/GGPROD-14123';
+import * as GGPROD14346 from './tasks/GGPROD-14346';
 import * as GGPROD6778 from './tasks/GGPROD-6778';
 import type { FlowStep } from './flow';
 import type { CoreFlow } from './slugs';
@@ -53,6 +54,14 @@ export interface Flow {
 const figma = (file: string, node: string) => `https://www.figma.com/design/${file}/?node-id=${node.replace(':', '-')}`;
 
 export const flows: Flow[] = [
+  {
+    slug: 'ggprod-14346',
+    title: 'Низький або нульовий реальний баланс',
+    group: 'Задачі',
+    task: { key: 'GGPROD-14346', status: 'in-progress' },
+    description: 'Поп-ап із пропозицією поповнення чи підтвердження картки: п’ять варіантів за кейсами.',
+    steps: GGPROD14346.steps,
+  },
   {
     slug: 'ggprod-14123',
     title: 'Бонуси за контакти на BET',

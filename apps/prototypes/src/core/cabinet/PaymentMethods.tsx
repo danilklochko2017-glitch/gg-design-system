@@ -187,16 +187,13 @@ function MethodsPage({ info = null }: { info?: Info }) {
   );
 }
 
-/** Сторінка «Verify payment method»: виписка для картки, завантаження й «Submit document» (активна після успішного завантаження). */
-function VerifyPage({ method }: { method: (typeof METHODS)[number] }) {
-  const { go } = useFlow();
+/** Виписка для картки, завантаження й «Submit document» (активна після успішного завантаження). onSubmit — після тоста. */
+export function VerifyForm({ method = METHODS[0]!, onSubmit }: { method?: (typeof METHODS)[number]; onSubmit: () => void }) {
   const toast = useToast();
-  const [submitted, setSubmitted] = useFlowData<string[]>('submitted', []);
   const [file, setFile] = useState<FileUploadFile | null>(null);
   const [info, setInfo] = useState<Info>(null);
   return (
-    <CabinetChrome current="payment-methods" badges={{ 'payment-methods': 'Verify info' }}>
-      <CabinetTitle title="Verify payment method" onBack={() => go('methods')} />
+    <>
       <DocumentUpload
         title="Upload your bank statement"
         badge={{ icon: <CardVerifDefaultIcon />, label: method.number }}
@@ -237,13 +234,30 @@ function VerifyPage({ method }: { method: (typeof METHODS)[number] }) {
         }}
         submitDisabled={file?.status !== 'success'}
         onSubmit={() => {
-          setSubmitted([...submitted, method.id]);
           toast.show({ variant: 'success', title: 'Document submitted. We’ll review it within 24 hours.' });
-          go('methods');
+          onSubmit();
         }}
         submitLabel="Submit document"
       />
       <InfoModals open={info} onOpen={setInfo} onClose={() => setInfo(null)} />
+    </>
+  );
+}
+
+/** Сторінка «Verify payment method» у кабінеті. */
+function VerifyPage({ method }: { method: (typeof METHODS)[number] }) {
+  const { go } = useFlow();
+  const [submitted, setSubmitted] = useFlowData<string[]>('submitted', []);
+  return (
+    <CabinetChrome current="payment-methods" badges={{ 'payment-methods': 'Verify info' }}>
+      <CabinetTitle title="Verify payment method" onBack={() => go('methods')} />
+      <VerifyForm
+        method={method}
+        onSubmit={() => {
+          setSubmitted([...submitted, method.id]);
+          go('methods');
+        }}
+      />
     </CabinetChrome>
   );
 }

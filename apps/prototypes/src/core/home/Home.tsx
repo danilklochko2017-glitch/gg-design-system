@@ -29,7 +29,7 @@ import {
   type ExpressSelection,
   type MarketCellProps,
 } from '@gg/ui';
-import { useState, type ReactNode } from 'react';
+import { useState, type ComponentProps, type ReactNode } from 'react';
 import styled from 'styled-components';
 import { useFlow, type FlowStep } from '../flow';
 import { LOGO_HREF, mobileTabBar, navItems } from '../shared';
@@ -382,18 +382,21 @@ function Heading({ id, icon, title, children }: { id: string; icon: ReactNode; t
 /**
  * Головна. guest — неавторизований відвідувач: шапка з Log in / Sign up і GG League-запрошення (Figma 12380:177255);
  * інакше — авторизований гравець з балансом і карткою GG League (12381:182907). balance — баланс у шапці (валюта флоу задачі);
- * onUser — іконка профілю в шапці (флоу задачі: перехід у «Personal information»); onMenu — «Menu» у Tab bar (mobile: меню профілю).
+ * onUser — іконка профілю в шапці (флоу задачі: перехід у «Personal information»); onMenu — «Menu» у Tab bar (mobile: меню профілю);
+ * headerProps — інші властивості шапки у флоу задачі (іконка pre-hold, «Deposit»).
  */
 export function HomePage({
   guest = false,
   balance = '1 124.00 UAH',
   onUser,
   onMenu,
+  headerProps,
 }: {
   guest?: boolean;
   balance?: string;
   onUser?: () => void;
   onMenu?: () => void;
+  headerProps?: Partial<ComponentProps<typeof Header>>;
 }) {
   const { goFlow } = useFlow();
   return (
@@ -420,6 +423,7 @@ export function HomePage({
           onLogin={() => goFlow('login', 'login')}
           signUpLabel="Sign up"
           onSignUp={() => goFlow('registration', 'sign-up')}
+          {...headerProps}
         />
       }
       footer={

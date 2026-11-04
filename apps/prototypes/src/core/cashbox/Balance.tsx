@@ -24,7 +24,7 @@ import { AppClock, AppContent, AppScreen, AppStage, AppTabBar } from '../app';
 const { BetsDefaultIcon, CasinoDefaultIcon, CashboxHoldIcon, InfoIcon, InstantGamesIcon, WalletIcon, WithdrawalsProcessIcon } = Icons;
 
 /** Рахунки гравця в UAH. Доступно до виведення — реальний баланс; виведення в очікуванні вже списане й у загальний баланс не входить. */
-interface Funds {
+export interface Funds {
   real: number;
   /** Pre-hold: депозит із непідтвердженого методу, входить у загальний баланс. */
   pendingCredit: number;
@@ -35,10 +35,10 @@ interface Funds {
 }
 
 /** Загальний баланс: реальний + очікує зарахування + бонуси. */
-const total = (f: Funds) => f.real + f.pendingCredit + f.casino + f.betting + f.insta;
+export const total = (f: Funds) => f.real + f.pendingCredit + f.casino + f.betting + f.insta;
 
 /** Сума у форматі шапки: 1 124.00 UAH. */
-const money = (amount: number) => `${amount.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, '\u00a0')}\u00a0UAH`;
+export const money = (amount: number) => `${amount.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, '\u00a0')}\u00a0UAH`;
 
 const BONUSES = { casino: 200, betting: 200, insta: 200 };
 /** Pre-hold: 324 UAH чекають підтвердження методу. */
@@ -428,7 +428,7 @@ function MenuRow({ icon, title, value }: { icon: ReactNode; title: string; value
  * Шапка в pre-hold (Figma 8411:160760, 8890:57863): іконка pre-hold перед сумою й інформаційне вікно з розбивкою рахунків.
  * unified (GGPROD-12433) — поля як на всіх платформах: «Available for withdrawal» і «Pending withdrawal».
  */
-const pendingHeader = (f: Funds, unified: boolean) => ({
+export const pendingHeader = (f: Funds, unified: boolean) => ({
   balanceIcon: <HoldMark />,
   balanceMenuLabel: 'Balance breakdown',
   balanceMenu: (
