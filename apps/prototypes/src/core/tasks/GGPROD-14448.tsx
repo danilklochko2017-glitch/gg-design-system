@@ -3,6 +3,7 @@
 import type { ComponentType } from 'react';
 import { LimitsVariantProvider, NewPlayerConfirm, NewPlayerModal, Page, type LimitsVariant, type Values } from '../cabinet/ResponsibleGaming';
 import type { FlowStep } from '../flow';
+import { HomePage } from '../home/Home';
 
 // GGPROD-14448: оновлення дизайну редагування лімітів витрат (актуалізація GGPROD-13071).
 // Figma — секція 9007:23766 на сторінці Web-flow файлу «Responsible Gaming».
@@ -44,7 +45,7 @@ export const steps: FlowStep[] = [
     id: 's1-form',
     section: S1,
     label: 'Форма лімітів',
-    note: `Усі поля заблоковані олівцями; дохід 4 000 000 → 600 000 / 1 000 000 / 1 600 000. Олівець відкриває поле. Дохід → 2 000 000 і зняти фокус (чи «Max») — ліміти стають 300 000 / 500 000 / 800 000, відкриті поля лишаються відкритими. День → 200 000: warning лише у фокусі; «Max» повертає 300 000. ${RANGE_1} Set limits → підтвердження; Cancel — скинути введене; ✕ → «Shall we finish…».`,
+    note: `Усі поля заблоковані олівцями; дохід 4 000 000 → 600 000 / 1 000 000 / 1 600 000. Олівець відкриває поле. Дохід → 2 000 000 і зняти фокус (чи «Max») — ліміти стають 300 000 / 500 000 / 800 000, відкриті поля лишаються відкритими. День → 200 000: warning лише у фокусі; «Max» повертає 300 000. ${RANGE_1} Set limits → підтвердження, лише якщо якесь значення нижче стандартного (інакше — одразу застосувати); Cancel — скинути введене; ✕ → «Shall we finish…».`,
     Component: step(V1, () => <NewPlayerModal />),
   },
   { id: 's1-exit', section: S1, label: 'Вихід із модалки', note: 'Figma 9059:29947: одна кнопка «Set limits» — назад до форми; ✕ — теж до форми.', Component: step(V1, () => <NewPlayerModal exit />) },
@@ -55,12 +56,12 @@ export const steps: FlowStep[] = [
     note: 'Текст і Callout «Limits can be increased from the 1st of next month.». Reset changes (головна) — до форми зі стандартними значеннями; Apply limits — зберегти (редирект на тригер).',
     Component: step(V1, NewPlayerConfirm),
   },
-  { id: 's1-done', section: S1, label: 'Ліміти встановлено', note: 'Огляд застосованих лімітів.', Component: step(V1, () => <Page mode="overview" />) },
+  { id: 's1-done', section: S1, label: 'Ліміти встановлено', note: 'Модалка закрилась — гравець лишається на головній (редирект на тригер), тост «Limits successfully set».', Component: () => <HomePage /> },
   {
     id: 's2-form',
     section: S2,
     label: 'Форма лімітів у кабінеті',
-    note: `Поля заблоковані олівцями; дохід 4 000 000 → 600 000 / 1 000 000 / 1 600 000. ${RANGE_2} Перерахунок, warning, «Max» і валідація — як у сценарії 1. Set limits → підтвердження.`,
+    note: `Поля заблоковані олівцями; дохід 4 000 000 → 600 000 / 1 000 000 / 1 600 000. ${RANGE_2} Перерахунок, warning, «Max» і валідація — як у сценарії 1. Set limits → підтвердження лише якщо щось нижче стандартного, інакше — одразу огляд.`,
     Component: step(V2, () => <Page mode="edit" />),
   },
   { id: 's2-confirm', section: S2, label: 'Підтвердження', note: 'Apply limits — зберегти й огляд; Reset changes — до форми.', Component: step(V2, () => <Page mode="confirm" />) },
