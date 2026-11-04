@@ -3,6 +3,7 @@
 import type { ComponentType } from 'react';
 import { LimitsVariantProvider, NewPlayerConfirm, NewPlayerModal, Page, type LimitsVariant, type Values } from '../cabinet/ResponsibleGaming';
 import type { FlowStep } from '../flow';
+import { HomePage } from '../home/Home';
 
 // GGPROD-14448: оновлення дизайну редагування лімітів витрат (актуалізація GGPROD-13071).
 // Figma — секція 9007:23766 на сторінці Web-flow файлу «Responsible Gaming».
@@ -55,7 +56,7 @@ export const steps: FlowStep[] = [
     note: 'Текст і Callout «Limits can be increased from the 1st of next month.». Reset changes (головна) — до форми зі стандартними значеннями; Apply limits — зберегти (редирект на тригер).',
     Component: step(V1, NewPlayerConfirm),
   },
-  { id: 's1-done', section: S1, label: 'Ліміти встановлено', note: 'Огляд застосованих лімітів.', Component: step(V1, () => <Page mode="overview" />) },
+  { id: 's1-done', section: S1, label: 'Ліміти встановлено', note: 'Модалка закрилась — гравець лишається на головній (редирект на тригер), тост «Limits successfully set».', Component: () => <HomePage /> },
   {
     id: 's2-form',
     section: S2,
