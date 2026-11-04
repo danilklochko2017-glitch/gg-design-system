@@ -353,11 +353,16 @@ const Card = styled.li<{ $dragging: boolean }>`
   background: ${ui.background};
   box-shadow: inset 0 0 0 1px ${ui.border}, ${cardShadow};
   opacity: ${({ $dragging }) => ($dragging ? 0.4 : 1)};
-  cursor: grab;
+  /* Наведення — рука з пальцем (картка відкриває флоу); «хапання» — лише коли картку затиснули, щоб перетягнути. */
+  cursor: pointer;
   transition: box-shadow 0.15s;
 
   &:hover {
     box-shadow: inset 0 0 0 1px ${ui.borderStrong}, ${cardShadow};
+  }
+
+  &:active {
+    cursor: grabbing;
   }
 
   &:has(:focus-visible) {
