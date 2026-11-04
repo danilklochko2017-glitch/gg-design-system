@@ -10,7 +10,7 @@ import { flows, jiraUrl, taskStatusLabel, type Flow, type TaskStatus } from '@/c
 import { countComments, markSeen, seenAt } from '@/core/comments/seen';
 import type { ProtoComment } from '@/core/comments/types';
 import { useTaskStatuses } from '@/core/taskStatus/useTaskStatuses';
-import { cardShadow, Dot, focus, geist, geistMono, IconButton, LOGO_SRC, NewDot, Segmented, statusColor, ToolBadge, ToolButton, ToolDivider, ToolLink, ToolPocket, Toolbox, ui } from '../chrome';
+import { cardShadow, Dot, focus, geist, geistMono, IconButton, LOGO_SRC, Segmented, statusColor, ToolBadge, ToolButton, ToolDivider, ToolLink, ToolPocket, Toolbox, ui } from '../chrome';
 import { isFrameMessage, isStepKey, type FrameMessage } from './FlowView';
 import { DEVICE, IPhone16 } from './Phone';
 
@@ -58,8 +58,8 @@ const Sidebar = styled.aside`
 const SidebarHead = styled.div`
   display: grid;
   gap: 12px;
-  /* Лого стоїть на одній вертикалі з назвами флоу (16 колонки + 6 блоку + 10 рядка). */
-  padding: 16px 16px 16px 32px;
+  /* Усе в колонці — на одній лівій лінії 40 (24 колонки + 6 блоку + 10 рядка): лого, «Задачі», крапки флоу, сценарії, кроки. */
+  padding: 20px 24px 16px 40px;
 
   & > div {
     display: flex;
@@ -80,6 +80,8 @@ const Back = styled(Link)`
   gap: 4px;
   justify-self: start;
   height: 28px;
+  /* Шеврон — на спільній лівій лінії, підкладка при наведенні виступає ліворуч. */
+  margin-left: -6px;
   padding: 0 10px 0 6px;
   border-radius: 14px;
   color: ${ui.mutedForeground};
@@ -105,7 +107,7 @@ const SidebarBody = styled.nav`
   align-content: start;
   gap: 20px;
   overflow-y: auto;
-  padding: 16px 16px 24px;
+  padding: 16px 24px 24px;
 `;
 
 /** Флоу в колонці. Відкритий флоу разом зі своїми кроками — одна картка (так видно, що кроки належать йому); інші — рядки. */
@@ -129,7 +131,8 @@ const FlowBlock = styled.div<{ $open: boolean }>`
 
 const Group = styled.p`
   margin: 0 0 4px;
-  padding: 0 10px;
+  /* На спільній лівій лінії: поза блоком флоу, тож 6 + 10. */
+  padding: 0 16px;
   color: ${ui.mutedForeground};
   font: 500 12px / 1.33 ${geist};
   letter-spacing: 0.05em;
@@ -197,11 +200,7 @@ const Steps = styled.ol`
 
 const StepButton = styled.button<{ $active: boolean }>`
   ${item};
-  width: calc(100% - 14px);
-  margin-left: 14px;
-  padding: 8px 10px 8px 12px;
-  border-radius: 0 10px 10px 0;
-  box-shadow: inset 1px 0 0 ${ui.borderStrong};
+  padding: 8px 10px;
   color: ${({ $active }) => ($active ? ui.foreground : ui.mutedForeground)};
   font: 400 13px / 1.4 ${geist};
 
@@ -215,13 +214,22 @@ const StepButton = styled.button<{ $active: boolean }>`
       &,
       &:hover {
         background: ${ui.muted};
-        box-shadow: inset 2px 0 0 ${theme.border.usual.brand};
       }
 
+      &::before,
       & > span:first-child {
         color: ${theme.content.usual.brand};
       }
     `}
+
+  /* Маркер пункту. */
+  &::before {
+    content: '▶';
+    flex: none;
+    color: ${ui.mutedForeground};
+    font-size: 8px;
+    line-height: 18px;
+  }
 
   & > span:first-child {
     flex: none;
@@ -231,8 +239,8 @@ const StepButton = styled.button<{ $active: boolean }>`
   }
 `;
 
-/** Відкриті коментарі на кроці — помаранчева пігулка з кількістю праворуч у рядку кроку. */
-const CommentMark = styled.span`
+/** Відкриті коментарі на кроці — пігулка з кількістю праворуч у рядку кроку: прозора помаранчева, а є нові — суцільна помаранчева. */
+const CommentMark = styled.span<{ $fresh: boolean }>`
   display: inline-flex;
   flex: none;
   align-items: center;
@@ -241,8 +249,8 @@ const CommentMark = styled.span`
   padding: 0 6px;
   height: 20px;
   border-radius: 10px;
-  background: ${({ theme }) => theme.bg.action['o-active']};
-  color: ${({ theme }) => theme.content.usual.brand};
+  background: ${({ theme, $fresh }) => ($fresh ? theme.bg.action.brand : theme.bg.action['o-active'])};
+  color: ${({ theme, $fresh }) => ($fresh ? ui.foreground : theme.content.usual.brand)};
   font: 500 12px / 1 ${geist};
 
   svg {
@@ -254,7 +262,7 @@ const CommentMark = styled.span`
 /** Екран продукту (чи платформа) над групою кроків. */
 const Section = styled.p`
   margin: 20px 0 8px;
-  padding-left: 14px;
+  padding-left: 10px;
   color: ${ui.foreground};
   font: 500 11px / 1.33 ${geist};
   letter-spacing: 0.05em;
@@ -698,8 +706,7 @@ export function StudioSidebar({
                             <span>{String(i + 1).padStart(2, '0')}</span>
                             <span>{s.label}</span>
                             {commentCounts[s.id] ? (
-                              <CommentMark aria-label={`Коментарів: ${commentCounts[s.id]}${freshCounts[s.id] ? `, нових ${freshCounts[s.id]}` : ''}`}>
-                                {freshCounts[s.id] ? <NewDot aria-hidden /> : null}
+                              <CommentMark $fresh={Boolean(freshCounts[s.id])} aria-label={`Коментарів: ${commentCounts[s.id]}${freshCounts[s.id] ? `, нових ${freshCounts[s.id]}` : ''}`}>
                                 <MessageIcon aria-hidden />
                                 {commentCounts[s.id]}
                               </CommentMark>
