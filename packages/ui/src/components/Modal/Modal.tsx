@@ -314,6 +314,7 @@ function Window({
   ...rest
 }: ModalProps & { sheet: boolean; dragHandle: boolean }) {
   const ref = useRef<HTMLDialogElement>(null);
+  const body = useRef<HTMLDivElement>(null);
   const titleId = useId();
   const [drag, setDrag] = useState<{ start: number; offset: number } | null>(null);
   // Вкладений екран (підказка з Tooltip на mobile): шапка з «назад», замість вмісту й дій — текст підказки.
@@ -344,6 +345,17 @@ function Window({
       if (typeof dialog.close === 'function') dialog.close();
       else dialog.removeAttribute('open');
     }
+    if (!open) return;
+    // Анімація появи (slideUp, scaleIn) стартує в тому ж кадрі, коли dialog потрапляє в top layer, і в Chrome її не видно —
+    // шторка з'являлася одразу на місці. Перезапускаємо її наступним кадром, коли вікно вже показане.
+    const frame = requestAnimationFrame(() => {
+      const el = body.current;
+      if (!el) return;
+      el.style.animation = 'none';
+      void el.offsetHeight;
+      el.style.animation = '';
+    });
+    return () => cancelAnimationFrame(frame);
   }, [open]);
 
   // Закрили вікно — наступного разу воно відкривається з основного вмісту (скидаємо під час рендеру, без ефекту).
@@ -411,7 +423,7 @@ function Window({
       {...rest}
     >
       {open && (
-        <Body $sheet={sheet} $fullscreen={fullscreen} $size={size} style={drag ? { transform: `translateY(${drag.offset}px)` } : undefined}>
+        <Body ref={body} $sheet={sheet} $fullscreen={fullscreen} $size={size} style={drag ? { transform: `translateY(${drag.offset}px)` } : undefined}>
           {dragHandle && <DragHandle aria-hidden onPointerDown={onDragStart} onPointerMove={onDragMove} onPointerUp={onDragEnd} onPointerCancel={onDragEnd} />}
           {details ? (
             <>

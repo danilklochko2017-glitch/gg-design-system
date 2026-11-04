@@ -111,5 +111,20 @@
   "version-update-new-version": {
     "figma": "img/system-message, name=version update-new-version",
     "id": "11258:196"
+  },
+  "card-unknown": {
+    "local": true,
+    "figma": "без макета у Figma — конверт із карткою, знак питання — картку ще треба підтвердити (GGPROD-14346)",
+    "size": 180
+  },
+  "card-rejected": {
+    "local": true,
+    "figma": "без макета у Figma — конверт із карткою, хрестик — картку відхилено (GGPROD-14346)",
+    "size": 180
+  },
+  "card-approved": {
+    "local": true,
+    "figma": "без макета у Figma — конверт із карткою, галочка — картку підтверджено (GGPROD-14346)",
+    "size": 180
   }
 }
