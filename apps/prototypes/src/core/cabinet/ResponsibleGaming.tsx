@@ -418,6 +418,8 @@ export function Page({ mode }: { mode: 'overview' | 'edit' | 'errors' | 'confirm
   useErrorExample(mode === 'errors');
   // Бейдж «Set limits» — лише поки ліміти ще не встановлено (редагування встановлених — без бейджа).
   const badge = mode !== 'overview' && variant.locked !== false;
+  // GGPROD-14448 (коментар у Figma): у редагуванні встановлених «Set limits» неактивна, доки нічого не змінили.
+  const unchanged = variant.spend2026 && variant.locked === false && (Object.keys(saved) as Key[]).every((k) => saved[k] === draft[k]);
   return (
     <CabinetChrome current="responsible" badges={badge ? { responsible: 'Set limits' } : {}}>
       <CabinetTitle title="Responsible gaming" />
@@ -431,7 +433,7 @@ export function Page({ mode }: { mode: 'overview' | 'edit' | 'errors' | 'confirm
               <Button variant="secondary" size="lg" onClick={() => go(stepOf(variant, 'overview', 'overview'))}>
                 Cancel
               </Button>
-              <Button variant="primary" size="lg" disabled={hasErrors(status)} onClick={() => go(stepOf(variant, 'confirm', 'confirm'))}>
+              <Button variant="primary" size="lg" disabled={hasErrors(status) || unchanged} onClick={() => go(stepOf(variant, 'confirm', 'confirm'))}>
                 Set limits
               </Button>
             </Row>
@@ -454,6 +456,8 @@ export function Page({ mode }: { mode: 'overview' | 'edit' | 'errors' | 'confirm
     </CabinetChrome>
   );
 }
+
+const EXIT_TEXT = 'We don’t like long setups either, but these limits are your ticket to the game. Set them now so you don’t have to worry about technical issues later.';
 
 /** Модалка нових гравців: та сама форма; «Reset changes» скидає введене. У вікні виходу «Set default limits» ставить стандартні ліміти. */
 export function NewPlayerModal({ errors, exit }: { errors?: boolean; exit?: boolean }) {
@@ -481,9 +485,10 @@ export function NewPlayerModal({ errors, exit }: { errors?: boolean; exit?: bool
         actions={
           <ActionGroup
             align="horizontal-trailed"
-            primary={{ label: 'Apply limits', disabled: hasErrors(status), onClick: () => go(stepOf(variant, 'confirm', 'confirm')) }}
+            // GGPROD-14448 (коментарі у Figma): у модалці — «Set limits» і «Cancel»; Cancel, як і раніше, скидає введене.
+            primary={{ label: variant.spend2026 ? 'Set limits' : 'Apply limits', disabled: hasErrors(status), onClick: () => go(stepOf(variant, 'confirm', 'confirm')) }}
             secondary={{
-              label: 'Reset changes',
+              label: variant.spend2026 ? 'Cancel' : 'Reset changes',
               onClick: () => {
                 setDraft(saved);
                 setRound(round + 1);
@@ -500,14 +505,19 @@ export function NewPlayerModal({ errors, exit }: { errors?: boolean; exit?: bool
         title="Shall we finish with the formalities?"
         closeLabel="Close" backLabel="Back"
         actions={
-          <ActionGroup
-            align="vertical-centred"
-            primary={{ label: 'Set limits', onClick: () => go(form) }}
-            secondary={{ label: 'Set default limits', onClick: setDefaults }}
-          />
+          // GGPROD-14448 (Figma 9059:29947): лише «Set limits» — назад до форми; без «Set default limits».
+          variant.spend2026 ? (
+            <ActionGroup align="vertical-centred" primary={{ label: 'Set limits', onClick: () => go(form) }} />
+          ) : (
+            <ActionGroup
+              align="vertical-centred"
+              primary={{ label: 'Set limits', onClick: () => go(form) }}
+              secondary={{ label: 'Set default limits', onClick: setDefaults }}
+            />
+          )
         }
       >
-        We don’t like long setups either, but these limits are your ticket to the game. Set them now so you don’t have to worry about technical issues later.
+        {variant.spend2026 ? <ConfirmText>{EXIT_TEXT}</ConfirmText> : EXIT_TEXT}
       </Modal>
     </PersonalInformation>
   );
