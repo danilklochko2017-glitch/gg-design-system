@@ -503,9 +503,11 @@ interface TaskBoardProps {
   comments: Record<string, CommentTally>;
   statusOf: (f: Flow) => TaskStatus | undefined;
   onMove: (flow: Flow, status: TaskStatus) => void;
+  /** Стани вже прочитані з сервера — до цього колонки порожні, щоб картки не перескакували. */
+  ready: boolean;
 }
 
-function TaskBoard({ list, query, comments, statusOf, onMove }: TaskBoardProps) {
+function TaskBoard({ list, query, comments, statusOf, onMove, ready }: TaskBoardProps) {
   const [dragged, setDragged] = useState<string | null>(null);
   const [over, setOver] = useState<TaskStatus | null>(null);
 
@@ -520,7 +522,7 @@ function TaskBoard({ list, query, comments, statusOf, onMove }: TaskBoardProps) 
   return (
     <Board>
       {statusOrder.map((status) => {
-        const cards = list.filter((f) => statusOf(f) === status);
+        const cards = ready ? list.filter((f) => statusOf(f) === status) : [];
         return (
           <BoardColumn
             key={status}
@@ -541,7 +543,8 @@ function TaskBoard({ list, query, comments, statusOf, onMove }: TaskBoardProps) 
             <ColumnHead id={`col-${status}`}>
               <Dot $status={status} aria-hidden />
               {taskStatusLabel[status]}
-              <small>{plural(cards.length, 'задача', 'задачі', 'задач')}</small>
+              {/* Поки стани не прочитані — без числа, щоб не показувати «0 задач» і не стрибати. */}
+              <small>{ready ? plural(cards.length, 'задача', 'задачі', 'задач') : ' '}</small>
             </ColumnHead>
             <Cards>
               {cards.map((f) => (
@@ -693,7 +696,7 @@ function Index() {
   // Індекс завжди відкривається на задачах — зокрема й при поверненні зі студії.
   const [space, setSpace] = useState<Space>('tasks');
   const [search, setSearch] = useState('');
-  const { statusOf, move } = useTaskStatuses();
+  const { statusOf, move, ready } = useTaskStatuses();
   const query = search.trim().toLowerCase();
   const other: Space = space === 'tasks' ? 'product' : 'tasks';
   const inSpace = (s: Space) => flows.filter((f) => spaceOf(f) === s);
@@ -750,7 +753,7 @@ function Index() {
             Ще {plural(elsewhere, 'збіг', 'збіги', 'збігів')} у «{spaceLabel[other]}» →
           </Elsewhere>
         )}
-        {space === 'tasks' && <TaskBoard list={shown} query={query} comments={comments} statusOf={statusOf} onMove={move} />}
+        {space === 'tasks' && <TaskBoard list={shown} query={query} comments={comments} statusOf={statusOf} onMove={move} ready={ready} />}
         {space === 'product' &&
           groupsOf(shown).map((group) => (
             <Group key={group.title} aria-labelledby={`group-${group.title}`}>

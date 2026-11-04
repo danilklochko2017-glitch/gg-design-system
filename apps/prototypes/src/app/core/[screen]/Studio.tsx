@@ -659,7 +659,7 @@ export function StudioSidebar({
   freshCounts?: Record<string, number>;
 }) {
   const task = Boolean(flows.find((f) => f.slug === slug)?.task);
-  const { statusOf } = useTaskStatuses();
+  const { statusOf, ready } = useTaskStatuses();
   const space = flows.filter((f) => Boolean(f.task) === task);
   const groups = [...new Set(space.map((f) => f.group))];
   // Перехід на інший флоу — нова сторінка: прокрутку списку зберігаємо на вкладку браузера й повертаємо до відмальовки.
@@ -691,7 +691,8 @@ export function StudioSidebar({
               .map((f) => (
                 <FlowBlock key={f.slug} $open={f.slug === slug && Boolean(onStep)}>
                   <FlowLink href={`/core/${f.slug}`} $active={f.slug === slug} aria-current={f.slug === slug ? 'page' : undefined}>
-                    {f.task && <Dot $status={statusOf(f) ?? f.task.status} aria-hidden />}
+                    {/* Поки стани не прочитані — крапка прозора (місце лишається), щоб колір не змінювався на очах. */}
+                    {f.task && <Dot $status={statusOf(f) ?? f.task.status} style={ready ? undefined : { visibility: 'hidden' }} aria-hidden />}
                     <span>
                       {f.task && <small>{f.task.key}</small>}
                       {f.title}
@@ -730,7 +731,8 @@ export function Studio({ slug, initialStep }: { slug: string; initialStep?: stri
   const params = useSearchParams();
   const flow = flows.find((f) => f.slug === slug)!;
   // Стан задачі — з індексу, якщо його там змінили, інакше з коду флоу.
-  const taskStatus = useTaskStatuses().statusOf(flow);
+  const statuses = useTaskStatuses();
+  const taskStatus = statuses.statusOf(flow);
   const first = params.get('step') ?? params.get('state') ?? initialStep;
   const [current, setCurrent] = useState(flow.steps.some((s) => s.id === first) ? first! : flow.steps[0]!.id);
   const [viewport, setViewport] = useState<Viewport>(params.get('vp') === 'mobile' ? 'mobile' : 'desktop');
@@ -882,7 +884,7 @@ export function Studio({ slug, initialStep }: { slug: string; initialStep?: stri
               {flow.task && (
                 <>
                   {flow.task.key}
-                  <Status $status={taskStatus ?? flow.task.status}>
+                  <Status $status={taskStatus ?? flow.task.status} style={statuses.ready ? undefined : { visibility: 'hidden' }}>
                     <Dot $status={taskStatus ?? flow.task.status} aria-hidden />
                     {taskStatusLabel[taskStatus ?? flow.task.status]}
                   </Status>

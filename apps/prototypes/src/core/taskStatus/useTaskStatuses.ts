@@ -5,16 +5,24 @@ import type { Flow, TaskStatus } from '@/core/flows';
 
 // Стани задач для індексу й студії: типовий — з коду флоу, поверх нього — змінений в індексі (/api/task-status).
 // Перенесення оптимістичне: рядок переїжджає одразу, якщо збереження не вдалося — повертається назад.
+// ready — стани вже прочитані з сервера: до цього картки й стани не показуємо, інакше задача спершу стоїть у колонці з коду
+// й за мить «перескакує» туди, куди її перенесли.
 
 export function useTaskStatuses() {
   const [overrides, setOverrides] = useState<Record<string, TaskStatus>>({});
+  const [ready, setReady] = useState(false);
 
   useEffect(() => {
     let alive = true;
-    fetch('/api/task-status')
+    fetch('/api/task-status', { cache: 'no-store' })
       .then((r) => (r.ok ? r.json() : {}))
-      .then((data: Record<string, TaskStatus>) => alive && setOverrides(data))
-      .catch(() => {});
+      .then((data: Record<string, TaskStatus>) => {
+        if (!alive) return;
+        setOverrides(data);
+        setReady(true);
+      })
+      // Сервер недоступний — показуємо стани з коду, щоб сторінка не лишалась порожньою.
+      .catch(() => alive && setReady(true));
     return () => {
       alive = false;
     };
@@ -35,5 +43,5 @@ export function useTaskStatuses() {
     [overrides],
   );
 
-  return { statusOf, move };
+  return { statusOf, move, ready };
 }
