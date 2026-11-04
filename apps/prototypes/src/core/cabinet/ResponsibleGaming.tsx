@@ -100,7 +100,8 @@ function validate(v: Values, base: Values, variant: LimitsVariant = {}, focus: K
     if (!v[k] || n < TIME[k].min || n > TIME[k].max) out[k] = { status: 'error', message: `Value must be between ${TIME[k].min} and ${TIME[k].max} hours.` };
   });
   if (!incomeValid(v)) out.income = { status: 'error', message: `Value must be between ${money(INCOME.min)} and ${money(INCOME.max)} UAH.` };
-  else if (variant.spend2026 ? focus === 'income' : Number(v.income) < Number(base.income)) out.income = { status: 'warning', message: INCOME_WARNING };
+  // spend2026: warning лише на полі у фокусі й лише коли дохід нижчий за початковий (4 000 000 у першому встановленні, встановлений — у редагуванні).
+  else if (Number(v.income) < Number(base.income) && (!variant.spend2026 || focus === 'income')) out.income = { status: 'warning', message: INCOME_WARNING };
   SPEND_KEYS.forEach((k) => {
     const n = Number(v[k]);
     if (variant.spend2026) {
@@ -205,7 +206,11 @@ function LimitsForm({ flat }: { flat?: boolean }) {
         {...(variant.spend2026 ? { disabled: !editable } : { readOnly: !editable })}
         // Figma: у полях лімітів немає очищення — лише «Max».
         clearable={false}
-        onChange={(e) => setDraft({ ...draft, [k]: digits(e.target.value) })}
+        onChange={(e) => {
+          const next = { ...draft, [k]: digits(e.target.value) };
+          // spend2026: новий дохід одразу встановлює нові максимальні ліміти витрат (без очікування зняття фокусу).
+          setDraft(variant.spend2026 && k === 'income' && incomeValid(next) ? withSpend(next) : next);
+        }}
         // Figma: значення зберігається, коли знімають фокус; новий дохід перераховує витрати.
         onFocus={() => setFocus(k)}
         onBlur={() => {
