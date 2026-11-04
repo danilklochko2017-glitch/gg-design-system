@@ -72,6 +72,8 @@ export interface LimitsVariant {
   spend2026?: boolean;
   /** Поля спершу заблоковані олівцями (перше встановлення); false — одразу доступні (редагування встановлених). */
   locked?: boolean;
+  /** false — в огляді без «Change limits» (одразу після першого встановлення). */
+  changeable?: boolean;
   /** Префікс ключів даних флоу: кілька сценаріїв в одному флоу не змішують ліміти. */
   prefix?: string;
   /** Ліміти, з якими відкривається сценарій. */
@@ -370,18 +372,20 @@ function Overview() {
         extra={<Strong>Average monthly income: {money(saved.income)} UAH</Strong>}
         items={TIME_KEYS.map((k) => ({ title: `${PERIOD_NAME[k]}: ${money(saved[PERIOD[k]])} UAH`, note: PERIOD_END[k] }))}
       />
-      <Row>
-        <Button
-          variant="primary"
-          size="lg"
-          onClick={() => {
-            setDraft(saved);
-            go(stepOf(variant, 'form', 'edit'));
-          }}
-        >
-          Change limits
-        </Button>
-      </Row>
+      {variant.changeable !== false && (
+        <Row>
+          <Button
+            variant="primary"
+            size="lg"
+            onClick={() => {
+              setDraft(saved);
+              go(stepOf(variant, 'form', 'edit'));
+            }}
+          >
+            Change limits
+          </Button>
+        </Row>
+      )}
       <Panel>
         <Block $gap="12">
           <Lead>Play responsibly, control your time and expenses.</Lead>
@@ -491,6 +495,12 @@ export function NewPlayerModal({ errors, exit }: { errors?: boolean; exit?: bool
   const { go } = useFlow();
   const toast = useToast();
   const { variant, saved, setSaved, draft, setDraft, status } = useLimits();
+  // Вікно виходу (spend2026): введене без помилок — застосувати його, інакше стандартні ліміти.
+  const applyFromExit = () => {
+    setSaved(hasErrors(status) ? (variant.defaults ?? DEFAULTS) : draft);
+    toast.show({ variant: 'success', title: 'Limits successfully set' });
+    go(stepOf(variant, 'overview', 'overview'));
+  };
   // spend2026: підтвердження лише якщо якесь значення нижче стандартного; інакше «Set limits» одразу застосовує.
   const setLimits = () => {
     if (variant.spend2026 && !belowStandard(draft, variant)) {
@@ -524,10 +534,13 @@ export function NewPlayerModal({ errors, exit }: { errors?: boolean; exit?: bool
             primary={{ label: variant.spend2026 ? 'Set limits' : 'Apply limits', disabled: hasErrors(status), onClick: setLimits }}
             secondary={{
               label: variant.spend2026 ? 'Cancel' : 'Reset changes',
-              onClick: () => {
-                setDraft(saved);
-                setRound(round + 1);
-              },
+              // spend2026: Cancel — як ✕, відкриває «Shall we finish with the formalities?».
+              onClick: variant.spend2026
+                ? () => go(stepOf(variant, 'exit', 'new-player-modal-exit'))
+                : () => {
+                    setDraft(saved);
+                    setRound(round + 1);
+                  },
             }}
           />
         }
@@ -542,7 +555,8 @@ export function NewPlayerModal({ errors, exit }: { errors?: boolean; exit?: bool
         actions={
           // GGPROD-14448 (Figma 9059:29947): лише «Set limits» — назад до форми; без «Set default limits».
           variant.spend2026 ? (
-            <ActionGroup align="vertical-centred" primary={{ label: 'Set limits', onClick: () => go(form) }} />
+            // «Set limits» у вікні виходу — застосувати ліміти, закрити й показати тост (як на кроці «Ліміти встановлено»).
+            <ActionGroup align="vertical-centred" primary={{ label: 'Set limits', onClick: applyFromExit }} />
           ) : (
             <ActionGroup
               align="vertical-centred"

@@ -23,7 +23,7 @@ const FIRST: Values = { day: '6', week: '21', month: '100', income: '4000000', s
 const SAVED: Values = { day: '6', week: '21', month: '100', income: '2000000', sDay: '200000', sWeek: '400000', sMonth: '600000' };
 
 const V1: LimitsVariant = { spend2026: true, prefix: 's1-', defaults: FIRST, steps: { form: 's1-form', confirm: 's1-confirm', overview: 's1-done', exit: 's1-exit' } };
-const V2: LimitsVariant = { spend2026: true, prefix: 's2-', defaults: FIRST, steps: { form: 's2-form', confirm: 's2-confirm', overview: 's2-overview' } };
+const V2: LimitsVariant = { spend2026: true, changeable: false, prefix: 's2-', defaults: FIRST, steps: { form: 's2-form', confirm: 's2-confirm', overview: 's2-overview' } };
 const V3: LimitsVariant = { spend2026: true, locked: false, prefix: 's3-', defaults: SAVED, steps: { form: 's3-form', confirm: 's3-confirm', overview: 's3-overview' } };
 
 /** Екран розділу з правилами сценарію. */
@@ -45,10 +45,10 @@ export const steps: FlowStep[] = [
     id: 's1-form',
     section: S1,
     label: 'Форма лімітів',
-    note: `Усі поля заблоковані олівцями; дохід 4 000 000 → 600 000 / 1 000 000 / 1 600 000. Олівець відкриває поле. Дохід → 2 000 000 і зняти фокус (чи «Max») — ліміти стають 300 000 / 500 000 / 800 000, відкриті поля лишаються відкритими. День → 200 000: warning лише у фокусі; «Max» повертає 300 000. ${RANGE_1} Set limits → підтвердження, лише якщо якесь значення нижче стандартного (інакше — одразу застосувати); Cancel — скинути введене; ✕ → «Shall we finish…».`,
+    note: `Усі поля заблоковані олівцями; дохід 4 000 000 → 600 000 / 1 000 000 / 1 600 000. Олівець відкриває поле. Дохід → 2 000 000 і зняти фокус (чи «Max») — ліміти стають 300 000 / 500 000 / 800 000, відкриті поля лишаються відкритими. День → 200 000: warning лише у фокусі; «Max» повертає 300 000. ${RANGE_1} Set limits → підтвердження, лише якщо якесь значення нижче стандартного (інакше — одразу застосувати); Cancel і ✕ → «Shall we finish…».`,
     Component: step(V1, () => <NewPlayerModal />),
   },
-  { id: 's1-exit', section: S1, label: 'Вихід із модалки', note: 'Figma 9059:29947: одна кнопка «Set limits» — назад до форми; ✕ — теж до форми.', Component: step(V1, () => <NewPlayerModal exit />) },
+  { id: 's1-exit', section: S1, label: 'Вихід із модалки', note: 'Figma 9059:29947: «Set limits» — застосувати введене (з помилками — стандартні ліміти), вікно закривається, тост «Limits successfully set»; ✕ — назад до форми.', Component: step(V1, () => <NewPlayerModal exit />) },
   {
     id: 's1-confirm',
     section: S1,
@@ -65,7 +65,7 @@ export const steps: FlowStep[] = [
     Component: step(V2, () => <Page mode="edit" />),
   },
   { id: 's2-confirm', section: S2, label: 'Підтвердження', note: 'Apply limits — зберегти й огляд; Reset changes — до форми.', Component: step(V2, () => <Page mode="confirm" />) },
-  { id: 's2-overview', section: S2, label: 'Огляд лімітів', note: 'Застосовані ліміти.', Component: step(V2, () => <Page mode="overview" />) },
+  { id: 's2-overview', section: S2, label: 'Огляд лімітів', note: 'Застосовані ліміти, без «Change limits».', Component: step(V2, () => <Page mode="overview" />) },
   {
     id: 's3-overview',
     section: S3,
