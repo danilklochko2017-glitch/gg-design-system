@@ -1,9 +1,9 @@
 'use client';
 
-import { ActionGroup, Button, CalloutMini, Checkbox, Divider, Icons, Input, Modal, SectionHeader, Tabs, Tooltip, useToast, type InputStatus } from '@gg/ui';
+import { ActionGroup, Button, Callout, CalloutMini, Checkbox, Divider, Icons, Input, Modal, SectionHeader, Tabs, Tooltip, useToast, type InputStatus } from '@gg/ui';
 
 const { CashboxDefaultIcon, EditIcon, InfoIcon, TimerIcon } = Icons;
-import { useEffect, useState, type ReactNode } from 'react';
+import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
 import styled from 'styled-components';
 import { useFlow, useFlowData, type FlowStep } from '../flow';
 import { CabinetChrome } from '../shared';
@@ -22,7 +22,7 @@ import { Block, CabinetTitle, Fields, Lead, Panel, Row } from './parts';
 type TimeKey = 'day' | 'week' | 'month';
 type SpendKey = 'sDay' | 'sWeek' | 'sMonth';
 type Key = TimeKey | 'income' | SpendKey;
-type Values = Record<Key, string>;
+export type Values = Record<Key, string>;
 type Status = Partial<Record<Key, { status: InputStatus; message: string }>>;
 
 const TIME: Record<TimeKey, { label: string; min: number; max: number }> = {
@@ -62,18 +62,55 @@ const maxOf = (v: Values, k: Key): number | null => {
   return incomeValid(v) ? spendCap(v, k as SpendKey) : null;
 };
 
-/** Помилки й попередження за правилами Figma; base — встановлені ліміти (з ними порівнюється дохід). */
-function validate(v: Values, base: Values): Status {
+/**
+ * Варіант правил і кроки, куди ведуть кнопки. Флоу розділу — типовий; флоу задачі (GGPROD-14448) задає свій:
+ * spend2026 — мінімуми витрат 1 000 / 2 000 / 4 000 UAH, валідація «Value must be between [min] and [max] UAH.»,
+ * warning + helptext лише на полі у фокусі, нова підказка витрат і підтвердження зі зведенням.
+ */
+export interface LimitsVariant {
+  spend2026?: boolean;
+  /** Поля спершу заблоковані олівцями (перше встановлення); false — одразу доступні (редагування встановлених). */
+  locked?: boolean;
+  /** Префікс ключів даних флоу: кілька сценаріїв в одному флоу не змішують ліміти. */
+  prefix?: string;
+  /** Ліміти, з якими відкривається сценарій. */
+  defaults?: Values;
+  /** id кроків: форма, підтвердження, огляд, вихід із модалки. */
+  steps?: Partial<Record<'form' | 'confirm' | 'overview' | 'exit', string>>;
+}
+
+const VariantContext = createContext<LimitsVariant>({});
+export const LimitsVariantProvider = VariantContext.Provider;
+const useVariant = () => useContext(VariantContext);
+const stepOf = (v: LimitsVariant, k: 'form' | 'confirm' | 'overview' | 'exit', fallback: string) => v.steps?.[k] ?? fallback;
+
+/** GGPROD-14448: мінімум кожного ліміту витрат — фіксований. */
+const SPEND_MIN_2026: Record<SpendKey, number> = { sDay: 1_000, sWeek: 2_000, sMonth: 4_000 };
+const INCOME_WARNING = 'Lower income may reduce your spending limits and affect your ability to deposit.';
+const SPEND_WARNING_2026 = 'Lower limits may restrict your ability to make deposits.';
+
+/**
+ * Помилки й попередження за правилами Figma; base — встановлені ліміти (з ними порівнюється дохід).
+ * spend2026: попередження лише на полі у фокусі (focus), error має пріоритет.
+ */
+function validate(v: Values, base: Values, variant: LimitsVariant = {}, focus: Key | null = null): Status {
   const out: Status = {};
   TIME_KEYS.forEach((k) => {
     const n = Number(v[k]);
     if (!v[k] || n < TIME[k].min || n > TIME[k].max) out[k] = { status: 'error', message: `Value must be between ${TIME[k].min} and ${TIME[k].max} hours.` };
   });
   if (!incomeValid(v)) out.income = { status: 'error', message: `Value must be between ${money(INCOME.min)} and ${money(INCOME.max)} UAH.` };
-  else if (Number(v.income) < Number(base.income))
-    out.income = { status: 'warning', message: 'Lower income may reduce your spending limits and affect your ability to deposit.' };
+  else if (variant.spend2026 ? focus === 'income' : Number(v.income) < Number(base.income)) out.income = { status: 'warning', message: INCOME_WARNING };
   SPEND_KEYS.forEach((k) => {
     const n = Number(v[k]);
+    if (variant.spend2026) {
+      const min = SPEND_MIN_2026[k];
+      const max = incomeValid(v) ? spendCap(v, k) : null;
+      if (!v[k] || n < min || (max !== null && n > max))
+        out[k] = { status: 'error', message: max === null ? `Value must be at least ${money(min)} UAH.` : `Value must be between ${money(min)} and ${money(max)} UAH.` };
+      else if (focus === k && max !== null && n < max) out[k] = { status: 'warning', message: SPEND_WARNING_2026 };
+      return;
+    }
     const min = spendMin(v);
     if (!v[k] || n < min) out[k] = { status: 'error', message: `Must be at least ${money(min)} UAH` };
     else if (incomeValid(v) && n > spendCap(v, k)) out[k] = { status: 'error', message: `Cannot exceed ${money(spendCap(v, k))} UAH (${SPEND[k].share}% of your income)` };
@@ -86,9 +123,11 @@ const hasErrors = (s: Status) => Object.values(s).some((e) => e?.status === 'err
 
 /** Встановлені ліміти й чернетка, яку редагує гравець (переживає перехід до підтвердження). */
 function useLimits() {
-  const [saved, setSaved] = useFlowData<Values>('limits', DEFAULTS);
-  const [draft, setDraft] = useFlowData<Values>('draft', saved);
-  return { saved, setSaved, draft, setDraft, status: validate(draft, saved) };
+  const variant = useVariant();
+  const p = variant.prefix ?? '';
+  const [saved, setSaved] = useFlowData<Values>(`${p}limits`, variant.defaults ?? DEFAULTS);
+  const [draft, setDraft] = useFlowData<Values>(`${p}draft`, saved);
+  return { variant, saved, setSaved, draft, setDraft, status: validate(draft, saved, variant) };
 }
 
 /** Пояснення до розділу — Tooltip на кнопці «i» (Button tertiary md). Figma: position=left-bottom — під кнопкою, від лівого краю. */
@@ -118,6 +157,18 @@ const SPEND_TOOLTIP = (
   </TipText>
 );
 
+/** GGPROD-14448 «Spending limits tooltip». */
+const SPEND_TOOLTIP_2026 = (
+  <TipText>
+    <p>You can set your spending limits within the following ranges:</p>
+    <ul>
+      <li>per day — from 1 000 UAH to 15% of your average monthly income;</li>
+      <li>per week — from 2 000 UAH to 25% of your average monthly income;</li>
+      <li>per month — from 4 000 UAH to 40% of your average monthly income.</li>
+    </ul>
+  </TipText>
+);
+
 /** У Figma цієї версії підказки для часу немає — за зразком White version (7458:33358), з межами цієї. */
 const TIME_TOOLTIP = (
   <>
@@ -132,13 +183,16 @@ const TIME_TOOLTIP = (
 
 /** Форма лімітів: час (дні / тижні / місяці, години) і витрати від середнього місячного доходу. */
 function LimitsForm({ flat }: { flat?: boolean }) {
-  const { draft, setDraft, status } = useLimits();
-  // Розблоковані олівцем поля; поле з помилкою чи попередженням завжди редагується.
+  const { variant, draft, setDraft, saved } = useLimits();
+  // Поле у фокусі: у spend2026 попередження показуємо лише на ньому.
+  const [focus, setFocus] = useState<Key | null>(null);
+  const status = validate(draft, saved, variant, focus);
+  // Розблоковані олівцем поля; поле з помилкою чи попередженням завжди редагується; locked: false — олівців немає.
   const [open, setOpen] = useState<Set<Key>>(new Set());
 
   const field = (k: Key, label: string) => {
     const st = status[k];
-    const editable = open.has(k) || Boolean(st);
+    const editable = variant.locked === false || open.has(k) || Boolean(st);
     const max = maxOf(draft, k);
     const setMax = () => max !== null && setDraft(k === 'income' ? withSpend({ ...draft, income: String(max) }) : { ...draft, [k]: String(max) });
     return (
@@ -147,12 +201,17 @@ function LimitsForm({ flat }: { flat?: boolean }) {
         label={label}
         inputMode="numeric"
         value={money(draft[k])}
-        readOnly={!editable}
+        // GGPROD-14448 (Figma: field state=disabled): заблоковане олівцем поле — disabled, олівець лишається активним.
+        {...(variant.spend2026 ? { disabled: !editable } : { readOnly: !editable })}
         // Figma: у полях лімітів немає очищення — лише «Max».
         clearable={false}
         onChange={(e) => setDraft({ ...draft, [k]: digits(e.target.value) })}
         // Figma: значення зберігається, коли знімають фокус; новий дохід перераховує витрати.
-        onBlur={k === 'income' ? () => setDraft(withSpend(draft)) : undefined}
+        onFocus={() => setFocus(k)}
+        onBlur={() => {
+          setFocus((f) => (f === k ? null : f));
+          if (k === 'income') setDraft(withSpend(draft));
+        }}
         trailing={
           editable ? (
             <Button variant="outline-orange" size="md" disabled={max === null || Number(draft[k]) === max} onClick={setMax}>
@@ -188,7 +247,7 @@ function LimitsForm({ flat }: { flat?: boolean }) {
         title={
           <>
             Spending limits
-            <Info label="About spending limits" text={SPEND_TOOLTIP} />
+            <Info label="About spending limits" text={variant.spend2026 ? SPEND_TOOLTIP_2026 : SPEND_TOOLTIP} />
           </>
         }
         description="Limits on game spending based on average monthly income."
@@ -227,10 +286,42 @@ const Section = styled.div`
   gap: ${({ theme }) => theme.size['16']};
 `;
 
+const PERIOD: Record<TimeKey, SpendKey> = { day: 'sDay', week: 'sWeek', month: 'sMonth' };
+
 const CONFIRM_TEXT = 'Lower limits may be reached sooner, making deposits or gaming unavailable until the current period ends.';
 
-/** Підтвердження: головна дія — безпечна («Reset changes»), як у правилах Core. */
+/** GGPROD-14448: текст підтвердження (Figma, секція задачі). */
+const CONFIRM_TEXT_2026 = 'Lower limits may be reached sooner. Once you reach your set limits, you won’t be able to deposit or play.';
+
+/** Figma: text/L-16 base, content/usual/regular. */
+const ConfirmText = styled.p`
+  margin: 0;
+  color: ${({ theme }) => theme.content.usual.regular};
+  font: ${({ theme }) => theme.typography.text['l-16-base']};
+`;
+
+/**
+ * Підтвердження: головна дія — безпечна («Reset changes»), як у правилах Core.
+ * spend2026 — за Figma задачі: текст і Callout warning (inline-banner) замість CalloutMini.
+ */
 function ConfirmLimits({ onReset, onApply }: { onReset: () => void; onApply: () => void }) {
+  const { variant } = useLimits();
+  if (variant.spend2026)
+    return (
+      <Modal
+        open
+        onClose={onReset}
+        title="Confirm these limits?"
+        closeLabel="Close"
+        backLabel="Back"
+        actions={<ActionGroup align="vertical-centred" primary={{ label: 'Reset changes', onClick: onReset }} secondary={{ label: 'Apply limits', onClick: onApply }} />}
+      >
+        <Gap $gap="16">
+          <ConfirmText>{CONFIRM_TEXT_2026}</ConfirmText>
+          <Callout variant="warning" title="Limits can be increased from the 1st of next month." />
+        </Gap>
+      </Modal>
+    );
   return (
     <Modal
       open
@@ -247,10 +338,9 @@ function ConfirmLimits({ onReset, onApply }: { onReset: () => void; onApply: () 
   );
 }
 
-const PERIOD: Record<TimeKey, SpendKey> = { day: 'sDay', week: 'sWeek', month: 'sMonth' };
 function Overview() {
   const { go } = useFlow();
-  const { saved, setDraft } = useLimits();
+  const { saved, setDraft, variant } = useLimits();
   const [period, setPeriod] = useState<TimeKey>('day');
   return (
     <>
@@ -274,7 +364,7 @@ function Overview() {
           size="lg"
           onClick={() => {
             setDraft(saved);
-            go('edit');
+            go(stepOf(variant, 'form', 'edit'));
           }}
         >
           Change limits
@@ -315,13 +405,16 @@ function useErrorExample(on?: boolean) {
   }, []);
 }
 
-function Page({ mode }: { mode: 'overview' | 'edit' | 'errors' | 'confirm' }) {
+/** Сторінка «Responsible gaming» у кабінеті: огляд, форма, приклад помилок, підтвердження поверх форми. */
+export function Page({ mode }: { mode: 'overview' | 'edit' | 'errors' | 'confirm' }) {
   const { go } = useFlow();
   const toast = useToast();
-  const { saved, setSaved, draft, setDraft, status } = useLimits();
+  const { variant, saved, setSaved, draft, setDraft, status } = useLimits();
   useErrorExample(mode === 'errors');
+  // Бейдж «Set limits» — лише поки ліміти ще не встановлено (редагування встановлених — без бейджа).
+  const badge = mode !== 'overview' && variant.locked !== false;
   return (
-    <CabinetChrome current="responsible" badges={mode === 'overview' ? {} : { responsible: 'Set limits' }}>
+    <CabinetChrome current="responsible" badges={badge ? { responsible: 'Set limits' } : {}}>
       <CabinetTitle title="Responsible gaming" />
       {mode === 'overview' ? (
         <Overview />
@@ -330,10 +423,10 @@ function Page({ mode }: { mode: 'overview' | 'edit' | 'errors' | 'confirm' }) {
           <LimitsForm />
           <Block>
             <Row>
-              <Button variant="secondary" size="lg" onClick={() => go('overview')}>
+              <Button variant="secondary" size="lg" onClick={() => go(stepOf(variant, 'overview', 'overview'))}>
                 Cancel
               </Button>
-              <Button variant="primary" size="lg" disabled={hasErrors(status)} onClick={() => go('confirm')}>
+              <Button variant="primary" size="lg" disabled={hasErrors(status)} onClick={() => go(stepOf(variant, 'confirm', 'confirm'))}>
                 Set limits
               </Button>
             </Row>
@@ -344,12 +437,12 @@ function Page({ mode }: { mode: 'overview' | 'edit' | 'errors' | 'confirm' }) {
         <ConfirmLimits
           onReset={() => {
             setDraft(saved);
-            go('edit');
+            go(stepOf(variant, 'form', 'edit'));
           }}
           onApply={() => {
             setSaved(draft);
             toast.show({ variant: 'success', title: 'Limits successfully set' });
-            go('overview');
+            go(stepOf(variant, 'overview', 'overview'));
           }}
         />
       )}
@@ -358,31 +451,32 @@ function Page({ mode }: { mode: 'overview' | 'edit' | 'errors' | 'confirm' }) {
 }
 
 /** Модалка нових гравців: та сама форма; «Reset changes» скидає введене. У вікні виходу «Set default limits» ставить стандартні ліміти. */
-function NewPlayerModal({ errors, exit }: { errors?: boolean; exit?: boolean }) {
+export function NewPlayerModal({ errors, exit }: { errors?: boolean; exit?: boolean }) {
   const { go } = useFlow();
   const toast = useToast();
-  const { saved, setSaved, setDraft, status } = useLimits();
+  const { variant, saved, setSaved, setDraft, status } = useLimits();
+  const form = stepOf(variant, 'form', 'new-player-modal');
   // Після скидання форма монтується заново — поля знову заблоковані.
   const [round, setRound] = useState(0);
   useErrorExample(errors);
   const setDefaults = () => {
-    setSaved(DEFAULTS);
-    setDraft(DEFAULTS);
+    setSaved(variant.defaults ?? DEFAULTS);
+    setDraft(variant.defaults ?? DEFAULTS);
     toast.show({ variant: 'success', title: 'Default limits set' });
-    go('overview');
+    go(stepOf(variant, 'overview', 'overview'));
   };
   return (
     <PersonalInformation>
       <Modal
         open={!exit}
-        onClose={() => go('new-player-modal-exit')}
+        onClose={() => go(stepOf(variant, 'exit', 'new-player-modal-exit'))}
         size="lg"
         title="Set responsible gaming limits"
         closeLabel="Close" backLabel="Back"
         actions={
           <ActionGroup
             align="horizontal-trailed"
-            primary={{ label: 'Apply limits', disabled: hasErrors(status), onClick: () => go('confirm') }}
+            primary={{ label: 'Apply limits', disabled: hasErrors(status), onClick: () => go(stepOf(variant, 'confirm', 'confirm')) }}
             secondary={{
               label: 'Reset changes',
               onClick: () => {
@@ -397,19 +491,41 @@ function NewPlayerModal({ errors, exit }: { errors?: boolean; exit?: boolean }) 
       </Modal>
       <Modal
         open={Boolean(exit)}
-        onClose={() => go('new-player-modal')}
+        onClose={() => go(form)}
         title="Shall we finish with the formalities?"
         closeLabel="Close" backLabel="Back"
         actions={
           <ActionGroup
             align="vertical-centred"
-            primary={{ label: 'Set limits', onClick: () => go('new-player-modal') }}
+            primary={{ label: 'Set limits', onClick: () => go(form) }}
             secondary={{ label: 'Set default limits', onClick: setDefaults }}
           />
         }
       >
         We don’t like long setups either, but these limits are your ticket to the game. Set them now so you don’t have to worry about technical issues later.
       </Modal>
+    </PersonalInformation>
+  );
+}
+
+/** Підтвердження з модалки нового гравця: поверх тієї ж сторінки. «Apply limits» — зберегти й закрити (редирект на тригер), «Reset changes» — до форми зі стандартними значеннями. */
+export function NewPlayerConfirm() {
+  const { go } = useFlow();
+  const toast = useToast();
+  const { variant, saved, setSaved, draft, setDraft } = useLimits();
+  return (
+    <PersonalInformation>
+      <ConfirmLimits
+        onReset={() => {
+          setDraft(saved);
+          go(stepOf(variant, 'form', 'new-player-modal'));
+        }}
+        onApply={() => {
+          setSaved(draft);
+          toast.show({ variant: 'success', title: 'Limits successfully set' });
+          go(stepOf(variant, 'overview', 'overview'));
+        }}
+      />
     </PersonalInformation>
   );
 }
