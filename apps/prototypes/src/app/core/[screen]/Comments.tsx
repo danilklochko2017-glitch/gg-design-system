@@ -1,13 +1,14 @@
 'use client';
 
-import { Button } from '@gg/ui';
-import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore, type PointerEvent as ReactPointerEvent } from 'react';
+import { createPortal } from 'react-dom';
 import styled, { css } from 'styled-components';
+import { cardShadow, fieldCss, geist, PillButton, ui } from '../chrome';
 import { LIMITS, type CommentSpot, type ProtoComment } from '@/core/comments/types';
 
 // Шар коментарів у кадрі прототипу — як у Figma. У режимі коментарів клік ставить точку, протяжка виділяє зону,
 // далі — ім'я й текст. Мітки прив'язані до сторінки (гортаються разом із нею), видно лише їх на поточному кроці й ширині.
-// Це оформлення студії, не компонент бібліотеки: кольори й шрифти — з теми.
+// Це оформлення студії, не компонент бібліотеки: як у студії (src/app/core/chrome.tsx), акцент — помаранчевий GGBET.
 
 const AUTHOR_KEY = 'gg-proto-comment-author';
 /** Протяжка, коротша за це, — клік (точка), а не зона. */
@@ -33,6 +34,18 @@ const saveAuthor = (name: string) => {
   }
 };
 
+/** Стежимо за відкриттям і закриттям модалок (атрибут open у <dialog>) та їх появою в DOM. */
+const subscribeDialogs = (onChange: () => void) => {
+  const observer = new MutationObserver(onChange);
+  observer.observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['open'] });
+  return () => observer.disconnect();
+};
+/** Верхня відкрита модалка — остання в DOM. */
+const openDialog = () => {
+  const all = document.querySelectorAll<HTMLDialogElement>('dialog[open]');
+  return all[all.length - 1] ?? null;
+};
+
 const when = (iso: string) => new Date(iso).toLocaleString('uk-UA', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
 
 /** Шар на всю висоту сторінки: мітки над вмістом; у режимі коментарів — ловить кліки й протяжку. */
@@ -47,28 +60,30 @@ const Layer = styled.div<{ $active: boolean; $height: number }>`
   cursor: ${({ $active }) => ($active ? 'crosshair' : 'default')};
 `;
 
+/** Зона коментаря — пунктир бренду; відкрита чи чернетка — ледь підсвічена. */
 const Area = styled.div<{ $draft?: boolean; $open?: boolean }>`
   position: absolute;
   border: 2px dashed ${({ theme }) => theme.content.usual.brand};
-  border-radius: ${({ theme }) => theme.rounded.s};
-  background: ${({ theme, $open, $draft }) => ($open || $draft ? `color-mix(in srgb, ${theme.content.usual.brand} 12%, transparent)` : 'transparent')};
+  border-radius: 12px;
+  background: ${({ theme, $open, $draft }) => ($open || $draft ? theme.bg.action['o-active'] : 'transparent')};
   pointer-events: none;
 `;
 
+/** Мітка коментаря — помаранчева «крапля» з номером. */
 const Pin = styled.button<{ $open: boolean }>`
   position: absolute;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: ${({ theme }) => theme.size['24']};
-  height: ${({ theme }) => theme.size['24']};
-  padding: 0 ${({ theme }) => theme.size['4']};
-  border: 2px solid ${({ theme }) => theme.content.usual.accent};
-  border-radius: ${({ theme }) => `${theme.size['12']} ${theme.size['12']} ${theme.size['12']} 0`};
+  min-width: 26px;
+  height: 26px;
+  padding: 0 6px;
+  border: 2px solid ${ui.foreground};
+  border-radius: 13px 13px 13px 0;
   background: ${({ theme }) => theme.bg.action.brand};
-  color: ${({ theme }) => theme.content.usual.accent};
-  font: ${({ theme }) => theme.typography.text['s-12-strong']};
-  box-shadow: ${({ theme }) => theme.shadow.floating};
+  color: ${ui.foreground};
+  font: 600 12px / 1 ${geist};
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
   transform: translate(0, -100%);
   cursor: pointer;
   pointer-events: auto;
@@ -76,60 +91,51 @@ const Pin = styled.button<{ $open: boolean }>`
   ${({ $open, theme }) =>
     $open &&
     css`
-      outline: 2px solid ${theme.border.usual.accent};
+      outline: 2px solid ${theme.content.usual.brand};
       outline-offset: 2px;
     `}
 
   &:focus-visible {
-    outline: 2px solid ${({ theme }) => theme.border.usual.accent};
+    outline: 2px solid ${({ theme }) => theme.content.usual.brand};
     outline-offset: 2px;
   }
 `;
 
+/** Картка коментаря — як картки оточення: card, контур, радіус 18. */
 const Card = styled.div`
   position: absolute;
   display: grid;
-  gap: ${({ theme }) => theme.size['12']};
-  width: calc(${({ theme }) => theme.size['40']} * 8);
-  max-width: calc(100vw - ${({ theme }) => theme.size['32']});
-  padding: ${({ theme }) => theme.size['16']};
-  border-radius: ${({ theme }) => theme.rounded.m};
-  background: ${({ theme }) => theme.bg.surface['sunken-2']};
-  box-shadow: ${({ theme }) => theme.shadow.floating};
-  color: ${({ theme }) => theme.content.usual.accent};
-  font: ${({ theme }) => theme.typography.text['m-14-base']};
+  gap: 12px;
+  width: 320px;
+  max-width: calc(100vw - 32px);
+  padding: 16px;
+  border-radius: 18px;
+  background: ${ui.card};
+  box-shadow: inset 0 0 0 1px ${ui.border}, ${cardShadow}, 0 12px 32px rgba(0, 0, 0, 0.45);
+  color: ${ui.foreground};
+  font: 400 14px / 1.43 ${geist};
   cursor: default;
   pointer-events: auto;
 `;
 
 const Field = styled.input`
-  width: 100%;
-  padding: ${({ theme }) => `${theme.size['8']} ${theme.size['12']}`};
-  border: 0;
-  border-radius: ${({ theme }) => theme.rounded.s};
-  background: ${({ theme }) => theme.bg.action.base};
-  color: inherit;
-  font: inherit;
-
-  &:focus-visible {
-    outline: 2px solid ${({ theme }) => theme.border.usual.accent};
-  }
+  ${fieldCss};
 `;
 
 const Text = styled(Field).attrs({ as: 'textarea' })`
-  min-height: calc(${({ theme }) => theme.size['40']} * 2);
+  min-height: 84px;
   resize: vertical;
 `;
 
 const Row = styled.div`
   display: flex;
   justify-content: flex-end;
-  gap: ${({ theme }) => theme.size['8']};
+  gap: 8px;
 `;
 
 const Entry = styled.div`
   display: grid;
-  gap: ${({ theme }) => theme.size['4']};
+  gap: 4px;
 
   & > p {
     margin: 0;
@@ -139,20 +145,20 @@ const Entry = styled.div`
 `;
 
 const Meta = styled.span`
-  font: ${({ theme }) => theme.typography.text['s-12-base']};
-  color: ${({ theme }) => theme.content.usual.regular};
+  color: ${ui.mutedForeground};
+  font: 400 12px / 1.4 ${geist};
 
   b {
-    font: ${({ theme }) => theme.typography.text['s-12-strong']};
-    color: ${({ theme }) => theme.content.usual.accent};
+    color: ${ui.foreground};
+    font-weight: 600;
   }
 `;
 
 const Replies = styled.div`
   display: grid;
-  gap: ${({ theme }) => theme.size['12']};
-  padding-top: ${({ theme }) => theme.size['12']};
-  border-top: 1px solid ${({ theme }) => theme.border.usual['w-base']};
+  gap: 12px;
+  padding-top: 12px;
+  border-top: 1px solid ${ui.border};
 `;
 
 /** Картка біля мітки: праворуч від неї, а коли не влазить — ліворуч. */
@@ -228,9 +234,18 @@ export function CommentsLayer({ flow, step, active, onCount, onExit }: Props) {
         setOpen(null);
       } else onExit();
     };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
+    // Перехоплюємо раніше за модалку: у режимі коментарів Escape закриває чернетку чи режим, а не модалку прототипу.
+    const capture = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && active) e.preventDefault();
+      onKey(e);
+    };
+    window.addEventListener('keydown', capture, true);
+    return () => window.removeEventListener('keydown', capture, true);
   }, [active, draft, open, onExit]);
+
+  // Відкрита модалка прототипу — нативний <dialog> у верхньому шарі браузера: він вище за будь-який z-index, а решта сторінки
+  // неактивна. Тому шар коментарів переносимо всередину відкритого діалогу.
+  const dialog = useSyncExternalStore(subscribeDialogs, openDialog, () => null);
 
   useEffect(() => {
     if (draft) textRef.current?.focus();
@@ -306,8 +321,17 @@ export function CommentsLayer({ flow, step, active, onCount, onExit }: Props) {
   // Поза режимом коментарів мітки не показуємо: прототип має працювати як продукт.
   if (!active) return null;
 
-  return (
-    <Layer $active={active} $height={height} onPointerDown={down} onPointerMove={move} onPointerUp={up} aria-label="Шар коментарів: клік — точка, протяжка — зона">
+  const layer = (
+    <Layer
+      $active={active}
+      $height={height}
+      // У діалозі (fixed на весь екран) шар зсуваємо на прокрутку сторінки — координати лишаються сторінковими.
+      style={dialog ? { top: -window.scrollY } : undefined}
+      onPointerDown={down}
+      onPointerMove={move}
+      onPointerUp={up}
+      aria-label="Шар коментарів: клік — точка, протяжка — зона"
+    >
       {dragBox && dragBox.width + dragBox.height > DRAG && <Area $draft style={dragBox} />}
 
       {visible.map((c, i) => {
@@ -342,12 +366,12 @@ export function CommentsLayer({ flow, step, active, onCount, onExit }: Props) {
             <Text ref={textRef} placeholder="Коментар" aria-label="Коментар" maxLength={LIMITS.text} value={text} onChange={(e) => setText(e.target.value)} onKeyDown={(e) => (e.metaKey || e.ctrlKey) && e.key === 'Enter' && void send()} />
             {error && <Meta role="alert">{error}</Meta>}
             <Row>
-              <Button variant="secondary" size="md" onClick={() => setDraft(null)}>
+              <PillButton type="button" $variant="outline" onClick={() => setDraft(null)}>
                 Скасувати
-              </Button>
-              <Button variant="primary" size="md" disabled={!author.trim() || !text.trim()} loading={busy} onClick={() => void send()}>
-                Надіслати
-              </Button>
+              </PillButton>
+              <PillButton type="button" $variant="primary" disabled={!author.trim() || !text.trim() || busy} onClick={() => void send()}>
+                {busy ? '…' : 'Надіслати'}
+              </PillButton>
             </Row>
           </Card>
         </>
@@ -377,15 +401,17 @@ export function CommentsLayer({ flow, step, active, onCount, onExit }: Props) {
           <Text placeholder="Відповісти" aria-label="Відповідь" maxLength={LIMITS.text} value={reply} onChange={(e) => setReply(e.target.value)} onKeyDown={(e) => (e.metaKey || e.ctrlKey) && e.key === 'Enter' && void sendReply(thread.id)} />
           {error && <Meta role="alert">{error}</Meta>}
           <Row>
-            <Button variant="secondary" size="md" loading={busy} onClick={() => void resolve(thread.id)}>
+            <PillButton type="button" $variant="outline" disabled={busy} onClick={() => void resolve(thread.id)}>
               Вирішено
-            </Button>
-            <Button variant="primary" size="md" disabled={!author.trim() || !reply.trim()} loading={busy} onClick={() => void sendReply(thread.id)}>
-              Відповісти
-            </Button>
+            </PillButton>
+            <PillButton type="button" $variant="primary" disabled={!author.trim() || !reply.trim() || busy} onClick={() => void sendReply(thread.id)}>
+              {busy ? '…' : 'Відповісти'}
+            </PillButton>
           </Row>
         </Card>
       )}
     </Layer>
   );
+
+  return dialog ? createPortal(layer, dialog) : layer;
 }

@@ -25,10 +25,10 @@ import type { CoreFlow } from './slugs';
 // Задачі Jira — група «Задачі» першою: флоу на задачу (src/core/tasks/<KEY>.tsx, slug — ключ малими літерами),
 // назва й кроки українською, кроки згруповані за екранами (section). Флоу розділів нижче — еталон продукту.
 
-/** Стан задачі: у роботі → на рев'ю → готово (зроблено й закрито в Jira). */
-export type TaskStatus = 'in-progress' | 'review' | 'done';
+/** Стан задачі: у роботі → на рев'ю → готово (зроблено й закрито в Jira); на паузі — відкладена. */
+export type TaskStatus = 'in-progress' | 'review' | 'paused' | 'done';
 
-export const taskStatusLabel: Record<TaskStatus, string> = { 'in-progress': 'В роботі', review: "На рев'ю", done: 'Готово' };
+export const taskStatusLabel: Record<TaskStatus, string> = { 'in-progress': 'В роботі', review: "На рев'ю", paused: 'На паузі', done: 'Готово' };
 
 /** Задача Jira, за якою зібрано флоу. */
 export interface FlowTask {
