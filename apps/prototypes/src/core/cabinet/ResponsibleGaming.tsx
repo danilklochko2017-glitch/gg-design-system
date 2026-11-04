@@ -122,6 +122,12 @@ function validate(v: Values, base: Values, variant: LimitsVariant = {}, focus: K
 
 const hasErrors = (s: Status) => Object.values(s).some((e) => e?.status === 'error');
 
+/** Чи є значення, нижче за стандартне (ліміти, з якими відкрилась форма першого встановлення). */
+const belowStandard = (v: Values, variant: LimitsVariant) => {
+  const std = variant.defaults ?? DEFAULTS;
+  return (Object.keys(std) as Key[]).some((k) => Number(v[k]) < Number(std[k]));
+};
+
 /** Встановлені ліміти й чернетка, яку редагує гравець (переживає перехід до підтвердження). */
 function useLimits() {
   const variant = useVariant();
@@ -420,6 +426,13 @@ export function Page({ mode }: { mode: 'overview' | 'edit' | 'errors' | 'confirm
   const badge = mode !== 'overview' && variant.locked !== false;
   // GGPROD-14448 (коментар у Figma): у редагуванні встановлених «Set limits» неактивна, доки нічого не змінили.
   const unchanged = variant.spend2026 && variant.locked === false && (Object.keys(saved) as Key[]).every((k) => saved[k] === draft[k]);
+  const apply = () => {
+    setSaved(draft);
+    toast.show({ variant: 'success', title: 'Limits successfully set' });
+    go(stepOf(variant, 'overview', 'overview'));
+  };
+  // Перше встановлення (spend2026): підтвердження лише якщо щось нижче стандартного, інакше — одразу застосувати.
+  const setLimits = () => (variant.spend2026 && variant.locked !== false && !belowStandard(draft, variant) ? apply() : go(stepOf(variant, 'confirm', 'confirm')));
   return (
     <CabinetChrome current="responsible" badges={badge ? { responsible: 'Set limits' } : {}}>
       <CabinetTitle title="Responsible gaming" />
@@ -433,7 +446,7 @@ export function Page({ mode }: { mode: 'overview' | 'edit' | 'errors' | 'confirm
               <Button variant="secondary" size="lg" onClick={() => go(stepOf(variant, 'overview', 'overview'))}>
                 Cancel
               </Button>
-              <Button variant="primary" size="lg" disabled={hasErrors(status) || unchanged} onClick={() => go(stepOf(variant, 'confirm', 'confirm'))}>
+              <Button variant="primary" size="lg" disabled={hasErrors(status) || unchanged} onClick={setLimits}>
                 Set limits
               </Button>
             </Row>
@@ -463,7 +476,15 @@ const EXIT_TEXT = 'We don’t like long setups either, but these limits are your
 export function NewPlayerModal({ errors, exit }: { errors?: boolean; exit?: boolean }) {
   const { go } = useFlow();
   const toast = useToast();
-  const { variant, saved, setSaved, setDraft, status } = useLimits();
+  const { variant, saved, setSaved, draft, setDraft, status } = useLimits();
+  // spend2026: підтвердження лише якщо якесь значення нижче стандартного; інакше «Set limits» одразу застосовує.
+  const setLimits = () => {
+    if (variant.spend2026 && !belowStandard(draft, variant)) {
+      setSaved(draft);
+      toast.show({ variant: 'success', title: 'Limits successfully set' });
+      go(stepOf(variant, 'overview', 'overview'));
+    } else go(stepOf(variant, 'confirm', 'confirm'));
+  };
   const form = stepOf(variant, 'form', 'new-player-modal');
   // Після скидання форма монтується заново — поля знову заблоковані.
   const [round, setRound] = useState(0);
@@ -486,7 +507,7 @@ export function NewPlayerModal({ errors, exit }: { errors?: boolean; exit?: bool
           <ActionGroup
             align="horizontal-trailed"
             // GGPROD-14448 (коментарі у Figma): у модалці — «Set limits» і «Cancel»; Cancel, як і раніше, скидає введене.
-            primary={{ label: variant.spend2026 ? 'Set limits' : 'Apply limits', disabled: hasErrors(status), onClick: () => go(stepOf(variant, 'confirm', 'confirm')) }}
+            primary={{ label: variant.spend2026 ? 'Set limits' : 'Apply limits', disabled: hasErrors(status), onClick: setLimits }}
             secondary={{
               label: variant.spend2026 ? 'Cancel' : 'Reset changes',
               onClick: () => {
