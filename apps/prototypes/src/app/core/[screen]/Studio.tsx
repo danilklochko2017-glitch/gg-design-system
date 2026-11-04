@@ -3,7 +3,7 @@
 import { Icons } from '@gg/ui';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { useEffect, useEffectEvent, useRef, useState, useSyncExternalStore } from 'react';
+import { useEffect, useEffectEvent, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
 import styled, { css } from 'styled-components';
 import { stepSections, type FlowStep } from '@/core/flow';
 import { flows, jiraUrl, taskStatusLabel, type Flow, type TaskStatus } from '@/core/flows';
@@ -37,7 +37,7 @@ const frameUrl = (slug: string, step: string, thumb = false) => `/core/${slug}?s
 /** Каркас студії: бічна колонка і робоча область. */
 export const StudioRoot = styled.div<{ $collapsed: boolean }>`
   display: grid;
-  grid-template-columns: ${({ $collapsed }) => ($collapsed ? 'minmax(0, 1fr)' : '288px minmax(0, 1fr)')};
+  grid-template-columns: ${({ $collapsed }) => ($collapsed ? 'minmax(0, 1fr)' : '320px minmax(0, 1fr)')};
   height: 100vh;
   overflow: hidden;
   background: ${ui.background};
@@ -58,7 +58,8 @@ const Sidebar = styled.aside`
 const SidebarHead = styled.div`
   display: grid;
   gap: 12px;
-  padding: 16px 12px 12px 20px;
+  /* Лого стоїть на одній вертикалі з назвами флоу (16 колонки + 6 блоку + 10 рядка). */
+  padding: 16px 16px 16px 32px;
 
   & > div {
     display: flex;
@@ -102,9 +103,28 @@ const Back = styled(Link)`
 const SidebarBody = styled.nav`
   display: grid;
   align-content: start;
-  gap: 16px;
+  gap: 20px;
   overflow-y: auto;
-  padding: 4px 12px 16px;
+  padding: 16px 16px 24px;
+`;
+
+/** Флоу в колонці. Відкритий флоу разом зі своїми кроками — одна картка (так видно, що кроки належать йому); інші — рядки. */
+const FlowBlock = styled.div<{ $open: boolean }>`
+  /* Відступи однакові для всіх флоу — при переході між задачами назви не зсуваються; відкритому додається лише підкладка. */
+  padding: 6px;
+  border-radius: 16px;
+  box-shadow: inset 0 0 0 1px transparent;
+
+  & + & {
+    margin-top: 4px;
+  }
+
+  ${({ $open }) =>
+    $open &&
+    css`
+      background: ${ui.card};
+      box-shadow: inset 0 0 0 1px ${ui.border};
+    `}
 `;
 
 const Group = styled.p`
@@ -150,8 +170,8 @@ const FlowLink = styled(Link)<{ $active: boolean }>`
     css`
       &,
       &:hover {
-        background: ${ui.card};
-        box-shadow: inset 0 0 0 1px ${ui.border};
+        background: transparent;
+        cursor: default;
       }
     `}
 
@@ -168,15 +188,20 @@ const FlowLink = styled(Link)<{ $active: boolean }>`
 
 const Steps = styled.ol`
   display: grid;
-  gap: 2px;
-  margin: 6px 0 8px;
+  /* Без проміжків: напрямна сценарію суцільна, повітря — у самих рядках. */
+  gap: 0;
+  margin: 12px 0 8px;
   padding: 0;
   list-style: none;
 `;
 
 const StepButton = styled.button<{ $active: boolean }>`
   ${item};
-  padding: 6px 10px 6px 14px;
+  width: calc(100% - 14px);
+  margin-left: 14px;
+  padding: 8px 10px 8px 12px;
+  border-radius: 0 10px 10px 0;
+  box-shadow: inset 1px 0 0 ${ui.borderStrong};
   color: ${({ $active }) => ($active ? ui.foreground : ui.mutedForeground)};
   font: 400 13px / 1.4 ${geist};
 
@@ -190,6 +215,7 @@ const StepButton = styled.button<{ $active: boolean }>`
       &,
       &:hover {
         background: ${ui.muted};
+        box-shadow: inset 2px 0 0 ${theme.border.usual.brand};
       }
 
       & > span:first-child {
@@ -227,12 +253,16 @@ const CommentMark = styled.span`
 
 /** Екран продукту (чи платформа) над групою кроків. */
 const Section = styled.p`
-  margin: 12px 0 4px;
+  margin: 20px 0 8px;
   padding-left: 14px;
   color: ${ui.foreground};
   font: 500 11px / 1.33 ${geist};
   letter-spacing: 0.05em;
   text-transform: uppercase;
+
+  li:first-child > & {
+    margin-top: 4px;
+  }
 `;
 
 const Main = styled.main`
@@ -550,6 +580,24 @@ const writeLocal = (key: string, value: string) => {
 
 const noop = () => () => {};
 
+const SIDEBAR_SCROLL = 'gg-studio-sidebar-scroll';
+
+const readSession = (key: string) => {
+  try {
+    return window.sessionStorage.getItem(key);
+  } catch {
+    return null;
+  }
+};
+
+const writeSession = (key: string, value: string) => {
+  try {
+    window.sessionStorage.setItem(key, value);
+  } catch {
+    /* приватне вікно — прокрутку не запам'ятаємо */
+  }
+};
+
 const readCollapsed = () => {
   const saved = readLocal('gg-studio-collapsed');
   return saved ? saved === '1' : window.innerWidth < 1024;
@@ -606,6 +654,12 @@ export function StudioSidebar({
   const { statusOf } = useTaskStatuses();
   const space = flows.filter((f) => Boolean(f.task) === task);
   const groups = [...new Set(space.map((f) => f.group))];
+  // Перехід на інший флоу — нова сторінка: прокрутку списку зберігаємо на вкладку браузера й повертаємо до відмальовки.
+  const body = useRef<HTMLElement>(null);
+  useLayoutEffect(() => {
+    const saved = readSession(SIDEBAR_SCROLL);
+    if (body.current && saved) body.current.scrollTop = Number(saved);
+  }, []);
   return (
     <Sidebar aria-label={task ? 'Задачі' : 'Прототипи продукту'}>
       <SidebarHead>
@@ -620,14 +674,14 @@ export function StudioSidebar({
           {task ? 'Задачі' : 'Прототипи продукту'}
         </Back>
       </SidebarHead>
-      <SidebarBody aria-label="Флоу й кроки">
+      <SidebarBody ref={body} aria-label="Флоу й кроки" onScroll={(e) => writeSession(SIDEBAR_SCROLL, String(e.currentTarget.scrollTop))}>
         {groups.map((group) => (
           <section key={group}>
             {!task && <Group>{group}</Group>}
             {space
               .filter((f) => f.group === group)
               .map((f) => (
-                <div key={f.slug}>
+                <FlowBlock key={f.slug} $open={f.slug === slug && Boolean(onStep)}>
                   <FlowLink href={`/core/${f.slug}`} $active={f.slug === slug} aria-current={f.slug === slug ? 'page' : undefined}>
                     {f.task && <Dot $status={statusOf(f) ?? f.task.status} aria-hidden />}
                     <span>
@@ -655,7 +709,7 @@ export function StudioSidebar({
                       ))}
                     </Steps>
                   )}
-                </div>
+                </FlowBlock>
               ))}
           </section>
         ))}

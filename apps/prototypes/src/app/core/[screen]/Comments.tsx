@@ -227,16 +227,18 @@ export function CommentsLayer({ flow, step, active, onCount, onExit }: Props) {
   useEffect(() => onCount(visible.length), [visible.length, onCount]);
 
   useEffect(() => {
+    // Escape: відкрита гілка чи чернетка — закрити її; інакше в режимі коментарів — вийти з режиму.
+    const handles = active || Boolean(open);
     const onKey = (e: KeyboardEvent) => {
-      if (e.key !== 'Escape' || !active) return;
+      if (e.key !== 'Escape' || !handles) return;
       if (draft || open) {
         setDraftState(null);
         setOpen(null);
       } else onExit();
     };
-    // Перехоплюємо раніше за модалку: у режимі коментарів Escape закриває чернетку чи режим, а не модалку прототипу.
+    // Перехоплюємо раніше за модалку: Escape закриває коментар чи режим, а не модалку прототипу.
     const capture = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && active) e.preventDefault();
+      if (e.key === 'Escape' && handles) e.preventDefault();
       onKey(e);
     };
     window.addEventListener('keydown', capture, true);
@@ -318,8 +320,9 @@ export function CommentsLayer({ flow, step, active, onCount, onExit }: Props) {
     <Field placeholder="Ваше ім’я" aria-label="Ваше ім’я" maxLength={LIMITS.author} value={author} onChange={(e) => setAuthor(e.target.value)} />
   );
 
-  // Поза режимом коментарів мітки не показуємо: прототип має працювати як продукт.
-  if (!active) return null;
+  // Мітки видно завжди: клік по мітці відкриває гілку (відповісти, «Вирішено»). Режим коментарів потрібен лише, щоб поставити
+  // новий — поза ним шар не ловить кліків (pointer-events: none), і прототип працює як продукт; клікабельні лише самі мітки й картки.
+  if (!visible.length && !active) return null;
 
   const layer = (
     <Layer
