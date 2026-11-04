@@ -129,6 +129,16 @@ const Column = styled.div`
   & + & {
     border-inline-start: 1px solid ${({ theme }) => theme.border.usual['raised-1']};
   }
+
+  /* Mobile: колонки стають рядками — лінія між ними горизонтальна, без бічних відступів. */
+  @media (max-width: 47.99em) {
+    padding-inline: 0;
+
+    & + & {
+      border-inline-start: 0;
+      border-top: 1px solid ${({ theme }) => theme.border.usual['raised-1']};
+    }
+  }
 `;
 
 /** Картка встановлених лімітів: заголовок розгортає й згортає вміст. */
