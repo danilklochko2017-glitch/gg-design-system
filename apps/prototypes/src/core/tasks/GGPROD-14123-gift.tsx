@@ -7,10 +7,7 @@ import styled, { css, keyframes } from 'styled-components';
 // GGPROD-14123 · ідеї: анімація відкриття подарунка з монетою на банері бонусу. Три варіанти в коді, без відео:
 // коробка й кришка — окремі шари; у коробці — купка монет, з неї виринає монета бонусу, у боки — кілька монет і конфеті в кольорах токенів.
 // Банер — бібліотечний BonusBanner з прозорою графікою, анімований подарунок лежить поверх місця графіки (вимірюємо його позицію),
-// тож конфеті може вилітати за межі банера. Основний варіант — burst: він у всіх флоу задачі, грає при появі банера й повторюється один раз за 5 с.
-
-/** Пауза до єдиного повтору анімації на екранах, мс. */
-const REPEAT = 5000;
+// тож конфеті може вилітати за межі банера. Основний варіант — burst: він у всіх флоу задачі, грає один раз при появі банера.
 
 /** Прозора картинка 1×1: місце графіки банера лишається, малюємо поверх нього. */
 const BLANK = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
@@ -526,7 +523,7 @@ const Wrap = styled.div`
 `;
 
 /**
- * Банер бонусу з анімованим подарунком. Без run анімація грає при появі банера й повторюється один раз за 5 с (екрани флоу);
+ * Банер бонусу з анімованим подарунком. Без run анімація грає один раз при появі банера (екрани флоу);
  * run — номер запуску кнопкою на сторінці варіантів, новий номер перезапускає анімацію. prefers-reduced-motion вимикає все.
  */
 export function AnimatedGiftBanner({
@@ -561,10 +558,8 @@ export function AnimatedGiftBanner({
     if (manual || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const tick = () => setAuto((r) => r + 1);
     const first = setTimeout(tick, 0);
-    const again = setTimeout(tick, REPEAT);
     return () => {
       clearTimeout(first);
-      clearTimeout(again);
     };
   }, [manual]);
   const current = run ?? auto;

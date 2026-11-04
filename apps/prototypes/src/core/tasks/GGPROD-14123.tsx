@@ -52,17 +52,18 @@ const PHONES = {
 /** Примітка під телефоном у країнах, де його підтверджують лише після першого депозиту. */
 const PHONE_AFTER_DEPOSIT = 'Make your first deposit to be able to confirm your phone number.';
 
-/** Деталі бонусу для «i» в банері: на desktop — підказка, на mobile — bottom sheet (Tooltip). */
-const bonusInfo = (bonus: Bonus) => (
-  <>
-    <p>Get {money(bonus)} to your bonus balance. To claim it:</p>
-    <ul>
-      <li>confirm your phone number;</li>
-      <li>confirm your email;</li>
-      <li>make a deposit.</li>
-    </ul>
-    <p>If one of your contacts is already confirmed, you only need to confirm the other one.</p>
-  </>
+/**
+ * Деталі бонусу для «i» в банері: на desktop — підказка, на mobile — bottom sheet (Tooltip).
+ * Текст — з Figma (8a0Bjtsbu6tWIuzVFdtm4Y, 10451:58992): коли нарахують бонус і як його розділять.
+ */
+// Порожній рядок між абзацами — як у Figma: абзаци підказки йдуть без відступу, тож розділяємо двома <br />.
+const BONUS_INFO = (
+  <p>
+    The bonus will be credited after your phone number and email are verified and you make a deposit.
+    <br />
+    <br />
+    The bonus will be split evenly between betting and casino.
+  </p>
 );
 
 /**
@@ -79,7 +80,7 @@ const conditions = ({ phone, email, deposit }: Confirmed, phoneLast = false) => 
 };
 
 /**
- * Банер бонусу за контакти (подарунок відкривається при появі й ще раз за 5 с): сума, «i» з деталями, умови бейджами й кнопка наступної умови праворуч
+ * Банер бонусу за контакти (подарунок відкривається один раз при появі): сума, «i» з деталями, умови бейджами й кнопка наступної умови праворуч
  * («Confirm phone» → «Confirm email» → «Deposit»).
  * steps={false} — без бейджів, умови повністю в описі (лише те, що лишилось): на екрані реєстрації й у вікні «Complete profile setup».
  * info={false} — без «i»: деталі гравець побачить на «Personal information», куди веде дія екрана (вікно «Complete profile setup»).
@@ -112,7 +113,7 @@ function ContactBonusBanner({
       }
       steps={steps ? conditions(confirmed, phoneLast) : undefined}
       stepsLabel="Bonus conditions"
-      info={info ? bonusInfo(BONUS) : undefined}
+      info={info ? BONUS_INFO : undefined}
       infoTitle="Bonus details"
       closeLabel="Close"
       button={button}
