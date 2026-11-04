@@ -26,14 +26,19 @@ const Root = styled.div`
   color: ${({ theme }) => theme.content.usual.accent};
 `;
 
+/** Сторінка — щонайменше на висоту екрана: на короткій сторінці Tab bar стоїть унизу екрана, а не одразу під вмістом. */
 const Page = styled.div`
+  display: flex;
+  flex-direction: column;
   container-type: inline-size;
   max-width: calc(${({ theme }) => theme.size['32']} * 62);
+  min-height: 100vh;
   margin: 0 auto;
 `;
 
 const Body = styled.div`
   display: grid;
+  flex: 1;
   grid-template-columns: calc(${({ theme }) => theme.size['40']} * 7) minmax(0, 1fr);
   gap: calc(${({ theme }) => theme.size['40']} * 2 + ${({ theme }) => theme.size['8']});
   align-items: start;

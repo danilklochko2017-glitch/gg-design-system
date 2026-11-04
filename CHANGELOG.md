@@ -9,6 +9,7 @@
 
 | Дата | Версія | Тип | Що змінилось | Зачіпає | Jira | Хто |
 | --- | --- | --- | --- | --- | --- | --- |
+| 04.11.2026 | 0.42.5 | PATCH | CabinetLayout: сторінка щонайменше на висоту екрана — на короткій сторінці (Verify payment method) Tab bar на mobile стоїть унизу екрана, а не одразу під вмістом. | CabinetLayout, усі сторінки кабінету й каси на mobile | GGPROD-14346 | @danilklochko2017-glitch |
 | 04.11.2026 | 0.42.4 | PATCH | Modal і BottomSheet: шторка знову виїжджає знизу, а вікно на desktop плавно з'являється. Анімація появи стартувала в тому ж кадрі, коли dialog потрапляє в top layer, і в Chrome її не було видно — вікно з'являлося одразу на місці, лише затемнення проявлялось; тепер анімацію перезапускаємо наступним кадром. | Modal, BottomSheet | GGPROD-14123 | @danilklochko2017-glitch |
 | 30.10.2026 | 0.42.3 | PATCH | Нові ілюстрації підтвердження платіжного методу — конверт із карткою: `CardUnknownIllustration`, `CardRejectedIllustration`, `CardApprovedIllustration`; без макета у Figma, `illustrations:sync` їх не видаляє. | Illustrations | GGPROD-14346 | @danilklochko2017-glitch |
 | 29.10.2026 | 0.42.2 | PATCH | Прапор Індії (`india`, з Figma language-flag) і маска номера Індії в PhoneInput: `(XX) XXX XXXXX`. | Flag, CountrySelect, PhoneInput | GGPROD-14123 | @danilklochko2017-glitch |
