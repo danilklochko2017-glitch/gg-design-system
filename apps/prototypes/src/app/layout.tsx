@@ -19,6 +19,8 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap&subset=cyrillic"
           rel="stylesheet"
         />
+        {/* Шрифти оточення прототипів (індекс /core): Geist — інтерфейс, Geist Mono — ключі задач; Inter — запасний для кирилиці. */}
+        <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Inter:wght@400;500;600&display=swap&subset=cyrillic" rel="stylesheet" />
       </head>
       <body>
         <StyledComponentsRegistry>

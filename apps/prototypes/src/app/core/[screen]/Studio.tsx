@@ -1,13 +1,16 @@
 'use client';
 
-import { Badge, Button, Icons, Tabs, Tooltip, type BadgeVariant } from '@gg/ui';
+import { Icons } from '@gg/ui';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { useEffect, useEffectEvent, useRef, useState, useSyncExternalStore } from 'react';
+import { useEffect, useEffectEvent, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
 import styled, { css } from 'styled-components';
 import { stepSections, type FlowStep } from '@/core/flow';
 import { flows, jiraUrl, taskStatusLabel, type Flow, type TaskStatus } from '@/core/flows';
+import { countComments, markSeen, seenAt } from '@/core/comments/seen';
 import type { ProtoComment } from '@/core/comments/types';
+import { useTaskStatuses } from '@/core/taskStatus/useTaskStatuses';
+import { cardShadow, Dot, focus, geist, geistMono, IconButton, LOGO_SRC, Segmented, statusColor, ToolBadge, ToolButton, ToolDivider, ToolLink, ToolPocket, Toolbox, ui } from '../chrome';
 import { isFrameMessage, isStepKey, type FrameMessage } from './FlowView';
 import { DEVICE, IPhone16 } from './Phone';
 
@@ -16,73 +19,134 @@ const { ChevronLeftIcon, ChevronRightIcon, CloseIcon, ExternalLinkIcon, InfoIcon
 // Студія прототипів: ліворуч — задачі й розділи з кроками, згори — флоу, крок, ширина (Desktop / Mobile — симуляція iPhone 16) і режим задачі
 // (Кроки / Дошка), посередині — екран у кадрі потрібної ширини, нічим не перекритий, знизу — нотатка кроку.
 // Дошка задачі — усі кроки й платформи поруч мініатюрами, як сторінка Figma; клік відкриває крок.
+// Оформлення студії — як в індексі (src/app/core/chrome.tsx): темний shadcn/ui, Geist, пігулки, акцент GGBET. Екран у кадрі — продукт на @gg/ui.
 
 type Viewport = 'desktop' | 'mobile';
 type Mode = 'steps' | 'board';
-
-const statusBadge: Record<TaskStatus, BadgeVariant> = { 'in-progress': 'warning', review: 'info', done: 'success' };
 
 /** Кадри й мініатюри: desktop — 1440 завширшки; mobile і застосунок — симуляція iPhone 16 (393 × 852), вміст гортається всередині. */
 const DESKTOP = 1440;
 /** Мініатюра телефона — тієї ж висоти, що й desktop (900 × 0.25). */
 const THUMB_PHONE_SCALE = (900 * 0.25) / DEVICE.height;
 
+type CommentStats = ReturnType<typeof countComments>;
+const noComments: CommentStats = { open: {}, fresh: {}, openTotal: 0, freshTotal: 0 };
+
 const frameUrl = (slug: string, step: string, thumb = false) => `/core/${slug}?step=${step}&frame=1${thumb ? '&thumb=1' : ''}`;
 
-/** Каркас студії й індексу: бічна колонка і робоча область. */
+/** Каркас студії: бічна колонка і робоча область. */
 export const StudioRoot = styled.div<{ $collapsed: boolean }>`
   display: grid;
-  grid-template-columns: ${({ $collapsed, theme }) => ($collapsed ? 'minmax(0, 1fr)' : `calc(${theme.size['40']} * 7) minmax(0, 1fr)`)};
+  grid-template-columns: ${({ $collapsed }) => ($collapsed ? 'minmax(0, 1fr)' : '320px minmax(0, 1fr)')};
   height: 100vh;
   overflow: hidden;
-  background: ${({ theme }) => theme.bg.surface['sunken-2']};
-  color: ${({ theme }) => theme.content.usual.accent};
+  background: ${ui.background};
+  color: ${ui.foreground};
+  font: 400 14px / 1.43 ${geist};
+  font-feature-settings: 'ss01' on, 'cv11' on;
 `;
 
 const Sidebar = styled.aside`
   display: flex;
   flex-direction: column;
   min-height: 0;
-  background: ${({ theme }) => theme.bg.surface['raised-1']};
-  box-shadow: inset -1px 0 0 ${({ theme }) => theme.border.usual['w-base']};
+  background: ${ui.background};
+  box-shadow: inset -1px 0 0 ${ui.border};
 `;
 
+/** Шапка колонки: лого GGBET (веде на індекс) і кнопка згортання; під нею — повернення до простору. */
 const SidebarHead = styled.div`
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  min-height: calc(${({ theme }) => theme.size['40']} + ${({ theme }) => theme.size['32']});
-  padding: 0 ${({ theme }) => theme.size['12']} 0 ${({ theme }) => theme.size['24']};
-  box-shadow: inset 0 -1px 0 ${({ theme }) => theme.border.usual['w-base']};
-  font: ${({ theme }) => theme.typography.text['l-16-strong']};
+  display: grid;
+  gap: 12px;
+  /* Усе в колонці — на одній лівій лінії 40 (24 колонки + 6 блоку + 10 рядка): лого, «Задачі», крапки флоу, сценарії, кроки. */
+  padding: 20px 24px 16px 40px;
 
-  a {
-    color: inherit;
-    text-decoration: none;
+  & > div {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  img {
+    display: block;
+    width: 82px;
+    height: 32px;
+  }
+`;
+
+const Back = styled(Link)`
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  justify-self: start;
+  height: 28px;
+  /* Шеврон — на спільній лівій лінії, підкладка при наведенні виступає ліворуч. */
+  margin-left: -6px;
+  padding: 0 10px 0 6px;
+  border-radius: 14px;
+  color: ${ui.mutedForeground};
+  font: 500 13px / 1 ${geist};
+  text-decoration: none;
+  transition: background 0.15s, color 0.15s;
+
+  &:hover {
+    background: ${ui.muted};
+    color: ${ui.foreground};
+  }
+
+  ${focus};
+
+  svg {
+    width: 16px;
+    height: 16px;
   }
 `;
 
 const SidebarBody = styled.nav`
   display: grid;
   align-content: start;
-  gap: ${({ theme }) => theme.size['16']};
+  gap: 20px;
   overflow-y: auto;
-  padding: ${({ theme }) => theme.size['12']};
+  padding: 16px 24px 24px;
+`;
+
+/** Флоу в колонці. Відкритий флоу разом зі своїми кроками — одна картка (так видно, що кроки належать йому); інші — рядки. */
+const FlowBlock = styled.div<{ $open: boolean }>`
+  /* Відступи однакові для всіх флоу — при переході між задачами назви не зсуваються; відкритому додається лише підкладка. */
+  padding: 6px;
+  border-radius: 16px;
+  box-shadow: inset 0 0 0 1px transparent;
+
+  & + & {
+    margin-top: 4px;
+  }
+
+  ${({ $open }) =>
+    $open &&
+    css`
+      background: ${ui.card};
+      box-shadow: inset 0 0 0 1px ${ui.border};
+    `}
 `;
 
 const Group = styled.p`
-  margin: 0 0 ${({ theme }) => theme.size['4']};
-  padding: 0 ${({ theme }) => theme.size['8']};
-  color: ${({ theme }) => theme.content.usual.regular};
-  font: ${({ theme }) => theme.typography.text['s-12-strong']};
+  margin: 0 0 4px;
+  /* На спільній лівій лінії: поза блоком флоу, тож 6 + 10. */
+  padding: 0 16px;
+  color: ${ui.mutedForeground};
+  font: 500 12px / 1.33 ${geist};
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
 `;
 
 const item = css`
-  display: block;
+  display: flex;
+  align-items: center;
+  gap: 8px;
   width: 100%;
-  padding: ${({ theme }) => `${theme.size['8']} ${theme.size['12']}`};
+  padding: 8px 10px;
   border: 0;
-  border-radius: ${({ theme }) => theme.rounded.s};
+  border-radius: 14px;
   background: none;
   color: inherit;
   text-align: left;
@@ -91,120 +155,175 @@ const item = css`
   transition: background 0.15s, color 0.15s;
 
   &:hover {
-    background: ${({ theme }) => theme.bg.action['w-active']};
+    background: ${ui.card};
   }
 
-  &:focus-visible {
-    outline: 2px solid ${({ theme }) => theme.border.usual.accent};
-  }
+  ${focus};
 `;
 
-/** Вибраний флоу — помаранчеве тло 16% і смуга бренду ліворуч; текст відступає від смуги на 16. */
-const selected = css`
-  background: ${({ theme }) => theme.bg.action['o-active']};
-  box-shadow: inset 3px 0 0 ${({ theme }) => theme.border.usual.brand};
-
-  &:hover {
-    background: ${({ theme }) => theme.bg.action['o-active']};
-  }
-`;
-
+/** Вибраний флоу — картка з тонким контуром; у задачі — крапка її стану перед назвою. */
 const FlowLink = styled(Link)<{ $active: boolean }>`
   ${item};
-  padding-left: ${({ theme }) => theme.size['16']};
-  font: ${({ theme }) => theme.typography.text['m-14-strong']};
-  ${({ $active }) => $active && selected}
+  align-items: flex-start;
+  color: ${({ $active }) => ($active ? ui.foreground : ui.mutedForeground)};
+  font: 500 14px / 1.35 ${geist};
+
+  ${({ $active }) =>
+    $active &&
+    css`
+      &,
+      &:hover {
+        background: transparent;
+        cursor: default;
+      }
+    `}
+
+  & > ${Dot} {
+    margin-top: 6px;
+  }
 
   small {
     display: block;
-    color: ${({ theme }) => theme.content.usual.regular};
-    font: ${({ theme }) => theme.typography.text['s-12-base']};
+    color: ${ui.mutedForeground};
+    font: 400 12px / 1.4 ${geistMono};
   }
 `;
 
 const Steps = styled.ol`
   display: grid;
-  gap: ${({ theme }) => theme.size['2']};
-  margin: ${({ theme }) => theme.size['4']} 0 ${({ theme }) => theme.size['8']};
+  /* Без проміжків: напрямна сценарію суцільна, повітря — у самих рядках. */
+  gap: 0;
+  margin: 12px 0 8px;
   padding: 0;
   list-style: none;
 `;
 
 const StepButton = styled.button<{ $active: boolean }>`
   ${item};
-  display: flex;
-  gap: ${({ theme }) => theme.size['8']};
-  padding-left: ${({ theme }) => theme.size['24']};
-  color: ${({ theme, $active }) => ($active ? theme.content.usual.accent : theme.content.usual.regular)};
-  font: ${({ theme }) => theme.typography.text['m-14-base']};
+  padding: 8px 10px;
+  color: ${({ $active }) => ($active ? ui.foreground : ui.mutedForeground)};
+  font: 400 13px / 1.4 ${geist};
 
-  /* Крок усередині вибраної задачі — сірим: світліше тло, текст білий. */
   &:hover {
-    background: ${({ theme }) => theme.bg.action['w-base']};
-    color: ${({ theme }) => theme.content.usual.accent};
+    color: ${ui.foreground};
   }
 
   ${({ $active, theme }) =>
     $active &&
-    `
-    &, &:hover {
-      background: ${theme.bg.action['w-active']};
-    }
-  `}
+    css`
+      &,
+      &:hover {
+        background: ${ui.muted};
+      }
 
-  span:first-child {
-    min-width: ${({ theme }) => theme.size['16']};
+      &::before,
+      & > span:first-child {
+        color: ${theme.content.usual.brand};
+      }
+    `}
+
+  /* Маркер пункту. */
+  &::before {
+    content: '▶';
+    flex: none;
+    color: ${ui.mutedForeground};
+    font-size: 8px;
+    line-height: 18px;
+  }
+
+  & > span:first-child {
+    flex: none;
+    min-width: 18px;
+    color: ${ui.mutedForeground};
+    font: 400 12px / 1.4 ${geistMono};
   }
 `;
 
-/** Відкриті коментарі на кроці (усіх ширин): іконка повідомлення й кількість, брендовим кольором — праворуч у рядку кроку. */
-const CommentMark = styled.span`
+/** Відкриті коментарі на кроці — пігулка з кількістю праворуч у рядку кроку: прозора помаранчева, а є нові — суцільна помаранчева. */
+const CommentMark = styled.span<{ $fresh: boolean }>`
   display: inline-flex;
-  flex-shrink: 0;
+  flex: none;
   align-items: center;
-  gap: ${({ theme }) => theme.size['2']};
+  gap: 2px;
   margin-left: auto;
-  color: ${({ theme }) => theme.content.usual.brand};
-  font: ${({ theme }) => theme.typography.text['s-12-strong']};
+  padding: 0 6px;
+  height: 20px;
+  border-radius: 10px;
+  background: ${({ theme, $fresh }) => ($fresh ? theme.bg.action.brand : theme.bg.action['o-active'])};
+  color: ${({ theme, $fresh }) => ($fresh ? ui.foreground : theme.content.usual.brand)};
+  font: 500 12px / 1 ${geist};
 
   svg {
-    width: ${({ theme }) => theme.size['16']};
-    height: ${({ theme }) => theme.size['16']};
+    width: 14px;
+    height: 14px;
   }
 `;
 
 /** Екран продукту (чи платформа) над групою кроків. */
 const Section = styled.p`
-  margin: ${({ theme }) => theme.size['12']} 0 ${({ theme }) => theme.size['4']};
-  padding-left: ${({ theme }) => theme.size['24']};
-  color: ${({ theme }) => theme.content.usual.regular};
-  font: ${({ theme }) => theme.typography.text['s-12-strong']};
+  margin: 20px 0 8px;
+  padding-left: 10px;
+  color: ${ui.foreground};
+  font: 500 11px / 1.33 ${geist};
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+
+  li:first-child > & {
+    margin-top: 4px;
+  }
 `;
 
 const Main = styled.main`
   display: grid;
-  grid-template-rows: auto minmax(0, 1fr) auto;
+  grid-template-rows: auto minmax(0, 1fr);
   min-width: 0;
   min-height: 0;
 `;
 
-/** Верхня строка робочої області (студія й індекс). */
+/** Сцена: кадр чи дошка на всю площу, поверх неї знизу по центру — док з описом кроку й панеллю керування, як у Figma. */
+const Stage = styled.div`
+  position: relative;
+  display: grid;
+  min-width: 0;
+  min-height: 0;
+`;
+
+/** Док над прототипом: опис кроку, під ним — панель. Порожні місця доку пропускають кліки до прототипу. */
+const Dock = styled.div`
+  position: absolute;
+  left: 50%;
+  bottom: 16px;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  width: min(880px, calc(100% - 32px));
+  transform: translateX(-50%);
+  pointer-events: none;
+
+  & > * {
+    pointer-events: auto;
+  }
+`;
+
+/** Верхня смуга робочої області: назва кроку ліворуч, перемикачі й дії праворуч. */
 export const Toolbar = styled.header`
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: ${({ theme }) => theme.size['12']} ${({ theme }) => theme.size['32']};
-  min-height: calc(${({ theme }) => theme.size['40']} + ${({ theme }) => theme.size['32']});
-  padding: ${({ theme }) => theme.size['12']} ${({ theme }) => theme.size['24']};
-  background: ${({ theme }) => theme.bg.surface['raised-1']};
-  box-shadow: inset 0 -1px 0 ${({ theme }) => theme.border.usual['w-base']};
+  gap: 12px 20px;
+  min-height: 80px;
+  padding: 16px 16px 16px 24px;
+  background: ${ui.background};
+  box-shadow: inset 0 -1px 0 ${ui.border};
 `;
 
-/** Ключ задачі зі статусом і назва кроку. Лише прямі нащадки — стилі не чіпають текст бейджа. */
+/** Ключ задачі зі станом і назва кроку. */
 const Title = styled.div`
   display: grid;
-  flex: 1 1 calc(${({ theme }) => theme.size['40']} * 5);
-  gap: ${({ theme }) => theme.size['4']};
+  flex: 1 1 220px;
+  gap: 2px;
   min-width: 0;
 
   & > span {
@@ -216,52 +335,35 @@ const Title = styled.div`
   & > span:first-child {
     display: flex;
     align-items: center;
-    gap: ${({ theme }) => theme.size['8']};
-    color: ${({ theme }) => theme.content.usual.regular};
-    font: ${({ theme }) => theme.typography.text['s-12-base']};
+    gap: 8px;
+    color: ${ui.mutedForeground};
+    font: 400 12px / 1.4 ${geistMono};
   }
 
   & > span:last-child {
-    font: ${({ theme }) => theme.typography.text['l-16-strong']};
+    font: 600 16px / 1.4 ${geist};
+    letter-spacing: -0.01em;
   }
 `;
 
-const Cluster = styled.div`
-  display: flex;
-  align-items: center;
-  gap: ${({ theme }) => theme.size['8']};
-`;
-
-/** Перемикач із двох режимів: ширина, щоб підписи не обрізались. */
-const Segment = styled.div`
-  width: calc(${({ theme }) => theme.size['40']} * 5);
-`;
-
-const Fixed = styled.span`
-  padding: 0 ${({ theme }) => theme.size['8']};
-  color: ${({ theme }) => theme.content.usual.regular};
-  font: ${({ theme }) => theme.typography.text['s-12-strong']};
-`;
-
-const OutLink = styled.a`
+/** Стан задачі — пігулка з крапкою кольору стану. */
+const Status = styled.span<{ $status: TaskStatus }>`
   display: inline-flex;
   align-items: center;
-  gap: ${({ theme }) => theme.size['4']};
-  padding: ${({ theme }) => theme.size['4']} ${({ theme }) => theme.size['8']};
-  border-radius: ${({ theme }) => theme.rounded.s};
-  color: ${({ theme }) => theme.content.usual.brand};
-  font: ${({ theme }) => theme.typography.text['s-12-strong']};
-  text-decoration: none;
-  white-space: nowrap;
+  gap: 6px;
+  padding: 0 8px;
+  height: 20px;
+  border-radius: 10px;
+  background: ${ui.muted};
+  color: ${({ theme, $status }) => statusColor(theme, $status)};
+  font: 500 12px / 1 ${geist};
+`;
 
-  &:focus-visible {
-    outline: 2px solid ${({ theme }) => theme.border.usual.accent};
-  }
 
-  svg {
-    width: ${({ theme }) => theme.size['16']};
-    height: ${({ theme }) => theme.size['16']};
-  }
+const Fixed = styled.span`
+  padding: 0 8px;
+  color: ${ui.mutedForeground};
+  font: 500 13px / 1 ${geist};
 `;
 
 /** Полотно: кадр desktop — на всю площу, mobile — iPhone 16 по центру, вписаний у висоту полотна. */
@@ -271,7 +373,9 @@ const Canvas = styled.div<{ $mobile: boolean }>`
   justify-content: center;
   min-height: 0;
   overflow: auto;
-  padding: ${({ $mobile, theme }) => ($mobile ? theme.size['24'] : 0)};
+  /* Знизу — місце під плаваючу панель керування, щоб телефон не ховався під нею. */
+  padding: ${({ $mobile }) => ($mobile ? '24px 24px 80px' : 0)};
+  background: ${ui.background};
 
   & > iframe {
     display: block;
@@ -279,90 +383,109 @@ const Canvas = styled.div<{ $mobile: boolean }>`
     width: 100%;
     height: 100%;
     border: 0;
-    background: ${({ theme }) => theme.bg.surface['sunken-2']};
+    background: ${ui.background};
   }
 `;
 
-/** Нотатка кроку; ✕ праворуч ховає її (для всіх флоу, як і кнопка «i» в панелі). */
+/** Нотатка кроку — картка внизу; ✕ праворуч ховає її (для всіх флоу, як і кнопка «i» в панелі). */
 const NoteBar = styled.div`
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  gap: ${({ theme }) => theme.size['16']};
-  margin: 0;
-  padding: ${({ theme }) => `${theme.size['16']} ${theme.size['16']} ${theme.size['16']} ${theme.size['24']}`};
-  background: ${({ theme }) => theme.bg.surface['raised-1']};
-  box-shadow: inset 0 1px 0 ${({ theme }) => theme.border.usual['w-base']};
-  color: ${({ theme }) => theme.content.usual.regular};
-  font: ${({ theme }) => theme.typography.text['s-12-base']};
+  gap: 16px;
+  width: 100%;
+  padding: 12px 8px 12px 20px;
+  border-radius: 16px;
+  background: ${ui.card};
+  box-shadow:
+    inset 0 0 0 1px ${ui.borderStrong},
+    0 12px 32px rgba(0, 0, 0, 0.6),
+    0 2px 6px rgba(0, 0, 0, 0.4);
+  color: ${ui.mutedForeground};
   white-space: pre-line;
 
   p {
-    max-width: calc(${({ theme }) => theme.size['40']} * 24);
+    max-width: 960px;
     margin: 0;
-    font: ${({ theme }) => theme.typography.text['m-14-base']};
+    padding-top: 6px;
+    font: 400 14px / 1.5 ${geist};
   }
-
 `;
 
 const BoardRoot = styled.div`
   display: grid;
   align-content: start;
-  gap: ${({ theme }) => theme.size['32']};
+  gap: 40px;
   overflow: auto;
-  padding: ${({ theme }) => theme.size['24']};
+  padding: 24px 24px 88px;
+  background: ${ui.background};
 `;
 
 const BoardSection = styled.section`
   display: grid;
-  gap: ${({ theme }) => theme.size['12']};
+  gap: 12px;
 
   h2 {
     margin: 0;
-    font: ${({ theme }) => theme.typography.text['l-16-strong']};
+    font: 600 18px / 1.4 ${geist};
+    letter-spacing: -0.01em;
   }
 `;
 
 const BoardRow = styled.div`
   display: flex;
   flex-wrap: wrap;
-  gap: ${({ theme }) => theme.size['16']};
+  gap: 16px;
 `;
 
 const Card = styled.button`
   display: grid;
-  gap: ${({ theme }) => theme.size['8']};
-  padding: ${({ theme }) => theme.size['12']};
+  gap: 12px;
+  padding: 16px;
   border: 0;
-  border-radius: ${({ theme }) => theme.rounded.m};
-  background: ${({ theme }) => theme.bg.surface['raised-1']};
-  color: inherit;
+  border-radius: 24px;
+  background: ${ui.card};
+  box-shadow: inset 0 0 0 1px ${ui.border}, ${cardShadow};
+  color: ${ui.foreground};
   text-align: left;
   cursor: pointer;
+  transition: box-shadow 0.15s;
 
   &:hover {
-    background: ${({ theme }) => theme.bg.surface['raised-2']};
+    box-shadow: inset 0 0 0 1px ${ui.borderStrong}, ${cardShadow};
   }
 
-  &:focus-visible {
-    outline: 2px solid ${({ theme }) => theme.border.usual.accent};
-  }
+  ${focus};
 
   & > span {
-    font: ${({ theme }) => theme.typography.text['m-14-strong']};
+    font: 600 14px / 1.4 ${geist};
+  }
+
+  & > span b {
+    margin-right: 6px;
+    color: ${ui.mutedForeground};
+    font: 400 12px / 1.4 ${geistMono};
   }
 
   small {
-    max-width: calc(${({ theme }) => theme.size['40']} * 13);
-    color: ${({ theme }) => theme.content.usual.regular};
-    font: ${({ theme }) => theme.typography.text['s-12-base']};
+    max-width: 520px;
+    color: ${ui.mutedForeground};
+    font: 400 13px / 1.45 ${geist};
   }
 `;
 
 const Thumbs = styled.div`
   display: flex;
   align-items: flex-start;
-  gap: ${({ theme }) => theme.size['12']};
+  gap: 12px;
+`;
+
+const thumbCaption = css`
+  padding: 2px 8px;
+  border-radius: 10px;
+  background: ${ui.muted};
+  color: ${ui.foreground};
+  font: 500 11px / 1.33 ${geist};
 `;
 
 /** Мініатюра: справжній кадр потрібної ширини, зменшений; клік бере картка. */
@@ -372,9 +495,9 @@ const Thumb = styled.div<{ $w: number; $h: number; $scale: number }>`
   width: ${({ $w, $scale }) => $w * $scale}px;
   height: ${({ $h, $scale }) => $h * $scale}px;
   overflow: hidden;
-  border-radius: ${({ theme }) => theme.rounded.s};
-  background: ${({ theme }) => theme.bg.surface['sunken-2']};
-  box-shadow: 0 0 0 1px ${({ theme }) => theme.border.usual['w-base']};
+  border-radius: 12px;
+  background: ${ui.background};
+  box-shadow: 0 0 0 1px ${ui.border};
 
   iframe {
     width: ${({ $w }) => $w}px;
@@ -387,13 +510,9 @@ const Thumb = styled.div<{ $w: number; $h: number; $scale: number }>`
 
   figcaption {
     position: absolute;
-    left: ${({ theme }) => theme.size['4']};
-    bottom: ${({ theme }) => theme.size['4']};
-    padding: 0 ${({ theme }) => theme.size['4']};
-    border-radius: ${({ theme }) => theme.rounded.s};
-    background: ${({ theme }) => theme.bg.surface['raised-2']};
-    color: ${({ theme }) => theme.content.usual.regular};
-    font: ${({ theme }) => theme.typography.caption['10-base']};
+    left: 6px;
+    bottom: 6px;
+    ${thumbCaption};
   }
 `;
 
@@ -405,12 +524,8 @@ const PhoneThumb = styled.figure`
   figcaption {
     position: absolute;
     left: 50%;
-    bottom: ${({ theme }) => theme.size['12']};
-    padding: 0 ${({ theme }) => theme.size['4']};
-    border-radius: ${({ theme }) => theme.rounded.s};
-    background: ${({ theme }) => theme.bg.surface['raised-2']};
-    color: ${({ theme }) => theme.content.usual.regular};
-    font: ${({ theme }) => theme.typography.caption['10-base']};
+    bottom: 12px;
+    ${thumbCaption};
     transform: translateX(-50%);
   }
 `;
@@ -435,7 +550,8 @@ function Board({ flow, onOpen }: { flow: Flow; onOpen: (step: FlowStep) => void 
             {group.steps.map((s, i) => (
               <Card key={s.id} type="button" onClick={() => onOpen(s)} aria-label={`Відкрити крок «${s.label}»`}>
                 <span>
-                  {group.start + i}. {s.label}
+                  <b>{String(group.start + i).padStart(2, '0')}</b>
+                  {s.label}
                 </span>
                 <Thumbs>
                   {s.platform !== 'app' && <Thumbnail slug={flow.slug} step={s.id} width={DESKTOP} height={900} scale={0.25} caption="Desktop" />}
@@ -471,6 +587,24 @@ const writeLocal = (key: string, value: string) => {
 };
 
 const noop = () => () => {};
+
+const SIDEBAR_SCROLL = 'gg-studio-sidebar-scroll';
+
+const readSession = (key: string) => {
+  try {
+    return window.sessionStorage.getItem(key);
+  } catch {
+    return null;
+  }
+};
+
+const writeSession = (key: string, value: string) => {
+  try {
+    window.sessionStorage.setItem(key, value);
+  } catch {
+    /* приватне вікно — прокрутку не запам'ятаємо */
+  }
+};
 
 const readCollapsed = () => {
   const saved = readLocal('gg-studio-collapsed');
@@ -513,6 +647,7 @@ export function StudioSidebar({
   onStep,
   onCollapse,
   commentCounts = {},
+  freshCounts = {},
 }: {
   slug: string;
   current?: string;
@@ -520,27 +655,48 @@ export function StudioSidebar({
   onCollapse: () => void;
   /** Відкриті коментарі за кроками відкритого флоу. */
   commentCounts?: Record<string, number>;
+  /** Нові для глядача коментарі за кроками. */
+  freshCounts?: Record<string, number>;
 }) {
   const task = Boolean(flows.find((f) => f.slug === slug)?.task);
+  const { statusOf, ready } = useTaskStatuses();
   const space = flows.filter((f) => Boolean(f.task) === task);
   const groups = [...new Set(space.map((f) => f.group))];
+  // Перехід на інший флоу — нова сторінка: прокрутку списку зберігаємо на вкладку браузера й повертаємо до відмальовки.
+  const body = useRef<HTMLElement>(null);
+  useLayoutEffect(() => {
+    const saved = readSession(SIDEBAR_SCROLL);
+    if (body.current && saved) body.current.scrollTop = Number(saved);
+  }, []);
   return (
     <Sidebar aria-label={task ? 'Задачі' : 'Прототипи продукту'}>
       <SidebarHead>
-        <Link href={`/core?tab=${task ? 'tasks' : 'product'}`}>← {task ? 'Задачі' : 'Прототипи продукту'}</Link>
-        <Button variant="tertiary" size="md" icon={<MenuIcon />} aria-label="Сховати панель" onClick={onCollapse} />
+        <div>
+          <Link href="/core" aria-label="GGBET — до всіх прототипів">
+            <img src={LOGO_SRC} alt="" />
+          </Link>
+          <IconButton icon={<MenuIcon />} label="Сховати панель" onClick={onCollapse} />
+        </div>
+        <Back href="/core">
+          <ChevronLeftIcon aria-hidden />
+          {task ? 'Задачі' : 'Прототипи продукту'}
+        </Back>
       </SidebarHead>
-      <SidebarBody aria-label="Флоу й кроки">
+      <SidebarBody ref={body} aria-label="Флоу й кроки" onScroll={(e) => writeSession(SIDEBAR_SCROLL, String(e.currentTarget.scrollTop))}>
         {groups.map((group) => (
           <section key={group}>
             {!task && <Group>{group}</Group>}
             {space
               .filter((f) => f.group === group)
               .map((f) => (
-                <div key={f.slug}>
+                <FlowBlock key={f.slug} $open={f.slug === slug && Boolean(onStep)}>
                   <FlowLink href={`/core/${f.slug}`} $active={f.slug === slug} aria-current={f.slug === slug ? 'page' : undefined}>
-                    {f.task && <small>{f.task.key}</small>}
-                    {f.title}
+                    {/* Поки стани не прочитані — крапка прозора (місце лишається), щоб колір не змінювався на очах. */}
+                    {f.task && <Dot $status={statusOf(f) ?? f.task.status} style={ready ? undefined : { visibility: 'hidden' }} aria-hidden />}
+                    <span>
+                      {f.task && <small>{f.task.key}</small>}
+                      {f.title}
+                    </span>
                   </FlowLink>
                   {f.slug === slug && onStep && (
                     <Steps>
@@ -548,10 +704,10 @@ export function StudioSidebar({
                         <li key={s.id}>
                           {s.section && s.section !== f.steps[i - 1]?.section && <Section>{s.section}</Section>}
                           <StepButton type="button" $active={s.id === current} aria-current={s.id === current ? 'step' : undefined} onClick={() => onStep(s)}>
-                            <span>{i + 1}.</span>
+                            <span>{String(i + 1).padStart(2, '0')}</span>
                             <span>{s.label}</span>
                             {commentCounts[s.id] ? (
-                              <CommentMark aria-label={`Коментарів: ${commentCounts[s.id]}`}>
+                              <CommentMark $fresh={Boolean(freshCounts[s.id])} aria-label={`Коментарів: ${commentCounts[s.id]}${freshCounts[s.id] ? `, нових ${freshCounts[s.id]}` : ''}`}>
                                 <MessageIcon aria-hidden />
                                 {commentCounts[s.id]}
                               </CommentMark>
@@ -561,7 +717,7 @@ export function StudioSidebar({
                       ))}
                     </Steps>
                   )}
-                </div>
+                </FlowBlock>
               ))}
           </section>
         ))}
@@ -574,17 +730,19 @@ export function Studio({ slug, initialStep }: { slug: string; initialStep?: stri
   const router = useRouter();
   const params = useSearchParams();
   const flow = flows.find((f) => f.slug === slug)!;
+  // Стан задачі — з індексу, якщо його там змінили, інакше з коду флоу.
+  const statuses = useTaskStatuses();
+  const taskStatus = statuses.statusOf(flow);
   const first = params.get('step') ?? params.get('state') ?? initialStep;
   const [current, setCurrent] = useState(flow.steps.some((s) => s.id === first) ? first! : flow.steps[0]!.id);
   const [viewport, setViewport] = useState<Viewport>(params.get('vp') === 'mobile' ? 'mobile' : 'desktop');
   const [mode, setMode] = useState<Mode>(flow.task && params.get('view') === 'board' ? 'board' : 'steps');
   const [collapsed, toggleSidebar] = useSidebar();
   const [notesShown, toggleNotes] = useNotes();
-  // Режим коментарів (як у Figma): клік у кадрі — точка, протяжка — зона. Кількість — відкриті коментарі на кроці й ширині.
+  // Режим коментарів (як у Figma): клік у кадрі — точка, протяжка — зона.
   const [commenting, setCommenting] = useState(false);
-  const [commentCount, setCommentCount] = useState(0);
   // Відкриті коментарі за кроками — для позначок у списку кроків. Кадр повідомляє кількість після кожної зміни — тоді перечитуємо.
-  const [commentCounts, setCommentCounts] = useState<Record<string, number>>({});
+  const [comments, setComments] = useState<CommentStats>(noComments);
   const [commentsRev, setCommentsRev] = useState(0);
   useEffect(() => {
     let alive = true;
@@ -592,9 +750,7 @@ export function Studio({ slug, initialStep }: { slug: string; initialStep?: stri
       .then((res) => (res.ok ? (res.json() as Promise<ProtoComment[]>) : null))
       .then((list) => {
         if (!alive || !list) return;
-        const counts: Record<string, number> = {};
-        for (const c of list) if (!c.resolved) counts[c.step] = (counts[c.step] ?? 0) + 1;
-        setCommentCounts(counts);
+        setComments(countComments(list, seenAt(slug)));
       })
       .catch(() => {});
     return () => {
@@ -652,7 +808,10 @@ export function Studio({ slug, initialStep }: { slug: string; initialStep?: stri
     setViewport(vp);
   };
 
+  // Відкрили чи закрили режим коментарів — усе, що є у флоу, переглянуто: нові гаснуть.
   const toggleComments = (on: boolean) => {
+    markSeen(slug);
+    setCommentsRev((rev) => rev + 1);
     setCommenting(on);
     send({ source: 'gg-proto', type: 'comments', on });
   };
@@ -669,7 +828,8 @@ export function Studio({ slug, initialStep }: { slug: string; initialStep?: stri
     // Новий кадр (інша ширина) не знає про режим коментарів — передаємо знову.
     if (e.data.type === 'ready' && commenting) send({ source: 'gg-proto', type: 'comments', on: true });
     if (e.data.type === 'comments-count') {
-      setCommentCount(e.data.count);
+      // Поки режим коментарів відкритий, свої й побачені коментарі не рахуємо новими.
+      if (commenting) markSeen(slug);
       setCommentsRev((rev) => rev + 1);
     }
     if (e.data.type === 'comments-exit') toggleComments(false);
@@ -711,21 +871,23 @@ export function Studio({ slug, initialStep }: { slug: string; initialStep?: stri
           current={current}
           onStep={(s) => (mode === 'board' ? openFromBoard(s) : goStep(s.id))}
           onCollapse={toggleSidebar}
-          commentCounts={commentCounts}
+          commentCounts={comments.open}
+          freshCounts={comments.fresh}
         />
       )}
 
       <Main>
         <Toolbar>
-          {collapsed && <Button variant="tertiary" size="md" icon={<MenuIcon />} aria-label="Показати панель" onClick={toggleSidebar} />}
+          {collapsed && <IconButton icon={<MenuIcon />} label="Показати панель" onClick={toggleSidebar} />}
           <Title>
             <span>
               {flow.task && (
                 <>
                   {flow.task.key}
-                  <Badge size="xxs" variant={statusBadge[flow.task.status]}>
-                    {taskStatusLabel[flow.task.status]}
-                  </Badge>
+                  <Status $status={taskStatus ?? flow.task.status} style={statuses.ready ? undefined : { visibility: 'hidden' }}>
+                    <Dot $status={taskStatus ?? flow.task.status} aria-hidden />
+                    {taskStatusLabel[taskStatus ?? flow.task.status]}
+                  </Status>
                 </>
               )}
               {!flow.task && flow.group}
@@ -733,10 +895,8 @@ export function Studio({ slug, initialStep }: { slug: string; initialStep?: stri
             <span>{mode === 'board' ? flow.title : `${index + 1}. ${step.section ? `${step.section} · ` : ''}${step.label}`}</span>
           </Title>
           {flow.task && (
-            <Segment>
-            <Tabs
-              variant="segment"
-              aria-label="Вигляд задачі"
+            <Segmented
+              label="Вигляд задачі"
               value={mode}
               onChange={switchMode}
               items={[
@@ -744,82 +904,98 @@ export function Studio({ slug, initialStep }: { slug: string; initialStep?: stri
                 { value: 'board', label: 'Дошка' },
               ]}
             />
-            </Segment>
           )}
           {mode === 'steps' && (
             <>
               {app ? (
                 <Fixed>Застосунок · Mobile</Fixed>
               ) : (
-                <Segment>
-                <Tabs
-                  variant="segment"
-                  aria-label="Ширина екрана"
+                <Segmented
+                  label="Ширина екрана"
                   value={viewport}
-                  onChange={(v) => changeViewport(v as Viewport)}
+                  onChange={changeViewport}
                   items={[
                     { value: 'desktop', label: 'Desktop' },
                     { value: 'mobile', label: 'Mobile' },
                   ]}
                 />
-                </Segment>
               )}
-              <Cluster>
-                <Button variant="tertiary" size="md" icon={<ChevronLeftIcon />} aria-label="Попередній крок" disabled={index === 0} onClick={prev} />
-                <Button variant="tertiary" size="md" icon={<ChevronRightIcon />} aria-label="Наступний крок" disabled={index === flow.steps.length - 1} onClick={next} />
-                <Button variant="tertiary" size="md" icon={<RetryIcon />} aria-label="Почати флоу спочатку" onClick={() => send({ source: 'gg-proto', type: 'restart' })} />
-                <Tooltip content="Опис та інформація стосовно цієї сторінки" side="bottom" closeLabel="Закрити">
-                  <Button variant="tertiary" size="md" icon={<InfoIcon />} aria-label="Опис кроку" aria-pressed={notesShown} onClick={toggleNotes} />
-                </Tooltip>
-                <Tooltip content="Коментарі: клік на екрані — точка, протяжка — зона. Escape — вийти" side="bottom" closeLabel="Закрити">
-                  <Button
-                    variant={commenting ? 'primary' : 'tertiary'}
-                    size="md"
-                    leadingIcon={<MessageIcon />}
-                    aria-label={`Коментарі${commentCount ? `: ${commentCount}` : ''}`}
+            </>
+          )}
+        </Toolbar>
+
+        <Stage>
+          {mode === 'board' ? (
+            <Board flow={flow} onOpen={openFromBoard} />
+          ) : (
+            <Canvas $mobile={mobile} ref={canvas}>
+              {mobile ? (
+                <IPhone16 src={frameUrl(slug, frameStep)} title={`${flow.title}: ${step.label}`} frameRef={frame} scale={phoneScale} />
+              ) : (
+                <iframe ref={frame} src={frameUrl(slug, frameStep)} title={`${flow.title}: ${step.label}`} />
+              )}
+            </Canvas>
+          )}
+          <Dock>
+            {mode === 'steps' && notesShown && step.note && (
+              <NoteBar>
+                <p>{step.note}</p>
+                <IconButton icon={<CloseIcon />} label="Сховати опис кроків" onClick={toggleNotes} />
+              </NoteBar>
+            )}
+            <Toolbox role="toolbar" aria-label="Керування прототипом">
+              {mode === 'steps' && (
+                <>
+                  <ToolButton type="button" aria-label="Попередній крок" title="Попередній крок" disabled={index === 0} onClick={prev}>
+                    <ChevronLeftIcon aria-hidden />
+                  </ToolButton>
+                  <ToolButton type="button" aria-label="Наступний крок" title="Наступний крок" disabled={index === flow.steps.length - 1} onClick={next}>
+                    <ChevronRightIcon aria-hidden />
+                  </ToolButton>
+                  <ToolButton type="button" aria-label="Почати флоу спочатку" title="Почати флоу спочатку" onClick={() => send({ source: 'gg-proto', type: 'restart' })}>
+                    <RetryIcon aria-hidden />
+                  </ToolButton>
+                  <ToolDivider aria-hidden />
+                  <ToolButton type="button" $on={notesShown} aria-label="Опис кроку" title="Опис та інформація стосовно цієї сторінки" aria-pressed={notesShown} onClick={toggleNotes}>
+                    <InfoIcon aria-hidden />
+                  </ToolButton>
+                  <ToolButton
+                    type="button"
+                    $on={commenting}
+                    title="Коментарі: клік на екрані — точка, протяжка — зона. Escape — вийти"
+                    aria-label={`Коментарі${comments.openTotal ? `: ${comments.openTotal}` : ''}${comments.freshTotal ? `, нових ${comments.freshTotal}` : ''}`}
                     aria-pressed={commenting}
                     onClick={() => toggleComments(!commenting)}
                   >
-                    {commentCount || undefined}
-                  </Button>
-                </Tooltip>
-              </Cluster>
-            </>
-          )}
-          <Cluster>
-            {flow.task && (
-              <OutLink href={jiraUrl(flow.task.key)} target="_blank" rel="noreferrer">
-                Jira
-                <ExternalLinkIcon aria-hidden />
-              </OutLink>
-            )}
-            {flow.figma && (
-              <OutLink href={flow.figma} target="_blank" rel="noreferrer">
-                Figma
-                <ExternalLinkIcon aria-hidden />
-              </OutLink>
-            )}
-          </Cluster>
-        </Toolbar>
+                    <MessageIcon aria-hidden />
+                    {comments.openTotal > 0 && (
+                    <ToolBadge $fresh={comments.freshTotal > 0} aria-hidden>
+                      {comments.openTotal}
+                    </ToolBadge>
+                  )}
+                  </ToolButton>
+                </>
+              )}
+              {(flow.task || flow.figma) && (
+                <ToolPocket>
+                  {flow.task && (
+                    <ToolLink href={jiraUrl(flow.task.key)} target="_blank" rel="noreferrer">
+                      Jira
+                      <ExternalLinkIcon aria-hidden />
+                    </ToolLink>
+                  )}
+                  {flow.figma && (
+                    <ToolLink href={flow.figma} target="_blank" rel="noreferrer">
+                      Figma
+                      <ExternalLinkIcon aria-hidden />
+                    </ToolLink>
+                  )}
+                </ToolPocket>
+              )}
+            </Toolbox>
+          </Dock>
+        </Stage>
 
-        {mode === 'board' ? (
-          <Board flow={flow} onOpen={openFromBoard} />
-        ) : (
-          <Canvas $mobile={mobile} ref={canvas}>
-            {mobile ? (
-              <IPhone16 src={frameUrl(slug, frameStep)} title={`${flow.title}: ${step.label}`} frameRef={frame} scale={phoneScale} />
-            ) : (
-              <iframe ref={frame} src={frameUrl(slug, frameStep)} title={`${flow.title}: ${step.label}`} />
-            )}
-          </Canvas>
-        )}
-
-        {mode === 'steps' && notesShown && step.note && (
-          <NoteBar>
-            <p>{step.note}</p>
-            <Button variant="tertiary" size="md" icon={<CloseIcon />} aria-label="Сховати опис кроків" onClick={toggleNotes} />
-          </NoteBar>
-        )}
       </Main>
     </StudioRoot>
   );
