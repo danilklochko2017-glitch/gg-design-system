@@ -142,8 +142,23 @@ const Column = styled.div`
 `;
 
 /** Картка встановлених лімітів: заголовок розгортає й згортає вміст. */
-export function LimitCard({ icon, title, description, extra, items }: { icon: ReactNode; title: string; description: string; extra?: ReactNode; items: { title: string; note: string }[] }) {
-  const [open, setOpen] = useState(true);
+export function LimitCard({
+  icon,
+  title,
+  description,
+  extra,
+  items,
+  defaultOpen = true,
+}: {
+  icon: ReactNode;
+  title: string;
+  description: string;
+  extra?: ReactNode;
+  items: { title: string; note: string }[];
+  /** false — картка спершу згорнута (GGPROD-14448: огляд встановлених лімітів). */
+  defaultOpen?: boolean;
+}) {
+  const [open, setOpen] = useState(defaultOpen);
   const id = useId();
   return (
     <Card>

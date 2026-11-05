@@ -360,12 +360,14 @@ function Overview() {
     <>
       <Lead>When you reach the set limits, you will not be able to top up your balance, play, or place bets until the start of a new period.</Lead>
       <LimitCard
+        defaultOpen={!variant.spend2026}
         icon={<TimerIcon />}
         title="Time Limits"
         description="Check your current gaming time limits."
         items={TIME_KEYS.map((k) => ({ title: `${PERIOD_NAME[k]}: ${saved[k]} hours`, note: PERIOD_END[k] }))}
       />
       <LimitCard
+        defaultOpen={!variant.spend2026}
         icon={<CashboxDefaultIcon />}
         title="Spending limits"
         description="Check your current spending limits."
