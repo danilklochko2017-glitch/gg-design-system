@@ -6,6 +6,7 @@ const { CashboxDefaultIcon, EditIcon, InfoIcon, TimerIcon } = Icons;
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
 import styled from 'styled-components';
 import { useFlow, useFlowData, type FlowStep } from '../flow';
+import { StickyActions } from '../actions';
 import { CabinetChrome } from '../shared';
 import { Stack as Gap } from '../auth/parts';
 import { LimitCard, PERIOD_END, PERIOD_NAME, Strong } from './LimitCard';
@@ -356,6 +357,10 @@ function Overview() {
   const { go } = useFlow();
   const { saved, setDraft, variant } = useLimits();
   const [period, setPeriod] = useState<TimeKey>('day');
+  const change = () => {
+    setDraft(saved);
+    go(stepOf(variant, 'form', 'edit'));
+  };
   return (
     <>
       <Lead>When you reach the set limits, you will not be able to top up your balance, play, or place bets until the start of a new period.</Lead>
@@ -375,18 +380,13 @@ function Overview() {
         items={TIME_KEYS.map((k) => ({ title: `${PERIOD_NAME[k]}: ${money(saved[PERIOD[k]])} UAH`, note: PERIOD_END[k] }))}
       />
       {variant.changeable !== false && (
-        <Row>
-          <Button
-            variant="primary"
-            size="lg"
-            onClick={() => {
-              setDraft(saved);
-              go(stepOf(variant, 'form', 'edit'));
-            }}
-          >
-            Change limits
-          </Button>
-        </Row>
+        <StickyActions sticky={<ActionGroup align="vertical-centred" primary={{ label: 'Change limits', onClick: change }} />}>
+          <Row>
+            <Button variant="primary" size="lg" onClick={change}>
+              Change limits
+            </Button>
+          </Row>
+        </StickyActions>
       )}
       <Panel>
         <Block $gap="12">
@@ -448,16 +448,27 @@ export function Page({ mode }: { mode: 'overview' | 'edit' | 'errors' | 'confirm
       ) : (
         <Panel>
           <LimitsForm />
-          <Block>
-            <Row>
-              <Button variant="secondary" size="lg" onClick={() => go(stepOf(variant, 'overview', 'overview'))}>
-                Cancel
-              </Button>
-              <Button variant="primary" size="lg" disabled={hasErrors(status) || unchanged} onClick={setLimits}>
-                Set limits
-              </Button>
-            </Row>
-          </Block>
+          {/* На телефоні — Action group на всю ширину, зафіксований над Tab bar (не гортається з формою); на desktop — кнопки в рядку. */}
+          <StickyActions
+            sticky={
+              <ActionGroup
+                align="vertical-centred"
+                primary={{ label: 'Set limits', onClick: setLimits, disabled: hasErrors(status) || unchanged }}
+                secondary={{ label: 'Cancel', onClick: () => go(stepOf(variant, 'overview', 'overview')) }}
+              />
+            }
+          >
+            <Block>
+              <Row>
+                <Button variant="secondary" size="lg" onClick={() => go(stepOf(variant, 'overview', 'overview'))}>
+                  Cancel
+                </Button>
+                <Button variant="primary" size="lg" disabled={hasErrors(status) || unchanged} onClick={setLimits}>
+                  Set limits
+                </Button>
+              </Row>
+            </Block>
+          </StickyActions>
         </Panel>
       )}
       {mode === 'confirm' && (
