@@ -60,6 +60,15 @@ const Layer = styled.div<{ $active: boolean; $height: number }>`
   cursor: ${({ $active }) => ($active ? 'crosshair' : 'default')};
 `;
 
+/** Обрізка шару в діалозі: на весь діалог, без прокрутки (clip не робить контейнер прокручуваним). */
+const DialogClip = styled.div`
+  position: absolute;
+  inset: 0;
+  z-index: 2147483000;
+  overflow: clip;
+  pointer-events: none;
+`;
+
 /** Зона коментаря — пунктир бренду; відкрита чи чернетка — ледь підсвічена. */
 const Area = styled.div<{ $draft?: boolean; $open?: boolean }>`
   position: absolute;
@@ -416,5 +425,7 @@ export function CommentsLayer({ flow, step, active, onCount, onExit }: Props) {
     </Layer>
   );
 
-  return dialog ? createPortal(layer, dialog) : layer;
+  // У діалозі шар (на всю висоту сторінки) — в обрізці розміром з діалог: інакше він розтягує вміст діалогу,
+  // діалог прокручується, і вікно (bottom sheet на mobile) з'їжджає вгору.
+  return dialog ? createPortal(<DialogClip>{layer}</DialogClip>, dialog) : layer;
 }

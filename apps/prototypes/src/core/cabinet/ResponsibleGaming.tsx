@@ -442,7 +442,7 @@ export function Page({ mode }: { mode: 'overview' | 'edit' | 'errors' | 'confirm
   const setLimits = () => (variant.spend2026 && variant.locked !== false && !belowStandard(draft, variant) ? apply() : go(stepOf(variant, 'confirm', 'confirm')));
   return (
     <CabinetChrome current="responsible" badges={badge ? { responsible: 'Set limits' } : {}}>
-      <CabinetTitle title="Responsible gaming" />
+      <CabinetTitle title="Responsible gaming" info="About responsible gaming" />
       {mode === 'overview' ? (
         <Overview />
       ) : (
