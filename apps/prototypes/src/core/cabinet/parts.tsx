@@ -2,29 +2,65 @@
 
 import { Button, Icons, PageHeader } from '@gg/ui';
 
-const { CloseIcon } = Icons;
+const { CloseIcon, InfoIcon } = Icons;
 import type { ReactNode } from 'react';
 import styled from 'styled-components';
 
 // Спільна розкладка сторінок кабінету: шапка сторінки, картки-секції, сітка полів.
 
-/** Шапка сторінки кабінету: PageHeader desktop, праворуч — закриття ✕ (Button secondary md). */
-export function CabinetTitle({ title, onBack, action }: { title: ReactNode; onBack?: () => void; action?: ReactNode }) {
+/**
+ * Шапка сторінки кабінету. Desktop — PageHeader desktop, праворуч — закриття ✕ (Button secondary md).
+ * Mobile (вужче 48.75em, де є Tab bar) — навбар як у Figma: «назад», назва по центру, праворуч — info (якщо передано).
+ */
+export function CabinetTitle({ title, onBack, action, info }: { title: ReactNode; onBack?: () => void; action?: ReactNode; info?: string }) {
   return (
-    <PageHeader
-      title={title}
-      layout="desktop"
-      onBack={onBack}
-      backLabel="Back"
-      action={
-        <HeaderActions>
-          {action}
-          <Button variant="secondary" size="md" icon={<CloseIcon />} aria-label="Close" />
-        </HeaderActions>
-      }
-    />
+    <>
+      <DesktopOnly>
+        <PageHeader
+          title={title}
+          layout="desktop"
+          onBack={onBack}
+          backLabel="Back"
+          action={
+            <HeaderActions>
+              {action}
+              <Button variant="secondary" size="md" icon={<CloseIcon />} aria-label="Close" />
+            </HeaderActions>
+          }
+        />
+      </DesktopOnly>
+      <MobileNavbar>
+        <PageHeader
+          as="h2"
+          title={title}
+          layout="center"
+          onBack={onBack ?? (() => {})}
+          backLabel="Back"
+          action={info && <Button variant="tertiary" size="md" icon={<InfoIcon />} aria-label={info} />}
+        />
+      </MobileNavbar>
+    </>
   );
 }
+
+/** Ширина, з якої в кабінеті є Tab bar (CabinetLayout: вужче 48.75em). */
+const MOBILE = '(max-width: 48.74em)';
+
+const DesktopOnly = styled.div`
+  @media ${MOBILE} {
+    display: none;
+  }
+`;
+
+/** Навбар mobile — на всю ширину вмісту (поля сторінки 16 — назовні). */
+const MobileNavbar = styled.div`
+  display: none;
+
+  @media ${MOBILE} {
+    display: block;
+    margin-inline: calc(-1 * ${({ theme }) => theme.size['16']});
+  }
+`;
 
 /** Дії праворуч у заголовку сторінки: власні кнопки й «Закрити». */
 const HeaderActions = styled.div`
