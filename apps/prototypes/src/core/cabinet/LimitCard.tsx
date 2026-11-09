@@ -9,7 +9,7 @@ const { ChevronBottomIcon } = Icons;
 type TimeKey = 'day' | 'week' | 'month';
 
 export const PERIOD_NAME: Record<TimeKey, string> = { day: 'Day', week: 'Week', month: 'Month' };
-/** Коли ліміт оновлюється (тексти з коментарів у Figma, 06.11.2026); у дня — перенос після «day». */
+/** Коли ліміт оновлюється (тексти з коментарів у Figma, 06.11.2026); у дня — перенос після «day» (лише desktop). */
 export const PERIOD_END: Record<TimeKey, string> = {
   day: 'The limit resets every day\nat midnight.',
   week: 'The limit resets every Monday at midnight.',
@@ -79,8 +79,12 @@ export const Strong = styled.span`
 export const Muted = styled.span`
   font: ${({ theme }) => theme.typography.text['m-14-base']};
   color: ${({ theme }) => theme.content.usual.regular};
-  /* Явні переноси в тексті (\n) — як у Figma. */
+  /* Явні переноси в тексті (\n) — як у Figma, лише на desktop; на mobile текст іде суцільно. */
   white-space: pre-line;
+
+  @media (max-width: 47.99em) {
+    white-space: normal;
+  }
 `;
 
 const Chevron = styled.span`
