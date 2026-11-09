@@ -403,8 +403,9 @@ function Overview() {
             ]}
           />
           <Fields>
-            <Input label="Time limit" value={`${saved[period]} h`} readOnly />
-            <Input label="Spending limit" value={`${money(saved[PERIOD[period]])} UAH`} readOnly />
+            {/* Figma (коментар 06.11.2026): у віджеті — приклад використаного: час «00 h 05 min 00 s», витрати «1 234 567,05 UAH». */}
+            <Input label="Time limit" value="00 h 05 min 00 s" readOnly />
+            <Input label="Spending limit" value="1 234 567,05 UAH" readOnly />
           </Fields>
           <Checkbox label="I have read the information" defaultChecked />
         </Block>
