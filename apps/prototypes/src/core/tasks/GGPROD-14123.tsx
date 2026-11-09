@@ -343,6 +343,7 @@ function BonusContactsPage({
       balance={allDone ? BALANCE_AFTER_DEPOSIT : confirmed.deposit ? BALANCE_DEPOSIT_ONLY : BALANCE}
       restricted
       phoneNote={phoneLocked && phoneSaved ? PHONE_AFTER_DEPOSIT : undefined}
+      confirmed={{ phone: confirmed.phone, email: confirmed.email }}
       phone={phoneSaved ? phone : null}
       phoneCountry={country}
       phoneEntry={

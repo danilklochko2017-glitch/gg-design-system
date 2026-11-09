@@ -1,7 +1,8 @@
 'use client';
 
-import { ActionGroup, Button, Input, Modal, PhoneInput, RadioCard, Select, useToast, type InputAction } from '@gg/ui';
+import { ActionGroup, Button, CalloutMini, Icons, Input, Modal, PhoneInput, RadioCard, Select, useToast, type InputAction } from '@gg/ui';
 import { useState, type ReactNode } from 'react';
+import styled from 'styled-components';
 import { PasswordField, passwordRules, passwordValid, Stack } from '../auth/parts';
 import { StickyActions } from '../actions';
 import { useFlow } from '../flow';
@@ -109,6 +110,23 @@ function ChangePasswordModal({ open, onClose }: { open: boolean; onClose: () => 
 }
 
 /**
+/**
+ * Галочка підтвердженого контакту — як у Input status=success (CheckMarkIcon 20, content/marker/feedback/success).
+ * Не через status: у success підказка під полем стає зеленою, а підказка про зміну контакту має лишитись сірою.
+ */
+const ConfirmedMark = styled(Icons.CheckMarkIcon)`
+  flex: none;
+  width: ${({ theme }) => theme.size['20']};
+  height: ${({ theme }) => theme.size['20']};
+  color: ${({ theme }) => theme.content.marker.feedback.success};
+`;
+
+/** Примітка під полем телефону: 8 від поля — 4 gap поля й ще 4 зверху. */
+const FieldNote = styled(CalloutMini)`
+  margin-top: ${({ theme }) => theme.size['4']};
+`;
+
+/**
  * Сторінка Personal information. badges — бейджі меню кабінету (типово «Verify info» до верифікації);
  * contactActions — дія в полі телефону чи пошти («Confirm», флоу задачі GGPROD-14123); під заповненим заблокованим контактом — підказка про зміну;
  * bonus — банер бонусу за контакти: тоді він і контакти — першим блоком сторінки;
@@ -126,6 +144,7 @@ export function PersonalInformation({
   onSave,
   balance,
   phoneNote,
+  confirmed,
   phone = '66 123 45 67',
   phoneEntry,
   phoneCountry = 'ua',
@@ -146,8 +165,10 @@ export function PersonalInformation({
   onSave?: () => void;
   /** Баланс у шапці й меню кабінету (валюта флоу задачі). */
   balance?: string;
-  /** Примітка під телефоном замість підказки про зміну: чому немає «Confirm» (країни, де телефон — лише після першого депозиту). */
+  /** Примітка під телефоном — Callout mini замість підказки про зміну: чому немає «Confirm» (країни, де телефон — лише після першого депозиту). */
   phoneNote?: string;
+  /** Підтверджені контакти — зелена галочка в полі (флоу задачі GGPROD-14123). */
+  confirmed?: { phone?: boolean; email?: boolean };
   /** Збережений номер (заблоковане поле); null — номера ще немає: порожнє заблоковане поле з плейсхолдером. */
   phone?: string | null;
   /** Номера ще немає, але його вже можна ввести: поле редаговане, без «Confirm»; «Save changes» його зберігає. */
@@ -188,8 +209,10 @@ export function PersonalInformation({
           disabled
           // «Confirm» — Input action, як «Apply» у PromocodeInput; поле лишається заблокованим, кнопка — активна.
           action={contactActions?.phone}
-          // Заповнений контакт заблоковано — під ним підказка про зміну, і з «Confirm», і після підтвердження; phoneNote — замість неї.
-          helpText={phoneNote ?? (phone ? 'To change your phone number, please contact our Customer Support team.' : undefined)}
+          trailing={confirmed?.phone ? <ConfirmedMark aria-label="Confirmed" role="img" /> : undefined}
+          // Заповнений контакт заблоковано — під ним підказка про зміну, і з «Confirm», і після підтвердження; phoneNote — Callout mini замість неї.
+          helpText={!phoneNote && phone ? 'To change your phone number, please contact our Customer Support team.' : undefined}
+          details={phoneNote ? <FieldNote variant="info">{phoneNote}</FieldNote> : undefined}
         />
       )}
       {emailEntry ? (
@@ -212,6 +235,7 @@ export function PersonalInformation({
           defaultValue={email}
           disabled
           action={contactActions?.email}
+          trailing={confirmed?.email ? <ConfirmedMark aria-label="Confirmed" role="img" /> : undefined}
           helpText="To change your e-mail address, please contact our Customer Support team."
         />
       )}
