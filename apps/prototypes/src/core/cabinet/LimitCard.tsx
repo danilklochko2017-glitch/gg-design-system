@@ -9,11 +9,11 @@ const { ChevronBottomIcon } = Icons;
 type TimeKey = 'day' | 'week' | 'month';
 
 export const PERIOD_NAME: Record<TimeKey, string> = { day: 'Day', week: 'Week', month: 'Month' };
-/** Figma: «The limit is updated at midnight every [period_end]». */
+/** Коли ліміт оновлюється (тексти з коментарів у Figma, 06.11.2026); у дня — перенос після «day» (лише desktop). */
 export const PERIOD_END: Record<TimeKey, string> = {
-  day: 'The limit is updated at midnight every day',
-  week: 'The limit is updated at midnight every Monday',
-  month: 'The limit is updated at midnight on the 1st of every month',
+  day: 'The limit resets every day\nat midnight.',
+  week: 'The limit resets every Monday at midnight.',
+  month: 'The limit resets at midnight on the 1st of every month.',
 };
 
 // Figma «profile-info-saved» (5652:12627, блок команди, у «🧩 Components» немає): картка sunken-1 з іконкою в колі 48,
@@ -79,6 +79,12 @@ export const Strong = styled.span`
 export const Muted = styled.span`
   font: ${({ theme }) => theme.typography.text['m-14-base']};
   color: ${({ theme }) => theme.content.usual.regular};
+  /* Явні переноси в тексті (\n) — як у Figma, лише на desktop; на mobile текст іде суцільно. */
+  white-space: pre-line;
+
+  @media (max-width: 47.99em) {
+    white-space: normal;
+  }
 `;
 
 const Chevron = styled.span`
