@@ -15,6 +15,7 @@ import { CabinetChrome } from '../shared';
 // Тексти приблизні (фінальні уточнюють окремо), відрізняються лише текст і кнопки. Поки лише веб; застосунок iOS / Android — пізніше.
 
 const WEB = 'Веб · desktop і адаптив';
+const UK = 'Веб · українські тексти зі схеми';
 
 /** Сума депозиту у формі партнера. */
 const DEPOSIT = 100;
@@ -24,18 +25,44 @@ type CaseId = 'hold' | 'zero-returning' | 'zero-new' | 'low' | 'low-hold';
 
 const funds = (real: number, pendingCredit = 0): Funds => ({ real, pendingCredit, pendingWithdrawal: 0, casino: 0, betting: 0, insta: 0 });
 
-const CASES: Record<CaseId, { title: string; text: string; funds: Funds }> = {
+/** Тексти поп-апа: англійською — інтерфейс прототипів; українською — дослівно зі схеми FigJam (заголовок — перше речення). */
+interface Copy {
+  title: string;
+  text: string;
+}
+
+const CASES: Record<CaseId, Copy & { uk: Copy; funds: Funds }> = {
   hold: {
     title: 'Your funds are almost in your account',
     text: 'Verify your card to get them credited. Can’t verify it? Contact support or make a new deposit.',
+    uk: { title: 'Кошти вже майже на рахунку', text: 'Підтвердіть картку, щоб вони зарахувались. Не виходить? Напишіть у підтримку або зробіть новий депозит.' },
     funds: funds(0, 324),
   },
-  'zero-returning': { title: 'You’re out of funds', text: 'Top up your balance to keep playing.', funds: funds(0) },
-  'zero-new': { title: 'You’re with us now', text: 'Make your first deposit and start playing.', funds: funds(0) },
-  low: { title: 'Your balance is running low', text: 'Top up your balance to keep playing without interruption.', funds: funds(120) },
+  'zero-returning': {
+    title: 'You’re out of funds',
+    text: 'Top up your balance to keep playing.',
+    uk: { title: 'На рахунку закінчились кошти', text: 'Поповніть його, щоб продовжити гру.' },
+    funds: funds(0),
+  },
+  'zero-new': {
+    title: 'You’re with us now',
+    text: 'Make your first deposit and start playing.',
+    uk: { title: 'Ви вже з нами', text: 'Тож час зробити перший депозит і почати грати.' },
+    funds: funds(0),
+  },
+  low: {
+    title: 'Your balance is running low',
+    text: 'Top up your balance to keep playing without interruption.',
+    uk: { title: 'На рахунку лишилось небагато коштів', text: 'Поповніть його, щоб не перервати гру.' },
+    funds: funds(120),
+  },
   'low-hold': {
     title: 'You’re running low on funds',
     text: 'Part of your money is on hold. Verify your card to get it credited. Contact support or make a new deposit.',
+    uk: {
+      title: 'На рахунку лишилось небагато коштів',
+      text: 'Але частина грошей на утриманні. Підтвердіть картку, щоб вони зарахувались. Напишіть у підтримку або зробіть новий депозит.',
+    },
     funds: funds(120, 324),
   },
 };
@@ -61,18 +88,26 @@ const Art = styled.div`
 `;
 
 /**
- * Поп-ап large-image: прехолд — підтвердити метод або новий депозит, інакше — лише депозит.
+ * Поп-ап large-image: прехолд — підтвердити метод або новий депозит, інакше — лише депозит. Депозит як головна дія — зелений (finance); у прехолді — Primary «Verify» і Secondary депозит.
+ * uk — тексти й кнопки українською, дослівно зі схеми.
  * Ілюстрації дві, за дією гравця: підтвердження картки — CardUnknown; депозит — поки заглушка, фінальну замовимо в графічних дизайнерів.
  */
-function LowBalancePopup({ id }: { id: CaseId }) {
+function LowBalancePopup({ id, uk = false }: { id: CaseId; uk?: boolean }) {
   const { go } = useFlow();
   const { setCase } = usePlayer();
-  const { title, text, funds: f } = CASES[id];
+  const { funds: f, ...c } = CASES[id];
+  const { title, text } = uk ? c.uk : c;
   const to = (step: string) => () => {
     setCase(id);
     go(step);
   };
-  const deposit = { label: f.pendingCredit > 0 ? 'Make a new deposit' : 'Deposit', onClick: to('deposit') };
+  const deposit = {
+    label: f.pendingCredit > 0 ? (uk ? 'Новий депозит' : 'Make a new deposit') : uk ? 'Депозит' : 'Deposit',
+    onClick: to('deposit'),
+    // Депозит — головна дія: зелений, як усі кнопки депозиту; поруч із «Verify» (прехолд) — звичайна Secondary.
+    finance: f.pendingCredit === 0,
+  };
+  const verify = { label: uk ? 'Підтвердити метод' : 'Verify payment method', onClick: to('verify') };
   return (
     <Modal
       open
@@ -86,9 +121,9 @@ function LowBalancePopup({ id }: { id: CaseId }) {
       mediaHug
       title={title}
       subtitle={text}
-      closeLabel="Close"
-      backLabel="Back"
-      actions={f.pendingCredit > 0 ? <ActionGroup primary={{ label: 'Verify payment method', onClick: to('verify') }} secondary={deposit} /> : <ActionGroup primary={deposit} />}
+      closeLabel={uk ? 'Закрити' : 'Close'}
+      backLabel={uk ? 'Назад' : 'Back'}
+      actions={f.pendingCredit > 0 ? <ActionGroup primary={verify} secondary={deposit} /> : <ActionGroup primary={deposit} />}
     />
   );
 }
@@ -99,10 +134,10 @@ function Home({ balance }: { balance: Funds }) {
   return <HomePage balance={money(total(balance))} headerProps={{ ...(balance.pendingCredit > 0 && pendingHeader(balance, true)), onDeposit: () => go('deposit') }} />;
 }
 
-const popupStep = (id: CaseId) => () => (
+const popupStep = (id: CaseId, uk = false) => () => (
   <>
     <Home balance={CASES[id].funds} />
-    <LowBalancePopup id={id} />
+    <LowBalancePopup id={id} uk={uk} />
   </>
 );
 
@@ -159,4 +194,11 @@ export const steps: FlowStep[] = [
   { id: 'deposit', section: WEB, label: 'Депозит', note: '«Deposit» чи «Make a new deposit» у поп-апі. Оплата → тост і головна з поповненим балансом.', Component: DepositStep },
   { id: 'verify', section: WEB, label: 'Підтвердження методу', note: '«Verify payment method» у поп-апі. Один PDF до 5 МБ → тост і головна.', Component: VerifyStep },
   { id: 'home', section: WEB, label: 'Головна без поп-апа', note: 'Поп-ап закрито ✕ чи дію виконано; баланс кейсу, з якого прийшов гравець.', Component: HomeStep },
+  ...POPUPS.map(({ id, label }) => ({
+    id: `uk-${id}`,
+    section: UK,
+    label,
+    note: 'Тексти й кнопки дослівно зі схеми FigJam (заголовок — перше речення); решта екрана — англійською, як увесь прототип. Кнопки ведуть на ті самі кроки.',
+    Component: popupStep(id, true),
+  })),
 ];
