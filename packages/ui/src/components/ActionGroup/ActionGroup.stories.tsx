@@ -82,6 +82,21 @@ export const Auto: Story = {
   ),
 };
 
+/** Дія з грошима (депозит, виведення) — `finance` у дії: зелена кнопка на тому ж місці. */
+export const Finance: Story = {
+  parameters: { controls: { disable: true } },
+  render: () => (
+    <Matrix>
+      <MatrixRow label="primary finance">
+        <ActionGroup primary={{ label: 'Поповнити', finance: true }} />
+      </MatrixRow>
+      <MatrixRow label="primary finance + secondary">
+        <ActionGroup primary={{ label: 'Поповнити', finance: true }} secondary={{ label: 'Пізніше' }} />
+      </MatrixRow>
+    </Matrix>
+  ),
+};
+
 /** Figma: main-button × align × only-main-button (ширина 836px, як у Figma); окрема tertiary — лише в horizontal-trailed. */
 export const AllStates: Story = {
   name: 'Matrix',

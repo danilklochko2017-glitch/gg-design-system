@@ -10,6 +10,8 @@ export interface ActionGroupAction {
   disabled?: boolean;
   loading?: boolean;
   type?: 'button' | 'submit';
+  /** Дія з грошима (поповнити, вивести) — зелена кнопка finance, як «Deposit» у шапці; місце й порядок у групі не змінюються. */
+  finance?: boolean;
 }
 
 /** Figma: align. auto — розкладку обирає ширина самої групи (вузька → vertical, середня → horizontal-centred, широка → horizontal-trailed). */
@@ -115,7 +117,7 @@ const Inner = styled.div<{ $align: ActionGroupAlign }>`
 
 const render = (action: ActionGroupAction | undefined, variant: 'primary' | 'secondary' | 'tertiary', size: 'lg' | 'xl') =>
   action && (
-    <Button variant={variant} size={size} onClick={action.onClick} disabled={action.disabled} loading={action.loading} type={action.type ?? 'button'}>
+    <Button variant={action.finance ? 'finance' : variant} size={size} onClick={action.onClick} disabled={action.disabled} loading={action.loading} type={action.type ?? 'button'}>
       {action.label}
     </Button>
   );
