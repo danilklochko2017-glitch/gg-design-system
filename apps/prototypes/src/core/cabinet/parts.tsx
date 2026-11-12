@@ -1,9 +1,9 @@
 'use client';
 
-import { Button, Icons, PageHeader } from '@gg/ui';
+import { Button, Icons, Modal, PageHeader } from '@gg/ui';
 
 const { CloseIcon, InfoIcon } = Icons;
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import styled from 'styled-components';
 
 // Спільна розкладка сторінок кабінету: шапка сторінки, картки-секції, сітка полів.
@@ -11,8 +11,21 @@ import styled from 'styled-components';
 /**
  * Шапка сторінки кабінету. Desktop — PageHeader desktop, праворуч — закриття ✕ (Button secondary md).
  * Mobile (вужче 48.75em, де є Tab bar) — навбар як у Figma: «назад», назва по центру, праворуч — info (якщо передано).
+ * info — підказка про сторінку: на mobile тап по «i» відкриває bottom sheet (Modal) із заголовком і текстом, без кнопок унизу.
  */
-export function CabinetTitle({ title, onBack, action, info }: { title: ReactNode; onBack?: () => void; action?: ReactNode; info?: string }) {
+export function CabinetTitle({
+  title,
+  onBack,
+  action,
+  info,
+}: {
+  title: ReactNode;
+  onBack?: () => void;
+  action?: ReactNode;
+  /** label — aria-label кнопки «i»; title — заголовок bottom sheet (типово label). */
+  info?: { label: string; title?: string; content: ReactNode };
+}) {
+  const [infoOpen, setInfoOpen] = useState(false);
   return (
     <>
       <DesktopOnly>
@@ -36,12 +49,24 @@ export function CabinetTitle({ title, onBack, action, info }: { title: ReactNode
           layout="center"
           onBack={onBack ?? (() => {})}
           backLabel="Back"
-          action={info && <Button variant="tertiary" size="md" icon={<InfoIcon />} aria-label={info} />}
+          action={info && <Button variant="tertiary" size="md" icon={<InfoIcon />} aria-label={info.label} aria-haspopup="dialog" onClick={() => setInfoOpen(true)} />}
         />
       </MobileNavbar>
+      {/* Figma 5828:31062: bottom sheet лише із заголовком, ✕ і текстом — без кнопок унизу (тому Modal, а не Tooltip з «Close»). */}
+      {info && (
+        <Modal open={infoOpen} onClose={() => setInfoOpen(false)} title={info.title ?? info.label} closeLabel="Close">
+          <InfoText>{info.content}</InfoText>
+        </Modal>
+      )}
     </>
   );
 }
+
+const InfoText = styled.p`
+  margin: 0;
+  font: ${({ theme }) => theme.typography.text['m-14-base']};
+  color: ${({ theme }) => theme.content.usual.regular};
+`;
 
 /** Ширина, з якої в кабінеті є Tab bar (CabinetLayout: вужче 48.75em). */
 const MOBILE = '(max-width: 48.74em)';

@@ -154,6 +154,12 @@ function Info({ label, text }: { label: string; text: ReactNode }) {
 const TipText = styled.div`
   display: grid;
   gap: ${({ theme }) => theme.size['16']};
+
+  /* Відступ між абзацами й списком — лише gap 16; браузерні margin у p / ul прибираємо (інакше 14 + 16 + 14). */
+  & > p,
+  & > ul {
+    margin: 0;
+  }
 `;
 
 const SPEND_TOOLTIP = (
@@ -181,6 +187,9 @@ const SPEND_TOOLTIP_2026 = (
 );
 
 /** У Figma цієї версії підказки для часу немає — за зразком White version (7458:33358), з межами цієї. */
+/** «i» у навбарі (mobile) — bottom sheet про розділ. Figma: «Responsible gaming» (5828:31062). */
+const PAGE_INFO = 'If you reach any of your set limits, you will be unable to make further deposits or continue playing until the next limit period begins.';
+
 const TIME_TOOLTIP = (
   <>
     <p>Time limits define your playing duration for the following periods:</p>
@@ -443,7 +452,7 @@ export function Page({ mode }: { mode: 'overview' | 'edit' | 'errors' | 'confirm
   const setLimits = () => (variant.spend2026 && variant.locked !== false && !belowStandard(draft, variant) ? apply() : go(stepOf(variant, 'confirm', 'confirm')));
   return (
     <CabinetChrome current="responsible" badges={badge ? { responsible: 'Set limits' } : {}}>
-      <CabinetTitle title="Responsible gaming" info="About responsible gaming" />
+      <CabinetTitle title="Responsible gaming" info={{ label: 'About responsible gaming', title: 'Responsible gaming', content: PAGE_INFO }} />
       {mode === 'overview' ? (
         <Overview />
       ) : (
