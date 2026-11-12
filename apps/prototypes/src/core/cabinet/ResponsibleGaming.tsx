@@ -181,6 +181,14 @@ const SPEND_TOOLTIP_2026 = (
 );
 
 /** У Figma цієї версії підказки для часу немає — за зразком White version (7458:33358), з межами цієї. */
+/** Коментар студії (s2-form, mobile): «i» у навбарі відкриває bottom sheet про розділ. */
+const PAGE_INFO = (
+  <TipText>
+    <p>Set limits on the time and money you spend playing.</p>
+    <p>When you reach the set limits, you will not be able to top up your balance, play, or place bets until the start of a new period.</p>
+  </TipText>
+);
+
 const TIME_TOOLTIP = (
   <>
     <p>Time limits define your playing duration for the following periods:</p>
@@ -443,7 +451,7 @@ export function Page({ mode }: { mode: 'overview' | 'edit' | 'errors' | 'confirm
   const setLimits = () => (variant.spend2026 && variant.locked !== false && !belowStandard(draft, variant) ? apply() : go(stepOf(variant, 'confirm', 'confirm')));
   return (
     <CabinetChrome current="responsible" badges={badge ? { responsible: 'Set limits' } : {}}>
-      <CabinetTitle title="Responsible gaming" info="About responsible gaming" />
+      <CabinetTitle title="Responsible gaming" info={{ label: 'About responsible gaming', content: PAGE_INFO }} />
       {mode === 'overview' ? (
         <Overview />
       ) : (

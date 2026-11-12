@@ -1,6 +1,6 @@
 'use client';
 
-import { Button, Icons, PageHeader } from '@gg/ui';
+import { Button, Icons, PageHeader, Tooltip } from '@gg/ui';
 
 const { CloseIcon, InfoIcon } = Icons;
 import type { ReactNode } from 'react';
@@ -11,8 +11,19 @@ import styled from 'styled-components';
 /**
  * Шапка сторінки кабінету. Desktop — PageHeader desktop, праворуч — закриття ✕ (Button secondary md).
  * Mobile (вужче 48.75em, де є Tab bar) — навбар як у Figma: «назад», назва по центру, праворуч — info (якщо передано).
+ * info — підказка про сторінку: на mobile тап по «i» відкриває bottom sheet (Tooltip) із заголовком label і текстом content.
  */
-export function CabinetTitle({ title, onBack, action, info }: { title: ReactNode; onBack?: () => void; action?: ReactNode; info?: string }) {
+export function CabinetTitle({
+  title,
+  onBack,
+  action,
+  info,
+}: {
+  title: ReactNode;
+  onBack?: () => void;
+  action?: ReactNode;
+  info?: { label: string; content: ReactNode };
+}) {
   return (
     <>
       <DesktopOnly>
@@ -36,7 +47,13 @@ export function CabinetTitle({ title, onBack, action, info }: { title: ReactNode
           layout="center"
           onBack={onBack ?? (() => {})}
           backLabel="Back"
-          action={info && <Button variant="tertiary" size="md" icon={<InfoIcon />} aria-label={info} />}
+          action={
+            info && (
+              <Tooltip content={info.content} closeLabel="Close" side="bottom" align="end">
+                <Button variant="tertiary" size="md" icon={<InfoIcon />} aria-label={info.label} />
+              </Tooltip>
+            )
+          }
         />
       </MobileNavbar>
     </>
