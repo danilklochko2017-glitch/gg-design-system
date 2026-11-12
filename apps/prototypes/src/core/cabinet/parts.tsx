@@ -1,10 +1,10 @@
 'use client';
 
-import { Button, Icons, Modal, PageHeader } from '@gg/ui';
+import { Button, Icons, Modal, PageHeader, Tooltip } from '@gg/ui';
 
 const { CloseIcon, InfoIcon } = Icons;
-import { useState, type ReactNode } from 'react';
-import styled from 'styled-components';
+import { useEffect, useState, type ReactNode } from 'react';
+import styled, { useTheme } from 'styled-components';
 
 // Спільна розкладка сторінок кабінету: шапка сторінки, картки-секції, сітка полів.
 
@@ -62,11 +62,48 @@ export function CabinetTitle({
   );
 }
 
-const InfoText = styled.p`
+const InfoText = styled.div`
   margin: 0;
   font: ${({ theme }) => theme.typography.text['m-14-base']};
   color: ${({ theme }) => theme.content.usual.regular};
 `;
+
+/** Ширина від md — desktop (як у Tooltip @gg/ui); до гідрації — desktop. */
+function useDesktopWidth() {
+  const theme = useTheme();
+  const [desktop, setDesktop] = useState(true);
+  useEffect(() => {
+    const list = window.matchMedia(`(min-width: ${theme.breakpoint.md})`);
+    const update = () => setDesktop(list.matches);
+    update();
+    list.addEventListener('change', update);
+    return () => list.removeEventListener('change', update);
+  }, [theme.breakpoint.md]);
+  return desktop;
+}
+
+/**
+ * Підказка «i» біля заголовка секції. Desktop — Tooltip @gg/ui; mobile — bottom sheet (Modal) із заголовком title,
+ * ✕ і текстом, без кнопки «Close» унизу (Figma tooltip 9208:61483).
+ */
+export function InfoHint({ label, title, children }: { label: string; title: string; children: ReactNode }) {
+  const desktop = useDesktopWidth();
+  const [open, setOpen] = useState(false);
+  if (desktop)
+    return (
+      <Tooltip closeLabel="Close" title={title} content={children} side="bottom" align="start">
+        <Button variant="tertiary" size="md" icon={<InfoIcon />} aria-label={label} />
+      </Tooltip>
+    );
+  return (
+    <>
+      <Button variant="tertiary" size="md" icon={<InfoIcon />} aria-label={label} aria-haspopup="dialog" onClick={() => setOpen(true)} />
+      <Modal open={open} onClose={() => setOpen(false)} title={title} closeLabel="Close">
+        <InfoText>{children}</InfoText>
+      </Modal>
+    </>
+  );
+}
 
 /** Ширина, з якої в кабінеті є Tab bar (CabinetLayout: вужче 48.75em). */
 const MOBILE = '(max-width: 48.74em)';

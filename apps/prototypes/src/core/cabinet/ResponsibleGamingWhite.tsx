@@ -1,15 +1,15 @@
 'use client';
 
-import { ActionGroup, Button, CalloutMini, Checkbox, Divider, Icons, InlineAlert, Input, Modal, SectionHeader, Tabs, Tooltip, useToast } from '@gg/ui';
+import { ActionGroup, Button, CalloutMini, Checkbox, Divider, Icons, InlineAlert, Input, Modal, SectionHeader, Tabs, useToast } from '@gg/ui';
 import { useState, type ReactNode } from 'react';
 import styled from 'styled-components';
 import { useFlow, useFlowData, type FlowStep } from '../flow';
 import { CabinetChrome } from '../shared';
 import { LimitCard, PERIOD_END, PERIOD_NAME, Strong } from './LimitCard';
 import { PersonalInformation } from './PersonalInformation';
-import { Block, CabinetTitle, Fields, Lead, Panel, Row } from './parts';
+import { Block, CabinetTitle, Fields, InfoHint, Lead, Panel, Row } from './parts';
 
-const { CashboxDefaultIcon, InfoIcon, TimerIcon } = Icons;
+const { CashboxDefaultIcon, TimerIcon } = Icons;
 
 // Figma «Responsible Gaming» → GGPROD-12672 (7458:33255): White version — максимально строга: без лімітів за замовчуванням.
 // Без лімітів за замовчуванням і без «Max»: гравець сам вводить усі значення, кожне перевіряється за правилами з макета:
@@ -102,16 +102,6 @@ function nextChangeDate() {
   return new Date(now.getFullYear(), now.getMonth() + 1, 1).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
 }
 
-/** Пояснення до розділу — Tooltip на кнопці «i» (Button tertiary md). Figma: position=left-bottom — під кнопкою, від лівого краю. */
-/** Підказка «i» біля заголовка секції. title — заголовок bottom sheet на mobile (Figma tooltip: назва секції). */
-function Info({ label, title, text }: { label: string; title: string; text: ReactNode }) {
-  return (
-    <Tooltip closeLabel="Close" title={title} content={text} side="bottom" align="start">
-      <Button variant="tertiary" size="md" icon={<InfoIcon />} aria-label={label} />
-    </Tooltip>
-  );
-}
-
 /** Форма лімітів White version: перевірка на кожен символ, витрати недоступні без доходу. */
 function WhiteForm({ values, onChange, page }: { values: Values; onChange: (v: Values) => void; page?: boolean }) {
   const errors = validate(values);
@@ -124,7 +114,7 @@ function WhiteForm({ values, onChange, page }: { values: Values; onChange: (v: V
         title={
           <>
             Time limits
-            <Info label="About time limits" title="Time limits" text={TIME_TOOLTIP} />
+            <InfoHint label="About time limits" title="Time limits">{TIME_TOOLTIP}</InfoHint>
           </>
         }
         description={page ? 'Set the maximum time you want to spend playing per day, week, and month.' : 'Set your gaming time limits per day, week, and month.'}
@@ -150,7 +140,7 @@ function WhiteForm({ values, onChange, page }: { values: Values; onChange: (v: V
         title={
           <>
             Spending limits
-            <Info label="About spending limits" title="Spending limits" text={SPEND_TOOLTIP} />
+            <InfoHint label="About spending limits" title="Spending limits">{SPEND_TOOLTIP}</InfoHint>
           </>
         }
         description="Limits are based on your average monthly income and cannot exceed the set thresholds."
