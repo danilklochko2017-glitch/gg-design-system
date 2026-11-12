@@ -154,6 +154,12 @@ function Info({ label, text }: { label: string; text: ReactNode }) {
 const TipText = styled.div`
   display: grid;
   gap: ${({ theme }) => theme.size['16']};
+
+  /* Відступ між абзацами й списком — лише gap 16; браузерні margin у p / ul прибираємо (інакше 14 + 16 + 14). */
+  & > p,
+  & > ul {
+    margin: 0;
+  }
 `;
 
 const SPEND_TOOLTIP = (
