@@ -1,8 +1,8 @@
 'use client';
 
-import { ActionGroup, Button, Callout, CalloutMini, Checkbox, Divider, Icons, Input, Modal, SectionHeader, Tabs, Tooltip, useToast, type InputStatus } from '@gg/ui';
+import { ActionGroup, Button, Callout, CalloutMini, Checkbox, Divider, Icons, Input, Modal, SectionHeader, Tabs, useToast, type InputStatus } from '@gg/ui';
 
-const { CashboxDefaultIcon, EditIcon, InfoIcon, TimerIcon } = Icons;
+const { CashboxDefaultIcon, EditIcon, TimerIcon } = Icons;
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
 import styled from 'styled-components';
 import { useFlow, useFlowData, type FlowStep } from '../flow';
@@ -12,7 +12,7 @@ import { Stack as Gap } from '../auth/parts';
 import { LimitCard, PERIOD_END, PERIOD_NAME, Strong } from './LimitCard';
 import { PersonalInformation } from './PersonalInformation';
 import { HomePage } from '../home/Home';
-import { Block, CabinetTitle, Fields, Lead, Panel, Row } from './parts';
+import { Block, CabinetTitle, Fields, InfoHint, Lead, Panel, Row } from './parts';
 
 // Figma «Responsible Gaming» → GGPROD-13071 (7473:59443): нова модалка для нових гравців, ліміти в кабінеті, редагування, помилки.
 // Поле спершу заблоковане (олівець), після олівця — редагується з «Max» (Button outline-orange md); «Max» недоступна, коли значення вже максимальне.
@@ -141,16 +141,6 @@ function useLimits() {
   return { variant, saved, setSaved, draft, setDraft, status: validate(draft, saved, variant) };
 }
 
-/** Пояснення до розділу — Tooltip на кнопці «i» (Button tertiary md). Figma: position=left-bottom — під кнопкою, від лівого краю. */
-/** Підказка «i» біля заголовка секції. title — заголовок bottom sheet на mobile (Figma tooltip: назва секції). */
-function Info({ label, title, text }: { label: string; title: string; text: ReactNode }) {
-  return (
-    <Tooltip closeLabel="Close" title={title} content={text} side="bottom" align="start">
-      <Button variant="tertiary" size="md" icon={<InfoIcon />} aria-label={label} />
-    </Tooltip>
-  );
-}
-
 /** Figma «Тултип витрат» (7473:59572): абзац, порожній рядок, список, порожній рядок, абзац. */
 const TipText = styled.div`
   display: grid;
@@ -258,7 +248,7 @@ function LimitsForm({ flat }: { flat?: boolean }) {
         title={
           <>
             Time limits
-            <Info label="About time limits" title="Time limits" text={TIME_TOOLTIP} />
+            <InfoHint label="About time limits" title="Time limits">{TIME_TOOLTIP}</InfoHint>
           </>
         }
         description="Set the maximum time you want to spend playing."
@@ -272,7 +262,7 @@ function LimitsForm({ flat }: { flat?: boolean }) {
         title={
           <>
             Spending limits
-            <Info label="About spending limits" title="Spending limits" text={variant.spend2026 ? SPEND_TOOLTIP_2026 : SPEND_TOOLTIP} />
+            <InfoHint label="About spending limits" title="Spending limits">{variant.spend2026 ? SPEND_TOOLTIP_2026 : SPEND_TOOLTIP}</InfoHint>
           </>
         }
         description="Limits on game spending based on average monthly income."
