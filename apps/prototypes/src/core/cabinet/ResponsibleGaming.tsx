@@ -142,9 +142,10 @@ function useLimits() {
 }
 
 /** Пояснення до розділу — Tooltip на кнопці «i» (Button tertiary md). Figma: position=left-bottom — під кнопкою, від лівого краю. */
-function Info({ label, text }: { label: string; text: ReactNode }) {
+/** Підказка «i» біля заголовка секції. title — заголовок bottom sheet на mobile (Figma tooltip: назва секції). */
+function Info({ label, title, text }: { label: string; title: string; text: ReactNode }) {
   return (
-    <Tooltip closeLabel="Close" content={text} side="bottom" align="start">
+    <Tooltip closeLabel="Close" title={title} content={text} side="bottom" align="start">
       <Button variant="tertiary" size="md" icon={<InfoIcon />} aria-label={label} />
     </Tooltip>
   );
@@ -257,7 +258,7 @@ function LimitsForm({ flat }: { flat?: boolean }) {
         title={
           <>
             Time limits
-            <Info label="About time limits" text={TIME_TOOLTIP} />
+            <Info label="About time limits" title="Time limits" text={TIME_TOOLTIP} />
           </>
         }
         description="Set the maximum time you want to spend playing."
@@ -271,7 +272,7 @@ function LimitsForm({ flat }: { flat?: boolean }) {
         title={
           <>
             Spending limits
-            <Info label="About spending limits" text={variant.spend2026 ? SPEND_TOOLTIP_2026 : SPEND_TOOLTIP} />
+            <Info label="About spending limits" title="Spending limits" text={variant.spend2026 ? SPEND_TOOLTIP_2026 : SPEND_TOOLTIP} />
           </>
         }
         description="Limits on game spending based on average monthly income."

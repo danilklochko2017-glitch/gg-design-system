@@ -103,9 +103,10 @@ function nextChangeDate() {
 }
 
 /** Пояснення до розділу — Tooltip на кнопці «i» (Button tertiary md). Figma: position=left-bottom — під кнопкою, від лівого краю. */
-function Info({ label, text }: { label: string; text: ReactNode }) {
+/** Підказка «i» біля заголовка секції. title — заголовок bottom sheet на mobile (Figma tooltip: назва секції). */
+function Info({ label, title, text }: { label: string; title: string; text: ReactNode }) {
   return (
-    <Tooltip closeLabel="Close" content={text} side="bottom" align="start">
+    <Tooltip closeLabel="Close" title={title} content={text} side="bottom" align="start">
       <Button variant="tertiary" size="md" icon={<InfoIcon />} aria-label={label} />
     </Tooltip>
   );
@@ -123,7 +124,7 @@ function WhiteForm({ values, onChange, page }: { values: Values; onChange: (v: V
         title={
           <>
             Time limits
-            <Info label="About time limits" text={TIME_TOOLTIP} />
+            <Info label="About time limits" title="Time limits" text={TIME_TOOLTIP} />
           </>
         }
         description={page ? 'Set the maximum time you want to spend playing per day, week, and month.' : 'Set your gaming time limits per day, week, and month.'}
@@ -149,7 +150,7 @@ function WhiteForm({ values, onChange, page }: { values: Values; onChange: (v: V
         title={
           <>
             Spending limits
-            <Info label="About spending limits" text={SPEND_TOOLTIP} />
+            <Info label="About spending limits" title="Spending limits" text={SPEND_TOOLTIP} />
           </>
         }
         description="Limits are based on your average monthly income and cannot exceed the set thresholds."
