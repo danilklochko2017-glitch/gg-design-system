@@ -22,7 +22,8 @@ export function CabinetTitle({
   title: ReactNode;
   onBack?: () => void;
   action?: ReactNode;
-  info?: { label: string; content: ReactNode };
+  /** label — aria-label кнопки «i»; title — заголовок bottom sheet (типово label). */
+  info?: { label: string; title?: string; content: ReactNode };
 }) {
   return (
     <>
@@ -49,7 +50,7 @@ export function CabinetTitle({
           backLabel="Back"
           action={
             info && (
-              <Tooltip content={info.content} closeLabel="Close" side="bottom" align="end">
+              <Tooltip content={info.content} title={info.title} closeLabel="Close" side="bottom" align="end">
                 <Button variant="tertiary" size="md" icon={<InfoIcon />} aria-label={info.label} />
               </Tooltip>
             )
