@@ -142,8 +142,8 @@ export interface RadioCardProps extends Omit<InputHTMLAttributes<HTMLInputElemen
   /** Figma: label. */
   label: ReactNode;
   /**
-   * lg — 44, як radio-widget у Figma; md — 40, у ряд із полями (inputs/text 40), щоб висоти збігалися
-   * (форма «Персональні дані»). Варіанта md у Figma поки немає — див. INVENTORY.
+   * lg — 44, як radio-widget у Figma (відступи 12 / 24); md — 40, у ряд із полями (inputs/text 40), щоб висоти збігалися
+   * (форма «Персональні дані»): відступи 10 / 12, як radio card у формі — радіо ближче до краю. Варіанта md у Figma поки немає — див. INVENTORY.
    */
   size?: 'lg' | 'md';
 }
@@ -155,7 +155,7 @@ const Card = styled.label<{ $disabled: boolean; $size: 'lg' | 'md' }>`
   justify-content: space-between;
   gap: ${({ theme }) => theme.size['12']};
   min-height: ${({ theme, $size }) => ($size === 'md' ? theme.size['40'] : `calc(${theme.size['40']} + ${theme.size['4']})`)};
-  padding: ${({ theme, $size }) => `${$size === 'md' ? theme.size['10'] : theme.size['12']} ${theme.size['24']}`};
+  padding: ${({ theme, $size }) => ($size === 'md' ? `${theme.size['10']} ${theme.size['12']}` : `${theme.size['12']} ${theme.size['24']}`)};
   border-radius: ${({ theme }) => theme.rounded.s};
   background: ${({ theme }) => theme.bg.action.base};
   font: ${({ theme }) => theme.typography.text['m-14-base']};
