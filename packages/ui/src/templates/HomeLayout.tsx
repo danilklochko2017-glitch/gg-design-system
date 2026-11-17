@@ -18,7 +18,8 @@ export interface HomeLayoutProps extends HTMLAttributes<HTMLDivElement> {
   /**
    * Сезонний декор по боках вмісту (NY): картинки-смуги, що повторюються донизу вздовж секцій.
    * Лише на широкому desktop: від 1440 — `start` / `end` завширшки 80 впритул до вмісту 1280;
-   * від 1920 — `startWide` / `endWide` завширшки 260 з проміжком 16. Вужче 1440 декору немає. Декоративний — прихований від скрінрідерів.
+   * від 1920 — `startWide` / `endWide` завширшки 260 з проміжком 16, одним полотном без повтору (картинка — на всю висоту сторінки).
+   * Вужче 1440 декору немає. Декоративний — прихований від скрінрідерів.
    */
   decor?: HomeLayoutDecor;
 }
@@ -117,6 +118,8 @@ const Rail = styled.div<{ $side: 'start' | 'end'; $src: string; $wide?: string }
         ${$side === 'start' ? 'right' : 'left'}: calc(50% + ${theme.size['40']} * 16 + ${theme.size['16']});
         width: calc(${theme.size['40']} * 6 + ${theme.size['20']});
         background-image: url(${$wide});
+        /* Широка смуга — одним полотном на всю сторінку (Figma: 4141 заввишки), без повтору: інакше на стику розрізані іграшки. */
+        background-repeat: no-repeat;
       }
     `}
 `;
