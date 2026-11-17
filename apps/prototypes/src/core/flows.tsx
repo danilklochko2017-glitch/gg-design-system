@@ -13,6 +13,7 @@ import * as Balance from './cashbox/Balance';
 import * as Home from './home/Home';
 import * as Cashbox from './cashbox/Cashbox';
 import * as GGPROD12433 from './tasks/GGPROD-12433';
+import * as GGPROD14005 from './tasks/GGPROD-14005';
 import * as GGPROD14123 from './tasks/GGPROD-14123';
 import * as GGPROD14346 from './tasks/GGPROD-14346';
 import * as GGPROD14448 from './tasks/GGPROD-14448';
@@ -55,6 +56,15 @@ export interface Flow {
 const figma = (file: string, node: string) => `https://www.figma.com/design/${file}/?node-id=${node.replace(':', '-')}`;
 
 export const flows: Flow[] = [
+  {
+    slug: 'ggprod-14005',
+    title: 'NY декор для головної',
+    group: 'Задачі',
+    task: { key: 'GGPROD-14005', status: 'review' },
+    description: 'Новорічна головна: смуги декору по боках (1440 — 80, 1920 — 260) і дві нові плитки навігації — Christmas jackpot і Advent calendar.',
+    figma: figma('JcVIrJ3PJju3OROWkoixdO', '18173:87424'),
+    steps: GGPROD14005.steps,
+  },
   {
     slug: 'ggprod-14448',
     title: 'Оновлення дизайну редагування лімітів витрат',

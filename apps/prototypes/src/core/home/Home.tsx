@@ -28,6 +28,7 @@ import {
   type EventTeam,
   type ExpressSelection,
   type MarketCellProps,
+  type HomeLayoutDecor,
 } from '@gg/ui';
 import { useState, type ComponentProps, type ReactNode } from 'react';
 import styled from 'styled-components';
@@ -384,6 +385,7 @@ function Heading({ id, icon, title, children }: { id: string; icon: ReactNode; t
  * інакше — авторизований гравець з балансом і карткою GG League (12381:182907). balance — баланс у шапці (валюта флоу задачі);
  * onUser — іконка профілю в шапці (флоу задачі: перехід у «Personal information»); onMenu — «Menu» у Tab bar (mobile: меню профілю);
  * headerProps — інші властивості шапки у флоу задачі (іконка pre-hold, «Deposit»).
+ * navExtra — додаткові плитки в кінці Quick navigation (GGPROD-14005: новорічні); decor — сезонні смуги по боках (HomeLayout decor).
  */
 export function HomePage({
   guest = false,
@@ -391,12 +393,16 @@ export function HomePage({
   onUser,
   onMenu,
   headerProps,
+  navExtra,
+  decor,
 }: {
   guest?: boolean;
   balance?: string;
   onUser?: () => void;
   onMenu?: () => void;
   headerProps?: Partial<ComponentProps<typeof Header>>;
+  navExtra?: ReactNode;
+  decor?: HomeLayoutDecor;
 }) {
   const { goFlow } = useFlow();
   return (
@@ -431,6 +437,7 @@ export function HomePage({
       }
       tabBar={mobileTabBar('home', onMenu && ((id) => id === 'menu' && onMenu()))}
       timeBar
+      decor={decor}
     >
       <Slider aria-label="Promotions" pagination>
         <Banner>
@@ -453,6 +460,7 @@ export function HomePage({
         <NavTile href="#piggy-bank" icon={<BankIcon />} label="GG Piggy bank" tag={<Badge variant="success">New</Badge>} />
         <NavTile href="#leagues" icon={<LeaguesIcon />} label="Leagues" />
         <NavTile href="#wheel" icon={<WheelIcon />} label="Wheel of fortune" />
+        {navExtra}
       </Nav>
       <ContentBox title="Slots" icon={<FeaturedSlotsIcon />} onShowAll={() => {}} showAllLabel="All" pagination>
         {Array.from({ length: 12 }, (_, i) => (
