@@ -104,7 +104,7 @@
 - ✅ `LeagueCard` — GG League: state login (аватар, прогрес `ProgressBar`, монети, плитки досягнень; іконки — найближчі з ❖ System icons) і not login (`state="guest"`, 12380:177255: арт, аватар-приклад, «Create an avatar», плитки 260×108 на action/base 60% з розмиттям).
 - ✅ `AppBanner` — Our Applications: заголовок 40/40 — у шкалі немає, взято headline h1.
 - ✅ `TournamentShowcase` — Top Tournaments: картки подій — бібліотечний `EventCard` замість старого «Prematch».
-- ✅ `HomeLayout` (Templates) — шапка 64, вміст 1280 по центру, відступи 24; шапка прилипає згори, `tabBar` (mobile) — знизу.
+- ✅ `HomeLayout` (Templates) — шапка 64, вміст 1280 по центру, відступи 24; шапка прилипає згори, `tabBar` (mobile) — знизу; `decor` — сезонні смуги по боках (Main Page → NY 2027, 18173:87424): 80 від 1440, 260 від 1920.
 - Звірено з продуктом ggbet.ua (24.10.2026): порядок секцій, картки ігор 176 (текст S-12), подій 400 зі смугою турніру й ринками «1x2» / «Фора», експреси 264 з бустом на кнопці, провайдери 120×64 на action/base, вітрина турнірів — чипи турнірів, картки 400 з гортанням, кнопка secondary. ⚠ Шапка: у продукті 48px, у Figma і `Header` — 64 (не змінювали: рішення за дизайн-командою). Плитки навігації — бібліотечний `NavTile` md (tile/global-navigation: градієнтна обводка, іконка 34, бейдж New), як у продукті; іконки GG.FAN і Скарбнички — найближчі з ❖ System icons.
 - Розбіжності макета з бібліотекою (приведено до бібліотеки): картки матчів «Prematch» і кнопки «Markets» → `EventCard` і `MarketCell` (market-cell--v2); «Express / Betbuilder» з іншої бібліотеки → `ExpressCard` (card-2); банер — `Slider`, навігація — `QuickNavTile`, секції — `ContentBox`.
 

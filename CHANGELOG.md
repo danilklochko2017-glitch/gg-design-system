@@ -9,6 +9,7 @@
 
 | Дата | Версія | Тип | Що змінилось | Зачіпає | Jira | Хто |
 | --- | --- | --- | --- | --- | --- | --- |
+| 17.11.2026 | 0.44.0 | MINOR | HomeLayout: слот `decor` — сезонні картинки-смуги по боках вмісту головної (NY): від 1440 — 80 впритул до вмісту, від 1920 — `startWide` / `endWide` 260 з проміжком 16; вужче — без декору. Історія «Home with decor». ContentBox: кількість сторінок міряється до відмальовування (useLayoutEffect) — рядок пагінації є з першого кадру, вміст під каруселлю не підстрибує після монтування. | HomeLayout, ContentBox | GGPROD-14005 | @danilklochko2017-glitch |
 | 16.11.2026 | 0.43.1 | PATCH | RadioCard size="md": відступи по боках 12 замість 24, як radio card у формі «Personal information» у Figma — радіо ближче до правого краю. size="lg" (radio-widget) без змін. | RadioCard | GGPROD-14123 | @danilklochko2017-glitch |
 | 10.11.2026 | 0.43.0 | MINOR | ActionGroup: `finance` у дії — дія з грошима (поповнити, вивести) зеленою кнопкою finance на своєму місці в групі; історія Finance. | ActionGroup, Modal і BottomSheet з депозитом | GGPROD-14346 | @danilklochko2017-glitch |
 | 04.11.2026 | 0.42.5 | PATCH | CabinetLayout: сторінка щонайменше на висоту екрана — на короткій сторінці (Verify payment method) Tab bar на mobile стоїть унизу екрана, а не одразу під вмістом. | CabinetLayout, усі сторінки кабінету й каси на mobile | GGPROD-14346 | @danilklochko2017-glitch |
