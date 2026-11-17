@@ -1,7 +1,7 @@
 'use client';
 
 import type { HTMLAttributes, ReactNode } from 'react';
-import styled from 'styled-components';
+import styled, { css } from 'styled-components';
 import { TimeBar } from '../components/TimeBar/TimeBar';
 
 export interface HomeLayoutProps extends HTMLAttributes<HTMLDivElement> {
@@ -15,6 +15,21 @@ export interface HomeLayoutProps extends HTMLAttributes<HTMLDivElement> {
   tabBar?: ReactNode;
   /** Годинник (TimeBar): на mobile — над шапкою, прилипає разом із нею; на desktop — вертикально біля лівого краю екрана, внизу. */
   timeBar?: boolean;
+  /**
+   * Сезонний декор по боках вмісту (NY): картинки-смуги, що повторюються донизу вздовж секцій.
+   * Лише на широкому desktop: від 1440 — `start` / `end` завширшки 80 впритул до вмісту 1280;
+   * від 1920 — `startWide` / `endWide` завширшки 260 з проміжком 16, одним полотном без повтору (картинка — на всю висоту сторінки).
+   * Вужче 1440 декору немає. Декоративний — прихований від скрінрідерів.
+   */
+  decor?: HomeLayoutDecor;
+}
+
+/** Картинки бокового декору HomeLayout: смуги ліворуч і праворуч (80 завширшки) і, за потреби, широкі (260). */
+export interface HomeLayoutDecor {
+  start: string;
+  end: string;
+  startWide?: string;
+  endWide?: string;
 }
 
 // Як у продукті (ggbet.ua): уся сторінка разом зі шапкою й підвалом — у контейнері до 1984px по центру (1984 = 32 × 62),
@@ -73,6 +88,42 @@ const Bottom = styled.div`
   }
 `;
 
+/** Обгортка вмісту: від неї рахуються смуги декору — від верху секцій до низу вмісту. */
+const Body = styled.div`
+  position: relative;
+`;
+
+/**
+ * Смуга декору. Половина вмісту 1280 — 640 від центру; ширини смуг 80 і 260 — з Figma «Main Page» → NY 2027 (18173:87424).
+ * Від 1440: 80 впритул до вмісту; від 1920: 260 з проміжком 16. Картинка — на всю ширину смуги, повторюється донизу.
+ */
+const Rail = styled.div<{ $side: 'start' | 'end'; $src: string; $wide?: string }>`
+  display: none;
+  position: absolute;
+  top: ${({ theme }) => theme.size['24']};
+  bottom: 0;
+  ${({ $side }) => ($side === 'start' ? 'right' : 'left')}: calc(50% + ${({ theme }) => theme.size['40']} * 16);
+  width: calc(${({ theme }) => theme.size['40']} * 2);
+  background: url(${({ $src }) => $src}) top center / 100% auto repeat-y;
+  pointer-events: none;
+
+  @container (min-width: 90em) {
+    display: block;
+  }
+
+  ${({ $wide, $side, theme }) =>
+    $wide &&
+    css`
+      @container (min-width: 120em) {
+        ${$side === 'start' ? 'right' : 'left'}: calc(50% + ${theme.size['40']} * 16 + ${theme.size['16']});
+        width: calc(${theme.size['40']} * 6 + ${theme.size['20']});
+        background-image: url(${$wide});
+        /* Широка смуга — одним полотном на всю сторінку (Figma: 4141 заввишки), без повтору: інакше на стику розрізані іграшки. */
+        background-repeat: no-repeat;
+      }
+    `}
+`;
+
 const Main = styled.main`
   display: flex;
   flex-direction: column;
@@ -90,7 +141,7 @@ const Main = styled.main`
  * Шаблон головної та вітрин: шапка, вміст 1280 по центру, підвал — усе в контейнері до 1984. Figma: «Main Page» → Desktop: вітрина.
  * Шапка завжди згори екрана, Tab bar на mobile — завжди внизу; вміст гортається між ними.
  */
-export function HomeLayout({ header, children, footer, tabBar, timeBar = false, ...rest }: HomeLayoutProps) {
+export function HomeLayout({ header, children, footer, tabBar, timeBar = false, decor, ...rest }: HomeLayoutProps) {
   return (
     <Root {...rest}>
       <Page>
@@ -102,7 +153,15 @@ export function HomeLayout({ header, children, footer, tabBar, timeBar = false, 
           )}
           {header}
         </Top>
-        <Main>{children}</Main>
+        <Body>
+          {decor && (
+            <>
+              <Rail $side="start" $src={decor.start} $wide={decor.startWide} aria-hidden data-decor="start" />
+              <Rail $side="end" $src={decor.end} $wide={decor.endWide} aria-hidden data-decor="end" />
+            </>
+          )}
+          <Main>{children}</Main>
+        </Body>
         {footer}
         {tabBar && <Bottom>{tabBar}</Bottom>}
         {timeBar && (

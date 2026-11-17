@@ -15,6 +15,8 @@ export interface FlowStep {
   section?: string;
   /** Платформа кроку: web (за замовчуванням) — студія показує Desktop і iPhone 16 (393 × 852); app — екран застосунку iOS / Android, лише iPhone 16. */
   platform?: 'web' | 'app';
+  /** Ширина кадру Desktop у студії (наприклад 1920 для широкого декору); вужче полотно — кадр зменшується. Без неї — на всю ширину полотна. */
+  width?: number;
   Component: ComponentType;
 }
 

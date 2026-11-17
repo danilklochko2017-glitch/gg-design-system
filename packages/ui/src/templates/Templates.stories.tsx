@@ -102,3 +102,20 @@ export const Home: Story = {
     </HomeLayout>
   ),
 };
+
+const nyStart = new URL('../storybook/mock/home/ny-start.png', import.meta.url).href;
+const nyEnd = new URL('../storybook/mock/home/ny-end.png', import.meta.url).href;
+
+/** Сезонний декор `decor`: смуги по боках вмісту лише від 1440 (80 впритул до вмісту); вужче — без декору. Розгорніть вікно на всю ширину. */
+export const HomeDecor: Story = {
+  name: 'Home with decor',
+  render: () => (
+    <HomeLayout header={<Header login balance="1 124.00 UAH" userName="anna_anna" showUser showNotifications />} footer={<Slot $h={120}>Footer</Slot>} tabBar={tabBar} decor={{ start: nyStart, end: nyEnd }}>
+      <Slot $h={200}>Banner</Slot>
+      <Slot $h={74}>Quick navigation</Slot>
+      <Slot $h={250}>Content box: slots</Slot>
+      <Slot $h={252}>Content box: featured matches</Slot>
+      <Slot $h={250}>Content box: new games</Slot>
+    </HomeLayout>
+  ),
+};

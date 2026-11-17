@@ -173,6 +173,6 @@ export type { AuthLayoutProps } from './templates/AuthLayout';
 export { CabinetLayout } from './templates/CabinetLayout';
 export type { CabinetLayoutProps } from './templates/CabinetLayout';
 export { HomeLayout } from './templates/HomeLayout';
-export type { HomeLayoutProps } from './templates/HomeLayout';
+export type { HomeLayoutDecor, HomeLayoutProps } from './templates/HomeLayout';
 export { EmailOrPhoneInput, emailOrPhoneMode } from './components/Input/EmailOrPhoneInput';
 export type { EmailOrPhoneInputProps, EmailOrPhoneMode } from './components/Input/EmailOrPhoneInput';

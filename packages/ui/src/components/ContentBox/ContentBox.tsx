@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useId, useState, type HTMLAttributes, type ReactNode } from 'react';
+import { useId, useLayoutEffect, useState, type HTMLAttributes, type ReactNode } from 'react';
 import styled, { css } from 'styled-components';
 import { ChevronLeftIcon, ChevronRightIcon } from '../../icons/icons.generated';
 import { Button } from '../Button/Button';
@@ -162,7 +162,8 @@ export function ContentBox({
   const [track, setTrack] = useState<HTMLDivElement | null>(null);
   const [state, setState] = useState({ page: 0, pages: 1, start: false, end: false });
 
-  useEffect(() => {
+  // Міряємо до відмальовування: інакше перший кадр — без рядка пагінації, і все нижче блоку підстрибує, коли він з'являється.
+  useLayoutEffect(() => {
     if (!track) return;
     const update = () => {
       const width = track.clientWidth || 1;

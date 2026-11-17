@@ -387,6 +387,24 @@ const Canvas = styled.div<{ $mobile: boolean }>`
   }
 `;
 
+/**
+ * Кадр Desktop. Крок із фіксованою шириною (FlowStep.width, наприклад 1920) — кадр такої ширини, зменшений під полотно;
+ * від'ємні поля стискають місце, яке займає зменшений кадр, до розміру полотна.
+ */
+const DesktopFrame = styled.iframe<{ $width?: number; $scale: number; $height: number }>`
+  ${({ $width, $scale, $height }) =>
+    $width &&
+    css`
+      && {
+        width: ${$width}px;
+        height: ${$height / $scale}px;
+        margin: 0 ${$width * ($scale - 1)}px ${($height / $scale) * ($scale - 1)}px 0;
+        transform: scale(${$scale});
+        transform-origin: top left;
+      }
+    `}
+`;
+
 /** Нотатка кроку — картка внизу; ✕ праворуч ховає її (для всіх флоу, як і кнопка «i» в панелі). */
 const NoteBar = styled.div`
   display: flex;
@@ -554,7 +572,7 @@ function Board({ flow, onOpen }: { flow: Flow; onOpen: (step: FlowStep) => void 
                   {s.label}
                 </span>
                 <Thumbs>
-                  {s.platform !== 'app' && <Thumbnail slug={flow.slug} step={s.id} width={DESKTOP} height={900} scale={0.25} caption="Desktop" />}
+                  {s.platform !== 'app' && <Thumbnail slug={flow.slug} step={s.id} width={s.width ?? DESKTOP} height={(900 * (s.width ?? DESKTOP)) / DESKTOP} scale={0.25 * (DESKTOP / (s.width ?? DESKTOP))} caption="Desktop" />}
                   <PhoneThumb>
                     <IPhone16 src={frameUrl(flow.slug, s.id, true)} title={s.platform === 'app' ? 'App' : 'Mobile'} scale={THUMB_PHONE_SCALE} thumb />
                     <figcaption>{s.platform === 'app' ? 'App' : 'Mobile'}</figcaption>
@@ -759,15 +777,28 @@ export function Studio({ slug, initialStep }: { slug: string; initialStep?: stri
   }, [slug, commentsRev]);
   const frame = useRef<HTMLIFrameElement>(null);
   // Телефон вписуємо у висоту полотна (з відступами 24), щоб iPhone було видно цілком; більше справжнього розміру — ні.
-  const canvas = useRef<HTMLDivElement>(null);
+  // Полотно — через callback ref: воно з'являється не з першого рендера (дошка, завантаження), а міряти треба щойно з'явилось.
+  const [canvas, setCanvas] = useState<HTMLDivElement | null>(null);
   const [canvasHeight, setCanvasHeight] = useState(0);
+  const [canvasWidth, setCanvasWidth] = useState(0);
   useEffect(() => {
-    const el = canvas.current;
-    if (!el || typeof ResizeObserver === 'undefined') return;
-    const observer = new ResizeObserver(([entry]) => setCanvasHeight(entry!.contentRect.height));
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, [mode]);
+    const el = canvas;
+    if (!el) return;
+    // Міряємо одразу й на зміну розміру: ResizeObserver може не спрацювати, поки вкладка у фоні.
+    const measure = () => {
+      const style = getComputedStyle(el);
+      setCanvasHeight(el.clientHeight - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom));
+      setCanvasWidth(el.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight));
+    };
+    measure();
+    window.addEventListener('resize', measure);
+    const observer = typeof ResizeObserver === 'undefined' ? undefined : new ResizeObserver(measure);
+    observer?.observe(el);
+    return () => {
+      window.removeEventListener('resize', measure);
+      observer?.disconnect();
+    };
+  }, [canvas]);
   const phoneScale = canvasHeight ? Math.min(1, canvasHeight / DEVICE.height) : 1;
   // Адреса кадру — з кроку на момент появи кадру; далі кроки міняє сам кадр (дані флоу живуть у ньому).
   const [frameStep, setFrameStep] = useState(current);
@@ -928,11 +959,19 @@ export function Studio({ slug, initialStep }: { slug: string; initialStep?: stri
           {mode === 'board' ? (
             <Board flow={flow} onOpen={openFromBoard} />
           ) : (
-            <Canvas $mobile={mobile} ref={canvas}>
+            <Canvas $mobile={mobile} ref={setCanvas}>
               {mobile ? (
                 <IPhone16 src={frameUrl(slug, frameStep)} title={`${flow.title}: ${step.label}`} frameRef={frame} scale={phoneScale} />
               ) : (
-                <iframe ref={frame} src={frameUrl(slug, frameStep)} title={`${flow.title}: ${step.label}`} />
+                <DesktopFrame
+                  ref={frame}
+                  src={frameUrl(slug, frameStep)}
+                  title={`${flow.title}: ${step.label}`}
+                  $width={step.width && canvasWidth ? step.width : undefined}
+                  // Один масштаб на всі кроки флоу з фіксованою шириною — за найширшим: при перемиканні 1440 ↔ 1920 вміст не стрибає, змінюються лише боки.
+                  $scale={step.width && canvasWidth ? Math.min(1, canvasWidth / Math.max(...flow.steps.map((s) => s.width ?? 0))) : 1}
+                  $height={canvasHeight}
+                />
               )}
             </Canvas>
           )}
