@@ -369,7 +369,7 @@ function Overview() {
         icon={<TimerIcon />}
         title="Time Limits"
         description="Check your current gaming time limits."
-        items={TIME_KEYS.map((k) => ({ title: `${PERIOD_NAME[k]}: ${saved[k]} hours`, note: PERIOD_END[k] }))}
+        items={TIME_KEYS.map((k) => ({ title: `${PERIOD_NAME[k]}: ${saved[k]} h`, note: PERIOD_END[k] }))}
       />
       <LimitCard
         defaultOpen={!variant.spend2026}
