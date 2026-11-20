@@ -282,13 +282,17 @@ const StatusRow = styled.div`
 
 const Stats = styled.dl`
   display: flex;
-  gap: ${({ theme }) => theme.size['32']};
+  gap: ${({ theme }) => theme.size['8']};
   margin: 0;
 
+  /* Desktop: кожна цифра — на власній підкладці. */
   & > div {
     display: flex;
     flex-direction: column;
     gap: ${({ theme }) => theme.size['2']};
+    padding: ${({ theme }) => `${theme.size['8']} ${theme.size['16']}`};
+    border-radius: ${({ theme }) => theme.rounded.m};
+    background: ${({ theme }) => theme.bg.surface.base};
   }
 
   & dt {
@@ -313,6 +317,8 @@ const Stats = styled.dl`
 
     & > div {
       padding: 0 ${({ theme }) => theme.size['12']};
+      border-radius: 0;
+      background: none;
     }
 
     & > div + div {
@@ -842,7 +848,7 @@ function CashbackCard({ cashback, onClaim }: { cashback: VipCashback; onClaim: (
           </>
         )}
       </Caption>
-      <Button variant="primary" size="lg" disabled={cashback.claimed} onClick={onClaim}>
+      <Button variant="finance" size="lg" disabled={cashback.claimed} onClick={onClaim}>
         {cashback.claimed ? 'Cashback claimed' : `Get ${rate}% cashback`}
       </Button>
     </Card>
