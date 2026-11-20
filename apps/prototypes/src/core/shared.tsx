@@ -23,11 +23,15 @@ const avatar = '/core/avatar.png';
 /**
  * Місце для «i» в рядку тексту: заввишки як рядок (20) і притиснуте до його верху, кнопка 32 — по центру
  * (виходить на 6 угору й униз), тож іконка стоїть посередині тексту й не збільшує висоту рядка.
+ * Від тексту до іконки — 8 (видимий відступ, без поля кнопки 6): слот ставимо одразу за текстом, без пробілу й gap.
+ * Праворуч поле кнопки теж забираємо — далі по рядку відступ рахується від самої іконки.
  */
 export const InfoSlot = styled.span`
   display: inline-flex;
   align-items: center;
   height: ${({ theme }) => theme.size['20']};
+  margin-left: calc(${({ theme }) => theme.size['8']} - (${({ theme }) => theme.size['32']} - ${({ theme }) => theme.size['20']}) / 2);
+  margin-right: calc((${({ theme }) => theme.size['20']} - ${({ theme }) => theme.size['32']}) / 2);
   vertical-align: top;
 `;
 
@@ -86,6 +90,7 @@ export const phoneCodes: CountryOption[] = [
 ];
 
 export type CabinetSection =
+  | 'vip'
   | 'balance'
   | 'cashbox'
   | 'transactions'
@@ -106,8 +111,17 @@ const pending = (label: string) => (
 /** Бейдж пункту меню: рядок — незавершений крок (warning), елемент — як є (наприклад, бонус CustomBadge). */
 export type MenuBadges = Partial<Record<CabinetSection, ReactNode>>;
 
-/** Меню кабінету з Figma: баланс і каса, акаунт, історії, розділи. Незавершені кроки активації — бейджі warning. */
-function menuGroups(current: CabinetSection | undefined, badges: MenuBadges, balance: string, onItem?: (id: CabinetSection) => void): ProfileMenuItem[][] {
+/**
+ * Меню кабінету з Figma: баланс і каса, акаунт, історії, розділи. Незавершені кроки активації — бейджі warning.
+ * vip — гравець у VIP-програмі: окремою групою після каси пункт «VIP club» (GGPROD-10119, ескіз 6178:4952); іншим гравцям його немає.
+ */
+function menuGroups(
+  current: CabinetSection | undefined,
+  badges: MenuBadges,
+  balance: string,
+  onItem?: (id: CabinetSection) => void,
+  vip = false,
+): ProfileMenuItem[][] {
   const item = (id: CabinetSection, label: string, icon: ReactNode, extra: Partial<ProfileMenuItem> = {}): ProfileMenuItem => {
     const badge = badges[id];
     return {
@@ -132,6 +146,7 @@ function menuGroups(current: CabinetSection | undefined, badges: MenuBadges, bal
       item('cashbox', 'Cashbox', <Icons.CashboxDefaultIcon />),
       item('transactions', 'Transactions', <Icons.TransactionIcon />),
     ],
+    ...(vip ? [[item('vip', 'VIP club', <Icons.LeaguesIcon />)]] : []),
     [
       item('verification', 'Verification', <Icons.VerifiedShieldUserIcon />),
       item('payment-methods', 'Payment methods', <Icons.CardVerifDefaultIcon />),
@@ -159,7 +174,7 @@ const accountMenu = (size: 'md' | 'lg', groups: ProfileMenuItem[][]) => (
  * Сторінка кабінету в шапці й меню. badges — незавершені кроки: { 'payment-methods': 'Verify info' }, або свій бейдж (бонус).
  * header — додаткові властивості шапки (наприклад, pre-hold: balanceIcon і balanceMenu).
  * balance — баланс гравця в шапці й пункті Balance меню (після депозиту — більший).
- * onMenuItem — пункти меню ведуть кроком флоу; onTab — вкладки Tab bar.
+ * onMenuItem — пункти меню ведуть кроком флоу; onTab — вкладки Tab bar; vip — у меню є «VIP club» (гравець у VIP-програмі).
  */
 export function CabinetChrome({
   current,
@@ -168,6 +183,7 @@ export function CabinetChrome({
   header,
   onMenuItem,
   onTab,
+  vip = false,
   children,
 }: {
   current?: CabinetSection;
@@ -176,6 +192,7 @@ export function CabinetChrome({
   header?: Partial<HeaderProps>;
   onMenuItem?: (id: CabinetSection) => void;
   onTab?: (id: string) => void;
+  vip?: boolean;
   children: ReactNode;
 }) {
   // Дії сторінки (StickyActions) на mobile-адаптиві — зафіксовані над Tab bar.
@@ -209,7 +226,7 @@ export function CabinetChrome({
           {...header}
         />
       }
-      menu={accountMenu('md', menuGroups(current, badges, balance, onMenuItem))}
+      menu={accountMenu('md', menuGroups(current, badges, balance, onMenuItem, vip))}
     >
       {children}
     </CabinetLayout>
@@ -227,15 +244,17 @@ export function MenuPage({
   balance,
   onMenuItem,
   onTab,
+  vip = false,
 }: {
   badges?: MenuBadges;
   balance?: string;
   onMenuItem: (id: CabinetSection) => void;
   onTab?: (id: string) => void;
+  vip?: boolean;
 }) {
   return (
-    <CabinetChrome badges={badges} balance={balance} onMenuItem={onMenuItem} onTab={onTab}>
-      <MobileOnly>{accountMenu('lg', menuGroups(undefined, badges ?? {}, balance ?? '1 124.00 UAH', onMenuItem))}</MobileOnly>
+    <CabinetChrome badges={badges} balance={balance} onMenuItem={onMenuItem} onTab={onTab} vip={vip}>
+      <MobileOnly>{accountMenu('lg', menuGroups(undefined, badges ?? {}, balance ?? '1 124.00 UAH', onMenuItem, vip))}</MobileOnly>
     </CabinetChrome>
   );
 }

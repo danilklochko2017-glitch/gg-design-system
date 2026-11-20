@@ -357,7 +357,7 @@ function TermsStep() {
           }
         >
           <span>
-            Please note: the withdrawal will be made in two transactions. A 23% tax will be charged on the winnings. Maximum tax amount: 1.65 UAH.{' '}
+            Please note: the withdrawal will be made in two transactions. A 23% tax will be charged on the winnings. Maximum tax amount: 1.65 UAH.
             <InfoSlot>
               <Tooltip closeLabel="Close" content="Personal income tax 18% and military levy 5% are withheld from winnings, as required by Ukrainian law.">
                 <Button variant="tertiary" size="md" icon={<InfoIcon />} aria-label="How the tax is calculated" />

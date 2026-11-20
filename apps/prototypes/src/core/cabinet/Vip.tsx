@@ -1,0 +1,1218 @@
+'use client';
+
+import { Badge, BonusBanner, ListCellSupport, Button, CustomBadge, Icons, ProgressBar, SocialIcon, Tabs, type SocialNetwork } from '@gg/ui';
+import { useSyncExternalStore, type ReactNode } from 'react';
+import styled, { useTheme, type DefaultTheme } from 'styled-components';
+import { CabinetChrome, InfoSlot, type CabinetSection } from '../shared';
+import { Block, CabinetTitle, Caption, InfoHint, Lead, Panel } from './parts';
+
+// Розділ «VIP club» кабінету (GGPROD-10119). Ескіз — Figma 8a0Bjtsbu6tWIuzVFdtm4Y, 6178:4952 («Concept 3 — big personalization»):
+// профіль з рівнем, переваги рівня, банер наступного рівня, кешбек і VIP-менеджер (desktop — дві колонки, mobile — вкладки), матриця рівнів, заклик до дії.
+// Кешбек — за GGPROD-13422 (UPD 28.09.2026), а не за ескізом: % за день 7-денного циклу (пн–нд) 2 / 3.5 / 5 / 6.5 / 8 / 9 / 10,
+// забрати можна раз на тиждень — 100% накопиченого, далі нарахування з понеділка; не забрав — зараховуємо самі в неділю.
+// Рівні статичні (без живого прогресу). Дослідження — teams/core/research/GGPROD-10119-vip.md: без таймерів, «згорить» і прогнозів суми.
+// Суми — у форматі шапки (UAH), числа рівнів — з ескізу, де вони в $.
+// 18.11.2026: візуальні експерименти (герой рівня, «лаунж») відхилено — повернулись до ескізу; правимо далі поблочно.
+
+/** Ширина, з якої в кабінеті є Tab bar (CabinetLayout: вужче 48.75em). */
+const MOBILE = '(max-width: 48.74em)';
+
+export type VipLevelId = 'bronze' | 'silver' | 'gold' | 'platinum';
+
+interface VipLevel {
+  id: VipLevelId;
+  name: string;
+  /** Сума ставок, з якої рівень відкривається: підпис і число (прогрес у банері). */
+  total: string;
+  from: number;
+  cashback: string;
+  birthday: string;
+  anniversary: string;
+  withdrawalLimit: string;
+}
+
+/** Рівні програми — з матриці ескізу (6205:6143). */
+export const LEVELS: VipLevel[] = [
+  { id: 'bronze', name: 'Bronze', total: '10 000 UAH', from: 10000, cashback: '7.5%', birthday: '1 200 UAH', anniversary: '100 000 UAH', withdrawalLimit: '500 000 UAH' },
+  { id: 'silver', name: 'Silver', total: '50 000 – 100 000 UAH', from: 50000, cashback: '10.5%', birthday: '3 200 UAH', anniversary: '200 000 UAH', withdrawalLimit: '1 000 000 UAH' },
+  { id: 'gold', name: 'Gold', total: '100 000 UAH', from: 100000, cashback: '15.5%', birthday: '7 200 UAH', anniversary: '350 000 UAH', withdrawalLimit: '2 000 000 UAH' },
+  { id: 'platinum', name: 'Platinum', total: '250 000 – 1 000 000 UAH', from: 250000, cashback: '25%', birthday: '9 200 UAH', anniversary: '500 000 UAH', withdrawalLimit: '5 000 000 UAH' },
+];
+
+/** Дані гравця (статичні, як і рівні): ставки за весь час, з якого місяця у VIP, скільки бонусів отримав. */
+const TOTAL_BETS = 72000;
+const MEMBER_SINCE = 'March 2026';
+const BONUSES_RECEIVED = 18400;
+
+/**
+ * Перевага VIP — один об'єкт даних: список приходить з бека й може змінюватись (кількість, склад, порядок).
+ * Плитка показує лише те, що є: немає next — без «Gold: …», немає info — без «i».
+ */
+export interface VipBenefit {
+  id: string;
+  icon: ReactNode;
+  title: string;
+  /** Значення на поточному рівні; у закритої — що дасть рівень, на якому вона відкриється. */
+  value: string;
+  /** Значення на наступному рівні — «Gold: 15.5%»; немає — перевага не зростає. */
+  next?: string;
+  /** Пояснення в «i» — для переваг, неочевидних з назви. */
+  info?: ReactNode;
+  /** Нова перевага — бейдж «New», щоб гравець її помітив. */
+  isNew?: boolean;
+  /** Ще закрита — назва рівня, на якому відкриється («Unlocks at Gold»): тьмяна плитка із замком. */
+  unlocksAt?: string;
+}
+
+const ANNIVERSARY_INFO = <p>A bonus on the anniversary of your registration. We credit it automatically — no wagering, no code.</p>;
+const WITHDRAWALS_INFO = <p>Your withdrawals are processed first, usually within an hour. The usual time is up to 24 hours.</p>;
+
+/** Типові переваги рівня — контент з Figma 6193:7810 (назви, іконки, формат значень), значення — з матриці рівнів. */
+export function levelBenefits(level: VipLevelId): VipBenefit[] {
+  const i = LEVELS.findIndex((l) => l.id === level);
+  const current = LEVELS[i]!;
+  const next = LEVELS[i + 1];
+  return [
+    { id: 'cashback', icon: <Icons.BonusBuyIcon />, title: 'Cashback', value: `${current.cashback} (every monday)`, next: next?.cashback },
+    { id: 'birthday', icon: <Icons.BonusIcon />, title: 'B-day presents', value: current.birthday, next: next?.birthday },
+    { id: 'anniversary', icon: <Icons.SpecialIcon />, title: 'Anniversary bonus', value: current.anniversary, next: next?.anniversary, info: ANNIVERSARY_INFO },
+    { id: 'withdrawal-limit', icon: <Icons.CashboxDefaultIcon />, title: 'Withdrawal Limit', value: current.withdrawalLimit, next: next?.withdrawalLimit },
+    { id: 'withdrawals', icon: <Icons.DepositIcon />, title: 'Withdrawals', value: 'Priority Payout Processing', info: WITHDRAWALS_INFO },
+  ];
+}
+
+/**
+ * Скільки колонок у сітці переваг: до 5 — в один ряд; більше — рівними рядами не ширше 5 (6 → 3 + 3, 8 → 4 + 4).
+ * На mobile — завжди 2.
+ */
+const benefitColumns = (count: number) => (count <= 5 ? count : Math.ceil(count / Math.ceil(count / 5)));
+
+/** Ціле число з пробілами: 72 000. */
+const num = (value: number) => value.toLocaleString('en-US').replace(/,/g, ' ');
+
+/** % кешбеку за день циклу (GGPROD-13422): індекс 0 — понеділок. */
+export const CASHBACK_RATES = [2, 3.5, 5, 6.5, 8, 9, 10];
+const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+
+/** Сума у форматі шапки: 1 250.00 UAH. */
+export const uah = (value: number) =>
+  `${value.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).replace(/,/g, ' ')} UAH`;
+
+/** Кешбек тижня: base — (ставки − виграші − бонусні трансфери) реальними грошима; day — день циклу 1–7; claimed — уже забрано цього тижня. */
+export interface VipCashback {
+  base: number;
+  day: number;
+  claimed?: boolean;
+}
+
+export const cashbackAmount = ({ base, day }: VipCashback) => (base * (CASHBACK_RATES[day - 1] ?? 0)) / 100;
+
+// ——— Монета рівня ———
+
+/** Корона — шлях іконки бібліотеки Icons.LeaguesIcon (24×24). */
+const CROWN =
+  'M12.1797 5C12.9731 5.00025 13.6161 5.67565 13.6162 6.50879C13.6162 6.96839 13.42 7.37948 13.1113 7.65625L15.7715 14.3477L19.4941 11.792C19.2653 11.5247 19.125 11.1719 19.125 10.7842C19.1251 9.95091 19.7689 9.27539 20.5625 9.27539C21.3559 9.27564 21.9989 9.95107 21.999 10.7842C21.999 11.6174 21.356 12.2927 20.5625 12.293C20.5048 12.293 20.4475 12.2892 20.3916 12.2822L18.8848 17.0303V19H5.3125V17.0303L4.13184 12.1045C3.92592 12.2243 3.68955 12.2929 3.4375 12.293C2.64384 12.293 2 11.6176 2 10.7842C2.00014 9.95091 2.64392 9.27539 3.4375 9.27539C4.23087 9.27564 4.87388 9.95107 4.87402 10.7842C4.87402 11.0422 4.81088 11.2846 4.70215 11.4971L8.62598 14.3477L11.2109 7.62207C10.9235 7.34615 10.7422 6.94998 10.7422 6.50879C10.7423 5.67549 11.3861 5 12.1797 5Z';
+
+/**
+ * Монета рівня для графіки BonusBanner (48×48): обідок і лице з градієнтом металу рівня, корона карбуванням.
+ * Плейсхолдер: монет рівнів у «🧩 Components» немає (є лише GG-монета balance-coin) — фінальний арт від дизайнера.
+ * Кольори — з палітри теми (tierTones): Bronze — мідь → коричневий, Silver — сірі, Gold — жовті, Platinum — бірюза → фіолет.
+ */
+/**
+ * Метал рівня — три тони з палітри теми (світлий, основний, темний): Bronze — мідь → коричневий, Silver — сірі,
+ * Gold — жовті, Platinum — бірюза → фіолет. Токенів рівнів у бібліотеці немає; спільне для монети й карток матриці.
+ */
+function tierTones(theme: DefaultTheme, level: VipLevelId): [string, string, string] {
+  const p = theme.color.palette;
+  return {
+    // Бронза — тепла коричнево-мідна: суміші жовтого з помаранчевим і сірим (з чистим red/900 виходила червонувата).
+    bronze: [
+      `color-mix(in srgb, ${p.yellow['300']} 60%, ${p.orange['100']})`,
+      `color-mix(in srgb, ${p.yellow['900']} 70%, ${p.grey['800']})`,
+      `color-mix(in srgb, ${p.yellow['900']} 40%, ${p.grey['900']})`,
+    ] as [string, string, string],
+    silver: [p.grey['0'], p.grey['300'], p.grey['500']] as [string, string, string],
+    gold: [p.yellow['100'], p.yellow['500'], p.yellow['900']] as [string, string, string],
+    platinum: [p.turquoise['100'], p.turquoise['300'], p.violet['700']] as [string, string, string],
+  }[level];
+}
+
+function coinImage(theme: DefaultTheme, level: VipLevelId, resolve: (cssVar: string) => string) {
+  const [light, mid, dark] = tierTones(theme, level).map(resolve);
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">
+<defs>
+<linearGradient id="rim" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${light}"/><stop offset=".5" stop-color="${mid}"/><stop offset="1" stop-color="${dark}"/></linearGradient>
+<radialGradient id="face" cx=".35" cy=".3" r=".85"><stop offset="0" stop-color="${light}"/><stop offset=".55" stop-color="${mid}"/><stop offset="1" stop-color="${dark}"/></radialGradient>
+</defs>
+<circle cx="24" cy="24" r="23" fill="url(#rim)"/>
+<circle cx="24" cy="24" r="18.5" fill="url(#face)" stroke="${dark}" stroke-opacity=".6"/>
+<path transform="translate(11.2 10.4) scale(1.1)" d="${CROWN}" fill="${dark}" fill-opacity=".85"/>
+</svg>`;
+  return `data:image/svg+xml,${encodeURIComponent(svg)}`;
+}
+
+/**
+ * Монета рівня як data URL. Токени теми — CSS-змінні, а всередині <img> вони не діють, тож значення беремо з :root
+ * після монтування; до того — порожня картинка (без спалаху типового подарунка BonusBanner).
+ */
+const EMPTY_IMAGE = 'data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22/%3E';
+
+const noopSubscribe = () => () => {};
+
+/** Повертає (рівень) → data URL монети. */
+function useCoinImage() {
+  const theme = useTheme();
+  // На сервері :root недоступний — монету малюємо лише в браузері (після гідратації).
+  const client = useSyncExternalStore(noopSubscribe, () => true, () => false);
+  return (level: VipLevelId) => {
+    if (!client) return EMPTY_IMAGE;
+    const styles = getComputedStyle(document.documentElement);
+    // Підставляємо значення всіх CSS-змінних — і в простих токенах, і всередині color-mix.
+    const resolve = (v: string) => v.replace(/var\((--[^)]+)\)/g, (m, name: string) => styles.getPropertyValue(name).trim() || m);
+    return coinImage(theme, level, resolve);
+  };
+}
+
+// ——— Частини сторінки ———
+
+const Page = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: ${({ theme }) => theme.size['16']};
+`;
+
+const Heading = styled.h2`
+  display: flex;
+  align-items: center;
+  gap: ${({ theme }) => theme.size['8']};
+  margin: 0;
+  font: ${({ theme }) => theme.typography.text['l-16-strong']};
+
+  & > svg {
+    width: ${({ theme }) => theme.size['24']};
+    height: ${({ theme }) => theme.size['24']};
+    flex-shrink: 0;
+  }
+`;
+
+/** «i» за заголовком: забираємо поле кнопки 32 (по 6 з боків іконки 20), щоб від тексту лишився видимий відступ 8 — gap заголовка. */
+const HeadingInfo = styled.span`
+  display: inline-flex;
+  margin-inline: calc((${({ theme }) => theme.size['20']} - ${({ theme }) => theme.size['32']}) / 2);
+`;
+
+/** Заголовок блоку з іконкою; «i» — одразу за текстом, за 8. */
+function BlockTitle({ icon, children, info }: { icon: ReactNode; children: ReactNode; info?: ReactNode }) {
+  return (
+    <Heading>
+      {icon}
+      {children}
+      {info && <HeadingInfo>{info}</HeadingInfo>}
+    </Heading>
+  );
+}
+
+const Profile = styled.div`
+  display: flex;
+  align-items: center;
+  gap: ${({ theme }) => theme.size['16']};
+`;
+
+const Avatar = styled.span`
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: ${({ theme }) => `calc(${theme.size['24']} * 2)`};
+  height: ${({ theme }) => `calc(${theme.size['24']} * 2)`};
+  overflow: hidden;
+  border-radius: ${({ theme }) => theme.rounded.m};
+  background: ${({ theme }) => theme.bg.surface['raised-3']};
+  color: ${({ theme }) => theme.content.usual.regular};
+
+  & > img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  & > svg {
+    width: ${({ theme }) => theme.size['32']};
+    height: ${({ theme }) => theme.size['32']};
+  }
+`;
+
+const NameRow = styled.div`
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: ${({ theme }) => theme.size['8']};
+  font: ${({ theme }) => theme.typography.text['l-16-strong']};
+`;
+
+const Stack = styled.div<{ $gap?: '4' | '8' | '12' | '16' }>`
+  display: flex;
+  flex-direction: column;
+  gap: ${({ theme, $gap = '4' }) => theme.size[$gap]};
+  min-width: 0;
+`;
+
+/** Сітка переваг: колонок — за кількістю (benefitColumns), рядки рівні; mobile — 2 колонки, без гортання вбік. */
+const Tiles = styled.ul<{ $cols: number }>`
+  display: grid;
+  grid-template-columns: repeat(${({ $cols }) => $cols}, minmax(0, 1fr));
+  gap: ${({ theme }) => theme.size['8']};
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  @media ${MOBILE} {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+`;
+
+/** Рядок статусу: аватар, ім'я з бейджем рівня, пошта й «VIP since» ліворуч, цифри гравця праворуч; на mobile цифри — під ними. */
+const StatusRow = styled.div`
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: ${({ theme }) => theme.size['16']};
+  padding: ${({ theme }) => theme.size['16']};
+`;
+
+const Stats = styled.dl`
+  display: flex;
+  gap: ${({ theme }) => theme.size['32']};
+  margin: 0;
+
+  & > div {
+    display: flex;
+    flex-direction: column;
+    gap: ${({ theme }) => theme.size['2']};
+  }
+
+  & dt {
+    color: ${({ theme }) => theme.content.usual.regular};
+    font: ${({ theme }) => theme.typography.text['s-12-base']};
+  }
+
+  & dd {
+    margin: 0;
+    font: ${({ theme }) => theme.typography.text['l-16-strong']};
+  }
+
+  /* Mobile: три цифри в плашці під профілем — рівні колонки з лініями між ними; «VIP since» переїжджає сюди з підпису. */
+  @media ${MOBILE} {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0;
+    padding: ${({ theme }) => `${theme.size['12']} 0`};
+    border-radius: ${({ theme }) => theme.rounded.m};
+    background: ${({ theme }) => theme.bg.surface.base};
+
+    & > div {
+      padding: 0 ${({ theme }) => theme.size['12']};
+    }
+
+    & > div + div {
+      box-shadow: inset 1px 0 0 ${({ theme }) => theme.border.usual['w-base']};
+    }
+
+    & dd {
+      font: ${({ theme }) => theme.typography.text['m-14-strong']};
+      white-space: nowrap;
+    }
+  }
+`;
+
+/** Лише на mobile (третя цифра — «VIP since»). */
+const MobileStat = styled.div`
+  @media not all and ${MOBILE} {
+    && {
+      display: none;
+    }
+  }
+`;
+
+/** Лише на desktop (хвіст підпису «· VIP member since …»). */
+const DesktopInline = styled.span`
+  @media ${MOBILE} {
+    display: none;
+  }
+`;
+
+/**
+ * Плитка переваги, компактна: згори іконка в брендовій плашці й назва (і «i») в один рядок, під ними значення великим
+ * і скільки дасть наступний рівень. Контент (назви, іконки, формат значень) — з Figma 6193:7810.
+ */
+const Tile = styled.li<{ $locked: boolean }>`
+  display: flex;
+  flex-direction: column;
+  gap: ${({ theme }) => theme.size['8']};
+  min-width: 0;
+  padding: ${({ theme }) => theme.size['12']};
+  border-radius: ${({ theme }) => theme.rounded.l};
+  background: ${({ theme, $locked }) => ($locked ? 'transparent' : theme.bg.surface['raised-3'])};
+  box-shadow: inset 0 0 0 1px ${({ theme }) => theme.border.usual['w-base']};
+`;
+
+const TileLabel = styled.span`
+  display: flex;
+  align-items: center;
+  gap: ${({ theme }) => theme.size['8']};
+  min-height: ${({ theme }) => theme.size['32']};
+  color: ${({ theme }) => theme.content.usual.regular};
+  font: ${({ theme }) => theme.typography.text['s-12-base']};
+`;
+
+/** «Gold: 15.5%» під значенням — що дасть наступний рівень. */
+const TileNext = styled.span`
+  color: ${({ theme }) => theme.content.usual.muted};
+  font: ${({ theme }) => theme.typography.text['s-12-base']};
+`;
+
+/** Плашка іконки: брендова; у закритої переваги — нейтральна із замком. */
+const TileIcon = styled.span<{ $locked: boolean }>`
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: ${({ theme }) => theme.size['32']};
+  height: ${({ theme }) => theme.size['32']};
+  border-radius: ${({ theme }) => theme.rounded.m};
+  background: ${({ theme, $locked }) => ($locked ? theme.bg.surface['raised-3'] : `color-mix(in srgb, ${theme.bg.action.brand} 18%, transparent)`)};
+  color: ${({ theme, $locked }) => ($locked ? theme.content.usual.muted : theme.content.usual.brand)};
+
+  & > svg {
+    width: ${({ theme }) => theme.size['20']};
+    height: ${({ theme }) => theme.size['20']};
+  }
+`;
+
+/** Значення — не довше 2 рядків, щоб рядок сітки не розтягувався; у закритої — сіре. */
+const TileValue = styled.span<{ $locked: boolean }>`
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  color: ${({ theme, $locked }) => ($locked ? theme.content.usual.regular : theme.content.usual.accent)};
+  font: ${({ theme }) => theme.typography.text['l-16-strong']};
+`;
+
+/** «New» — праворуч у рядку назви. */
+const TileBadge = styled.span`
+  margin-left: auto;
+`;
+
+/** Картка блоку: тягнеться на висоту колонки (flex: 1), тож кешбек і менеджер поруч — однакової висоти. */
+const Card = styled.div`
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: ${({ theme }) => theme.size['16']};
+  padding: ${({ theme }) => theme.size['16']};
+  border-radius: ${({ theme }) => theme.rounded.m};
+  background: ${({ theme }) => theme.bg.surface['raised-3']};
+`;
+
+/** Кешбек і менеджер: desktop — дві колонки (без кешбеку — менеджер на всю ширину), на mobile — замість них вкладки. */
+const Columns = styled.div<{ $single?: boolean }>`
+  display: grid;
+  grid-template-columns: ${({ $single }) => ($single ? 'minmax(0, 1fr)' : 'repeat(2, minmax(0, 1fr))')};
+  gap: ${({ theme }) => theme.size['16']};
+
+  @media ${MOBILE} {
+    display: none;
+  }
+`;
+
+/** Вміст вкладки кешбеку / менеджера на mobile — відступ 16 від перемикача. */
+const TabContent = styled.div`
+  padding-top: ${({ theme }) => theme.size['16']};
+`;
+
+const MobileOnly = styled.div`
+  display: none;
+
+  @media ${MOBILE} {
+    display: flex;
+    flex-direction: column;
+    gap: ${({ theme }) => theme.size['16']};
+  }
+`;
+
+const Amount = styled.p`
+  margin: 0;
+  font: ${({ theme }) => theme.typography.headline.h3};
+`;
+
+const Between = styled.div`
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: ${({ theme }) => theme.size['16']};
+`;
+
+/** «Завтра» — праворуч, вирівняне по правому краю. */
+const Rate = styled(Stack)`
+  align-items: flex-end;
+  text-align: right;
+`;
+
+const Plus = styled.span`
+  color: ${({ theme }) => theme.content.marker.feedback.success};
+`;
+
+const Strong = styled.strong`
+  color: ${({ theme }) => theme.content.usual.accent};
+  font: ${({ theme }) => theme.typography.text['s-12-strong']};
+`;
+
+/**
+ * Сходинки сум за днями (варіант 3, 18.11.2026): стовпчик на день, заввишки як % дня (до 10% неділі), під ним день тижня.
+ * Минулі дні — світлий success, сьогодні — success із сумою над стовпчиком, майбутні — тьмяні: видно, скільки дасть очікування.
+ */
+const Ladder = styled.ol`
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: ${({ theme }) => theme.size['4']};
+  margin: 0;
+  padding: ${({ theme }) => theme.size['20']} 0 0;
+  list-style: none;
+`;
+
+const Step = styled.li<{ $state: 'past' | 'today' | 'future' }>`
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: ${({ theme }) => theme.size['4']};
+  height: calc(${({ theme }) => theme.size['40']} * 2);
+  color: ${({ theme, $state }) => ($state === 'today' ? theme.content.usual.accent : theme.content.usual.muted)};
+  font: ${({ theme, $state }) => ($state === 'today' ? theme.typography.caption['10-strong'] : theme.typography.caption['10-base'])};
+  text-align: center;
+`;
+
+const StepBar = styled.span<{ $state: 'past' | 'today' | 'future'; $share: number }>`
+  position: relative;
+  height: calc((100% - ${({ theme }) => theme.size['20']}) * ${({ $share }) => $share});
+  border-radius: ${({ theme }) => `${theme.rounded.s} ${theme.rounded.s} 0 0`};
+  background: ${({ theme, $state }) =>
+    $state === 'today'
+      ? theme.bg.marker.feedback.success
+      : $state === 'past'
+        ? `color-mix(in srgb, ${theme.bg.marker.feedback.success} 55%, transparent)`
+        : theme.bg.action['raised-4']};
+`;
+
+/** Сума над сьогоднішнім стовпчиком. */
+const StepValue = styled.span`
+  position: absolute;
+  bottom: calc(100% + ${({ theme }) => theme.size['4']});
+  left: 50%;
+  translate: -50% 0;
+  color: ${({ theme }) => theme.content.usual.accent};
+  font: ${({ theme }) => theme.typography.text['s-12-strong']};
+  white-space: nowrap;
+`;
+
+/** Портрет-плейсхолдер (фото немає): ініціал на фіолетовому градієнті rainbow, крапка «онлайн». */
+const Portrait = styled.span`
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: calc(${({ theme }) => theme.size['28']} * 2);
+  height: calc(${({ theme }) => theme.size['28']} * 2);
+  border-radius: 50%;
+  background: linear-gradient(135deg, ${({ theme }) => theme.rainbow.violet['300']}, ${({ theme }) => theme.rainbow.violet['700']});
+  color: ${({ theme }) => theme.color.white};
+  font: ${({ theme }) => theme.typography.headline.h3};
+
+  &::after {
+    content: '';
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    width: ${({ theme }) => theme.size['14']};
+    height: ${({ theme }) => theme.size['14']};
+    border: ${({ theme }) => `${theme.size['2']} solid ${theme.bg.surface['raised-3']}`};
+    border-radius: 50%;
+    background: ${({ theme }) => theme.bg.marker.feedback.success};
+  }
+`;
+
+/** Контакти менеджера: дві плитки одна під одною — значення великим, телефон уміщається повністю. */
+const Contacts = styled.div`
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: ${({ theme }) => theme.size['8']};
+`;
+
+const Contact = styled.div`
+  display: flex;
+  align-items: center;
+  gap: ${({ theme }) => theme.size['12']};
+  padding: ${({ theme }) => theme.size['8']};
+  border-radius: ${({ theme }) => theme.rounded.m};
+  background: ${({ theme }) => theme.bg.surface.base};
+`;
+
+const ContactIcon = styled.span`
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: ${({ theme }) => theme.size['40']};
+  height: ${({ theme }) => theme.size['40']};
+  border-radius: ${({ theme }) => theme.rounded.m};
+  background: ${({ theme }) => theme.bg.surface['raised-3']};
+  color: ${({ theme }) => theme.content.usual.accent};
+
+  & > svg {
+    width: ${({ theme }) => theme.size['24']};
+    height: ${({ theme }) => theme.size['24']};
+  }
+`;
+
+const ContactValue = styled.span`
+  font: ${({ theme }) => theme.typography.text['l-16-strong']};
+  white-space: nowrap;
+`;
+
+/** Месенджери на desktop: три кнопки в ряд, притиснуті до низу картки. На mobile — замість них MessengerRows. */
+const Messengers = styled.div`
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: ${({ theme }) => theme.size['8']};
+  margin-top: auto;
+
+  & > * {
+    width: 100%;
+  }
+
+  @media ${MOBILE} {
+    display: none;
+  }
+`;
+
+/**
+ * Месенджери на mobile — рядки List cell/Support: на вузькому екрані три кнопки з лого й назвою тиснуться,
+ * рядок на всю ширину читається краще. Між рядками 2, групу скруглено.
+ */
+const MessengerRows = styled.div`
+  display: none;
+
+  @media ${MOBILE} {
+    display: flex;
+    flex-direction: column;
+    gap: ${({ theme }) => theme.size['2']};
+    margin-top: auto;
+    overflow: hidden;
+    border-radius: ${({ theme }) => theme.rounded.m};
+  }
+`;
+
+/** Матриця рівнів: desktop — 4 колонки, mobile — картки одна під одною (без гортання вбік). */
+const Levels = styled.ul`
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: ${({ theme }) => theme.size['8']};
+  margin: 0;
+  padding: ${({ theme }) => theme.size['10']} 0 0;
+  list-style: none;
+
+  @media ${MOBILE} {
+    grid-template-columns: minmax(0, 1fr);
+    gap: ${({ theme }) => theme.size['16']};
+  }
+`;
+
+type LevelState = 'reached' | 'active' | 'locked';
+
+/**
+ * Заповнення смуги рівня в матриці (демо, рішення 18.11.2026): пройдені — повні, поточний — половина (найвищий — повний),
+ * далі кожен наступний — удвічі менше. Для Silver: 100 / 50 / 25 / 12.5; для Platinum — усі повні.
+ */
+const levelFill = (i: number, current: number) =>
+  i < current ? 100 : i === current ? (current === LEVELS.length - 1 ? 100 : 50) : 50 / 2 ** (i - current);
+
+/**
+ * Картка рівня (референс — тарифні картки казино, у стилі GGBET): тло — метал рівня згори, що тане в поверхню,
+ * приглушені: основний тон 22% згори, обводка 10%, обводка кольору рівня; поточний — рамка 2px brand і бейдж «Your level» (Badge brand) на ній. Закритий — замки.
+ */
+const LevelCard = styled.li<{ $level: VipLevelId; $state: LevelState }>`
+  display: flex;
+  flex-direction: column;
+  gap: ${({ theme }) => theme.size['12']};
+  padding: ${({ theme }) => theme.size['16']};
+  border-radius: ${({ theme }) => theme.rounded.l};
+  background: ${({ theme, $level }) =>
+    `linear-gradient(180deg, color-mix(in srgb, ${tierTones(theme, $level)[1]} 22%, transparent), transparent 70%), ${theme.bg.surface['raised-3']}`};
+  box-shadow: ${({ theme, $level, $state }) => {
+    const [light] = tierTones(theme, $level);
+    return $state === 'active'
+      ? `inset 0 0 0 2px ${theme.border.usual.brand}`
+      : `inset 0 0 0 1px color-mix(in srgb, ${light} 10%, transparent)`;
+  }};
+  position: relative;
+  scroll-snap-align: start;
+`;
+
+/** Ярлик поточного рівня — бібліотечний Badge brand на верхній рамці картки по центру. */
+const CurrentTag = styled.span`
+  position: absolute;
+  top: 0;
+  left: 50%;
+  translate: -50% -50%;
+`;
+
+const LevelHead = styled.div`
+  display: flex;
+  align-items: center;
+  gap: ${({ theme }) => theme.size['8']};
+`;
+
+/** Монета рівня — кольорова в усіх станах: гравець бачить, який метал на нього чекає. */
+const LevelCoin = styled.img`
+  flex-shrink: 0;
+  width: ${({ theme }) => theme.size['40']};
+  height: ${({ theme }) => theme.size['40']};
+`;
+
+const LevelName = styled.span<{ $level: VipLevelId }>`
+  color: ${({ theme, $level }) => tierTones(theme, $level)[0]};
+  font: ${({ theme }) => theme.typography.text['l-16-strong']};
+`;
+
+const LevelAmount = styled.p`
+  margin: 0;
+  font: ${({ theme }) => theme.typography.headline.h2};
+`;
+
+/** Розділювач «Benefits» — підпис по центру між двома лініями. */
+/** Смуга рівня з позначкою праворуч: галочка й 100% (заповнено) чи відсоток. */
+const FillRow = styled.div`
+  display: flex;
+  align-items: center;
+  gap: ${({ theme }) => theme.size['8']};
+
+  & > :first-child {
+    flex: 1;
+    min-width: 0;
+  }
+
+  & > :last-child {
+    flex-shrink: 0;
+  }
+`;
+
+const FillDone = styled.span<{ $level: VipLevelId }>`
+  display: flex;
+  align-items: center;
+  gap: ${({ theme }) => theme.size['4']};
+  color: ${({ theme, $level }) => tierTones(theme, $level)[0]};
+  font: ${({ theme }) => theme.typography.caption['10-strong']};
+
+  & > svg {
+    width: ${({ theme }) => theme.size['12']};
+    height: ${({ theme }) => theme.size['12']};
+  }
+`;
+
+const FillValue = styled.span`
+  color: ${({ theme }) => theme.content.usual.regular};
+  font: ${({ theme }) => theme.typography.caption['10-strong']};
+`;
+
+const PerksDivider = styled.p`
+  display: flex;
+  align-items: center;
+  gap: ${({ theme }) => theme.size['8']};
+  margin: ${({ theme }) => theme.size['4']} 0 0;
+  color: ${({ theme }) => theme.content.usual.muted};
+  font: ${({ theme }) => theme.typography.caption['10-base']};
+
+  &::before,
+  &::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: ${({ theme }) => theme.border.usual['w-base']};
+  }
+`;
+
+const Perks = styled.ul`
+  display: flex;
+  flex-direction: column;
+  gap: ${({ theme }) => theme.size['8']};
+  margin: 0;
+  padding: 0;
+  list-style: none;
+`;
+
+const Perk = styled.li<{ $level: VipLevelId; $locked: boolean }>`
+  display: flex;
+  align-items: flex-start;
+  gap: ${({ theme }) => theme.size['8']};
+  color: ${({ theme, $locked }) => ($locked ? theme.content.usual.regular : theme.content.usual.accent)};
+  font: ${({ theme }) => theme.typography.text['s-12-base']};
+
+  & > svg {
+    flex-shrink: 0;
+    width: ${({ theme }) => theme.size['16']};
+    height: ${({ theme }) => theme.size['16']};
+    color: ${({ theme, $level }) => tierTones(theme, $level)[1]};
+  }
+`;
+
+// ——— Блоки ———
+
+const CASHBACK_INFO = (
+  <>
+    <p>Cashback is calculated based on your gaming activity during a 7-day cycle — from Monday to Sunday.</p>
+    <p>How cashback is calculated:</p>
+    <ul>
+      <li>Only bets placed with real balance are considered in the calculation.</li>
+      <li>The cashback amount is calculated using the formula: (total bets − total winnings − total bonus transfers) × cashback %.</li>
+      <li>Bonus transfers are accounted for all bonuses during the respective week.</li>
+    </ul>
+    <p>The cashback percentage depends on the day of the 7-day cycle: {CASHBACK_RATES.map((r, i) => `${DAYS[i]} ${r}%`).join(', ')}.</p>
+    <p>You can claim cashback once a week. Not claimed by Sunday? We&apos;ll credit it automatically.</p>
+  </>
+);
+
+/**
+ * Кешбек тижня — контент як у Figma 6193:7810: «You earned (5%)» → «Tomorrow sum (+1.5%)», «Day N of 7. Wait … to get the full amount!»,
+ * сходинки сум за днями (варіант 3), кнопка «Get N% cashback». Числа — за GGPROD-13422: % дня 2–10, цикл 7 днів (а не 5, як в ескізі).
+ * Після клейму — «Claimed this week», шкала тьмяна, кнопка недоступна до понеділка.
+ */
+function CashbackCard({ cashback, onClaim }: { cashback: VipCashback; onClaim: () => void }) {
+  const days = CASHBACK_RATES.length;
+  const rate = CASHBACK_RATES[cashback.day - 1]!;
+  const tomorrowRate = CASHBACK_RATES[cashback.day];
+  const amount = cashbackAmount(cashback);
+  const tomorrow = tomorrowRate !== undefined ? cashbackAmount({ ...cashback, day: cashback.day + 1 }) : undefined;
+  const left = days - cashback.day;
+  const short = (v: number) => uah(v).replace('.00 UAH', '');
+  return (
+    <Card>
+      <Between>
+        <Stack>
+          <Caption>{cashback.claimed ? 'Claimed this week:' : `You earned (${rate}%):`}</Caption>
+          <Amount>{uah(cashback.claimed ? 0 : amount)}</Amount>
+        </Stack>
+        {!cashback.claimed && tomorrow !== undefined && (
+          <Rate>
+            <Caption>
+              Tomorrow sum <Plus>(+{tomorrowRate! - rate}%)</Plus>:
+            </Caption>
+            <Amount>{uah(tomorrow)}</Amount>
+          </Rate>
+        )}
+      </Between>
+      <Ladder aria-label="Cashback amount by day">
+        {CASHBACK_RATES.map((r, i) => {
+          const state = cashback.claimed || i + 1 > cashback.day ? 'future' : i + 1 === cashback.day ? 'today' : 'past';
+          const sum = uah(cashbackAmount({ ...cashback, day: i + 1 }));
+          return (
+            <Step key={DAYS[i]} $state={state} aria-current={i + 1 === cashback.day ? 'date' : undefined} aria-label={`${DAYS[i]}: ${r}%, ${sum}`}>
+              <StepBar $state={state} $share={r / CASHBACK_RATES[CASHBACK_RATES.length - 1]!} aria-hidden>
+                {state === 'today' && <StepValue>{short(cashbackAmount({ ...cashback, day: i + 1 }))}</StepValue>}
+              </StepBar>
+              <span aria-hidden>{DAYS[i]}</span>
+            </Step>
+          );
+        })}
+      </Ladder>
+      <Caption>
+        {cashback.claimed ? (
+          'New charges will start next week.'
+        ) : left > 0 ? (
+          <>
+            <Strong>
+              Day {cashback.day} of {days}.
+            </Strong>{' '}
+            Wait {left} more {left === 1 ? 'day' : 'days'} to get the full amount!
+          </>
+        ) : (
+          <>
+            <Strong>
+              Day {days} of {days}.
+            </Strong>{' '}
+            Today is the full amount.
+          </>
+        )}
+      </Caption>
+      <Button variant="primary" size="lg" disabled={cashback.claimed} onClick={onClaim}>
+        {cashback.claimed ? 'Cashback claimed' : `Get ${rate}% cashback`}
+      </Button>
+    </Card>
+  );
+}
+
+const MESSENGERS: { network: SocialNetwork; label: string; href: string }[] = [
+  { network: 'telegram', label: 'Telegram', href: '#telegram' },
+  { network: 'whatsapp', label: 'WhatsApp', href: '#whatsapp' },
+  { network: 'viber', label: 'Viber', href: '#viber' },
+];
+
+/**
+ * VIP-менеджер: портрет з ініціалом (фото немає) і «онлайн», графік однаковий для всіх,
+ * спільна VIP-лінія; месенджери — унизу картки, урівень із кнопкою кешбеку.
+ */
+function ManagerCard() {
+  return (
+    <Card>
+      <Profile>
+        <Portrait aria-hidden>D</Portrait>
+        <Stack>
+          <NameRow>
+            Dmytro
+            <Badge variant="success" lowContrast>
+              Online
+            </Badge>
+          </NameRow>
+          <Caption>Your personal VIP manager</Caption>
+        </Stack>
+      </Profile>
+      {/* Графік і VIP-лінія — двома плитками: підпис, значення великим. */}
+      <Contacts>
+        <Contact>
+          <ContactIcon aria-hidden>
+            <Icons.TimerIcon />
+          </ContactIcon>
+          <Stack>
+            <Caption>Mon – Fri, Kyiv time</Caption>
+            <ContactValue>10:00 – 19:00</ContactValue>
+          </Stack>
+        </Contact>
+        <Contact>
+          <ContactIcon aria-hidden>
+            <Icons.PhoneIcon />
+          </ContactIcon>
+          <Stack>
+            <Caption>VIP line</Caption>
+            <ContactValue>+38 (063) 000-000-00</ContactValue>
+          </Stack>
+        </Contact>
+      </Contacts>
+      <Messengers>
+        {MESSENGERS.map((m) => (
+          <Button
+            key={m.network}
+            variant="secondary"
+            size="lg"
+            leadingIcon={<SocialIcon network={m.network} size="sm" colored />}
+            onClick={() => window.open(m.href, '_self')}
+          >
+            {m.label}
+          </Button>
+        ))}
+      </Messengers>
+      <MessengerRows>
+        {MESSENGERS.map((m) => (
+          <ListCellSupport
+            key={m.network}
+            href={m.href}
+            icon={<SocialIcon network={m.network} colored />}
+            title={m.label}
+            externalLabel="(opens in a new tab)"
+          />
+        ))}
+      </MessengerRows>
+    </Card>
+  );
+}
+
+function LevelBadge({ state }: { state: 'reached' | 'active' | 'locked' }) {
+  if (state === 'active')
+    return (
+      <Badge variant="success" lowContrast>
+        Your level
+      </Badge>
+    );
+  return (
+    <Badge variant="neutral" lowContrast leadingIcon={state === 'reached' ? <Icons.CheckIcon /> : <Icons.LockIcon />}>
+      {state === 'reached' ? 'Reached' : 'Locked'}
+    </Badge>
+  );
+}
+
+/** Назва переваги з «i» (між ними 8 — від InfoSlot). */
+/**
+ * «i» в підписі 12: рядок там 16, а InfoSlot розрахований на рядок 20 — без цього «i» сідала на 2 px нижче за текст.
+ * Слот заввишки 16, кнопка 32 — по центру; при переносі назви «i» стоїть після останнього рядка.
+ */
+const CaptionInfoSlot = styled(InfoSlot)`
+  height: ${({ theme }) => theme.size['16']};
+`;
+
+/** Останнє слово назви й «i» — разом, щоб «i» не переносилась сама на новий рядок. */
+const NoWrap = styled.span`
+  white-space: nowrap;
+`;
+
+function BenefitTitle({ benefit }: { benefit: VipBenefit }) {
+  if (!benefit.info) return <span>{benefit.title}</span>;
+  const cut = benefit.title.lastIndexOf(' ');
+  const head = cut > 0 ? benefit.title.slice(0, cut + 1) : '';
+  const last = cut > 0 ? benefit.title.slice(cut + 1) : benefit.title;
+  return (
+    <span>
+      {head}
+      <NoWrap>
+        {last}
+        <CaptionInfoSlot>
+          <InfoHint label={`About ${benefit.title.toLowerCase()}`} title={benefit.title}>
+            {benefit.info}
+          </InfoHint>
+        </CaptionInfoSlot>
+      </NoWrap>
+    </span>
+  );
+}
+
+// ——— Сторінка ———
+
+/**
+ * Сторінка «VIP club». level — поточний рівень; cashback — динамічний кешбек (null — немає: UA і BET до запуску);
+ * onClaim — «Claim». Заклику «Play now» / «Deposit» внизу немає (рішення 18.11.2026);
+ * balance — баланс у шапці; onMenuItem — пункти меню кабінету.
+ */
+export function VipPage({
+  level = 'silver',
+  cashback = null,
+  onClaim,
+  balance,
+  onMenuItem,
+  benefits: benefitsProp,
+}: {
+  level?: VipLevelId;
+  cashback?: VipCashback | null;
+  onClaim?: () => void;
+  balance?: string;
+  onMenuItem?: (id: CabinetSection) => void;
+  /** Переваги гравця (з бека); типово — переваги рівня з Figma. */
+  benefits?: VipBenefit[];
+}) {
+  const index = LEVELS.findIndex((l) => l.id === level);
+  const current = LEVELS[index]!;
+  const next = LEVELS[index + 1];
+  const coin = useCoinImage();
+
+  const benefits = benefitsProp ?? levelBenefits(level);
+
+  // Акцентний банер наступного рівня — бібліотечний BonusBanner: теплий брендовий градієнт, крапки, монета наступного рівня,
+  // прогрес до нього (progress) і що він дасть. Кнопка — не «Upgrade» (рівень не купується), а до матриці рівнів: без заклику ставити.
+  const nextBanner = next && (
+    <BonusBanner
+      pattern
+      image={coin(next.id)}
+      title={`${num(next.from - TOTAL_BETS)} UAH to ${next.name} level`}
+      description={`${next.name} unlocks ${next.cashback} cashback and a ${next.withdrawalLimit} withdrawal limit.`}
+      progress={{ value: TOTAL_BETS - current.from, max: next.from - current.from, label: `${num(TOTAL_BETS)} / ${num(next.from)} UAH`, 'aria-label': `Progress to ${next.name}` }}
+      button={{
+        label: `See ${next.name} benefits`,
+        onClick: () => document.getElementById('vip-levels')?.scrollIntoView({ behavior: 'smooth', block: 'start' }),
+      }}
+    />
+  );
+
+  const cashbackTitle = (
+    <BlockTitle icon={<Icons.BonusBuyIcon />} info={<InfoHint label="About cashback" title="Cashback">{CASHBACK_INFO}</InfoHint>}>
+      Cashback
+    </BlockTitle>
+  );
+  const managerTitle = <BlockTitle icon={<Icons.SupportIcon />}>VIP manager</BlockTitle>;
+  const benefitsTitle = <BlockTitle icon={<Icons.AchiveIcon />}>My benefits</BlockTitle>;
+  const benefitTiles = (
+    <Tiles $cols={benefitColumns(benefits.length)}>
+      {benefits.map((b) => {
+        const locked = Boolean(b.unlocksAt);
+        return (
+          <Tile key={b.id} $locked={locked}>
+            <TileLabel>
+              <TileIcon $locked={locked} aria-hidden>
+                {locked ? <Icons.LockIcon /> : b.icon}
+              </TileIcon>
+              <BenefitTitle benefit={b} />
+              {b.isNew && !locked && (
+                <TileBadge>
+                  <Badge variant="success" lowContrast>
+                    New
+                  </Badge>
+                </TileBadge>
+              )}
+            </TileLabel>
+            <Stack>
+              <TileValue $locked={locked}>{b.value}</TileValue>
+              {locked ? (
+                <TileNext>Unlocks at {b.unlocksAt}</TileNext>
+              ) : (
+                next &&
+                b.next && (
+                  <TileNext>
+                    {next.name}: {b.next}
+                  </TileNext>
+                )
+              )}
+            </Stack>
+          </Tile>
+        );
+      })}
+    </Tiles>
+  );
+  const cashbackCard = cashback && <CashbackCard cashback={cashback} onClaim={() => onClaim?.()} />;
+
+  return (
+    <CabinetChrome current="vip" vip balance={balance} onMenuItem={onMenuItem}>
+      <Page>
+        <CabinetTitle title="VIP club" />
+        <Lead>Welcome to VIP club, Anna!</Lead>
+        <Panel>
+          {/* Рядок статусу: монета й рівень гравця, з якого часу у VIP, його цифри — замість профілю з поштою. */}
+          <StatusRow>
+            {/* Як у Figma 6193:7810: аватар, ім'я й бейдж рівня; під ними пошта й «VIP member since». */}
+            <Profile>
+              <Avatar>
+                <img src="/core/avatar.png" alt="" />
+              </Avatar>
+              <Stack>
+                <NameRow>
+                  Anna Bureiko
+                  <CustomBadge variant="vip">{current.name} level</CustomBadge>
+                </NameRow>
+                <Caption>
+                  anna.anna@gmail.com<DesktopInline> · VIP member since {MEMBER_SINCE}</DesktopInline>
+                </Caption>
+              </Stack>
+            </Profile>
+            <Stats>
+              <div>
+                <dt>Total bets</dt>
+                <dd>{num(TOTAL_BETS)} UAH</dd>
+              </div>
+              <div>
+                <dt>
+                  Bonuses<DesktopInline> received</DesktopInline>
+                </dt>
+                <dd>{num(BONUSES_RECEIVED)} UAH</dd>
+              </div>
+              <MobileStat>
+                <dt>VIP since</dt>
+                <dd>{MEMBER_SINCE}</dd>
+              </MobileStat>
+            </Stats>
+          </StatusRow>
+          {/* Наступний рівень — окремим акцентним блоком між профілем і перевагами (desktop і mobile, як на mobile-ескізі 6178:5381). */}
+          {nextBanner && <Block>{nextBanner}</Block>}
+          <Block>
+            {benefitsTitle}
+            {benefitTiles}
+          </Block>
+          {/* Переваги — окремим блоком: Panel ставить між блоками лінію-розділювач. */}
+          <Block>
+            <Columns $single={!cashback}>
+              {cashbackCard && (
+                <Stack $gap="16">
+                  {cashbackTitle}
+                  {cashbackCard}
+                </Stack>
+              )}
+              <Stack $gap="16">
+                {managerTitle}
+                <ManagerCard />
+              </Stack>
+            </Columns>
+            {/* Mobile: кешбек і менеджер — вкладками. */}
+            <MobileOnly>
+              {cashbackCard ? (
+                <Tabs
+                  variant="segment"
+                  aria-label="Cashback and VIP manager"
+                  items={[
+                    { value: 'cashback', label: 'Cashback', icon: <Icons.CashbackDefaultIcon />, content: <TabContent>{cashbackCard}</TabContent> },
+                    {
+                      value: 'manager',
+                      label: 'VIP manager',
+                      icon: <Icons.SupportIcon />,
+                      content: (
+                        <TabContent>
+                          <ManagerCard />
+                        </TabContent>
+                      ),
+                    },
+                  ]}
+                />
+              ) : (
+                <>
+                  {managerTitle}
+                  <ManagerCard />
+                </>
+              )}
+            </MobileOnly>
+          </Block>
+        </Panel>
+        <Panel id="vip-levels">
+          <Block>
+            <BlockTitle icon={<Icons.LeaguesIcon />}>Level matrix</BlockTitle>
+          </Block>
+          <Block>
+            <Levels>
+              {LEVELS.map((l, i) => {
+                const state: LevelState = i < index ? 'reached' : i === index ? 'active' : 'locked';
+                return (
+                  <LevelCard key={l.id} $level={l.id} $state={state} aria-current={state === 'active' ? 'true' : undefined}>
+                    {state === 'active' && (
+                      <CurrentTag>
+                        <Badge variant="brand">Your level</Badge>
+                      </CurrentTag>
+                    )}
+                    <LevelHead>
+                      <LevelCoin src={coin(l.id)} alt="" />
+                      <LevelName $level={l.id}>{l.name}</LevelName>
+                      {state !== 'active' && (
+                        <TileBadge>
+                          <LevelBadge state={state} />
+                        </TileBadge>
+                      )}
+                    </LevelHead>
+                    <Stack>
+                      <LevelAmount>{num(l.from)} UAH</LevelAmount>
+                      <Caption>Total bets to reach the level</Caption>
+                    </Stack>
+                    <FillRow>
+                      <ProgressBar value={levelFill(i, index)} max={100} aria-label={`${l.name} level progress`} />
+                      {/* Праворуч від смуги: заповнена — галочка й 100% у кольорі рівня, інакше — відсоток. */}
+                      {levelFill(i, index) >= 100 ? (
+                        <FillDone $level={l.id} aria-hidden>
+                          <Icons.CheckboxCircleIcon />
+                          100%
+                        </FillDone>
+                      ) : (
+                        <FillValue aria-hidden>{levelFill(i, index)}%</FillValue>
+                      )}
+                    </FillRow>
+                    <PerksDivider>Benefits</PerksDivider>
+                    <Perks>
+                      {[
+                        `${l.cashback} cashback every Monday`,
+                        `${l.birthday} birthday gift`,
+                        `${l.anniversary} anniversary bonus`,
+                        `${l.withdrawalLimit} withdrawal limit`,
+                      ].map((text) => (
+                        <Perk key={text} $level={l.id} $locked={state === 'locked'}>
+                          {state === 'locked' ? <Icons.LockIcon aria-hidden /> : <Icons.CheckboxCircleIcon aria-hidden />}
+                          {text}
+                        </Perk>
+                      ))}
+                    </Perks>
+                  </LevelCard>
+                );
+              })}
+            </Levels>
+          </Block>
+        </Panel>
+      </Page>
+    </CabinetChrome>
+  );
+}

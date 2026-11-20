@@ -12,6 +12,7 @@ import * as Security from './cabinet/Security';
 import * as Balance from './cashbox/Balance';
 import * as Home from './home/Home';
 import * as Cashbox from './cashbox/Cashbox';
+import * as GGPROD10119 from './tasks/GGPROD-10119';
 import * as GGPROD12433 from './tasks/GGPROD-12433';
 import * as GGPROD14005 from './tasks/GGPROD-14005';
 import * as GGPROD14123 from './tasks/GGPROD-14123';
@@ -56,6 +57,15 @@ export interface Flow {
 const figma = (file: string, node: string) => `https://www.figma.com/design/${file}/?node-id=${node.replace(':', '-')}`;
 
 export const flows: Flow[] = [
+  {
+    slug: 'ggprod-10119',
+    title: 'VIP-дашборд',
+    group: 'Задачі',
+    task: { key: 'GGPROD-10119', status: 'in-progress' },
+    description: 'VIP club у кабінеті: переваги рівня, наступний рівень, динамічний кешбек (2–10% за день тижня, не на UA), VIP-менеджер і матриця рівнів.',
+    figma: figma('8a0Bjtsbu6tWIuzVFdtm4Y', '6178:4952'),
+    steps: GGPROD10119.steps,
+  },
   {
     slug: 'ggprod-14005',
     title: 'NY декор для головної',

@@ -113,6 +113,8 @@ export { ChatFab, ScrollToTopFab, TournamentFab } from './components/Fab/Fab';
 export type { ChatFabProps, ScrollToTopFabProps, TournamentFabProps } from './components/Fab/Fab';
 export { Flag } from './flags/Flag';
 export type { FlagCountry } from './flags/Flag';
+export { SocialIcon, socialNetworks } from './components/SocialIcon/SocialIcon';
+export type { SocialIconProps, SocialNetwork } from './components/SocialIcon/SocialIcon';
 // Бібліотека іконок з Figma «❖ System icons»: import { Icons } from '@gg/ui'; <Icons.WarningIcon />.
 export * as Icons from './icons/icons.generated';
 export type { IconComponent } from './icons/create-icon';
@@ -165,7 +167,7 @@ export type { LeagueCardProps, LeagueFeature, LeagueGuestProps, LeaguePlayerProp
 export { AppBanner } from './components/AppBanner/AppBanner';
 export type { AppBannerProps } from './components/AppBanner/AppBanner';
 export { BonusBanner, bonusGiftImage } from './components/BonusBanner/BonusBanner';
-export type { BonusBannerAction, BonusBannerButton, BonusBannerProps, BonusBannerStep } from './components/BonusBanner/BonusBanner';
+export type { BonusBannerAction, BonusBannerButton, BonusBannerProgress, BonusBannerProps, BonusBannerStep } from './components/BonusBanner/BonusBanner';
 export { TournamentShowcase } from './components/TournamentShowcase/TournamentShowcase';
 export type { TournamentShowcaseProps } from './components/TournamentShowcase/TournamentShowcase';
 export { AuthLayout } from './templates/AuthLayout';

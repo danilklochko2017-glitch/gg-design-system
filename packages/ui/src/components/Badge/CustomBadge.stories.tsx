@@ -12,6 +12,7 @@ const samples: { variant: CustomBadgeVariant; text: string; seats?: string }[] =
   { variant: 'early-payout', text: 'Early payout' },
   { variant: 'hot', text: 'Hot' },
   { variant: 'bonus', text: '150 UAH' },
+  { variant: 'vip', text: 'Silver level' },
 ];
 
 const meta = {

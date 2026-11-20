@@ -99,6 +99,19 @@ export const WithSteps: Story = {
   args: { showSteps: true, done: 1, showAction: false, showInfo: true, description: 'Confirm your contacts and make a deposit to claim it.', buttonLabel: 'Confirm email' },
 };
 
+/** Прогрес до мети: смуга під описом і значення праворуч — накопичене до наступного рівня VIP. */
+export const WithProgress: Story = {
+  name: 'With progress',
+  render: () => (
+    <BonusBanner
+      title="28 000 UAH to Gold level"
+      description="Gold unlocks 15.5% cashback and a 2 000 000 UAH withdrawal limit."
+      progress={{ value: 22000, max: 50000, label: '72 000 / 100 000 UAH', 'aria-label': 'Progress to Gold' }}
+      button={{ label: 'See Gold benefits', variant: 'secondary' }}
+    />
+  ),
+};
+
 /** Склад: лише заголовок, з умовами, з «Details», посилання, з «i», без патерну, інша графіка. */
 export const AllStates: Story = {
   name: 'Matrix',
@@ -114,6 +127,7 @@ export const AllStates: Story = {
           ['info', { description: DESCRIPTION, info: INFO }],
           ['button', { description: DESCRIPTION, info: INFO, button: { label: 'Підтвердити' } }],
           ['steps', { description: 'Confirm your contacts and make a deposit to claim it.', info: INFO, button: { label: 'Confirm email' }, steps: stepsDone(1), stepsLabel: 'Bonus conditions' }],
+          ['progress', { description: DESCRIPTION, progress: { value: 22000, max: 50000, label: '72 000 / 100 000 UAH', 'aria-label': 'Progress' } }],
           ['no pattern', { description: DESCRIPTION, action: { label: 'Details' }, pattern: false }],
           ['image: coin', { description: DESCRIPTION, action: { label: 'Details' }, image: ART.Coin }],
           ['image: leagues', { description: DESCRIPTION, action: { label: 'Details' }, image: ART.Leagues }],

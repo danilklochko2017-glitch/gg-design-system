@@ -7,6 +7,7 @@ import {
   CoreMainNavigationTournamentsIcon,
   FireRegularIcon,
   NewSlotsIcon,
+  PopularIcon,
   PreRelease2Icon,
   PreReleaseIcon,
   TagLiveCasinoIcon,
@@ -15,7 +16,7 @@ import {
   WinningIcon,
 } from '../../icons/icons.generated';
 
-export type CustomBadgeVariant = 'live-casino' | 'new' | 'tournament' | 'exclusive' | 'pre-release' | 'early-payout' | 'hot' | 'bonus';
+export type CustomBadgeVariant = 'live-casino' | 'new' | 'tournament' | 'exclusive' | 'pre-release' | 'early-payout' | 'hot' | 'bonus' | 'vip';
 
 export interface CustomBadgeProps extends HTMLAttributes<HTMLSpanElement> {
   /** Figma: type. */
@@ -52,6 +53,9 @@ const looks: Record<CustomBadgeVariant, Look> = {
   // ⚠ У Figma кінцеві кольори hot не прив'язані до токенів (#d40e00, #eaa22c, #e51102) — лишаємо як у макеті до рішення дизайнера.
   hot: (t) => gradient([r(t).yellow['900'], '#d40e00'], ['#eaa22c', '#e51102']),
   // Figma: без розмиття; два вертикальні шари — помаранчевий відблиск 20% зверху й ледь світліший низ, обводка 0.5px.
+  // Рівень VIP гравця (GGPROD-10119, макет команди 8a0Bjtsbu6tWIuzVFdtm4Y, 6193:7810): сірий градієнт 90% і обводка grey/400.
+  // У «🧩 Components» такого type немає — у макеті перевизначена заливка badge/custom; див. INVENTORY.
+  vip: (t) => gradient([t.color.palette.grey['400'], t.color.palette.grey['650']], [t.color.palette.grey['400'], t.color.palette.grey['400']]),
   bonus: (t) => css`
     background:
       linear-gradient(180deg, color-mix(in srgb, ${t.border.usual.brand} 20%, transparent), transparent),
@@ -117,6 +121,7 @@ const leading: Record<Exclude<CustomBadgeVariant, 'live-casino'>, ReactNode> = {
   hot: <FireRegularIcon />,
   // Figma: gift-graphic-icon — растрова ілюстрація, тому картинка, а не SVG-іконка.
   bonus: <img src={assets['badge/gift-graphic']} alt="" />,
+  vip: <PopularIcon />,
 };
 
 /**
