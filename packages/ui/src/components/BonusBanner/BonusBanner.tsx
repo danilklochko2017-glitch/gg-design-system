@@ -6,6 +6,7 @@ import { assets } from '../../assets/assets.generated';
 import { CheckMarkIcon, InfoIcon } from '../../icons/icons.generated';
 import { Badge } from '../Badge/Badge';
 import { Button, type ButtonSize, type ButtonVariant } from '../Button/Button';
+import { ProgressBar } from '../Progress/Progress';
 import { Tooltip } from '../Tooltip/Tooltip';
 import { useDesktop } from '../Tooltip/useDesktop';
 
@@ -20,6 +21,16 @@ export interface BonusBannerAction {
 
 /** 3D-подарунок банера (192 px, 4× від 48) — і для інших бонусних місць: попап успіху, порожні стани бонусів. */
 export const bonusGiftImage: string = assets['bonus/gift-3d'];
+
+/** Прогрес до мети банера: «72 000 / 100 000 UAH» — смуга під описом і значення праворуч. */
+export interface BonusBannerProgress {
+  value: number;
+  max: number;
+  /** Значення праворуч від смуги (і aria-valuetext): «72 000 / 100 000 UAH». */
+  label: string;
+  /** Назва прогресу для скринрідера: «Progress to Gold». */
+  'aria-label': string;
+}
 
 /** Умова бонусу: «Phone», «Deposit». */
 export interface BonusBannerStep {
@@ -66,6 +77,11 @@ export interface BonusBannerProps extends Omit<HTMLAttributes<HTMLDivElement>, '
    * решта — neutral. Гравець одразу бачить, що виконано, а що лишилось; кнопка банера — наступна умова.
    */
   steps?: BonusBannerStep[];
+  /**
+   * Прогрес до мети — смуга Progress bar під описом і значення праворуч: накопичене до наступного рівня, відіграш.
+   * Разом зі steps не ставимо: одна мета — один спосіб показати прогрес.
+   */
+  progress?: BonusBannerProgress;
   /** Назва списку умов для скринрідера. */
   stepsLabel?: string;
   /** Графіка ліворуч, 48×48. Типово — 3D-подарунок. */
@@ -157,6 +173,21 @@ const Description = styled.p`
   color: ${({ theme }) => theme.content.usual.regular};
 `;
 
+/** Прогрес під описом: смуга на всю ширину тексту, значення праворуч. */
+const ProgressRow = styled.div`
+  display: flex;
+  align-items: center;
+  gap: ${({ theme }) => theme.size['12']};
+  margin-top: ${({ theme }) => theme.size['8']};
+  font: ${({ theme }) => theme.typography.text['s-12-strong']};
+  white-space: nowrap;
+
+  & > :first-child {
+    flex: 1;
+    min-width: 0;
+  }
+`;
+
 /** Умови бонусу: бейджі в рядок під описом, переносяться у вузькому банері. */
 const StepList = styled.ul`
   display: flex;
@@ -209,6 +240,7 @@ export function BonusBanner({
   infoTitle = 'Деталі бонусу',
   closeLabel = 'Закрити',
   steps,
+  progress,
   stepsLabel = 'Умови бонусу',
   image = bonusGiftImage,
   pattern = true,
@@ -248,6 +280,12 @@ export function BonusBanner({
             {description && link && ' '}
             {link}
           </Description>
+        )}
+        {progress && (
+          <ProgressRow>
+            <ProgressBar value={progress.value} max={progress.max} aria-label={progress['aria-label']} aria-valuetext={progress.label} />
+            <span aria-hidden>{progress.label}</span>
+          </ProgressRow>
         )}
         {steps && steps.length > 0 && (
           <StepList aria-label={stepsLabel}>
