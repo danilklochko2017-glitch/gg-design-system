@@ -89,7 +89,9 @@ export const flows: Flow[] = [
     title: 'Низький або нульовий реальний баланс',
     group: 'Задачі',
     task: { key: 'GGPROD-14346', status: 'in-progress' },
-    description: 'Поп-ап із пропозицією поповнення чи підтвердження картки: п’ять варіантів за кейсами.',
+    // Макети задачі: сторінки Web (desktop і mobile, EN / UA), iOS і Android задачі у файлі «Депозит / Каса / S2P».
+    figma: figma('UNRJ1lwImYbqdfwVMEORYC', '10989:4'),
+    description: 'Поп-ап із пропозицією поповнення чи підтвердження картки: EN — модалки 3 і 4, UA — 1, 3, 4, 5.',
     steps: GGPROD14346.steps,
   },
   {
