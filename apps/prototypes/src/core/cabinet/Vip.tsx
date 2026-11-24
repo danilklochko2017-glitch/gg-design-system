@@ -109,15 +109,6 @@ export const cashbackAmount = ({ base, day }: VipCashback) => (base * (CASHBACK_
 
 // ——— Монета рівня ———
 
-/** Корона — шлях іконки бібліотеки Icons.LeaguesIcon (24×24). */
-const CROWN =
-  'M12.1797 5C12.9731 5.00025 13.6161 5.67565 13.6162 6.50879C13.6162 6.96839 13.42 7.37948 13.1113 7.65625L15.7715 14.3477L19.4941 11.792C19.2653 11.5247 19.125 11.1719 19.125 10.7842C19.1251 9.95091 19.7689 9.27539 20.5625 9.27539C21.3559 9.27564 21.9989 9.95107 21.999 10.7842C21.999 11.6174 21.356 12.2927 20.5625 12.293C20.5048 12.293 20.4475 12.2892 20.3916 12.2822L18.8848 17.0303V19H5.3125V17.0303L4.13184 12.1045C3.92592 12.2243 3.68955 12.2929 3.4375 12.293C2.64384 12.293 2 11.6176 2 10.7842C2.00014 9.95091 2.64392 9.27539 3.4375 9.27539C4.23087 9.27564 4.87388 9.95107 4.87402 10.7842C4.87402 11.0422 4.81088 11.2846 4.70215 11.4971L8.62598 14.3477L11.2109 7.62207C10.9235 7.34615 10.7422 6.94998 10.7422 6.50879C10.7423 5.67549 11.3861 5 12.1797 5Z';
-
-/**
- * Монета рівня для графіки BonusBanner (48×48): обідок і лице з градієнтом металу рівня, корона карбуванням.
- * Плейсхолдер: монет рівнів у «🧩 Components» немає (є лише GG-монета balance-coin) — фінальний арт від дизайнера.
- * Кольори — з палітри теми (tierTones): Bronze — мідь → коричневий, Silver — сірі, Gold — жовті, Platinum — бірюза → фіолет.
- */
 /**
  * Метал рівня — три тони з палітри теми (світлий, основний, темний): Bronze — мідь → коричневий, Silver — сірі,
  * Gold — жовті, Platinum — бірюза → фіолет. Токенів рівнів у бібліотеці немає; спільне для монети й карток матриці.
@@ -131,46 +122,117 @@ function tierTones(theme: DefaultTheme, level: VipLevelId): [string, string, str
       `color-mix(in srgb, ${p.yellow['900']} 70%, ${p.grey['800']})`,
       `color-mix(in srgb, ${p.yellow['900']} 40%, ${p.grey['900']})`,
     ] as [string, string, string],
-    silver: [p.grey['0'], p.grey['300'], p.grey['500']] as [string, string, string],
+    silver: [p.grey['0'], p.grey['300'], p.grey['600']] as [string, string, string],
     gold: [p.yellow['100'], p.yellow['500'], p.yellow['900']] as [string, string, string],
-    platinum: [p.turquoise['100'], p.turquoise['300'], p.violet['700']] as [string, string, string],
+    // Платина — холодний сріблясто-блакитний перелив: бірюза, розбавлена сірим, у тінях — фіолет (суцільна бірюза виходила пласкою).
+    platinum: [
+      p.turquoise['100'],
+      `color-mix(in srgb, ${p.turquoise['300']} 55%, ${p.grey['400']})`,
+      `color-mix(in srgb, ${p.violet['700']} 70%, ${p.grey['900']})`,
+    ] as [string, string, string],
   }[level];
 }
 
-function coinImage(theme: DefaultTheme, level: VipLevelId, resolve: (cssVar: string) => string) {
-  const [light, mid, dark] = tierTones(theme, level).map(resolve);
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">
-<defs>
-<linearGradient id="rim" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${light}"/><stop offset=".5" stop-color="${mid}"/><stop offset="1" stop-color="${dark}"/></linearGradient>
-<radialGradient id="face" cx=".35" cy=".3" r=".85"><stop offset="0" stop-color="${light}"/><stop offset=".55" stop-color="${mid}"/><stop offset="1" stop-color="${dark}"/></radialGradient>
-</defs>
-<circle cx="24" cy="24" r="23" fill="url(#rim)"/>
-<circle cx="24" cy="24" r="18.5" fill="url(#face)" stroke="${dark}" stroke-opacity=".6"/>
-<path transform="translate(11.2 10.4) scale(1.1)" d="${CROWN}" fill="${dark}" fill-opacity=".85"/>
-</svg>`;
-  return `data:image/svg+xml,${encodeURIComponent(svg)}`;
+/**
+ * Монета рівня — 3D-монета бібліотеки «🧩 Components» (Figma 15979:1747, у @gg/ui — gamification/coin, лише 32px;
+ * тут — її оригінал 365px з Figma), перефарбована в метал рівня: яскравість кожного пікселя → градієнт
+ * темний → основний → світлий тон рівня (gradient map). Об'єм, зірка й відблиски лишаються, змінюється лише метал.
+ */
+const COIN_SRC = '/core/vip-coin.png';
+/** Розмір результату: монета на сторінці до 48px — з запасом на 3× щільність екрана. */
+const COIN_SIZE = 144;
+
+type Rgb = [number, number, number];
+
+/** Будь-який колір CSS (hex, color-mix) → RGB: малюємо піксель на canvas і читаємо його. */
+function toRgb(ctx: CanvasRenderingContext2D, color: string): Rgb {
+  ctx.clearRect(0, 0, 1, 1);
+  ctx.fillStyle = color;
+  ctx.fillRect(0, 0, 1, 1);
+  const [r, g, b] = ctx.getImageData(0, 0, 1, 1).data;
+  return [r!, g!, b!];
 }
 
+const mix = (a: Rgb, b: Rgb, t: number): Rgb => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
+
 /**
- * Монета рівня як data URL. Токени теми — CSS-змінні, а всередині <img> вони не діють, тож значення беремо з :root
- * після монтування; до того — порожня картинка (без спалаху типового подарунка BonusBanner).
+ * Перефарбовує піксели монети: яскравість (нормована по самій монеті) 0 → dark, 0.5 → mid, 1 → light.
+ * Гамма 1.8 поглиблює тіні: у вихідній помаранчевій монеті вони світлі, і без неї метал виходив пласким.
  */
+function recolor(source: ImageData, [light, mid, dark]: [Rgb, Rgb, Rgb]) {
+  const out = new ImageData(new Uint8ClampedArray(source.data), source.width, source.height);
+  const d = out.data;
+  let min = 1;
+  let max = 0;
+  const lum = new Float32Array(d.length / 4);
+  for (let i = 0; i < lum.length; i++) {
+    const l = (0.2126 * d[i * 4]! + 0.7152 * d[i * 4 + 1]! + 0.0722 * d[i * 4 + 2]!) / 255;
+    lum[i] = l;
+    if (d[i * 4 + 3]! > 128) {
+      min = Math.min(min, l);
+      max = Math.max(max, l);
+    }
+  }
+  for (let i = 0; i < lum.length; i++) {
+    const t = Math.min(1, Math.max(0, (lum[i]! - min) / (max - min || 1))) ** 1.8;
+    const c = t < 0.5 ? mix(dark, mid, t / 0.5) : mix(mid, light, (t - 0.5) / 0.5);
+    d[i * 4] = c[0];
+    d[i * 4 + 1] = c[1];
+    d[i * 4 + 2] = c[2];
+  }
+  return out;
+}
+
+/** Монети всіх рівнів — один раз на сторінку: картинку вантажимо й перефарбовуємо в браузері, далі беремо з кешу. */
+const coinUrls = new Map<VipLevelId, string>();
+const coinListeners = new Set<() => void>();
+let coinVersion = 0;
+let coinLoading = false;
+
+function loadCoins(theme: DefaultTheme) {
+  if (coinLoading) return;
+  coinLoading = true;
+  const img = new Image();
+  img.onload = () => {
+    const canvas = document.createElement('canvas');
+    canvas.width = COIN_SIZE;
+    canvas.height = COIN_SIZE;
+    const ctx = canvas.getContext('2d', { willReadFrequently: true })!;
+    // Токени теми — CSS-змінні: підставляємо значення з :root, і в простих токенах, і всередині color-mix.
+    const styles = getComputedStyle(document.documentElement);
+    const resolve = (v: string) => v.replace(/var\((--[^)]+)\)/g, (m, name: string) => styles.getPropertyValue(name).trim() || m);
+    const levels: VipLevelId[] = ['bronze', 'silver', 'gold', 'platinum'];
+    const tones = levels.map((l) => tierTones(theme, l).map((c) => toRgb(ctx, resolve(c))) as [Rgb, Rgb, Rgb]);
+    ctx.clearRect(0, 0, COIN_SIZE, COIN_SIZE);
+    const scale = Math.min(COIN_SIZE / img.width, COIN_SIZE / img.height);
+    const w = img.width * scale;
+    const h = img.height * scale;
+    ctx.drawImage(img, (COIN_SIZE - w) / 2, (COIN_SIZE - h) / 2, w, h);
+    const source = ctx.getImageData(0, 0, COIN_SIZE, COIN_SIZE);
+    levels.forEach((level, i) => {
+      ctx.putImageData(recolor(source, tones[i]!), 0, 0);
+      coinUrls.set(level, canvas.toDataURL('image/png'));
+    });
+    coinVersion++;
+    coinListeners.forEach((l) => l());
+  };
+  img.src = COIN_SRC;
+}
+
+const subscribeCoins = (listener: () => void) => {
+  coinListeners.add(listener);
+  return () => coinListeners.delete(listener);
+};
+
+/** Порожня картинка, поки монети не готові (без спалаху типового подарунка BonusBanner). */
 const EMPTY_IMAGE = 'data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22/%3E';
 
-const noopSubscribe = () => () => {};
-
-/** Повертає (рівень) → data URL монети. */
+/** Повертає (рівень) → data URL монети. На сервері й до завантаження — порожня картинка. */
 function useCoinImage() {
   const theme = useTheme();
-  // На сервері :root недоступний — монету малюємо лише в браузері (після гідратації).
-  const client = useSyncExternalStore(noopSubscribe, () => true, () => false);
-  return (level: VipLevelId) => {
-    if (!client) return EMPTY_IMAGE;
-    const styles = getComputedStyle(document.documentElement);
-    // Підставляємо значення всіх CSS-змінних — і в простих токенах, і всередині color-mix.
-    const resolve = (v: string) => v.replace(/var\((--[^)]+)\)/g, (m, name: string) => styles.getPropertyValue(name).trim() || m);
-    return coinImage(theme, level, resolve);
-  };
+  useSyncExternalStore(subscribeCoins, () => coinVersion, () => 0);
+  useEffect(() => loadCoins(theme), [theme]);
+  return (level: VipLevelId) => coinUrls.get(level) ?? EMPTY_IMAGE;
 }
 
 // ——— Частини сторінки ———
