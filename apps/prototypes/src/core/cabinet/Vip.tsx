@@ -736,27 +736,42 @@ const LevelCard = styled.li<{ $level: VipLevelId; $state: LevelState; $highlight
   }};
   position: relative;
   scroll-snap-align: start;
-  transition: box-shadow 0.3s ease-out;
+  transition: box-shadow 0.4s ease-out;
+
+  /* Світіння підсвітки — окремим шаром: анімуємо лише прозорість (композитор), без перемальовування картки. */
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    box-shadow: 0 0 ${({ theme }) => theme.size['24']} ${({ theme }) => theme.size['4']} color-mix(in srgb, var(--vip-pulse) 45%, transparent);
+    opacity: 0;
+    pointer-events: none;
+  }
 
   ${({ $highlight }) => $highlight && highlighted}
 `;
 
 /**
  * Підсвітка картки після «See … benefits» (коментар стейкхолдера 24.11.2026): екран зсувається мало, тож показуємо,
- * куди саме — рамка brand і світіння, що згасає за 2 с. Без анімації — якщо гравець вимкнув рух у системі.
+ * куди саме — рамка brand (з'являється й гасне переходом) і м'яке світіння, що спалахує й тане за 1.6 с.
+ * Починається після прокрутки, а не під час неї. Без анімації світіння — якщо гравець вимкнув рух у системі.
  */
-const levelPulse = keyframes`
-  from { outline-color: var(--vip-pulse); outline-offset: 0; }
-  to { outline-color: transparent; outline-offset: 6px; }
+const levelGlow = keyframes`
+  0% { opacity: 0; }
+  25% { opacity: 1; }
+  100% { opacity: 0; }
 `;
 
 const highlighted = css`
-  outline: 2px solid transparent;
-  animation: ${levelPulse} 2s ease-out;
+  &::after {
+    animation: ${levelGlow} 1.6s ease-out both;
+  }
 
   @media (prefers-reduced-motion: reduce) {
-    animation: none;
-    outline-color: var(--vip-pulse);
+    &::after {
+      animation: none;
+    }
   }
 `;
 
@@ -1300,19 +1315,34 @@ export function VipPage({
 
   const benefits = benefitsProp ?? levelBenefits(level);
 
-  // «See … benefits»: прокрутка до картки наступного рівня по центру, фокус на неї (клавіатура й скрінрідер теж там) і підсвітка на 2 с.
+  // «See … benefits»: плавна прокрутка до картки наступного рівня по центру, фокус на неї (клавіатура й скрінрідер теж там),
+  // а коли прокрутка скінчилась — підсвітка на 1.6 с. Підсвітка під час прокрутки смикалась.
   const [highlight, setHighlight] = useState<VipLevelId | null>(null);
-  const highlightTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
-  useEffect(() => () => clearTimeout(highlightTimer.current), []);
+  const highlightTimers = useRef<ReturnType<typeof setTimeout>[]>([]);
+  const clearHighlightTimers = () => {
+    highlightTimers.current.forEach(clearTimeout);
+    highlightTimers.current = [];
+  };
+  useEffect(() => clearHighlightTimers, []);
   const showLevel = (id: VipLevelId) => {
     const card = document.getElementById(`vip-level-${id}`);
-    card?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    card?.focus({ preventScroll: true });
+    if (!card) return;
+    clearHighlightTimers();
     setHighlight(null);
-    clearTimeout(highlightTimer.current);
-    // Скидаємо й ставимо знову в наступному кадрі — повторне натискання перезапускає анімацію.
-    requestAnimationFrame(() => setHighlight(id));
-    highlightTimer.current = setTimeout(() => setHighlight(null), 2000);
+    let started = false;
+    const start = () => {
+      if (started) return;
+      started = true;
+      document.removeEventListener('scrollend', start, true);
+      setHighlight(id);
+      highlightTimers.current.push(setTimeout(() => setHighlight(null), 1600));
+    };
+    // scrollend не спливає, тож ловимо його на документі у фазі перехоплення — і для вікна, і для контейнера прокрутки.
+    // Якщо картка вже на місці, прокрутки й scrollend не буде — тоді стартуємо за запасним таймером.
+    document.addEventListener('scrollend', start, true);
+    highlightTimers.current.push(setTimeout(start, 900));
+    card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    card.focus({ preventScroll: true });
   };
 
   // Акцентний банер наступного рівня — бібліотечний BonusBanner: теплий брендовий градієнт, крапки, монета наступного рівня,
