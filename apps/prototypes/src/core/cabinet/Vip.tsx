@@ -539,35 +539,50 @@ const Ladder = styled.ol`
   list-style: none;
 `;
 
-const Step = styled.li`
-  display: grid;
+/** Колонка дня: стовпчик притиснутий до низу, під ним — день тижня. */
+const Step = styled.li<{ $state: 'past' | 'today' | 'future' }>`
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: ${({ theme }) => theme.size['4']};
   height: calc(${({ theme }) => theme.size['40']} * 2);
+  color: ${({ theme, $state }) => ($state === 'today' ? theme.content.usual.accent : theme.content.usual.muted)};
+  font: ${({ theme, $state }) => ($state === 'today' ? theme.typography.caption['10-strong'] : theme.typography.caption['10-base'])};
+  text-align: center;
 `;
 
 /**
  * Стовпчик дня — кнопка без дії під бібліотечним Tooltip: наведення чи фокус показують % і суму дня
  * (коментар 24.11.2026), на mobile тап відкриває ту саму підказку знизу.
+ * Підказка прив'язана до самого стовпчика й стоїть за 16px від його верху: бібліотека дає 12px (стрілка 8 + проміжок 4),
+ * ще 4px — невидимий верхній відступ кнопки. Зона наведення — уся висота колонки (::before), щоб низькі стовпчики було легко зачепити.
  */
-const StepButton = styled.button<{ $state: 'past' | 'today' | 'future' }>`
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-end;
-  gap: ${({ theme }) => theme.size['4']};
-  /* Tooltip обгортає кнопку в inline-flex — тягнемо її на всю колонку дня. */
-  flex: 1;
+const StepButton = styled.button<{ $state: 'past' | 'today' | 'future'; $share: number }>`
+  position: relative;
+  display: block;
   width: 100%;
-  height: 100%;
+  height: calc((${({ theme }) => theme.size['40']} * 2 - ${({ theme }) => theme.size['20']}) * ${({ $share }) => $share});
+  margin: ${({ theme }) => theme.size['4']} 0 0;
   padding: 0;
   border: 0;
-  border-radius: ${({ theme }) => theme.rounded.s};
-  background: none;
-  color: ${({ theme, $state }) => ($state === 'today' ? theme.content.usual.accent : theme.content.usual.muted)};
-  font: ${({ theme, $state }) => ($state === 'today' ? theme.typography.caption['10-strong'] : theme.typography.caption['10-base'])};
-  text-align: center;
+  border-radius: ${({ theme }) => `${theme.rounded.s} ${theme.rounded.s} 0 0`};
+  background: ${({ theme, $state }) =>
+    $state === 'today'
+      ? theme.bg.marker.feedback.success
+      : $state === 'past'
+        ? `color-mix(in srgb, ${theme.bg.marker.feedback.success} 55%, transparent)`
+        : theme.bg.action['raised-4']};
   cursor: default;
 
-  &:hover > span:first-child,
-  &:focus-visible > span:first-child {
+  &::before {
+    content: '';
+    position: absolute;
+    inset: auto 0 0;
+    height: calc(${({ theme }) => theme.size['40']} * 2 - ${({ theme }) => theme.size['20']});
+  }
+
+  &:hover,
+  &:focus-visible {
     filter: brightness(1.25);
   }
 
@@ -645,18 +660,6 @@ const SumArrow = styled.span`
 const RatePct = styled.span<{ $up?: boolean }>`
   color: ${({ theme, $up }) => ($up ? theme.content.marker.feedback.success : theme.content.usual.accent)};
   font: ${({ theme }) => theme.typography.text['s-12-strong']};
-`;
-
-const StepBar = styled.span<{ $state: 'past' | 'today' | 'future'; $share: number }>`
-  position: relative;
-  height: calc((100% - ${({ theme }) => theme.size['20']}) * ${({ $share }) => $share});
-  border-radius: ${({ theme }) => `${theme.rounded.s} ${theme.rounded.s} 0 0`};
-  background: ${({ theme, $state }) =>
-    $state === 'today'
-      ? theme.bg.marker.feedback.success
-      : $state === 'past'
-        ? `color-mix(in srgb, ${theme.bg.marker.feedback.success} 55%, transparent)`
-        : theme.bg.action['raised-4']};
 `;
 
 /** Сума над сьогоднішнім стовпчиком. */
@@ -1248,7 +1251,7 @@ function CashbackCard({ cashback, onClaim }: { cashback: VipCashback; onClaim: (
           const state = cashback.claimed || i + 1 > cashback.day ? 'future' : i + 1 === cashback.day ? 'today' : 'past';
           const sum = uah(cashbackAmount({ ...cashback, day: i + 1 }));
           return (
-            <Step key={DAYS[i]} aria-current={i + 1 === cashback.day ? 'date' : undefined}>
+            <Step key={DAYS[i]} $state={state} aria-current={i + 1 === cashback.day ? 'date' : undefined}>
               <Tooltip
                 content={`${r}% · ${sum}`}
                 title={DAYS[i]}
@@ -1256,13 +1259,11 @@ function CashbackCard({ cashback, onClaim }: { cashback: VipCashback; onClaim: (
                 open={openDay === i}
                 onOpenChange={(open) => setOpenDay((cur) => (open ? i : cur === i ? null : cur))}
               >
-                <StepButton type="button" $state={state} aria-label={`${DAYS[i]}, ${r}%`}>
-                  <StepBar $state={state} $share={r / CASHBACK_RATES[CASHBACK_RATES.length - 1]!} aria-hidden>
-                    {state === 'today' && <StepValue>{short(cashbackAmount({ ...cashback, day: i + 1 }))}</StepValue>}
-                  </StepBar>
-                  <span aria-hidden>{DAYS[i]}</span>
+                <StepButton type="button" $state={state} $share={r / CASHBACK_RATES[CASHBACK_RATES.length - 1]!} aria-label={`${DAYS[i]}, ${r}%`}>
+                  {state === 'today' && <StepValue aria-hidden>{short(cashbackAmount({ ...cashback, day: i + 1 }))}</StepValue>}
                 </StepButton>
               </Tooltip>
+              <span aria-hidden>{DAYS[i]}</span>
             </Step>
           );
         })}
