@@ -1,6 +1,6 @@
 'use client';
 
-import { ActionGroup, Badge, BonusBanner, Button, Callout, CustomBadge, Icons, ListCellSupport, Modal, ProgressBar, SocialIcon, Tabs, type SocialNetwork } from '@gg/ui';
+import { ActionGroup, Badge, BonusBanner, Button, Callout, CustomBadge, Icons, ListCellSupport, Modal, ProgressBar, SocialIcon, Tabs, Tooltip, type SocialNetwork } from '@gg/ui';
 import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 import styled, { css, keyframes, useTheme, type DefaultTheme } from 'styled-components';
 import { CabinetChrome, InfoSlot, type CabinetSection } from '../shared';
@@ -520,28 +520,6 @@ const MobileOnly = styled.div`
   }
 `;
 
-const Amount = styled.p`
-  margin: 0;
-  font: ${({ theme }) => theme.typography.headline.h3};
-`;
-
-const Between = styled.div`
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-end;
-  gap: ${({ theme }) => theme.size['16']};
-`;
-
-/** «Завтра» — праворуч, вирівняне по правому краю. */
-const Rate = styled(Stack)`
-  align-items: flex-end;
-  text-align: right;
-`;
-
-const Plus = styled.span`
-  color: ${({ theme }) => theme.content.marker.feedback.success};
-`;
-
 const Strong = styled.strong`
   color: ${({ theme }) => theme.content.usual.accent};
   font: ${({ theme }) => theme.typography.text['s-12-strong']};
@@ -556,19 +534,117 @@ const Ladder = styled.ol`
   grid-template-columns: repeat(7, minmax(0, 1fr));
   gap: ${({ theme }) => theme.size['4']};
   margin: 0;
-  padding: ${({ theme }) => theme.size['20']} 0 0;
+  /* Мінімальний відступ: підпис суми над стовпчиком і так має запас у висоті дня, а плитка бази вища за колишній рядок сум. */
+  padding: ${({ theme }) => theme.size['4']} 0 0;
   list-style: none;
 `;
 
-const Step = styled.li<{ $state: 'past' | 'today' | 'future' }>`
+const Step = styled.li`
+  display: grid;
+  height: calc(${({ theme }) => theme.size['40']} * 2);
+`;
+
+/**
+ * Стовпчик дня — кнопка без дії під бібліотечним Tooltip: наведення чи фокус показують % і суму дня
+ * (коментар 24.11.2026), на mobile тап відкриває ту саму підказку знизу.
+ */
+const StepButton = styled.button<{ $state: 'past' | 'today' | 'future' }>`
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
   gap: ${({ theme }) => theme.size['4']};
-  height: calc(${({ theme }) => theme.size['40']} * 2);
+  /* Tooltip обгортає кнопку в inline-flex — тягнемо її на всю колонку дня. */
+  flex: 1;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: ${({ theme }) => theme.rounded.s};
+  background: none;
   color: ${({ theme, $state }) => ($state === 'today' ? theme.content.usual.accent : theme.content.usual.muted)};
   font: ${({ theme, $state }) => ($state === 'today' ? theme.typography.caption['10-strong'] : theme.typography.caption['10-base'])};
   text-align: center;
+  cursor: default;
+
+  &:hover > span:first-child,
+  &:focus-visible > span:first-child {
+    filter: brightness(1.25);
+  }
+
+  &:focus-visible {
+    outline: 2px solid ${({ theme }) => theme.border.usual.brand};
+    outline-offset: 2px;
+  }
+`;
+
+/**
+ * Суми кешбеку одним рядком: база тижня на підкладці (головна), поруч «Today → Tomorrow».
+ * На mobile база — на всю ширину, «Today → Tomorrow» — під нею.
+ */
+const Sums = styled.div`
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  justify-content: space-between;
+  gap: ${({ theme }) => theme.size['12']};
+`;
+
+/** Підкладка бази — як плитка «Bonuses received» у рядку профілю. */
+const BaseTile = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: ${({ theme }) => theme.size['2']};
+  padding: ${({ theme }) => `${theme.size['8']} ${theme.size['16']}`};
+  border-radius: ${({ theme }) => theme.rounded.m};
+  background: ${({ theme }) => theme.bg.surface.base};
+
+  @media ${MOBILE} {
+    flex-basis: 100%;
+  }
+`;
+
+const BaseValue = styled.span`
+  color: ${({ theme }) => theme.content.usual.accent};
+  font: ${({ theme }) => theme.typography.headline.h3};
+`;
+
+/** «Today → Tomorrow» — теж на підкладці, заввишки як плитка бази. */
+const DaySums = styled.div`
+  display: flex;
+  align-items: center;
+  gap: ${({ theme }) => theme.size['12']};
+  padding: ${({ theme }) => `${theme.size['8']} ${theme.size['16']}`};
+  border-radius: ${({ theme }) => theme.rounded.m};
+  background: ${({ theme }) => theme.bg.surface.base};
+
+  @media ${MOBILE} {
+    flex-basis: 100%;
+    justify-content: space-between;
+  }
+`;
+
+const SumValue = styled.span`
+  color: ${({ theme }) => theme.content.usual.accent};
+  font: ${({ theme }) => theme.typography.text['l-16-strong']};
+  white-space: nowrap;
+`;
+
+/** Стрілка «сьогодні → завтра» — шеврон без кола, по центру між сумами. */
+const SumArrow = styled.span`
+  display: inline-flex;
+  flex-shrink: 0;
+  color: ${({ theme }) => theme.content.usual.muted};
+
+  & > svg {
+    width: ${({ theme }) => theme.size['20']};
+    height: ${({ theme }) => theme.size['20']};
+  }
+`;
+
+/** Відсоток дня в підписі: сьогодні — акцентний, завтра — зелений (ставка росте). */
+const RatePct = styled.span<{ $up?: boolean }>`
+  color: ${({ theme, $up }) => ($up ? theme.content.marker.feedback.success : theme.content.usual.accent)};
+  font: ${({ theme }) => theme.typography.text['s-12-strong']};
 `;
 
 const StepBar = styled.span<{ $state: 'past' | 'today' | 'future'; $share: number }>`
@@ -595,8 +671,8 @@ const StepValue = styled.span`
 `;
 
 /**
- * Аватар менеджера: фото, якщо бек його віддає, інакше — нейтральна іконка людини. Статусу «онлайн» немає:
- * гравці лише прив'язані до менеджера списком, присутність не відстежується (коментар стейкхолдера 24.11.2026).
+ * Аватар менеджера: фото, якщо бек його віддає, інакше — ігровий аватар у рамці (коментар 24.11.2026 «додати аватарку»).
+ * Статусу «онлайн» немає: гравці лише прив'язані до менеджера списком, присутність не відстежується.
  */
 const Portrait = styled.span`
   display: grid;
@@ -615,10 +691,14 @@ const Portrait = styled.span`
     object-fit: cover;
   }
 
-  & > svg {
-    width: ${({ theme }) => theme.size['28']};
-    height: ${({ theme }) => theme.size['28']};
-  }
+`;
+
+/** Аватар без фото — картинка з власною рамкою, без кола й підкладки. */
+const ManagerAvatar = styled.img`
+  flex-shrink: 0;
+  width: calc(${({ theme }) => theme.size['28']} * 2);
+  height: calc(${({ theme }) => theme.size['28']} * 2);
+  object-fit: contain;
 `;
 
 /** Контакти менеджера: дві плитки одна під одною — значення великим, телефон уміщається повністю. */
@@ -719,8 +799,7 @@ const levelFill = (i: number, current: number) =>
  * Картка рівня (референс — тарифні картки казино, у стилі GGBET): тло — метал рівня згори, що тане в поверхню,
  * приглушені: основний тон 22% згори, обводка 10%, обводка кольору рівня; поточний — рамка 2px brand і бейдж «Your level» (Badge brand) на ній. Закритий — замки.
  */
-const LevelCard = styled.li<{ $level: VipLevelId; $state: LevelState; $highlight?: boolean }>`
-  --vip-pulse: ${({ theme }) => theme.border.usual.brand};
+const LevelCard = styled.li<{ $level: VipLevelId; $state: LevelState; $next?: boolean }>`
   display: flex;
   flex-direction: column;
   gap: ${({ theme }) => theme.size['12']};
@@ -728,54 +807,68 @@ const LevelCard = styled.li<{ $level: VipLevelId; $state: LevelState; $highlight
   border-radius: ${({ theme }) => theme.rounded.l};
   background: ${({ theme, $level }) =>
     `linear-gradient(180deg, color-mix(in srgb, ${tierTones(theme, $level)[1]} 22%, transparent), transparent 70%), ${theme.bg.surface['raised-3']}`};
-  box-shadow: ${({ theme, $level, $state, $highlight }) => {
+  box-shadow: ${({ theme, $level, $state }) => {
     const [light] = tierTones(theme, $level);
-    return $state === 'active' || $highlight
+    return $state === 'active'
       ? `inset 0 0 0 2px ${theme.border.usual.brand}`
       : `inset 0 0 0 1px color-mix(in srgb, ${light} 10%, transparent)`;
   }};
   position: relative;
   scroll-snap-align: start;
-  transition: box-shadow 0.4s ease-out;
 
-  /* Світіння підсвітки — окремим шаром: анімуємо лише прозорість (композитор), без перемальовування картки. */
+  ${({ $next }) => $next && nextLevel}
+`;
+
+/** Перевага наступного рівня в описі банера — жирним brand-помаранчевим, щоб вирізнялась у тексті. */
+const PerkHighlight = styled.strong`
+  color: ${({ theme }) => theme.content.usual.brand};
+  font: ${({ theme }) => theme.typography.text['s-12-strong']};
+`;
+
+/**
+ * Наступний рівень позначено постійно (коментар 24.11.2026, варіант 3): рамка 2px в основному тоні металу рівня
+ * і бейдж «Next level» на ній — видно й без кнопки, і без анімацій.
+ */
+const nextLevel = css<{ $level: VipLevelId }>`
+  box-shadow: ${({ theme, $level }) => `inset 0 0 0 2px ${tierTones(theme, $level)[1]}`};
+`;
+
+const shineSweep = keyframes`
+  from { transform: translateX(-100%); }
+  to { transform: translateX(100%); }
+`;
+
+/**
+ * Відблиск по металу після «See … benefits»: одна діагональна смуга світла проходить через картку за 1.2 с.
+ * Окремий шар з overflow: hidden — бейдж «Next level» на рамці не обрізається. Без руху — нічого не показуємо.
+ */
+const Shine = styled.span<{ $level: VipLevelId }>`
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  pointer-events: none;
+
   &::after {
     content: '';
     position: absolute;
     inset: 0;
-    border-radius: inherit;
-    box-shadow: 0 0 ${({ theme }) => theme.size['24']} ${({ theme }) => theme.size['4']} color-mix(in srgb, var(--vip-pulse) 45%, transparent);
-    opacity: 0;
-    pointer-events: none;
-  }
-
-  ${({ $highlight }) => $highlight && highlighted}
-`;
-
-/**
- * Підсвітка картки після «See … benefits» (коментар стейкхолдера 24.11.2026): екран зсувається мало, тож показуємо,
- * куди саме — рамка brand (з'являється й гасне переходом) і м'яке світіння, що спалахує й тане за 1.6 с.
- * Починається після прокрутки, а не під час неї. Без анімації світіння — якщо гравець вимкнув рух у системі.
- */
-const levelGlow = keyframes`
-  0% { opacity: 0; }
-  25% { opacity: 1; }
-  100% { opacity: 0; }
-`;
-
-const highlighted = css`
-  &::after {
-    animation: ${levelGlow} 1.6s ease-out both;
+    background: linear-gradient(
+      110deg,
+      transparent 30%,
+      ${({ theme, $level }) => `color-mix(in srgb, ${tierTones(theme, $level)[0]} 35%, transparent)`} 50%,
+      transparent 70%
+    );
+    transform: translateX(-100%);
+    animation: ${shineSweep} 1.2s ease-in-out both;
   }
 
   @media (prefers-reduced-motion: reduce) {
-    &::after {
-      animation: none;
-    }
+    display: none;
   }
 `;
 
-/** Ярлик поточного рівня — бібліотечний Badge brand на верхній рамці картки по центру. */
+/** Ярлик на верхній рамці картки по центру: «Your level» (Badge brand) чи «Next level» (Badge warning). */
 const CurrentTag = styled.span`
   position: absolute;
   top: 0;
@@ -1096,41 +1189,80 @@ function CashbackCard({ cashback, onClaim }: { cashback: VipCashback; onClaim: (
   const tomorrow = tomorrowRate !== undefined ? cashbackAmount({ ...cashback, day: cashback.day + 1 }) : undefined;
   const left = days - cashback.day;
   const short = (v: number) => uah(v).replace('.00 UAH', '');
+  // Підказка над стовпчиком — лише одна: інакше стара, що ще гасне (чи лишилась на фокусі після кліку), висить поруч із новою.
+  const [openDay, setOpenDay] = useState<number | null>(null);
   return (
     <Card>
-      <Between>
-        <Stack>
+      {/* Усі суми одним рядком (коментар 24.11.2026): база тижня, сьогодні й завтра — картка не вища, ніж була, менеджер поруч не тягнеться. */}
+      <Sums>
+        {/* Головна сума — база тижня на підкладці, як «Bonuses received» у профілі. */}
+        <BaseTile>
           {/* div, а не p: усередині — <dialog> модалки умов, а він не може бути нащадком <p>. */}
           <Caption as="div">
-            {cashback.claimed ? 'Claimed this week:' : `You earned (${rate}%):`}
-            {/* На mobile заголовка блоку з «i» немає (кешбек — вкладка), тож умови відкриваються звідси. */}
-            <MobileInline>
-              <CaptionInfoSlot>
+            Cashback base
+            <CaptionInfoSlot>
+              {/* Desktop — підказка з формулою; mobile (вкладка без заголовка з «i») — повні умови кешбеку. */}
+              <DesktopInline>
+                <InfoHint label="How the base is calculated" title="Cashback base">
+                  Bets − winnings − bonus transfers this week. Cashback = base × rate of the day.
+                </InfoHint>
+              </DesktopInline>
+              <MobileInline>
                 <CashbackInfo day={cashback.day} />
-              </CaptionInfoSlot>
-            </MobileInline>
+              </MobileInline>
+            </CaptionInfoSlot>
           </Caption>
-          <Amount>{uah(cashback.claimed ? 0 : amount)}</Amount>
-        </Stack>
-        {!cashback.claimed && tomorrow !== undefined && (
-          <Rate>
+          <BaseValue>{num(cashback.base)} UAH</BaseValue>
+        </BaseTile>
+        {/* Поруч: сьогодні → завтра — скільки дасть один день очікування. */}
+        <DaySums>
+          <Stack>
             <Caption>
-              Tomorrow sum <Plus>(+{tomorrowRate! - rate}%)</Plus>:
+              {cashback.claimed ? (
+                'Claimed this week'
+              ) : (
+                <>
+                  Today · <RatePct>{rate}%</RatePct>
+                </>
+              )}
             </Caption>
-            <Amount>{uah(tomorrow)}</Amount>
-          </Rate>
-        )}
-      </Between>
+            <SumValue>{uah(cashback.claimed ? 0 : amount)}</SumValue>
+          </Stack>
+          {!cashback.claimed && tomorrow !== undefined && (
+            <>
+              <SumArrow aria-hidden>
+                <Icons.ChevronRightIcon />
+              </SumArrow>
+              <Stack>
+                <Caption>
+                  Tomorrow · <RatePct $up>{tomorrowRate}%</RatePct>
+                </Caption>
+                <SumValue>{uah(tomorrow)}</SumValue>
+              </Stack>
+            </>
+          )}
+        </DaySums>
+      </Sums>
       <Ladder aria-label="Cashback amount by day">
         {CASHBACK_RATES.map((r, i) => {
           const state = cashback.claimed || i + 1 > cashback.day ? 'future' : i + 1 === cashback.day ? 'today' : 'past';
           const sum = uah(cashbackAmount({ ...cashback, day: i + 1 }));
           return (
-            <Step key={DAYS[i]} $state={state} aria-current={i + 1 === cashback.day ? 'date' : undefined} aria-label={`${DAYS[i]}: ${r}%, ${sum}`}>
-              <StepBar $state={state} $share={r / CASHBACK_RATES[CASHBACK_RATES.length - 1]!} aria-hidden>
-                {state === 'today' && <StepValue>{short(cashbackAmount({ ...cashback, day: i + 1 }))}</StepValue>}
-              </StepBar>
-              <span aria-hidden>{DAYS[i]}</span>
+            <Step key={DAYS[i]} aria-current={i + 1 === cashback.day ? 'date' : undefined}>
+              <Tooltip
+                content={`${r}% · ${sum}`}
+                title={DAYS[i]}
+                closeLabel="Close"
+                open={openDay === i}
+                onOpenChange={(open) => setOpenDay((cur) => (open ? i : cur === i ? null : cur))}
+              >
+                <StepButton type="button" $state={state} aria-label={`${DAYS[i]}, ${r}%`}>
+                  <StepBar $state={state} $share={r / CASHBACK_RATES[CASHBACK_RATES.length - 1]!} aria-hidden>
+                    {state === 'today' && <StepValue>{short(cashbackAmount({ ...cashback, day: i + 1 }))}</StepValue>}
+                  </StepBar>
+                  <span aria-hidden>{DAYS[i]}</span>
+                </StepButton>
+              </Tooltip>
             </Step>
           );
         })}
@@ -1175,7 +1307,13 @@ function ManagerCard({ photo }: { photo?: string }) {
   return (
     <Card>
       <Profile>
-        <Portrait aria-hidden>{photo ? <img src={photo} alt="" /> : <Icons.NavigationProfileIcon />}</Portrait>
+        {photo ? (
+          <Portrait aria-hidden>
+            <img src={photo} alt="" />
+          </Portrait>
+        ) : (
+          <ManagerAvatar src="/core/home/avatar.png" alt="" />
+        )}
         <Stack>
           <NameRow>Dmytro</NameRow>
           <Caption>Your personal VIP manager</Caption>
@@ -1316,8 +1454,9 @@ export function VipPage({
   const benefits = benefitsProp ?? levelBenefits(level);
 
   // «See … benefits»: плавна прокрутка до картки наступного рівня по центру, фокус на неї (клавіатура й скрінрідер теж там),
-  // а коли прокрутка скінчилась — підсвітка на 1.6 с. Підсвітка під час прокрутки смикалась.
+  // а коли прокрутка скінчилась — один відблиск по картці (1.2 с). Під час прокрутки анімація смикалась.
   const [highlight, setHighlight] = useState<VipLevelId | null>(null);
+  const [highlightRun, setHighlightRun] = useState(0);
   const highlightTimers = useRef<ReturnType<typeof setTimeout>[]>([]);
   const clearHighlightTimers = () => {
     highlightTimers.current.forEach(clearTimeout);
@@ -1335,7 +1474,8 @@ export function VipPage({
       started = true;
       document.removeEventListener('scrollend', start, true);
       setHighlight(id);
-      highlightTimers.current.push(setTimeout(() => setHighlight(null), 1600));
+      setHighlightRun((n) => n + 1);
+      highlightTimers.current.push(setTimeout(() => setHighlight(null), 1400));
     };
     // scrollend не спливає, тож ловимо його на документі у фазі перехоплення — і для вікна, і для контейнера прокрутки.
     // Якщо картка вже на місці, прокрутки й scrollend не буде — тоді стартуємо за запасним таймером.
@@ -1352,7 +1492,14 @@ export function VipPage({
       pattern
       image={coin(next.id)}
       title={showProgress ? `${num(next.from - TOTAL_BETS)} UAH to ${next.name} level` : `Keep betting to unlock ${next.name}`}
-      description={`${next.name} unlocks ${next.cashback} cashback and a ${next.withdrawalLimit} withdrawal limit.`}
+      description={
+        // Переваги наступного рівня — жирним помаранчевим, щоб вирізнялись у тексті (коментар 24.11.2026).
+        <>
+          {next.name} unlocks <PerkHighlight>{next.cashback} cashback</PerkHighlight>,{' '}
+          <PerkHighlight>{next.birthday} birthday gift</PerkHighlight> and a{' '}
+          <PerkHighlight>{next.withdrawalLimit} withdrawal limit</PerkHighlight>.
+        </>
+      }
       progress={
         showProgress
           ? { value: TOTAL_BETS - current.from, max: next.from - current.from, label: `${num(TOTAL_BETS)} / ${num(next.from)} UAH`, 'aria-label': `Progress to ${next.name}` }
@@ -1510,13 +1657,22 @@ export function VipPage({
                     tabIndex={-1}
                     $level={l.id}
                     $state={state}
-                    $highlight={highlight === l.id}
+                    $next={l.id === next?.id}
                     aria-current={state === 'active' ? 'true' : undefined}
                   >
                     {state === 'active' && (
                       <CurrentTag>
                         <Badge variant="brand">Your level</Badge>
                       </CurrentTag>
+                    )}
+                    {l.id === next?.id && (
+                      <>
+                        <CurrentTag>
+                          <Badge variant="warning">Next level</Badge>
+                        </CurrentTag>
+                        {/* Ключ — щоб відблиск програвався заново на кожне натискання. */}
+                        {highlight === l.id && <Shine key={highlightRun} $level={l.id} aria-hidden />}
+                      </>
                     )}
                     <LevelHead>
                       <LevelCoin src={coin(l.id)} alt="" />
