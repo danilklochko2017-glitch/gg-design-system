@@ -156,25 +156,27 @@ function toRgb(ctx: CanvasRenderingContext2D, color: string): Rgb {
 const mix = (a: Rgb, b: Rgb, t: number): Rgb => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
 
 /**
- * Перефарбовує піксели монети: яскравість (нормована по самій монеті) 0 → dark, 0.5 → mid, 1 → light.
- * Гамма 1.8 поглиблює тіні: у вихідній помаранчевій монеті вони світлі, і без неї метал виходив пласким.
+ * Перефарбовує піксели монети (gradient map): рельєф 0 → dark, 0.5 → mid, 1 → light.
+ * Рельєф — не загальна яскравість: у помаранчевої монети червоний канал майже сталий, і зірка зливалась із тлом.
+ * Світлотінь видно в зеленому й синьому каналах — їх і беремо (0.6 G + 0.4 B), нормуємо по самій монеті
+ * (2-й і 99.5-й перцентилі, щоб поодинокі відблиски не стискали решту) і підсилюємо м'якою S-кривою.
  */
 function recolor(source: ImageData, [light, mid, dark]: [Rgb, Rgb, Rgb]) {
   const out = new ImageData(new Uint8ClampedArray(source.data), source.width, source.height);
   const d = out.data;
-  let min = 1;
-  let max = 0;
-  const lum = new Float32Array(d.length / 4);
-  for (let i = 0; i < lum.length; i++) {
-    const l = (0.2126 * d[i * 4]! + 0.7152 * d[i * 4 + 1]! + 0.0722 * d[i * 4 + 2]!) / 255;
-    lum[i] = l;
-    if (d[i * 4 + 3]! > 128) {
-      min = Math.min(min, l);
-      max = Math.max(max, l);
-    }
+  const relief = new Float32Array(d.length / 4);
+  const opaque: number[] = [];
+  for (let i = 0; i < relief.length; i++) {
+    const r = (0.6 * d[i * 4 + 1]! + 0.4 * d[i * 4 + 2]!) / 255;
+    relief[i] = r;
+    if (d[i * 4 + 3]! > 128) opaque.push(r);
   }
-  for (let i = 0; i < lum.length; i++) {
-    const t = Math.min(1, Math.max(0, (lum[i]! - min) / (max - min || 1))) ** 1.8;
+  opaque.sort((a, b) => a - b);
+  const lo = opaque[Math.floor(0.02 * (opaque.length - 1))] ?? 0;
+  const hi = opaque[Math.floor(0.995 * (opaque.length - 1))] ?? 1;
+  for (let i = 0; i < relief.length; i++) {
+    const x = Math.min(1, Math.max(0, (relief[i]! - lo) / (hi - lo || 1)));
+    const t = x * x * (3 - 2 * x);
     const c = t < 0.5 ? mix(dark, mid, t / 0.5) : mix(mid, light, (t - 0.5) / 0.5);
     d[i * 4] = c[0];
     d[i * 4 + 1] = c[1];
