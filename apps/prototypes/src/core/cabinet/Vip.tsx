@@ -867,6 +867,8 @@ const PerkRows = styled.dl`
 
   & dd {
     margin: 0;
+    /* Значення — під текстом підпису, а не під іконкою: іконка 16 + відступ 8. */
+    padding-left: calc(${({ theme }) => theme.size['16']} + ${({ theme }) => theme.size['8']});
   }
 `;
 
