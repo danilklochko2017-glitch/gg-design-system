@@ -1,8 +1,8 @@
 'use client';
 
-import { Badge, BonusBanner, ListCellSupport, Button, CustomBadge, Icons, ProgressBar, SocialIcon, Tabs, type SocialNetwork } from '@gg/ui';
-import { useSyncExternalStore, type ReactNode } from 'react';
-import styled, { useTheme, type DefaultTheme } from 'styled-components';
+import { ActionGroup, Badge, BonusBanner, Button, Callout, CustomBadge, Icons, ListCellSupport, Modal, ProgressBar, SocialIcon, Tabs, type SocialNetwork } from '@gg/ui';
+import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
+import styled, { css, keyframes, useTheme, type DefaultTheme } from 'styled-components';
 import { CabinetChrome, InfoSlot, type CabinetSection } from '../shared';
 import { Block, CabinetTitle, Caption, InfoHint, Lead, Panel } from './parts';
 
@@ -305,11 +305,11 @@ const Stats = styled.dl`
     font: ${({ theme }) => theme.typography.text['l-16-strong']};
   }
 
-  /* Mobile: три цифри в плашці під профілем — рівні колонки з лініями між ними; «VIP since» переїжджає сюди з підпису. */
+  /* Mobile: дві цифри в плашці під профілем — рівні колонки з лінією між ними; «VIP since» переїжджає сюди з підпису. */
   @media ${MOBILE} {
     width: 100%;
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 0;
     padding: ${({ theme }) => `${theme.size['12']} 0`};
     border-radius: ${({ theme }) => theme.rounded.m};
@@ -332,7 +332,7 @@ const Stats = styled.dl`
   }
 `;
 
-/** Лише на mobile (третя цифра — «VIP since»). */
+/** Лише на mobile (друга цифра — «VIP since»). */
 const MobileStat = styled.div`
   @media not all and ${MOBILE} {
     && {
@@ -342,6 +342,15 @@ const MobileStat = styled.div`
 `;
 
 /** Лише на desktop (хвіст підпису «· VIP member since …»). */
+/** Лише на mobile, у рядку тексту («i» умов кешбеку у вкладці). */
+const MobileInline = styled.span`
+  display: none;
+
+  @media ${MOBILE} {
+    display: inline;
+  }
+`;
+
 const DesktopInline = styled.span`
   @media ${MOBILE} {
     display: none;
@@ -521,29 +530,30 @@ const StepValue = styled.span`
   white-space: nowrap;
 `;
 
-/** Портрет-плейсхолдер (фото немає): ініціал на фіолетовому градієнті rainbow, крапка «онлайн». */
+/**
+ * Аватар менеджера: фото, якщо бек його віддає, інакше — нейтральна іконка людини. Статусу «онлайн» немає:
+ * гравці лише прив'язані до менеджера списком, присутність не відстежується (коментар стейкхолдера 24.11.2026).
+ */
 const Portrait = styled.span`
-  position: relative;
   display: grid;
   place-items: center;
   flex-shrink: 0;
   width: calc(${({ theme }) => theme.size['28']} * 2);
   height: calc(${({ theme }) => theme.size['28']} * 2);
+  overflow: hidden;
   border-radius: 50%;
-  background: linear-gradient(135deg, ${({ theme }) => theme.rainbow.violet['300']}, ${({ theme }) => theme.rainbow.violet['700']});
-  color: ${({ theme }) => theme.color.white};
-  font: ${({ theme }) => theme.typography.headline.h3};
+  background: ${({ theme }) => theme.bg.surface.base};
+  color: ${({ theme }) => theme.content.usual.regular};
 
-  &::after {
-    content: '';
-    position: absolute;
-    right: 0;
-    bottom: 0;
-    width: ${({ theme }) => theme.size['14']};
-    height: ${({ theme }) => theme.size['14']};
-    border: ${({ theme }) => `${theme.size['2']} solid ${theme.bg.surface['raised-3']}`};
-    border-radius: 50%;
-    background: ${({ theme }) => theme.bg.marker.feedback.success};
+  & > img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  & > svg {
+    width: ${({ theme }) => theme.size['28']};
+    height: ${({ theme }) => theme.size['28']};
   }
 `;
 
@@ -645,7 +655,8 @@ const levelFill = (i: number, current: number) =>
  * Картка рівня (референс — тарифні картки казино, у стилі GGBET): тло — метал рівня згори, що тане в поверхню,
  * приглушені: основний тон 22% згори, обводка 10%, обводка кольору рівня; поточний — рамка 2px brand і бейдж «Your level» (Badge brand) на ній. Закритий — замки.
  */
-const LevelCard = styled.li<{ $level: VipLevelId; $state: LevelState }>`
+const LevelCard = styled.li<{ $level: VipLevelId; $state: LevelState; $highlight?: boolean }>`
+  --vip-pulse: ${({ theme }) => theme.border.usual.brand};
   display: flex;
   flex-direction: column;
   gap: ${({ theme }) => theme.size['12']};
@@ -653,14 +664,36 @@ const LevelCard = styled.li<{ $level: VipLevelId; $state: LevelState }>`
   border-radius: ${({ theme }) => theme.rounded.l};
   background: ${({ theme, $level }) =>
     `linear-gradient(180deg, color-mix(in srgb, ${tierTones(theme, $level)[1]} 22%, transparent), transparent 70%), ${theme.bg.surface['raised-3']}`};
-  box-shadow: ${({ theme, $level, $state }) => {
+  box-shadow: ${({ theme, $level, $state, $highlight }) => {
     const [light] = tierTones(theme, $level);
-    return $state === 'active'
+    return $state === 'active' || $highlight
       ? `inset 0 0 0 2px ${theme.border.usual.brand}`
       : `inset 0 0 0 1px color-mix(in srgb, ${light} 10%, transparent)`;
   }};
   position: relative;
   scroll-snap-align: start;
+  transition: box-shadow 0.3s ease-out;
+
+  ${({ $highlight }) => $highlight && highlighted}
+`;
+
+/**
+ * Підсвітка картки після «See … benefits» (коментар стейкхолдера 24.11.2026): екран зсувається мало, тож показуємо,
+ * куди саме — рамка brand і світіння, що згасає за 2 с. Без анімації — якщо гравець вимкнув рух у системі.
+ */
+const levelPulse = keyframes`
+  from { outline-color: var(--vip-pulse); outline-offset: 0; }
+  to { outline-color: transparent; outline-offset: 6px; }
+`;
+
+const highlighted = css`
+  outline: 2px solid transparent;
+  animation: ${levelPulse} 2s ease-out;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+    outline-color: var(--vip-pulse);
+  }
 `;
 
 /** Ярлик поточного рівня — бібліотечний Badge brand на верхній рамці картки по центру. */
@@ -770,21 +803,204 @@ const Perk = styled.li<{ $level: VipLevelId; $locked: boolean }>`
   }
 `;
 
+/**
+ * Картка рівня без порогів (рішення 24.11.2026): замість суми ставок і смуги — головна перевага великим (кешбек у кольорі
+ * металу рівня), у закритих поруч — приріст кешбеку до поточного рівня; решта переваг — плашкою рядків «назва — значення» від лівого краю.
+ */
+const LevelHero = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: ${({ theme }) => theme.size['2']};
+`;
+
+const HeroValue = styled.p<{ $level: VipLevelId }>`
+  display: flex;
+  align-items: baseline;
+  gap: ${({ theme }) => theme.size['8']};
+  margin: 0;
+  color: ${({ theme, $level }) => tierTones(theme, $level)[0]};
+  font: ${({ theme }) => theme.typography.headline.h1};
+`;
+
+/** Приріст до поточного рівня — зелений, як «+1.5%» у кешбеку. */
+const Gain = styled.span`
+  color: ${({ theme }) => theme.content.marker.feedback.success};
+  font: ${({ theme }) => theme.typography.text['s-12-strong']};
+  white-space: nowrap;
+`;
+
+const PerkRows = styled.dl`
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  overflow: hidden;
+  border-radius: ${({ theme }) => theme.rounded.m};
+  background: color-mix(in srgb, ${({ theme }) => theme.bg.surface.base} 70%, transparent);
+
+  /* Підпис згори, значення під ним — обидва від лівого краю плашки, як у плитках переваг; у вузькій картці (4 колонки) суми до 5 000 000 UAH не тиснуть підпис. */
+  & > div {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: ${({ theme }) => theme.size['2']};
+    padding: ${({ theme }) => `${theme.size['8']} ${theme.size['12']}`};
+  }
+
+  & > div + div {
+    box-shadow: inset 0 1px 0 ${({ theme }) => theme.border.usual['w-base']};
+  }
+
+  & dt {
+    display: flex;
+    align-items: center;
+    gap: ${({ theme }) => theme.size['8']};
+    min-width: 0;
+    color: ${({ theme }) => theme.content.usual.regular};
+    font: ${({ theme }) => theme.typography.text['s-12-base']};
+  }
+
+  & dt > svg {
+    flex-shrink: 0;
+    width: ${({ theme }) => theme.size['16']};
+    height: ${({ theme }) => theme.size['16']};
+  }
+
+  & dd {
+    margin: 0;
+  }
+`;
+
+const PerkValue = styled.span<{ $locked: boolean }>`
+  color: ${({ theme, $locked }) => ($locked ? theme.content.usual.regular : theme.content.usual.accent)};
+  font: ${({ theme }) => theme.typography.text['m-14-strong']};
+  white-space: nowrap;
+`;
+
+/** Число з рядка рівня: «1 200 UAH» → 1200, «10.5%» → 10.5. */
+const amountOf = (value: string) => Number.parseFloat(value.replace(/[^\d.]/g, ''));
+
+/** Приріст значення рівня відносно поточного: «+5%», «+4 000 UAH»; немає приросту — undefined. */
+function gainOf(value: string, base: string) {
+  const diff = amountOf(value) - amountOf(base);
+  if (!(diff > 0)) return undefined;
+  return value.endsWith('%') ? `+${Number(diff.toFixed(1))}%` : `+${num(diff)} UAH`;
+}
+
 // ——— Блоки ———
 
-const CASHBACK_INFO = (
-  <>
-    <p>Cashback is calculated based on your gaming activity during a 7-day cycle — from Monday to Sunday.</p>
-    <p>How cashback is calculated:</p>
-    <ul>
-      <li>Only bets placed with real balance are considered in the calculation.</li>
-      <li>The cashback amount is calculated using the formula: (total bets − total winnings − total bonus transfers) × cashback %.</li>
-      <li>Bonus transfers are accounted for all bonuses during the respective week.</li>
-    </ul>
-    <p>The cashback percentage depends on the day of the 7-day cycle: {CASHBACK_RATES.map((r, i) => `${DAYS[i]} ${r}%`).join(', ')}.</p>
-    <p>You can claim cashback once a week. Not claimed by Sunday? We&apos;ll credit it automatically.</p>
-  </>
-);
+/**
+ * Умови кешбеку — повноцінна модалка (Modal @gg/ui), а не тултип: у тултипа бібліотеки немає таблиць і плашок,
+ * а довідку промо гравці читають розділами (коментар стейкхолдера 24.11.2026). На mobile Modal сам притиснутий до низу.
+ * Зміст — GGPROD-13422: цикл, % за днями, формула (Callout), правила; одна дія — «Got it».
+ */
+const InfoSections = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: ${({ theme }) => theme.size['20']};
+  color: ${({ theme }) => theme.content.usual.regular};
+  font: ${({ theme }) => theme.typography.text['m-14-base']};
+
+  & p,
+  & ul {
+    margin: 0;
+  }
+`;
+
+const InfoSection = styled.section`
+  display: flex;
+  flex-direction: column;
+  gap: ${({ theme }) => theme.size['8']};
+`;
+
+const InfoHeading = styled.h3`
+  margin: 0;
+  color: ${({ theme }) => theme.content.usual.accent};
+  font: ${({ theme }) => theme.typography.text['l-16-strong']};
+`;
+
+/** % за днями — 7 плиток: день згори, відсоток під ним; сьогодні — brand-обводка. */
+const RateTable = styled.dl`
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: ${({ theme }) => theme.size['4']};
+  margin: 0;
+
+  & > div {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: ${({ theme }) => theme.size['2']};
+    padding: ${({ theme }) => `${theme.size['8']} 0`};
+    border-radius: ${({ theme }) => theme.rounded.m};
+    background: ${({ theme }) => theme.bg.surface.base};
+  }
+
+  & > div[aria-current] {
+    box-shadow: inset 0 0 0 1px ${({ theme }) => theme.border.usual.brand};
+  }
+
+  & dt {
+    color: ${({ theme }) => theme.content.usual.regular};
+    font: ${({ theme }) => theme.typography.text['s-12-base']};
+  }
+
+  & dd {
+    margin: 0;
+    color: ${({ theme }) => theme.content.usual.accent};
+    font: ${({ theme }) => theme.typography.text['m-14-strong']};
+  }
+`;
+
+const InfoList = styled.ul`
+  display: flex;
+  flex-direction: column;
+  gap: ${({ theme }) => theme.size['8']};
+  padding-left: ${({ theme }) => theme.size['20']};
+`;
+
+/** «i» біля заголовка Cashback → модалка з умовами. day — поточний день циклу (підсвічений у таблиці). */
+function CashbackInfo({ day }: { day?: number }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <Button variant="tertiary" size="md" icon={<Icons.InfoIcon />} aria-label="About cashback" aria-haspopup="dialog" onClick={() => setOpen(true)} />
+      <Modal
+        open={open}
+        onClose={() => setOpen(false)}
+        title="How cashback works"
+        closeLabel="Close"
+        actions={<ActionGroup primary={{ label: 'Got it', onClick: () => setOpen(false) }} />}
+      >
+        <InfoSections>
+          <p>Cashback grows every day of a 7-day cycle — from Monday to Sunday. The longer you wait, the bigger the rate.</p>
+          <InfoSection>
+            <InfoHeading>Rate by day</InfoHeading>
+            <RateTable>
+              {CASHBACK_RATES.map((r, i) => (
+                <div key={DAYS[i]} aria-current={day === i + 1 ? 'date' : undefined}>
+                  <dt>{DAYS[i]}</dt>
+                  <dd>{r}%</dd>
+                </div>
+              ))}
+            </RateTable>
+          </InfoSection>
+          <InfoSection>
+            <InfoHeading>How it&apos;s calculated</InfoHeading>
+            <Callout variant="info" title="(bets − winnings − bonus transfers) × rate of the day" />
+          </InfoSection>
+          <InfoSection>
+            <InfoHeading>Good to know</InfoHeading>
+            <InfoList>
+              <li>Only bets with real balance count.</li>
+              <li>Bonus transfers include all bonuses of the week.</li>
+              <li>You can claim cashback once a week. Not claimed by Sunday? We&apos;ll credit it automatically.</li>
+            </InfoList>
+          </InfoSection>
+        </InfoSections>
+      </Modal>
+    </>
+  );
+}
 
 /**
  * Кешбек тижня — контент як у Figma 6193:7810: «You earned (5%)» → «Tomorrow sum (+1.5%)», «Day N of 7. Wait … to get the full amount!»,
@@ -803,7 +1019,16 @@ function CashbackCard({ cashback, onClaim }: { cashback: VipCashback; onClaim: (
     <Card>
       <Between>
         <Stack>
-          <Caption>{cashback.claimed ? 'Claimed this week:' : `You earned (${rate}%):`}</Caption>
+          {/* div, а не p: усередині — <dialog> модалки умов, а він не може бути нащадком <p>. */}
+          <Caption as="div">
+            {cashback.claimed ? 'Claimed this week:' : `You earned (${rate}%):`}
+            {/* На mobile заголовка блоку з «i» немає (кешбек — вкладка), тож умови відкриваються звідси. */}
+            <MobileInline>
+              <CaptionInfoSlot>
+                <CashbackInfo day={cashback.day} />
+              </CaptionInfoSlot>
+            </MobileInline>
+          </Caption>
           <Amount>{uah(cashback.claimed ? 0 : amount)}</Amount>
         </Stack>
         {!cashback.claimed && tomorrow !== undefined && (
@@ -862,21 +1087,16 @@ const MESSENGERS: { network: SocialNetwork; label: string; href: string }[] = [
 ];
 
 /**
- * VIP-менеджер: портрет з ініціалом (фото немає) і «онлайн», графік однаковий для всіх,
+ * VIP-менеджер: аватар (фото чи іконка), без статусу «онлайн»; графік однаковий для всіх,
  * спільна VIP-лінія; месенджери — унизу картки, урівень із кнопкою кешбеку.
  */
-function ManagerCard() {
+function ManagerCard({ photo }: { photo?: string }) {
   return (
     <Card>
       <Profile>
-        <Portrait aria-hidden>D</Portrait>
+        <Portrait aria-hidden>{photo ? <img src={photo} alt="" /> : <Icons.NavigationProfileIcon />}</Portrait>
         <Stack>
-          <NameRow>
-            Dmytro
-            <Badge variant="success" lowContrast>
-              Online
-            </Badge>
-          </NameRow>
+          <NameRow>Dmytro</NameRow>
           <Caption>Your personal VIP manager</Caption>
         </Stack>
       </Profile>
@@ -991,7 +1211,14 @@ export function VipPage({
   balance,
   onMenuItem,
   benefits: benefitsProp,
+  showProgress = false,
 }: {
+  /**
+   * Показувати, скільки ставок до рівня: сума й прогрес у банері, «Total bets to reach the level» і смуги в матриці.
+   * Типово — ні (рішення 24.11.2026): перехід між рівнями не гарантований сумою, тож банер «Keep betting to unlock …»,
+   * а картки рівнів — з кешбеком великим і приростом переваг замість порогів. true — запасний варіант, якщо пороги дозволять показувати.
+   */
+  showProgress?: boolean;
   level?: VipLevelId;
   cashback?: VipCashback | null;
   onClaim?: () => void;
@@ -1007,24 +1234,43 @@ export function VipPage({
 
   const benefits = benefitsProp ?? levelBenefits(level);
 
+  // «See … benefits»: прокрутка до картки наступного рівня по центру, фокус на неї (клавіатура й скрінрідер теж там) і підсвітка на 2 с.
+  const [highlight, setHighlight] = useState<VipLevelId | null>(null);
+  const highlightTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  useEffect(() => () => clearTimeout(highlightTimer.current), []);
+  const showLevel = (id: VipLevelId) => {
+    const card = document.getElementById(`vip-level-${id}`);
+    card?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    card?.focus({ preventScroll: true });
+    setHighlight(null);
+    clearTimeout(highlightTimer.current);
+    // Скидаємо й ставимо знову в наступному кадрі — повторне натискання перезапускає анімацію.
+    requestAnimationFrame(() => setHighlight(id));
+    highlightTimer.current = setTimeout(() => setHighlight(null), 2000);
+  };
+
   // Акцентний банер наступного рівня — бібліотечний BonusBanner: теплий брендовий градієнт, крапки, монета наступного рівня,
   // прогрес до нього (progress) і що він дасть. Кнопка — не «Upgrade» (рівень не купується), а до матриці рівнів: без заклику ставити.
   const nextBanner = next && (
     <BonusBanner
       pattern
       image={coin(next.id)}
-      title={`${num(next.from - TOTAL_BETS)} UAH to ${next.name} level`}
+      title={showProgress ? `${num(next.from - TOTAL_BETS)} UAH to ${next.name} level` : `Keep betting to unlock ${next.name}`}
       description={`${next.name} unlocks ${next.cashback} cashback and a ${next.withdrawalLimit} withdrawal limit.`}
-      progress={{ value: TOTAL_BETS - current.from, max: next.from - current.from, label: `${num(TOTAL_BETS)} / ${num(next.from)} UAH`, 'aria-label': `Progress to ${next.name}` }}
+      progress={
+        showProgress
+          ? { value: TOTAL_BETS - current.from, max: next.from - current.from, label: `${num(TOTAL_BETS)} / ${num(next.from)} UAH`, 'aria-label': `Progress to ${next.name}` }
+          : undefined
+      }
       button={{
         label: `See ${next.name} benefits`,
-        onClick: () => document.getElementById('vip-levels')?.scrollIntoView({ behavior: 'smooth', block: 'start' }),
+        onClick: () => showLevel(next.id),
       }}
     />
   );
 
   const cashbackTitle = (
-    <BlockTitle icon={<Icons.BonusBuyIcon />} info={<InfoHint label="About cashback" title="Cashback">{CASHBACK_INFO}</InfoHint>}>
+    <BlockTitle icon={<Icons.BonusBuyIcon />} info={<CashbackInfo day={cashback?.day} />}>
       Cashback
     </BlockTitle>
   );
@@ -1092,15 +1338,10 @@ export function VipPage({
                 </Caption>
               </Stack>
             </Profile>
+            {/* Лише отримане гравцем (коментар стейкхолдера 24.11.2026): сума ставок поруч із бонусами виглядає як «програв більше, ніж отримав». */}
             <Stats>
               <div>
-                <dt>Total bets</dt>
-                <dd>{num(TOTAL_BETS)} UAH</dd>
-              </div>
-              <div>
-                <dt>
-                  Bonuses<DesktopInline> received</DesktopInline>
-                </dt>
+                <dt>Bonuses received</dt>
                 <dd>{num(BONUSES_RECEIVED)} UAH</dd>
               </div>
               <MobileStat>
@@ -1167,7 +1408,15 @@ export function VipPage({
               {LEVELS.map((l, i) => {
                 const state: LevelState = i < index ? 'reached' : i === index ? 'active' : 'locked';
                 return (
-                  <LevelCard key={l.id} $level={l.id} $state={state} aria-current={state === 'active' ? 'true' : undefined}>
+                  <LevelCard
+                    key={l.id}
+                    id={`vip-level-${l.id}`}
+                    tabIndex={-1}
+                    $level={l.id}
+                    $state={state}
+                    $highlight={highlight === l.id}
+                    aria-current={state === 'active' ? 'true' : undefined}
+                  >
                     {state === 'active' && (
                       <CurrentTag>
                         <Badge variant="brand">Your level</Badge>
@@ -1182,10 +1431,43 @@ export function VipPage({
                         </TileBadge>
                       )}
                     </LevelHead>
-                    <Stack>
-                      <LevelAmount>{num(l.from)} UAH</LevelAmount>
-                      <Caption>Total bets to reach the level</Caption>
-                    </Stack>
+                    {!showProgress && (
+                      <>
+                        <LevelHero>
+                          <HeroValue $level={l.id}>
+                            {l.cashback}
+                            {state === 'locked' && gainOf(l.cashback, current.cashback) && (
+                              <Gain>{gainOf(l.cashback, current.cashback)}</Gain>
+                            )}
+                          </HeroValue>
+                          <Caption>Cashback every Monday</Caption>
+                        </LevelHero>
+                        <PerkRows>
+                          {[
+                            { label: 'Birthday gift', icon: <Icons.BonusIcon />, value: l.birthday },
+                            { label: 'Anniversary bonus', icon: <Icons.SpecialIcon />, value: l.anniversary },
+                            { label: 'Withdrawal limit', icon: <Icons.CashboxDefaultIcon />, value: l.withdrawalLimit },
+                          ].map((p) => (
+                            <div key={p.label}>
+                              <dt>
+                                {p.icon}
+                                {p.label}
+                              </dt>
+                              <dd>
+                                <PerkValue $locked={state === 'locked'}>{p.value}</PerkValue>
+                              </dd>
+                            </div>
+                          ))}
+                        </PerkRows>
+                      </>
+                    )}
+                    {showProgress && (
+                      <Stack>
+                        <LevelAmount>{num(l.from)} UAH</LevelAmount>
+                        <Caption>Total bets to reach the level</Caption>
+                      </Stack>
+                    )}
+                    {showProgress && (
                     <FillRow>
                       <ProgressBar value={levelFill(i, index)} max={100} aria-label={`${l.name} level progress`} />
                       {/* Праворуч від смуги: заповнена — галочка й 100% у кольорі рівня, інакше — відсоток. */}
@@ -1198,7 +1480,9 @@ export function VipPage({
                         <FillValue aria-hidden>{levelFill(i, index)}%</FillValue>
                       )}
                     </FillRow>
-                    <PerksDivider>Benefits</PerksDivider>
+                    )}
+                    {showProgress && <PerksDivider>Benefits</PerksDivider>}
+                    {showProgress && (
                     <Perks>
                       {[
                         `${l.cashback} cashback every Monday`,
@@ -1212,6 +1496,7 @@ export function VipPage({
                         </Perk>
                       ))}
                     </Perks>
+                    )}
                   </LevelCard>
                 );
               })}
