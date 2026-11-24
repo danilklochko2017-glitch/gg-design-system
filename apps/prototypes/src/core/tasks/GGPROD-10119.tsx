@@ -38,11 +38,13 @@ function Dashboard({
   withCashback = true,
   claimedFromStart = false,
   benefits,
+  showProgress,
 }: {
   level?: VipLevelId;
   withCashback?: boolean;
   claimedFromStart?: boolean;
   benefits?: VipBenefit[];
+  showProgress?: boolean;
 }) {
   const { go } = useFlow();
   const toast = useToast();
@@ -59,6 +61,7 @@ function Dashboard({
       balance={uah(balance)}
       onMenuItem={(id) => id === 'vip' && go('dashboard')}
       benefits={benefits}
+      showProgress={showProgress}
     />
   );
 }
@@ -69,8 +72,15 @@ export const steps: FlowStep[] = [
     id: 'dashboard',
     section: WEB,
     label: 'Дашборд · Silver, BET, кешбек',
-    note: 'Середа — 3-й день циклу: 5%, доступно 1 250.00 UAH (база 25 000 UAH). «i» біля Cashback — умови з GGPROD-13422. «Claim» → тост, 0.00 UAH і «New charges will start next week», баланс у шапці +1 250. Desktop — кешбек і менеджер поруч, mobile — вкладки. Банер «28 000 UAH to Gold level» з прогресом; «See Gold benefits» — до матриці рівнів.',
+    note: 'Середа — 3-й день циклу: 5%, доступно 1 250.00 UAH (база 25 000 UAH). «i» біля Cashback — умови з GGPROD-13422 по розділах: цикл, % за днями, формула, правила. «Claim» → тост, 0.00 UAH і «New charges will start next week», баланс у шапці +1 250. У профілі — лише отримане («Bonuses received»), без суми ставок. Desktop — кешбек і менеджер поруч, mobile — вкладки. Банер «Keep betting to unlock Gold» без суми й прогресу (обіцяти рівень за сумою не можемо); «See Gold benefits» — прокрутка до картки Gold і підсвітка на 2 с. Картки рівнів: кешбек великим (у закритих — приріст кешбеку), інші переваги рядками «назва — значення» від лівого краю. Менеджер — без статусу «онлайн» (його немає в даних).',
     Component: () => <Dashboard />,
+  },
+  {
+    id: 'with-progress',
+    section: WEB,
+    label: 'Із залишком до рівня',
+    note: 'Запасний варіант, якщо дозволять показувати пороги рівнів (коментар 24.11.2026 — поки ні): банер «28 000 UAH to Gold level» із прогресом, у матриці — «Total bets to reach the level» і смуги заповнення.',
+    Component: () => <Dashboard showProgress />,
   },
   {
     id: 'claimed',
