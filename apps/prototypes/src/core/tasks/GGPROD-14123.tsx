@@ -10,6 +10,7 @@ import { CashboxPage, DepositPage, DepositSuccess, ProfileIncompletePage } from 
 import { useFlow, type FlowStep } from '../flow';
 import { HomePage } from '../home/Home';
 import { AnimatedGiftBanner, GiftAnimationsPage } from './GGPROD-14123-gift';
+import { GiftLottieHandoffPage } from './GGPROD-14123-lottie';
 import { MenuPage } from '../shared';
 
 // GGPROD-14123: бонус за підтвердження контактів на BET (на UA фіча вже є на проді). Макета немає — екрани зібрані
@@ -389,6 +390,7 @@ const SUCCESS = 'Умови виконано';
 const WITHDRAW = 'Каса · виведення (окремий екран)';
 const LATE_PHONE = 'Телефон лише після депозиту (окремий флоу)';
 const IDEAS = 'Ідеї · анімація банера';
+const HANDOFF = 'Передача в розробку';
 
 /**
  * Окремий флоу: країна зі списку, де телефон підтверджують лише після першого депозиту. Гравець реєструвався поштою — її підтверджено,
@@ -776,5 +778,13 @@ export const steps: FlowStep[] = [
     note: `Ідея: подарунок на банері відкривається, у коробці — монети, виринає монета бонусу. Три варіанти в коді — сяйво й сума, струс і вибух, конфеті-дощ.
 Анімацію запускає кнопка «Запустити»; коробка й кришка — окремі шари з Higgsfield. Із «зменшити рух» у системі анімації вимкнено. Не частина флоу — на обговорення.`,
     Component: () => <GiftAnimationsPage amount={money(BONUS)} />,
+  },
+  {
+    id: 'gift-lottie',
+    section: HANDOFF,
+    label: 'Анімація подарунка · Lottie',
+    note: `Для розробки: gift-open.json — відкриття подарунка (варіант «Струс і вибух»), один файл для вебу, Android та iOS. Перегляд по кадрах,
+кнопка «Скачати», таймлайн, правила вбудовування й код для кожної платформи. Файл збирає scripts/gift-lottie.mjs.`,
+    Component: GiftLottieHandoffPage,
   },
 ];
