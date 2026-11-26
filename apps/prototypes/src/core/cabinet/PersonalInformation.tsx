@@ -8,7 +8,7 @@ import { StickyActions } from '../actions';
 import { useFlow } from '../flow';
 import type { FlowStep } from '../flow';
 import { CabinetChrome, phoneCodes, type MenuBadges } from '../shared';
-import { Block, CabinetTitle, Caption, Fields, Label, Lead, Panel, Row } from './parts';
+import { Block, CabinetTitle, Caption, Fields, Label, Panel, Row } from './parts';
 
 // Figma «Кабінет — Персональні дані» → core/personal-info (10181:47624). Поля, вибори й кнопки — бібліотечні.
 
@@ -244,7 +244,6 @@ export function PersonalInformation({
   return (
     <CabinetChrome current="personal" badges={badges ?? (verified ? {} : { verification: 'Verify info' })} balance={balance}>
       <CabinetTitle title="Personal information" />
-      <Lead>Protect your account and funds with an extra layer of security.</Lead>
       <Panel $split>
         {/* Бонус за контакти доступний (поки не виконано всі умови, з депозитом) — банер і контакти вгорі сторінки;
             бонус отримано — контакти на звичному місці внизу. */}

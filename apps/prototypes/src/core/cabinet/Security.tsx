@@ -81,7 +81,7 @@ function Security({ emailVerified = true, phoneVerified = false, initialEmail = 
   return (
     <CabinetChrome current="security">
       <CabinetTitle title="Two-Factor Authentication (2FA)" />
-      <Lead>Protect your account and funds with an extra layer of security. A verification code will be required each time you log in.</Lead>
+      <Lead>A verification code will be required each time you log in.</Lead>
       <SectionHeader title="Select your preferred 2FA method" />
       <MethodCard method="email" verified={emailVerified} active={email} onToggle={toggle('email', setEmail)} />
       <MethodCard method="sms" verified={phoneVerified} active={sms} onToggle={toggle('sms', setSms)} />
