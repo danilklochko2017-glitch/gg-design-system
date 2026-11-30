@@ -383,12 +383,18 @@ function BonusContactsPage({
   );
 }
 
+/** Контакти підтверджено, 2FA ще не ввімкнено: під кожним — примітка, що 2FA цим методом доступна. */
+function TwoFaStep() {
+  return <PersonalInformation restricted badges={{}} balance={BALANCE_AFTER_DEPOSIT} confirmed={{ phone: true, email: true }} twoFa />;
+}
+
 const REGISTRATION = 'Реєстрація · підтвердження телефону';
 const PERSONAL = 'Персональні дані';
 const DEPOSIT = 'Каса · депозит';
 const SUCCESS = 'Умови виконано';
 const WITHDRAW = 'Каса · виведення (окремий екран)';
 const LATE_PHONE = 'Телефон лише після депозиту (окремий флоу)';
+const TWO_FA = '2FA після підтвердження (окремий екран)';
 const IDEAS = 'Ідеї · анімація банера';
 const HANDOFF = 'Передача в розробку';
 
@@ -770,6 +776,14 @@ export const steps: FlowStep[] = [
     label: 'Умови виконано',
     note: 'Попап «Bonus received!» на «Personal information»: 5.00 EUR готовий до використання, умови — у My Bonuses, «Play» закриває. Банера й бонусу в меню немає, баланс 1 229 EUR (депозит 100 + бонус 5).',
     Component: () => <LatePhonePage initial={{ phone: true, email: true, deposit: true }} />,
+  },
+  {
+    id: 'two-fa',
+    section: TWO_FA,
+    label: '2FA доступна',
+    note: `Окремий екран, не частина флоу бонусу: телефон і пошту підтверджено, 2FA ще не ввімкнено. Під кожним контактом, після підказки про зміну, —
+Callout mini success із замком: «2FA via SMS / email is now available. Enable it to protect your account.» «Enable it» → «Security», де вмикають 2FA.`,
+    Component: TwoFaStep,
   },
   {
     id: 'gift-animation',

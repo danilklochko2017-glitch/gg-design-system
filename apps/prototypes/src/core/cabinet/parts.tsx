@@ -165,14 +165,20 @@ export const Block = styled.div<{ $gap?: '8' | '12' | '16' | '24' }>`
   padding: ${({ theme }) => theme.size['16']};
 `;
 
-/** Сітка полів: дві колонки, на вузькому — одна. */
-export const Fields = styled.div<{ $cols?: 2 | 3 }>`
+/**
+ * Сітка полів: дві колонки, на вузькому — одна. $byColumn — чотири поля заповнюють колонки згори вниз (два рядки):
+ * порядок у DOM — порядок на mobile, на desktop перша пара ліворуч, друга праворуч.
+ */
+export const Fields = styled.div<{ $cols?: 2 | 3; $byColumn?: boolean }>`
   display: grid;
   grid-template-columns: repeat(${({ $cols = 2 }) => $cols}, minmax(0, 1fr));
+  ${({ $byColumn }) => $byColumn && 'grid-template-rows: repeat(2, auto); grid-auto-flow: column;'}
   gap: ${({ theme }) => theme.size['16']};
 
   @media (max-width: 47.99em) {
     grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: none;
+    grid-auto-flow: row;
   }
 `;
 

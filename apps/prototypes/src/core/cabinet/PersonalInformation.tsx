@@ -25,14 +25,6 @@ const countries = [
   { value: 'ua', label: 'Ukraine' },
   { value: 'pl', label: 'Poland' },
 ];
-/** Місто — зі списку (Select), адреса — вільний текст (Input), як у Figma. */
-const cities = [
-  { value: 'kyiv', label: 'Kyiv' },
-  { value: 'lviv', label: 'Lviv' },
-  { value: 'odesa', label: 'Odesa' },
-  { value: 'kharkiv', label: 'Kharkiv' },
-  { value: 'dnipro', label: 'Dnipro' },
-];
 const statuses = [
   { value: 'employed', label: 'Employed' },
   { value: 'self', label: 'Self-employed' },
@@ -129,10 +121,37 @@ const ConfirmedMark = styled(Icons.CheckMarkIcon)`
   color: ${({ theme }) => theme.content.marker.feedback.success};
 `;
 
-/** Примітка під полем телефону: 8 від поля — 4 gap поля й ще 4 зверху. */
+/** Примітка під полем контакту: 8 від поля — 4 gap поля й ще 4 зверху. */
 const FieldNote = styled(CalloutMini)`
   margin-top: ${({ theme }) => theme.size['4']};
 `;
+
+/** Посилання в Callout mini — колір і вигляд тексту примітки, без підкреслення; підкреслення лише при наведенні. */
+const NoteLink = styled.a`
+  color: inherit;
+  text-decoration: none;
+
+  &:hover {
+    text-decoration: underline;
+  }
+
+  &:focus-visible {
+    outline: 2px solid ${({ theme }) => theme.border.usual.accent};
+    outline-offset: 2px;
+  }
+`;
+
+/** Безпека в кабінеті — там вмикають 2FA. */
+const SECURITY_HREF = '/core/security?step=default';
+
+/** Примітка під підтвердженим контактом: 2FA цим методом уже доступна — Callout mini success із замком і посиланням у «Security». */
+function TwoFaNote({ method }: { method: 'SMS' | 'email' }) {
+  return (
+    <FieldNote variant="success" icon={<Icons.LockIcon />}>
+      2FA via {method} is now available. <NoteLink href={SECURITY_HREF}>Enable it</NoteLink> to protect your account.
+    </FieldNote>
+  );
+}
 
 /**
  * Сторінка Personal information. badges — бейджі меню кабінету (типово «Verify info» до верифікації);
@@ -156,6 +175,7 @@ export function PersonalInformation({
   phone = '66 123 45 67',
   phoneEntry,
   phoneCountry = 'ua',
+  twoFa,
   children,
 }: {
   verified?: boolean;
@@ -183,6 +203,8 @@ export function PersonalInformation({
   phoneEntry?: { value: string; onChange: (value: string) => void; error?: string };
   /** Країна телефону (код з phoneCodes): прапор, код і маска номера; типово — Україна. */
   phoneCountry?: string;
+  /** 2FA ще не ввімкнено: під підтвердженим контактом — примітка, що 2FA цим методом доступна (флоу задачі GGPROD-14123). */
+  twoFa?: boolean;
   children?: ReactNode;
 }) {
   // Після верифікації ім'я, дата народження й стать заблоковані — змінює лише підтримка.
@@ -220,7 +242,9 @@ export function PersonalInformation({
           trailing={confirmed?.phone ? <ConfirmedMark aria-label="Confirmed" role="img" /> : undefined}
           // Заповнений контакт заблоковано — під ним підказка про зміну, і з «Confirm», і після підтвердження; phoneNote — Callout mini замість неї.
           helpText={!phoneNote && phone ? 'To change your phone number, please contact our Customer Support team.' : undefined}
-          details={phoneNote ? <FieldNote variant="info">{phoneNote}</FieldNote> : undefined}
+          details={
+            phoneNote ? <FieldNote variant="info">{phoneNote}</FieldNote> : twoFa && confirmed?.phone ? <TwoFaNote method="SMS" /> : undefined
+          }
         />
       )}
       {emailEntry ? (
@@ -245,6 +269,7 @@ export function PersonalInformation({
           action={contactActions?.email}
           trailing={confirmed?.email ? <ConfirmedMark aria-label="Confirmed" role="img" /> : undefined}
           helpText="To change your e-mail address, please contact our Customer Support team."
+          details={twoFa && confirmed?.email ? <TwoFaNote method="email" /> : undefined}
         />
       )}
     </Fields>
@@ -268,14 +293,16 @@ export function PersonalInformation({
           </Fields>
         </Block>
         <Block>
-          <Fields>
+          {/* Порядок у DOM — ім'я, прізвище, дата народження, стать: так поля йдуть стовпчиком на mobile.
+              На desktop сітка заповнюється по колонках — ліворуч ім'я й прізвище, праворуч дата й стать. */}
+          <Fields $byColumn>
             <Input label="First name" defaultValue="Michael" disabled={locked} />
+            <Input label="Last name" defaultValue="Brown" disabled={locked} />
             <Fields $cols={3}>
               <Select label="Date of birth" aria-label="Day" options={days} defaultValue="15" disabled={locked} />
               <Select label={<span aria-hidden>&nbsp;</span>} aria-label="Month" options={months} defaultValue="1" disabled={locked} />
               <Select label={<span aria-hidden>&nbsp;</span>} aria-label="Year" options={years} defaultValue="1990" disabled={locked} />
             </Fields>
-            <Input label="Last name" defaultValue="Brown" disabled={locked} />
             <Stack $gap="4" role="radiogroup" aria-label="Sex">
               <Caption>Sex</Caption>
               <Fields>
@@ -289,7 +316,7 @@ export function PersonalInformation({
         <Block>
           <Fields>
             <Select label="Country" options={countries} defaultValue="ua" disabled={restricted} />
-            <Select label="City / Town" options={cities} defaultValue="kyiv" disabled={restricted} />
+            <Input label="City / Town" defaultValue="Kyiv" disabled={restricted} />
           </Fields>
           <Input label="Address" defaultValue="22 Khreshchatyk St" disabled={restricted} />
         </Block>
