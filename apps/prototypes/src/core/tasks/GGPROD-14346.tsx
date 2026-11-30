@@ -23,7 +23,7 @@ type CaseId = 'hold' | 'zero-returning' | 'low' | 'low-hold';
 
 const funds = (real: number, pendingCredit = 0): Funds => ({ real, pendingCredit, pendingWithdrawal: 0, casino: 0, betting: 0, insta: 0 });
 
-/** Тексти поп-апа дослівно з документа текстів (EN і UA): англійською — інтерфейс прототипів, українською — окремі кроки. */
+/** Тексти поп-апа — з документа текстів із правками з коментарів у Figma (EN і UA): англійською — інтерфейс прототипів, українською — окремі кроки. */
 interface Copy {
   title: string;
   text: string;
@@ -31,18 +31,18 @@ interface Copy {
 
 const CASES: Record<CaseId, Copy & { uk: Copy; funds: Funds }> = {
   hold: {
-    title: 'Your funds are almost there!',
-    text: 'Your deposit is already being processed — all that’s left is to verify your payment method. If you run into any issues, reach out to our support team or make a new deposit.',
+    title: 'Your funds are almost on your balance',
+    text: 'You have reserved funds. Verify your payment method to have them credited, as your game balance is at zero.',
     uk: {
-      title: 'Кошти вже майже на рахунку!',
-      text: 'Поповнення вже в обробці, залишилось тільки підтвердити метод оплати. Якщо виникнуть труднощі, звернись до служби підтримки або зроби новий депозит.',
+      title: 'Кошти вже майже на балансі',
+      text: 'В тебе є зарезервовані кошти. Підтвердь метод оплати, щоб зарахувати їх, адже твій ігровий баланс на нулі.',
     },
     funds: funds(0, 324),
   },
   'zero-returning': {
     title: 'Oops, your balance is at zero!',
-    text: 'Your account is out of real funds. Make a deposit to continue.',
-    uk: { title: 'Упс, баланс на нулі!', text: 'На рахунку закінчилися реальні кошти. Зроби депозит, щоб продовжити.' },
+    text: 'You’ve run out of funds on your game balance. Make a deposit to continue playing.',
+    uk: { title: 'Упс, баланс на нулі!', text: 'На твоєму ігровому балансі закінчилися кошти. Зроби депозит, щоб продовжити гру.' },
     funds: funds(0),
   },
   low: {
@@ -55,11 +55,11 @@ const CASES: Record<CaseId, Copy & { uk: Copy; funds: Funds }> = {
     funds: funds(120),
   },
   'low-hold': {
-    title: 'Your funds are almost there!',
-    text: 'Part of your money is still with your bank. Verify your payment method to have those funds credited, since your real-money balance is running low.',
+    title: 'Your funds are almost on your balance',
+    text: 'You have reserved funds. Confirm your payment method to have them credited, as your game balance is at a minimum.',
     uk: {
-      title: 'Кошти вже майже на рахунку!',
-      text: 'Частина суми ще на боці банку. Підтвердь метод оплати, щоб зарахувати кошти, адже твій реальний баланс на мінімумі.',
+      title: 'Кошти вже майже на балансі',
+      text: 'В тебе є зарезервовані кошти. Підтвердь метод оплати, щоб зарахувати їх, адже твій ігровий баланс на мінімумі.',
     },
     funds: funds(120, 324),
   },
