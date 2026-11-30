@@ -452,7 +452,7 @@ const SuccessArt = styled.div`
 
 /**
  * Попап успіху: усі умови бонусу виконано (телефон, пошта, депозит), бонус нараховано. Modal large-image з подарунком,
- * «Bonus conditions met!», підзаголовок із сумою й посиланням «My bonuses» (сторінка бонусів), одна дія — «Play».
+ * «Bonus received!», підзаголовок із сумою й посиланням «My Bonuses» (сторінка бонусів), одна дія — «Play». Тексти — з Figma.
  * Гравець уже на головній (PGT Mix) — «Play» лише закриває попап.
  */
 function BonusSuccessModal({ open, onClose }: { open: boolean; onClose: () => void }) {
@@ -467,14 +467,14 @@ function BonusSuccessModal({ open, onClose }: { open: boolean; onClose: () => vo
       }
       mediaSize="large"
       mediaHug
-      title="Bonus conditions met!"
+      title="Bonus received!"
       subtitle={
         <>
-          Your <Address>{money(BONUS)}</Address> bonus is waiting for you in{' '}
+          Your <Address>{money(BONUS)}</Address> bonus is ready to use. Check{' '}
           <TextLink href="https://gg.bet/uk-ua/promotions/all/bonuses" target="_blank" rel="noreferrer">
-            My bonuses
-          </TextLink>
-          .
+            My Bonuses
+          </TextLink>{' '}
+          for the bonus terms and details.
         </>
       }
       closeLabel="Close"
@@ -577,7 +577,7 @@ function LatePhoneMenuStep() {
   );
 }
 
-/** Крок: «Back to home» після депозиту — головна з новим балансом і попапом «Bonus conditions met!». */
+/** Крок: «Back to home» після депозиту — головна з новим балансом і попапом «Bonus received!». */
 function SuccessHomeStep() {
   const [popup, setPopup] = useState(true);
   return (
@@ -661,7 +661,7 @@ export const steps: FlowStep[] = [
     id: 'success-home',
     section: SUCCESS,
     label: 'Головна · бонус нараховано',
-    note: 'Після «Back to home» — головна з балансом 1 229 EUR і попапом «Bonus conditions met!»: подарунок, 5.00 EUR у My bonuses (gg.bet), «Play» закриває попап. Тексти — чернетка, на вичитку.',
+    note: 'Після «Back to home» — головна з балансом 1 229 EUR і попапом «Bonus received!»: подарунок, 5.00 EUR готовий до використання, умови — у My Bonuses (gg.bet), «Play» закриває попап.',
     Component: SuccessHomeStep,
   },
   {
@@ -768,7 +768,7 @@ export const steps: FlowStep[] = [
     id: 'late-phone-done',
     section: LATE_PHONE,
     label: 'Умови виконано',
-    note: 'Попап «Bonus conditions met!» на «Personal information»: 5.00 EUR у My bonuses, «Play» закриває. Банера й бонусу в меню немає, баланс 1 229 EUR (депозит 100 + бонус 5).',
+    note: 'Попап «Bonus received!» на «Personal information»: 5.00 EUR готовий до використання, умови — у My Bonuses, «Play» закриває. Банера й бонусу в меню немає, баланс 1 229 EUR (депозит 100 + бонус 5).',
     Component: () => <LatePhonePage initial={{ phone: true, email: true, deposit: true }} />,
   },
   {

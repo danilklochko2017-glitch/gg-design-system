@@ -25,6 +25,14 @@ const countries = [
   { value: 'ua', label: 'Ukraine' },
   { value: 'pl', label: 'Poland' },
 ];
+/** Місто — зі списку (Select), адреса — вільний текст (Input), як у Figma. */
+const cities = [
+  { value: 'kyiv', label: 'Kyiv' },
+  { value: 'lviv', label: 'Lviv' },
+  { value: 'odesa', label: 'Odesa' },
+  { value: 'kharkiv', label: 'Kharkiv' },
+  { value: 'dnipro', label: 'Dnipro' },
+];
 const statuses = [
   { value: 'employed', label: 'Employed' },
   { value: 'self', label: 'Self-employed' },
@@ -281,7 +289,7 @@ export function PersonalInformation({
         <Block>
           <Fields>
             <Select label="Country" options={countries} defaultValue="ua" disabled={restricted} />
-            <Input label="City / Town" defaultValue="Kyiv" disabled={restricted} />
+            <Select label="City / Town" options={cities} defaultValue="kyiv" disabled={restricted} />
           </Fields>
           <Input label="Address" defaultValue="22 Khreshchatyk St" disabled={restricted} />
         </Block>
