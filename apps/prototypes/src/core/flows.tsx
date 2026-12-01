@@ -18,6 +18,7 @@ import * as GGPROD14005 from './tasks/GGPROD-14005';
 import * as GGPROD14123 from './tasks/GGPROD-14123';
 import * as GGPROD14346 from './tasks/GGPROD-14346';
 import * as GGPROD14448 from './tasks/GGPROD-14448';
+import * as GGPROD14899 from './tasks/GGPROD-14899';
 import * as GGPROD6778 from './tasks/GGPROD-6778';
 import type { FlowStep } from './flow';
 import type { CoreFlow } from './slugs';
@@ -57,6 +58,14 @@ export interface Flow {
 const figma = (file: string, node: string) => `https://www.figma.com/design/${file}/?node-id=${node.replace(':', '-')}`;
 
 export const flows: Flow[] = [
+  {
+    slug: 'ggprod-14899',
+    title: 'Варіанти CTA для верифікації через Дію у формі реєстрації',
+    group: 'Задачі',
+    task: { key: 'GGPROD-14899', status: 'in-progress' },
+    description: 'Форма реєстрації UA: 5 варіантів кнопки переходу в Дію після створення акаунта (рекомендований — 4) і екран переходу в Дію.',
+    steps: GGPROD14899.steps,
+  },
   {
     slug: 'ggprod-10119',
     title: 'VIP-дашборд',

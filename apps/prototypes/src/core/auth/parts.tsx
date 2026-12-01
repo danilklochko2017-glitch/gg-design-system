@@ -137,18 +137,41 @@ export function SupportNote({ children }: { children: ReactNode }) {
 export const promoCaption =
   'Licensed Ukrainian bookmaker with a wide range of sports and esports bets, reliable payouts and endless bonuses! Join ggbet.ua and get a bonus of up to 150,000 UAH + 15,000 UAH in free bets now.';
 
-/** Сторінка авторизації: AuthLayout з вибором мови. art — картинка праворуч (типово промо з підписом), null — без арту. */
-export function AuthPage({ art = promo, caption, onClose, children }: { art?: string | null; caption?: ReactNode; onClose?: () => void; children: ReactNode }) {
+/** Мова екранів авторизації: типово англійська; uk — флоу задач GGBET.UA, де тексти погоджують українською. */
+export type AuthLang = 'en' | 'uk';
+
+/** Підпис над промо-артом українською — для lang="uk". */
+const promoCaptionUk =
+  'Ліцензований український букмекер з широкою лінією ставок на спорт і кіберспорт, надійними виплатами й безліччю бонусів! Приєднуйтеся до ggbet.ua й отримайте бонус до 150 000 UAH + 15 000 UAH фрібетами.';
+
+/**
+ * Сторінка авторизації: AuthLayout з вибором мови. art — картинка праворуч (типово промо з підписом), null — без арту.
+ * lang — мова обгортки (вибір мови, ✕, підпис арту); типово англійська.
+ */
+export function AuthPage({
+  art = promo,
+  caption,
+  onClose,
+  lang = 'en',
+  children,
+}: {
+  art?: string | null;
+  caption?: ReactNode;
+  onClose?: () => void;
+  lang?: AuthLang;
+  children: ReactNode;
+}) {
+  const uk = lang === 'uk';
   return (
     <AuthLayout
       art={art ? <img src={art} alt="" /> : undefined}
-      artCaption={caption ?? (art === promo ? promoCaption : undefined)}
+      artCaption={caption ?? (art === promo ? (uk ? promoCaptionUk : promoCaption) : undefined)}
       // Вибір мови lg-40 — одна висота з кнопкою ✕ поруч у рядку лого.
-      aside={<CountrySelect options={languages} defaultValue="en" aria-label="Language" size="lg" align="end" />}
+      aside={<CountrySelect options={languages} defaultValue={lang} aria-label={uk ? 'Мова' : 'Language'} size="lg" align="end" />}
       onClose={onClose ?? (() => {})}
-      closeLabel="Close"
+      closeLabel={uk ? 'Закрити' : 'Close'}
       logoHref={LOGO_HREF}
-      logoLabel="GGBET home"
+      logoLabel={uk ? 'Головна GGBET' : 'GGBET home'}
     >
       {children}
     </AuthLayout>
@@ -156,14 +179,19 @@ export function AuthPage({ art = promo, caption, onClose, children }: { art?: st
 }
 
 /** Правила пароля — як у продукті: цифра, лише латинські літери (і хоча б одна), щонайменше 6 символів. */
-export const passwordRules = (v: string) => [
-  { label: 'Password must contain at least one digit', met: /\d/.test(v) },
-  {
-    label: 'Password must contain only Latin letters (A–Z, a–z), and at least one Latin letter is required',
-    met: /[A-Za-z]/.test(v) && !/[^\P{L}A-Za-z]/u.test(v),
-  },
-  { label: 'Password must be at least 6 characters', met: v.length >= 6 },
-];
+export const passwordRules = (v: string, lang: AuthLang = 'en') => {
+  const uk = lang === 'uk';
+  return [
+    { label: uk ? 'Пароль має містити хоча б одну цифру' : 'Password must contain at least one digit', met: /\d/.test(v) },
+    {
+      label: uk
+        ? 'Пароль має містити лише латинські літери (A–Z, a–z), хоча б одну'
+        : 'Password must contain only Latin letters (A–Z, a–z), and at least one Latin letter is required',
+      met: /[A-Za-z]/.test(v) && !/[^\P{L}A-Za-z]/u.test(v),
+    },
+    { label: uk ? 'Пароль має містити щонайменше 6 символів' : 'Password must be at least 6 characters', met: v.length >= 6 },
+  ];
+};
 
 export const passwordValid = (v: string) => passwordRules(v).every((r) => r.met);
 
@@ -175,17 +203,19 @@ export function PasswordField({
   error,
   success,
   rules,
+  lang = 'en',
   ...rest
-}: Omit<PasswordInputProps, 'status' | 'message' | 'rules'> & { error?: string; success?: boolean; rules?: PasswordRule[] }) {
+}: Omit<PasswordInputProps, 'status' | 'message' | 'rules'> & { error?: string; success?: boolean; rules?: PasswordRule[]; lang?: AuthLang }) {
+  const uk = lang === 'uk';
   const [caps, setCaps] = useState(false);
   const status: InputStatus | undefined = error ? 'error' : caps ? 'warning' : success ? 'success' : undefined;
-  const message = error ?? (caps ? 'Caps Lock is on' : undefined);
+  const message = error ?? (caps ? (uk ? 'Увімкнено Caps Lock' : 'Caps Lock is on') : undefined);
   const checkCaps = (e: KeyboardEvent<HTMLInputElement>) => setCaps(e.getModifierState('CapsLock'));
   return (
     <PasswordInput
-      revealLabel="Show password"
-      metLabel="Done"
-      unmetLabel="Not done"
+      revealLabel={uk ? 'Показати пароль' : 'Show password'}
+      metLabel={uk ? 'Виконано' : 'Done'}
+      unmetLabel={uk ? 'Не виконано' : 'Not done'}
       rules={rules}
       status={status}
       message={message}

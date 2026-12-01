@@ -18,7 +18,7 @@ import styled from 'styled-components';
 import { useFlow, useFlowData, type FlowStep } from '../flow';
 import { phoneCodes } from '../shared';
 import { HomePage } from '../home/Home';
-import { AuthPage, CodeScreen, formatPhone, H1, Muted, PasswordField, passwordRules, Stack, TextLink, WideButton } from './parts';
+import { AuthPage, CodeScreen, formatPhone, H1, Muted, PasswordField, passwordRules, Stack, TextLink, WideButton, type AuthLang } from './parts';
 
 // Figma «Реєстрація — Логін» → Promo Registration Bet (7460:17290).
 // Шляхи: пошта / телефон / соцмережа → «Finish registration». Далі — вибір вітального бонусу,
@@ -48,6 +48,50 @@ const social = [
   { id: 'steam', label: 'Steam', src: '/core/social/steam.svg' },
 ];
 
+/** Тексти форми реєстрації: англійська — типово, українська — флоу задач GGBET.UA (lang="uk"). */
+const copy = {
+  en: {
+    signUp: 'Sign up',
+    finish: 'Finish registration',
+    haveAccount: 'Have an account?',
+    login: 'Login',
+    socialLabel: (name: string) => `Sign up with ${name}`,
+    loginLabel: 'Email or Phone number',
+    countryLabel: 'Country code',
+    loginPlaceholder: 'Enter email or phone number',
+    password: 'Password',
+    passwordPlaceholder: 'Enter password',
+    promo: 'Promocode',
+    optional: 'Optional',
+    promoPlaceholder: 'Enter promocode',
+    apply: 'Apply',
+    promoApplied: 'Promocode applied',
+    promoWrong: 'Incorrect promocode',
+    currency: 'Currency',
+    marketing: 'I want to receive promotional offers, news and bonuses from GG.BET',
+  },
+  uk: {
+    signUp: 'Зареєструватися',
+    finish: 'Завершення реєстрації',
+    haveAccount: 'Вже маєте акаунт?',
+    login: 'Увійти',
+    socialLabel: (name: string) => `Зареєструватися через ${name}`,
+    loginLabel: 'Пошта або номер телефону',
+    countryLabel: 'Код країни',
+    loginPlaceholder: 'Введіть пошту або номер телефону',
+    password: 'Пароль',
+    passwordPlaceholder: 'Введіть пароль',
+    promo: 'Промокод',
+    optional: 'Необовʼязково',
+    promoPlaceholder: 'Введіть промокод',
+    apply: 'Застосувати',
+    promoApplied: 'Промокод застосовано',
+    promoWrong: 'Невірний промокод',
+    currency: 'Валюта',
+    marketing: 'Хочу отримувати від GG.BET акційні пропозиції, новини й бонуси',
+  },
+} satisfies Record<AuthLang, unknown>;
+
 const isEmail = (v: string) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v);
 const loginValid = (v: string, mode: EmailOrPhoneMode) => (mode === 'phone' ? v.replace(/\D/g, '').length >= 9 : isEmail(v));
 
@@ -74,18 +118,19 @@ interface Promo {
 }
 
 /** Поле промокоду: «Apply» перевіряє код (пів секунди спінер), правка коду скидає результат. */
-function Promocode({ value, onChange }: { value: Promo; onChange: (promo: Promo) => void }) {
+function Promocode({ value, onChange, lang = 'en' }: { value: Promo; onChange: (promo: Promo) => void; lang?: AuthLang }) {
+  const t = copy[lang];
   const { code, result } = value;
   const [applying, setApplying] = useState(false);
   const setCode = (next: string) => onChange({ code: next, result: null });
   const setResult = (next: Promo['result']) => onChange({ code, result: next });
   return (
     <PromocodeInput
-      label="Promocode"
+      label={t.promo}
       optional
-      optionalLabel="Optional"
-      placeholder="Enter promocode"
-      applyLabel="Apply"
+      optionalLabel={t.optional}
+      placeholder={t.promoPlaceholder}
+      applyLabel={t.apply}
       value={code}
       onChange={(e) => setCode(e.target.value)}
       applying={applying}
@@ -94,7 +139,7 @@ function Promocode({ value, onChange }: { value: Promo; onChange: (promo: Promo)
         setApplying(true);
         setTimeout(() => {
           setApplying(false);
-          setResult(promoValid(entered) ? { status: 'success', message: 'Promocode applied' } : { status: 'error', message: 'Incorrect promocode' });
+          setResult(promoValid(entered) ? { status: 'success', message: t.promoApplied } : { status: 'error', message: t.promoWrong });
         }, 500);
       }}
       status={result?.status}
@@ -103,24 +148,54 @@ function Promocode({ value, onChange }: { value: Promo; onChange: (promo: Promo)
   );
 }
 
-function Consent() {
+function Consent({ lang = 'en' }: { lang?: AuthLang }) {
   return (
     <Stack $gap="12">
-      <Checkbox label="I want to receive promotional offers, news and bonuses from GG.BET" defaultChecked />
+      <Checkbox label={copy[lang].marketing} defaultChecked />
+      {lang === 'uk' ? (
+        // Чернетка перекладу: юридичний текст UA беремо дослівно з продукту, коли його дадуть.
+        <Legal>
+          Натискаючи кнопку реєстрації, я підтверджую, що мені виповнилося 18 років або більше, якщо цього вимагає законодавство країни мого проживання, я дієздатний
+          і не маю ігрової залежності. Я прочитав, приймаю й погоджуюся з <TextLink href="#terms">Правилами й умовами</TextLink>. Я прочитав і зрозумів{' '}
+          <TextLink href="#privacy">Повідомлення про конфіденційність</TextLink>.
+        </Legal>
+      ) : (
       <Legal>
         By clicking “sign up” button I confirm that I am over 18 years of age or such higher minimum legal age for gambling as stipulated in the jurisdiction of my
         residence, legally capable, am not a gambling addict. I have read, accept and agree to the <TextLink href="#terms">Terms and Conditions</TextLink>. I have read
         and understood the <TextLink href="#privacy">Privacy Notice</TextLink>.
       </Legal>
+      )}
     </Stack>
   );
+}
+
+/** Що отримує слот дій форми: чи заповнена форма і як зберегти введене перед переходом далі. */
+export interface SignUpActionsApi {
+  /** Пошта чи телефон, пароль і промокод — за правилами: дії форми доступні. */
+  ready: boolean;
+  /** Зберегти акаунт у дані флоу й виконати next. */
+  submit: (next: () => void) => void;
+  lang: AuthLang;
 }
 
 /**
  * Форма реєстрації. finish — після входу через соцмережу: без пароля, валюти й кнопок соцмереж.
  * onSignUp — що після «Sign up» (типово — вітальний бонус; флоу задачі — одразу підтвердження пошти).
+ * lang — мова текстів форми (типово англійська). actions — власні дії замість «Sign up» (варіанти CTA у флоу задачі).
  */
-function SignUpForm({ finish, onSignUp }: { finish?: boolean; onSignUp?: () => void }) {
+function SignUpForm({
+  finish,
+  onSignUp,
+  lang = 'en',
+  actions,
+}: {
+  finish?: boolean;
+  onSignUp?: () => void;
+  lang?: AuthLang;
+  actions?: (api: SignUpActionsApi) => ReactNode;
+}) {
+  const t = copy[lang];
   const { go, goFlow } = useFlow();
   const [account, setAccount] = useFlowData<Account>('account', { login: '', mode: 'email', country: 'ua' });
   const [login, setLogin] = useState(account.login);
@@ -128,20 +203,24 @@ function SignUpForm({ finish, onSignUp }: { finish?: boolean; onSignUp?: () => v
   const [country, setCountry] = useState(account.country);
   const [password, setPassword] = useState('');
   const [promo, setPromo] = useState<Promo>({ code: '', result: null });
-  const [currency, setCurrency] = useState('EUR');
-  const rules = passwordRules(password);
+  const [currency, setCurrency] = useState(lang === 'uk' ? 'UAH' : 'EUR');
+  const rules = passwordRules(password, lang);
   const passwordOk = rules.every((r) => r.met);
   // Введений промокод треба застосувати: доки його не перевірено або він невірний — реєстрація недоступна.
   const promoOk = !promo.code.trim() || promo.result?.status === 'success';
   const ready = loginValid(login, mode) && (finish || passwordOk) && promoOk;
+  const submit = (next: () => void) => {
+    setAccount({ login, mode, country });
+    next();
+  };
 
   return (
     <Stack $gap="32">
       <Stack $gap="16">
-        <H1>{finish ? 'Finish registration' : 'Sign up'}</H1>
+        <H1>{finish ? t.finish : t.signUp}</H1>
         {!finish && (
           <Muted>
-            Have an account?{' '}
+            {t.haveAccount}{' '}
             <TextLink
               href="#login"
               onClick={(e) => {
@@ -149,7 +228,7 @@ function SignUpForm({ finish, onSignUp }: { finish?: boolean; onSignUp?: () => v
                 goFlow('login', 'login');
               }}
             >
-              Login
+              {t.login}
             </TextLink>
           </Muted>
         )}
@@ -157,18 +236,18 @@ function SignUpForm({ finish, onSignUp }: { finish?: boolean; onSignUp?: () => v
       {!finish && (
         <Socials>
           {social.map((s) => (
-            <Button key={s.id} variant="secondary" size="lg" icon={<img src={s.src} alt="" />} aria-label={`Sign up with ${s.label}`} onClick={() => go('finish')} />
+            <Button key={s.id} variant="secondary" size="lg" icon={<img src={s.src} alt="" />} aria-label={t.socialLabel(s.label)} onClick={() => go('finish')} />
           ))}
         </Socials>
       )}
       <Stack $gap="16">
         <EmailOrPhoneInput
-          label="Email or Phone number"
+          label={t.loginLabel}
           countries={phoneCodes}
           country={country}
           onCountryChange={setCountry}
-          countryLabel="Country code"
-          emailPlaceholder="Enter email or phone number"
+          countryLabel={t.countryLabel}
+          emailPlaceholder={t.loginPlaceholder}
           value={login}
           onValueChange={(value, m) => {
             setLogin(value);
@@ -177,46 +256,45 @@ function SignUpForm({ finish, onSignUp }: { finish?: boolean; onSignUp?: () => v
         />
         {!finish && (
           <PasswordField
-            label="Password"
-            placeholder="Enter password"
+            label={t.password}
+            placeholder={t.passwordPlaceholder}
+            lang={lang}
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             rules={rules}
             success={passwordOk}
           />
         )}
-        <Promocode value={promo} onChange={setPromo} />
+        <Promocode value={promo} onChange={setPromo} lang={lang} />
         {!finish && (
           <Select
-            label="Currency"
+            label={t.currency}
             options={currencies}
             value={currency}
             onChange={setCurrency}
           />
         )}
       </Stack>
-      <WideButton
-        variant="primary"
-        size="xl"
-        disabled={!ready}
-        onClick={() => {
-          setAccount({ login, mode, country });
-          if (onSignUp) onSignUp();
-          else go('welcome');
-        }}
-      >
-        Sign up
-      </WideButton>
-      <Consent />
+      {actions ? (
+        actions({ ready, submit, lang })
+      ) : (
+        <WideButton variant="primary" size="xl" disabled={!ready} onClick={() => submit(onSignUp ?? (() => go('welcome')))}>
+          {t.signUp}
+        </WideButton>
+      )}
+      <Consent lang={lang} />
     </Stack>
   );
 }
 
-/** Екран реєстрації: форма на AuthLayout з промо-артом. onSignUp — що після «Sign up» (флоу задачі). */
-export function SignUpScreen({ onSignUp }: { onSignUp?: () => void }) {
+/**
+ * Екран реєстрації: форма на AuthLayout з промо-артом. onSignUp — що після «Sign up» (флоу задачі);
+ * lang — мова екрана; actions — власні дії замість «Sign up» (GGPROD-14899: варіанти CTA верифікації через Дію).
+ */
+export function SignUpScreen({ onSignUp, lang, actions }: { onSignUp?: () => void; lang?: AuthLang; actions?: (api: SignUpActionsApi) => ReactNode }) {
   return (
-    <AuthPage>
-      <SignUpForm onSignUp={onSignUp} />
+    <AuthPage lang={lang}>
+      <SignUpForm onSignUp={onSignUp} lang={lang} actions={actions} />
     </AuthPage>
   );
 }
