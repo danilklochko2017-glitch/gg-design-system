@@ -87,13 +87,25 @@ const Divider = styled.p`
 `;
 
 /** Вхід через соцмережі: Button secondary xl з логотипом (у макеті — старі social buttons). */
-export function SocialLogin({ label = 'or log in with' }: { label?: string }) {
+/**
+ * order — порядок кнопок (на ggbet.ua: Apple, Google, Steam, X); ariaLabel — підпис кнопки за назвою мережі
+ * (типово «Log in with …»; у реєстрації UA — «Зареєструватися через …»).
+ */
+export function SocialLogin({
+  label = 'or log in with',
+  order = Object.keys(social) as (keyof typeof social)[],
+  ariaLabel = (name) => `Log in with ${name}`,
+}: {
+  label?: string;
+  order?: (keyof typeof social)[];
+  ariaLabel?: (name: string) => string;
+}) {
   return (
     <Stack $gap="16">
       <Divider>{label}</Divider>
       <Row>
-        {(Object.keys(social) as (keyof typeof social)[]).map((key) => (
-          <Button key={key} variant="secondary" size="xl" icon={<img src={social[key]} alt="" />} aria-label={`Log in with ${key === 'x' ? 'X' : key[0]!.toUpperCase() + key.slice(1)}`} />
+        {order.map((key) => (
+          <Button key={key} variant="secondary" size="xl" icon={<img src={social[key]} alt="" />} aria-label={ariaLabel(key === 'x' ? 'X' : key[0]!.toUpperCase() + key.slice(1))} />
         ))}
       </Row>
     </Stack>

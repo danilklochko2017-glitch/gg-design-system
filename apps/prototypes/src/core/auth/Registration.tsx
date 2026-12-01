@@ -18,7 +18,7 @@ import styled from 'styled-components';
 import { useFlow, useFlowData, type FlowStep } from '../flow';
 import { phoneCodes } from '../shared';
 import { HomePage } from '../home/Home';
-import { AuthPage, CodeScreen, formatPhone, H1, Muted, PasswordField, passwordRules, Stack, TextLink, WideButton, type AuthLang } from './parts';
+import { AuthPage, CodeScreen, formatPhone, H1, Muted, PasswordField, passwordRules, SocialLogin, Stack, TextLink, WideButton, type AuthLang } from './parts';
 
 // Figma «Реєстрація — Логін» → Promo Registration Bet (7460:17290).
 // Шляхи: пошта / телефон / соцмережа → «Finish registration». Далі — вибір вітального бонусу,
@@ -51,6 +51,7 @@ const social = [
 /** Тексти форми реєстрації: англійська — типово, українська — флоу задач GGBET.UA (lang="uk"). */
 const copy = {
   en: {
+    title: 'Sign up',
     signUp: 'Sign up',
     finish: 'Finish registration',
     haveAccount: 'Have an account?',
@@ -69,14 +70,16 @@ const copy = {
     promoWrong: 'Incorrect promocode',
     currency: 'Currency',
     marketing: 'I want to receive promotional offers, news and bonuses from GG.BET',
+    orSocial: 'or sign up with',
   },
   uk: {
+    title: 'Реєстрація',
     signUp: 'Зареєструватися',
     finish: 'Завершення реєстрації',
-    haveAccount: 'Вже маєте акаунт?',
-    login: 'Увійти',
+    haveAccount: 'Вже з нами?',
+    login: 'Увійди',
     socialLabel: (name: string) => `Зареєструватися через ${name}`,
-    loginLabel: 'Пошта або номер телефону',
+    loginLabel: 'Електронна пошта / Телефон',
     countryLabel: 'Код країни',
     loginPlaceholder: 'Введіть пошту або номер телефону',
     password: 'Пароль',
@@ -88,7 +91,8 @@ const copy = {
     promoApplied: 'Промокод застосовано',
     promoWrong: 'Невірний промокод',
     currency: 'Валюта',
-    marketing: 'Хочу отримувати від GG.BET акційні пропозиції, новини й бонуси',
+    marketing: 'Я погоджуюсь отримувати акційні пропозиції, новини та бонуси від GGBET.UA',
+    orSocial: 'або реєструйся за допомогою',
   },
 } satisfies Record<AuthLang, unknown>;
 
@@ -148,24 +152,37 @@ function Promocode({ value, onChange, lang = 'en' }: { value: Promo; onChange: (
   );
 }
 
-function Consent({ lang = 'en' }: { lang?: AuthLang }) {
+function Consent() {
   return (
     <Stack $gap="12">
-      <Checkbox label={copy[lang].marketing} defaultChecked />
-      {lang === 'uk' ? (
-        // Чернетка перекладу: юридичний текст UA беремо дослівно з продукту, коли його дадуть.
-        <Legal>
-          Натискаючи кнопку реєстрації, я підтверджую, що мені виповнилося 18 років або більше, якщо цього вимагає законодавство країни мого проживання, я дієздатний
-          і не маю ігрової залежності. Я прочитав, приймаю й погоджуюся з <TextLink href="#terms">Правилами й умовами</TextLink>. Я прочитав і зрозумів{' '}
-          <TextLink href="#privacy">Повідомлення про конфіденційність</TextLink>.
-        </Legal>
-      ) : (
+      <Checkbox label={copy.en.marketing} defaultChecked />
       <Legal>
         By clicking “sign up” button I confirm that I am over 18 years of age or such higher minimum legal age for gambling as stipulated in the jurisdiction of my
         residence, legally capable, am not a gambling addict. I have read, accept and agree to the <TextLink href="#terms">Terms and Conditions</TextLink>. I have read
         and understood the <TextLink href="#privacy">Privacy Notice</TextLink>.
       </Legal>
-      )}
+    </Stack>
+  );
+}
+
+/**
+ * Згоди форми UA — дослівно з ggbet.ua: обовʼязкова юридична (без неї реєстрація недоступна) і маркетингова; обидві увімкнені.
+ */
+function ConsentUa({ legal, onLegalChange }: { legal: boolean; onLegalChange: (checked: boolean) => void }) {
+  return (
+    <Stack $gap="12">
+      <Checkbox
+        checked={legal}
+        onChange={(e) => onLegalChange(e.target.checked)}
+        label={
+          <>
+            Я підтверджую, що мені є 21 рік, не маю обмежень в участі в азартних іграх; приймаю <TextLink href="#organizer-rules">Правила організатора</TextLink>,{' '}
+            <TextLink href="#gambling-rules">Правила азартних ігор</TextLink> та <TextLink href="#offer">Публічну оферту</TextLink>, а також ознайомлений (-на) з{' '}
+            <TextLink href="#privacy">Політикою обробки даних</TextLink> та <TextLink href="#responsible-gaming">Відповідальною грою</TextLink>
+          </>
+        }
+      />
+      <Checkbox label={copy.uk.marketing} defaultChecked />
     </Stack>
   );
 }
@@ -203,12 +220,15 @@ function SignUpForm({
   const [country, setCountry] = useState(account.country);
   const [password, setPassword] = useState('');
   const [promo, setPromo] = useState<Promo>({ code: '', result: null });
-  const [currency, setCurrency] = useState(lang === 'uk' ? 'UAH' : 'EUR');
+  const [currency, setCurrency] = useState('EUR');
+  // Форма UA (ggbet.ua): лише пошта / телефон і пароль, згоди перед кнопкою, соцмережі внизу.
+  const ua = lang === 'uk';
+  const [legal, setLegal] = useState(true);
   const rules = passwordRules(password, lang);
   const passwordOk = rules.every((r) => r.met);
   // Введений промокод треба застосувати: доки його не перевірено або він невірний — реєстрація недоступна.
   const promoOk = !promo.code.trim() || promo.result?.status === 'success';
-  const ready = loginValid(login, mode) && (finish || passwordOk) && promoOk;
+  const ready = loginValid(login, mode) && (finish || passwordOk) && promoOk && (!ua || legal);
   const submit = (next: () => void) => {
     setAccount({ login, mode, country });
     next();
@@ -217,7 +237,7 @@ function SignUpForm({
   return (
     <Stack $gap="32">
       <Stack $gap="16">
-        <H1>{finish ? t.finish : t.signUp}</H1>
+        <H1>{finish ? t.finish : t.title}</H1>
         {!finish && (
           <Muted>
             {t.haveAccount}{' '}
@@ -233,7 +253,7 @@ function SignUpForm({
           </Muted>
         )}
       </Stack>
-      {!finish && (
+      {!finish && !ua && (
         <Socials>
           {social.map((s) => (
             <Button key={s.id} variant="secondary" size="lg" icon={<img src={s.src} alt="" />} aria-label={t.socialLabel(s.label)} onClick={() => go('finish')} />
@@ -265,8 +285,8 @@ function SignUpForm({
             success={passwordOk}
           />
         )}
-        <Promocode value={promo} onChange={setPromo} lang={lang} />
-        {!finish && (
+        {!ua && <Promocode value={promo} onChange={setPromo} lang={lang} />}
+        {!finish && !ua && (
           <Select
             label={t.currency}
             options={currencies}
@@ -275,6 +295,7 @@ function SignUpForm({
           />
         )}
       </Stack>
+      {ua && <ConsentUa legal={legal} onLegalChange={setLegal} />}
       {actions ? (
         actions({ ready, submit, lang })
       ) : (
@@ -282,7 +303,11 @@ function SignUpForm({
           {t.signUp}
         </WideButton>
       )}
-      <Consent lang={lang} />
+      {ua ? (
+        !finish && <SocialLogin label={t.orSocial} order={['apple', 'google', 'steam', 'x']} ariaLabel={t.socialLabel} />
+      ) : (
+        <Consent />
+      )}
     </Stack>
   );
 }
