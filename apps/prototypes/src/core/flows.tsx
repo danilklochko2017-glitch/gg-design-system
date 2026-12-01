@@ -64,6 +64,8 @@ export const flows: Flow[] = [
     group: 'Задачі',
     task: { key: 'GGPROD-14899', status: 'in-progress' },
     description: 'Форма реєстрації UA: 5 варіантів кнопки переходу в Дію після створення акаунта (рекомендований — 4) і екран переходу в Дію.',
+    // Макети задачі: секція Web (desktop і mobile) у файлі «Реєстрація — Логін»; поруч сторінки iOS і Android задачі.
+    figma: figma('KaEDLcjy4h1YDaVY77UiM6', '7875:9'),
     steps: GGPROD14899.steps,
   },
   {
