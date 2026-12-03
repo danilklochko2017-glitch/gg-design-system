@@ -288,7 +288,7 @@ export function PersonalInformation({
         )}
         <Block>
           <Fields>
-            <Input label="ID" value="32432E32" readOnly copyable copyLabel="Copy ID" disabled={restricted} />
+            <Input label="ID" value="32432E32" readOnly copyable copyLabel="Copy ID" />
             <Input label="Display name" defaultValue="rar***" />
           </Fields>
         </Block>
