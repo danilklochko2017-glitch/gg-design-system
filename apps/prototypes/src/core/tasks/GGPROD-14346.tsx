@@ -1,6 +1,6 @@
 'use client';
 
-import { ActionGroup, CardUnknownIllustration, FinanceTransactionsEmptyIllustration, Modal } from '@gg/ui';
+import { ActionGroup, BalanceLowIllustration, BalancePreholdIllustration, BalanceZeroIllustration, Modal } from '@gg/ui';
 import styled from 'styled-components';
 import { money, pendingHeader, total, type Funds } from '../cashbox/Balance';
 import type { FlowStep } from '../flow';
@@ -65,14 +65,22 @@ const CASES: Record<CaseId, Copy & { uk: Copy; funds: Funds }> = {
   },
 };
 
-/** Ілюстрація в слоті large-image: 200×200 по центру; слот за висотою ілюстрації (mediaHug), без порожніх смуг. */
+/** Ілюстрація кейсу, як у макетах задачі у Figma: прехолд — картка з годинником, баланс 0 — порожній гаманець, мало коштів — гаманець з монетою. */
+const ART: Record<CaseId, string> = {
+  hold: BalancePreholdIllustration,
+  'zero-returning': BalanceZeroIllustration,
+  low: BalanceLowIllustration,
+  'low-hold': BalancePreholdIllustration,
+};
+
+/** Ілюстрація в слоті large-image: 324×324 по центру, як у Figma; слот за висотою ілюстрації (mediaHug), без порожніх смуг. */
 const Art = styled.div`
   display: grid;
   place-items: center;
 
   && img {
-    width: calc(${({ theme }) => theme.size['40']} * 5);
-    height: calc(${({ theme }) => theme.size['40']} * 5);
+    width: calc(${({ theme }) => theme.size['40']} * 8 + ${({ theme }) => theme.size['4']});
+    height: calc(${({ theme }) => theme.size['40']} * 8 + ${({ theme }) => theme.size['4']});
     object-fit: contain;
   }
 `;
@@ -89,7 +97,7 @@ const Text = styled.p`
 /**
  * Поп-ап large-image: прехолд — підтвердити метод або новий депозит, інакше — лише депозит. Депозит як головна дія — зелений (finance); у прехолді — Primary «Verify» і Secondary депозит.
  * uk — тексти й кнопки українською, дослівно з документа текстів.
- * Ілюстрації дві, за дією гравця: підтвердження картки — CardUnknown; депозит — поки заглушка, фінальну замовимо в графічних дизайнерів.
+ * Ілюстрації — від графічних дизайнерів (ART за кейсом).
  */
 function LowBalancePopup({ id, uk = false }: { id: CaseId; uk?: boolean }) {
   const { funds: f, ...c } = CASES[id];
@@ -107,7 +115,7 @@ function LowBalancePopup({ id, uk = false }: { id: CaseId; uk?: boolean }) {
       onClose={noop}
       media={
         <Art>
-          <img src={f.pendingCredit > 0 ? CardUnknownIllustration : FinanceTransactionsEmptyIllustration} alt="" />
+          <img src={ART[id]} alt="" />
         </Art>
       }
       mediaSize="large"
