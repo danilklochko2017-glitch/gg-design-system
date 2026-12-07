@@ -39,12 +39,14 @@ function Dashboard({
   claimedFromStart = false,
   benefits,
   showProgress,
+  proOffer,
 }: {
   level?: VipLevelId;
   withCashback?: boolean;
   claimedFromStart?: boolean;
   benefits?: VipBenefit[];
   showProgress?: boolean;
+  proOffer?: boolean;
 }) {
   const { go } = useFlow();
   const toast = useToast();
@@ -62,6 +64,7 @@ function Dashboard({
       onMenuItem={(id) => id === 'vip' && go('dashboard')}
       benefits={benefits}
       showProgress={showProgress}
+      proOffer={proOffer}
     />
   );
 }
@@ -74,6 +77,13 @@ export const steps: FlowStep[] = [
     label: 'Дашборд · Silver, BET, кешбек',
     note: 'Середа — 3-й день циклу: 5%, доступно 1 250.00 UAH. Головна сума — «Cashback base» 25 000 UAH на підкладці, як «Bonuses received» («i» — формула: ставки − виграші − бонусні трансфери); поруч «Today · 5% → Tomorrow · 6.5%» на такій самій підкладці (шеврон між сумами, % завтра зелений); на mobile база на всю ширину; наведення (на mobile тап) на стовпчик — % і сума дня, без бази. «i» біля Cashback — умови з GGPROD-13422 по розділах: цикл, % за днями, формула, правила. «Claim» → тост, 0.00 UAH і «New charges will start next week», баланс у шапці +1 250. У профілі — лише отримане («Bonuses received»), без суми ставок. Desktop — кешбек і менеджер поруч, mobile — вкладки. Банер «Keep betting to unlock Gold» без суми й прогресу, переваги Gold в описі — жирним помаранчевим (обіцяти рівень за сумою не можемо). Картка Gold постійно позначена: золота рамка й бейдж «Next level»; «See Gold benefits» — прокрутка до неї й один відблиск по металу (без руху — лише позначка). Картки рівнів: кешбек великим (у закритих — приріст кешбеку), інші переваги рядками «назва — значення» від лівого краю. Менеджер — ігровий аватар (фото немає), без статусу «онлайн» (його немає в даних).',
     Component: () => <Dashboard />,
+  },
+  {
+    id: 'pro-offer',
+    section: WEB,
+    label: 'Концепт · PRO-бонус і ліміт транзакції',
+    note: 'Дашборд Silver із правками зі Slack (05.12.2026). 1) Блок «Weekly PRO bonus» між перевагами й кешбеком — статичний, лише умови оферу тижня, без «скільки задепозитив / отримав» (нарахування ручне). Ліворуч — «100% deposit bonus», період оферу (середа – вівторок) і приклад «Deposit 1 000 UAH → +1 000 UAH bonus»; праворуч — умови бібліотечним List: мін. депозити за 24 год, макс. бонус, вейджер x10. Під ними — Callout «How to get the bonus»: депозит → звернутись до менеджера чи сапорту, на яких ставках відіграш. «i» — деталі: рахується сума за одну добу, можна отримати кілька разів до максимуму. Мін. депозит і макс. бонус залежать від рівня (Silver — 1 000 / 10 000 UAH; числа й умови відіграшу — приклад, уточнити). 2) «Withdrawal Limit» → «Max single withdrawal» з «i»: максимум однієї транзакції, залежить від платіжної системи — у плитці, банері й матриці рівнів. 3) У профілі без «VIP member since» (на mobile — без «VIP since»), лише пошта. 4) «Level matrix» — розділом тієї ж панелі, як решта, без проміжку.',
+    Component: () => <Dashboard proOffer />,
   },
   {
     id: 'with-progress',

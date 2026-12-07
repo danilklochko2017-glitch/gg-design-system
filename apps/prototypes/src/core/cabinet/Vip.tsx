@@ -1,6 +1,6 @@
 'use client';
 
-import { ActionGroup, Badge, BonusBanner, Button, Callout, CustomBadge, Icons, ListCellSupport, Modal, ProgressBar, SocialIcon, Tabs, Tooltip, type SocialNetwork } from '@gg/ui';
+import { ActionGroup, Badge, BonusBanner, Button, Callout, CustomBadge, Icons, List, ListCell, ListCellSupport, Modal, ProgressBar, SocialIcon, Tabs, Tooltip, type SocialNetwork } from '@gg/ui';
 import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 import styled, { css, keyframes, useTheme, type DefaultTheme } from 'styled-components';
 import { CabinetChrome, InfoSlot, type CabinetSection } from '../shared';
@@ -65,10 +65,15 @@ export interface VipBenefit {
 }
 
 const ANNIVERSARY_INFO = <p>A bonus on the anniversary of your registration. We credit it automatically — no wagering, no code.</p>;
+/** Ліміт — не на виплати взагалі, а на одну транзакцію (Slack 05.12.2026: так це й озвучуємо гравцям). */
+const SINGLE_WITHDRAWAL_INFO = <p>The maximum amount of one withdrawal. It also depends on the payment system you use.</p>;
 const WITHDRAWALS_INFO = <p>Your withdrawals are processed first, usually within an hour. The usual time is up to 24 hours.</p>;
 
-/** Типові переваги рівня — контент з Figma 6193:7810 (назви, іконки, формат значень), значення — з матриці рівнів. */
-export function levelBenefits(level: VipLevelId): VipBenefit[] {
+/**
+ * Типові переваги рівня — контент з Figma 6193:7810 (назви, іконки, формат значень), значення — з матриці рівнів.
+ * singleWithdrawal — ліміт як «Max single withdrawal» (максимум однієї транзакції, залежить від платіжної системи) замість «Withdrawal Limit».
+ */
+export function levelBenefits(level: VipLevelId, singleWithdrawal = false): VipBenefit[] {
   const i = LEVELS.findIndex((l) => l.id === level);
   const current = LEVELS[i]!;
   const next = LEVELS[i + 1];
@@ -76,7 +81,9 @@ export function levelBenefits(level: VipLevelId): VipBenefit[] {
     { id: 'cashback', icon: <Icons.BonusBuyIcon />, title: 'Cashback', value: `${current.cashback} (every monday)`, next: next?.cashback },
     { id: 'birthday', icon: <Icons.BonusIcon />, title: 'B-day presents', value: current.birthday, next: next?.birthday },
     { id: 'anniversary', icon: <Icons.SpecialIcon />, title: 'Anniversary bonus', value: current.anniversary, next: next?.anniversary, info: ANNIVERSARY_INFO },
-    { id: 'withdrawal-limit', icon: <Icons.CashboxDefaultIcon />, title: 'Withdrawal Limit', value: current.withdrawalLimit, next: next?.withdrawalLimit },
+    singleWithdrawal
+      ? { id: 'withdrawal-limit', icon: <Icons.CashboxDefaultIcon />, title: 'Max single withdrawal', value: current.withdrawalLimit, next: next?.withdrawalLimit, info: SINGLE_WITHDRAWAL_INFO }
+      : { id: 'withdrawal-limit', icon: <Icons.CashboxDefaultIcon />, title: 'Withdrawal Limit', value: current.withdrawalLimit, next: next?.withdrawalLimit },
     { id: 'withdrawals', icon: <Icons.DepositIcon />, title: 'Withdrawals', value: 'Priority Payout Processing', info: WITHDRAWALS_INFO },
   ];
 }
@@ -1417,6 +1424,167 @@ function BenefitTitle({ benefit }: { benefit: VipBenefit }) {
   );
 }
 
+// ——— Щотижневий PRO-бонус ———
+
+/**
+ * Умови PRO-бонусу за рівнем: мін. депозит за 24 години й макс. сума бонусу з оферу — залежать від рівня (Slack 05.12.2026).
+ * Числа — приклад для прототипу; справжні умови оновлюються раз на тиждень.
+ */
+const PRO_BONUS: Record<VipLevelId, { minDeposit: string; maxBonus: string }> = {
+  bronze: { minDeposit: '500 UAH', maxBonus: '5 000 UAH' },
+  silver: { minDeposit: '1 000 UAH', maxBonus: '10 000 UAH' },
+  gold: { minDeposit: '2 000 UAH', maxBonus: '20 000 UAH' },
+  platinum: { minDeposit: '5 000 UAH', maxBonus: '50 000 UAH' },
+};
+
+const ProCard = styled(Card)`
+  gap: ${({ theme }) => theme.size['12']};
+`;
+
+/**
+ * Умови оферу: ліворуч герой «100%» на теплому брендовому підсвіті з прикладом «депозит → бонус», праворуч три умови
+ * плитками з іконкою в брендовій плашці (як у «My benefits»). Mobile — герой на всю ширину, умови трьома колонками під ним.
+ */
+/**
+ * Згори дві колонки однакової ширини й висоти: герой «100%» і умови списком — краї рівні і згори, і знизу.
+ * Під ними на всю ширину — Callout: як отримати й на яких ставках відіграш. Mobile — одна колонка: герой → умови → як отримати.
+ */
+const ProOffer = styled.div`
+  display: grid;
+  grid-template-areas:
+    'hero terms'
+    'steps steps';
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: ${({ theme }) => `${theme.size['12']} ${theme.size['16']}`};
+
+  @media ${MOBILE} {
+    grid-template-areas:
+      'hero'
+      'terms'
+      'steps';
+    grid-template-columns: minmax(0, 1fr);
+  }
+`;
+
+const ProTerms = styled.div`
+  grid-area: terms;
+`;
+
+const ProHow = styled(Callout)`
+  grid-area: steps;
+`;
+
+const ProHero = styled.div`
+  grid-area: hero;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: ${({ theme }) => theme.size['4']};
+  overflow: hidden;
+  padding: ${({ theme }) => `${theme.size['12']} ${theme.size['16']}`};
+  border-radius: ${({ theme }) => theme.rounded.m};
+  /* Звичайна плашка — той самий фон, що в рядків ListCell поруч: без брендового підсвіту й рамки, акцент лише «100%». */
+  background: ${({ theme }) => theme.bg.action.base};
+`;
+
+const ProPercent = styled.p`
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: ${({ theme }) => theme.size['8']};
+  margin: 0;
+  color: ${({ theme }) => theme.content.usual.brand};
+  font: ${({ theme }) => theme.typography.headline.h1};
+
+  /* «deposit bonus» — одним рядком: не влазить поруч із 100% — переходить під нього цілим. */
+  & > span {
+    color: ${({ theme }) => theme.content.usual.accent};
+    font: ${({ theme }) => theme.typography.text['m-14-strong']};
+    white-space: nowrap;
+  }
+`;
+
+/** Приклад: «1 000 UAH → +1 000 UAH bonus» — бонус зеленим, щоб «100%» читалось як подвоєння. */
+const ProExample = styled.p`
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: ${({ theme }) => theme.size['4']};
+  margin: 0;
+  color: ${({ theme }) => theme.content.usual.regular};
+  font: ${({ theme }) => theme.typography.text['s-12-base']};
+
+  & > svg {
+    width: ${({ theme }) => theme.size['16']};
+    height: ${({ theme }) => theme.size['16']};
+  }
+
+  & > strong {
+    color: ${({ theme }) => theme.content.marker.feedback.success};
+    font: ${({ theme }) => theme.typography.text['s-12-strong']};
+  }
+`;
+
+/** Деталі в «i»: як рахується сума депозитів і скільки разів можна отримати. */
+const PRO_BONUS_INFO = (
+  <>
+    <p>The offer runs for 7 days, from Wednesday to Tuesday. We send it by email and in your notifications.</p>
+    <p>
+      The bonus counts deposits made within one 24-hour window — not the whole week. If you deposit on several days, you get the bonus for the
+      day with the biggest total.
+    </p>
+    <p>You can get the bonus several times during the offer, until you reach the maximum bonus. Each time, make a new minimum deposit first.</p>
+  </>
+);
+
+/**
+ * Щотижневий PRO-бонус — статичний інформаційний блок (Slack 05.12.2026): лише умови оферу цього тижня, без лічильників
+ * «скільки задепозитив / отримав» — нарахування ручне, реальних цифр у нас немає. Умови залежать від рівня.
+ */
+function ProBonus({ level }: { level: VipLevelId }) {
+  const terms = PRO_BONUS[level];
+  return (
+    <Stack $gap="16">
+      <BlockTitle icon={<Icons.PromotionsIcon />} info={<InfoHint label="About the weekly PRO bonus" title="Weekly PRO bonus">{PRO_BONUS_INFO}</InfoHint>}>
+        Weekly PRO bonus
+      </BlockTitle>
+      <ProCard>
+        <ProOffer>
+          <ProHero>
+            <Caption>This week&apos;s offer · Wednesday – Tuesday</Caption>
+            <ProPercent>
+              100%<span>deposit bonus</span>
+            </ProPercent>
+            <ProExample>
+              Deposit {terms.minDeposit} <Icons.ArrowMiniRightIcon aria-hidden /> <strong>+{terms.minDeposit} bonus</strong>
+            </ProExample>
+          </ProHero>
+          {/* Умови — бібліотечний List: рядки ListCell «іконка · назва · значення праворуч», між ними 1px. */}
+          <ProTerms>
+            <List aria-label="Offer terms">
+              <ListCell icon={<Icons.DepositIcon />} title="Min deposits in 24 h" value={terms.minDeposit} />
+              <ListCell icon={<Icons.BonusIcon />} title="Max bonus" value={terms.maxBonus} />
+              <ListCell icon={<Icons.WageringSlotsIcon />} title="Wager" value="x10" />
+            </List>
+          </ProTerms>
+          {/* Як отримати — бібліотечний Callout (за USAGE — для умов бонусу): на всю ширину, без порожнечі праворуч. */}
+          <ProHow
+            variant="info"
+            title="How to get the bonus"
+            description={
+              <>
+                Make deposits of {terms.minDeposit} or more within any 24 hours of the offer, then contact your VIP manager or support — we&apos;ll
+                credit the bonus. Wagering: sports bets with odds from 1.50 and slots.
+              </>
+            }
+          />
+        </ProOffer>
+      </ProCard>
+    </Stack>
+  );
+}
+
 // ——— Сторінка ———
 
 /**
@@ -1432,7 +1600,13 @@ export function VipPage({
   onMenuItem,
   benefits: benefitsProp,
   showProgress = false,
+  proOffer = false,
 }: {
+  /**
+   * Концепт 07.12.2026 (Slack 05.12.2026): блок щотижневого PRO-бонусу (лише умови, без лічильників) і ліміт як
+   * «Max single withdrawal» — максимум однієї транзакції, залежить від платіжної системи.
+   */
+  proOffer?: boolean;
   /**
    * Показувати, скільки ставок до рівня: сума й прогрес у банері, «Total bets to reach the level» і смуги в матриці.
    * Типово — ні (рішення 24.11.2026): перехід між рівнями не гарантований сумою, тож банер «Keep betting to unlock …»,
@@ -1452,7 +1626,8 @@ export function VipPage({
   const next = LEVELS[index + 1];
   const coin = useCoinImage();
 
-  const benefits = benefitsProp ?? levelBenefits(level);
+  const benefits = benefitsProp ?? levelBenefits(level, proOffer);
+  const withdrawalLabel = proOffer ? 'Max single withdrawal' : 'Withdrawal limit';
 
   // «See … benefits»: плавна прокрутка до картки наступного рівня по центру, фокус на неї (клавіатура й скрінрідер теж там),
   // а коли прокрутка скінчилась — один відблиск по картці (1.2 с). Під час прокрутки анімація смикалась.
@@ -1498,7 +1673,10 @@ export function VipPage({
         <>
           {next.name} unlocks <PerkHighlight>{next.cashback} cashback</PerkHighlight>,{' '}
           <PerkHighlight>{next.birthday} birthday gift</PerkHighlight> and a{' '}
-          <PerkHighlight>{next.withdrawalLimit} withdrawal limit</PerkHighlight>.
+          <PerkHighlight>
+            {next.withdrawalLimit} {withdrawalLabel.toLowerCase()}
+          </PerkHighlight>
+          .
         </>
       }
       progress={
@@ -1559,6 +1737,116 @@ export function VipPage({
   );
   const cashbackCard = cashback && <CashbackCard cashback={cashback} onClaim={() => onClaim?.()} />;
 
+  // Картки рівнів — і в окремій панелі «Level matrix», і (концепт PRO) розділом основної панелі.
+  const levelCards = (
+    <Levels>
+      {LEVELS.map((l, i) => {
+        const state: LevelState = i < index ? 'reached' : i === index ? 'active' : 'locked';
+        return (
+          <LevelCard
+            key={l.id}
+            id={`vip-level-${l.id}`}
+            tabIndex={-1}
+            $level={l.id}
+            $state={state}
+            $next={l.id === next?.id}
+            aria-current={state === 'active' ? 'true' : undefined}
+          >
+            {state === 'active' && (
+              <CurrentTag>
+                <Badge variant="brand">Your level</Badge>
+              </CurrentTag>
+            )}
+            {l.id === next?.id && (
+              <>
+                <CurrentTag>
+                  <Badge variant="warning">Next level</Badge>
+                </CurrentTag>
+                {/* Ключ — щоб відблиск програвався заново на кожне натискання. */}
+                {highlight === l.id && <Shine key={highlightRun} $level={l.id} aria-hidden />}
+              </>
+            )}
+            <LevelHead>
+              <LevelCoin src={coin(l.id)} alt="" />
+              <LevelName $level={l.id}>{l.name}</LevelName>
+              {state !== 'active' && (
+                <TileBadge>
+                  <LevelBadge state={state} />
+                </TileBadge>
+              )}
+            </LevelHead>
+            {!showProgress && (
+              <>
+                <LevelHero>
+                  <HeroValue $level={l.id}>
+                    {l.cashback}
+                    {state === 'locked' && gainOf(l.cashback, current.cashback) && (
+                      <Gain>{gainOf(l.cashback, current.cashback)}</Gain>
+                    )}
+                  </HeroValue>
+                  <Caption>Cashback every Monday</Caption>
+                </LevelHero>
+                <PerkRows>
+                  {[
+                    { label: 'Birthday gift', icon: <Icons.BonusIcon />, value: l.birthday },
+                    { label: 'Anniversary bonus', icon: <Icons.SpecialIcon />, value: l.anniversary },
+                    { label: withdrawalLabel, icon: <Icons.CashboxDefaultIcon />, value: l.withdrawalLimit },
+                  ].map((p) => (
+                    <div key={p.label}>
+                      <dt>
+                        {p.icon}
+                        {p.label}
+                      </dt>
+                      <dd>
+                        <PerkValue $locked={state === 'locked'}>{p.value}</PerkValue>
+                      </dd>
+                    </div>
+                  ))}
+                </PerkRows>
+              </>
+            )}
+            {showProgress && (
+              <Stack>
+                <LevelAmount>{num(l.from)} UAH</LevelAmount>
+                <Caption>Total bets to reach the level</Caption>
+              </Stack>
+            )}
+            {showProgress && (
+            <FillRow>
+              <ProgressBar value={levelFill(i, index)} max={100} aria-label={`${l.name} level progress`} />
+              {/* Праворуч від смуги: заповнена — галочка й 100% у кольорі рівня, інакше — відсоток. */}
+              {levelFill(i, index) >= 100 ? (
+                <FillDone $level={l.id} aria-hidden>
+                  <Icons.CheckboxCircleIcon />
+                  100%
+                </FillDone>
+              ) : (
+                <FillValue aria-hidden>{levelFill(i, index)}%</FillValue>
+              )}
+            </FillRow>
+            )}
+            {showProgress && <PerksDivider>Benefits</PerksDivider>}
+            {showProgress && (
+            <Perks>
+              {[
+                `${l.cashback} cashback every Monday`,
+                `${l.birthday} birthday gift`,
+                `${l.anniversary} anniversary bonus`,
+                `${l.withdrawalLimit} ${withdrawalLabel.toLowerCase()}`,
+              ].map((text) => (
+                <Perk key={text} $level={l.id} $locked={state === 'locked'}>
+                  {state === 'locked' ? <Icons.LockIcon aria-hidden /> : <Icons.CheckboxCircleIcon aria-hidden />}
+                  {text}
+                </Perk>
+              ))}
+            </Perks>
+            )}
+          </LevelCard>
+        );
+      })}
+    </Levels>
+  );
+
   return (
     <CabinetChrome current="vip" vip balance={balance} onMenuItem={onMenuItem}>
       <Page>
@@ -1578,7 +1866,9 @@ export function VipPage({
                   <CustomBadge variant="vip">{current.name} level</CustomBadge>
                 </NameRow>
                 <Caption>
-                  anna.anna@gmail.com<DesktopInline> · VIP member since {MEMBER_SINCE}</DesktopInline>
+                  anna.anna@gmail.com
+                  {/* Концепт PRO: без «VIP member since» — лише пошта. */}
+                  {!proOffer && <DesktopInline> · VIP member since {MEMBER_SINCE}</DesktopInline>}
                 </Caption>
               </Stack>
             </Profile>
@@ -1588,10 +1878,12 @@ export function VipPage({
                 <dt>Bonuses received</dt>
                 <dd>{num(BONUSES_RECEIVED)} UAH</dd>
               </div>
-              <MobileStat>
-                <dt>VIP since</dt>
-                <dd>{MEMBER_SINCE}</dd>
-              </MobileStat>
+              {!proOffer && (
+                <MobileStat>
+                  <dt>VIP since</dt>
+                  <dd>{MEMBER_SINCE}</dd>
+                </MobileStat>
+              )}
             </Stats>
           </StatusRow>
           {/* Наступний рівень — окремим акцентним блоком між профілем і перевагами (desktop і mobile, як на mobile-ескізі 6178:5381). */}
@@ -1600,6 +1892,12 @@ export function VipPage({
             {benefitsTitle}
             {benefitTiles}
           </Block>
+          {/* PRO-бонус — над менеджером: отримати його можна лише через менеджера. */}
+          {proOffer && (
+            <Block>
+              <ProBonus level={level} />
+            </Block>
+          )}
           {/* Переваги — окремим блоком: Panel ставить між блоками лінію-розділювач. */}
           <Block>
             <Columns $single={!cashback}>
@@ -1642,120 +1940,24 @@ export function VipPage({
               )}
             </MobileOnly>
           </Block>
+          {/* Концепт PRO: матриця рівнів — розділом тієї ж панелі, як решта (заголовок і картки в одному блоці, без проміжку). */}
+          {proOffer && (
+            <Block>
+              <Stack $gap="16">
+                <BlockTitle icon={<Icons.LeaguesIcon />}>Level matrix</BlockTitle>
+                {levelCards}
+              </Stack>
+            </Block>
+          )}
         </Panel>
-        <Panel id="vip-levels">
-          <Block>
-            <BlockTitle icon={<Icons.LeaguesIcon />}>Level matrix</BlockTitle>
-          </Block>
-          <Block>
-            <Levels>
-              {LEVELS.map((l, i) => {
-                const state: LevelState = i < index ? 'reached' : i === index ? 'active' : 'locked';
-                return (
-                  <LevelCard
-                    key={l.id}
-                    id={`vip-level-${l.id}`}
-                    tabIndex={-1}
-                    $level={l.id}
-                    $state={state}
-                    $next={l.id === next?.id}
-                    aria-current={state === 'active' ? 'true' : undefined}
-                  >
-                    {state === 'active' && (
-                      <CurrentTag>
-                        <Badge variant="brand">Your level</Badge>
-                      </CurrentTag>
-                    )}
-                    {l.id === next?.id && (
-                      <>
-                        <CurrentTag>
-                          <Badge variant="warning">Next level</Badge>
-                        </CurrentTag>
-                        {/* Ключ — щоб відблиск програвався заново на кожне натискання. */}
-                        {highlight === l.id && <Shine key={highlightRun} $level={l.id} aria-hidden />}
-                      </>
-                    )}
-                    <LevelHead>
-                      <LevelCoin src={coin(l.id)} alt="" />
-                      <LevelName $level={l.id}>{l.name}</LevelName>
-                      {state !== 'active' && (
-                        <TileBadge>
-                          <LevelBadge state={state} />
-                        </TileBadge>
-                      )}
-                    </LevelHead>
-                    {!showProgress && (
-                      <>
-                        <LevelHero>
-                          <HeroValue $level={l.id}>
-                            {l.cashback}
-                            {state === 'locked' && gainOf(l.cashback, current.cashback) && (
-                              <Gain>{gainOf(l.cashback, current.cashback)}</Gain>
-                            )}
-                          </HeroValue>
-                          <Caption>Cashback every Monday</Caption>
-                        </LevelHero>
-                        <PerkRows>
-                          {[
-                            { label: 'Birthday gift', icon: <Icons.BonusIcon />, value: l.birthday },
-                            { label: 'Anniversary bonus', icon: <Icons.SpecialIcon />, value: l.anniversary },
-                            { label: 'Withdrawal limit', icon: <Icons.CashboxDefaultIcon />, value: l.withdrawalLimit },
-                          ].map((p) => (
-                            <div key={p.label}>
-                              <dt>
-                                {p.icon}
-                                {p.label}
-                              </dt>
-                              <dd>
-                                <PerkValue $locked={state === 'locked'}>{p.value}</PerkValue>
-                              </dd>
-                            </div>
-                          ))}
-                        </PerkRows>
-                      </>
-                    )}
-                    {showProgress && (
-                      <Stack>
-                        <LevelAmount>{num(l.from)} UAH</LevelAmount>
-                        <Caption>Total bets to reach the level</Caption>
-                      </Stack>
-                    )}
-                    {showProgress && (
-                    <FillRow>
-                      <ProgressBar value={levelFill(i, index)} max={100} aria-label={`${l.name} level progress`} />
-                      {/* Праворуч від смуги: заповнена — галочка й 100% у кольорі рівня, інакше — відсоток. */}
-                      {levelFill(i, index) >= 100 ? (
-                        <FillDone $level={l.id} aria-hidden>
-                          <Icons.CheckboxCircleIcon />
-                          100%
-                        </FillDone>
-                      ) : (
-                        <FillValue aria-hidden>{levelFill(i, index)}%</FillValue>
-                      )}
-                    </FillRow>
-                    )}
-                    {showProgress && <PerksDivider>Benefits</PerksDivider>}
-                    {showProgress && (
-                    <Perks>
-                      {[
-                        `${l.cashback} cashback every Monday`,
-                        `${l.birthday} birthday gift`,
-                        `${l.anniversary} anniversary bonus`,
-                        `${l.withdrawalLimit} withdrawal limit`,
-                      ].map((text) => (
-                        <Perk key={text} $level={l.id} $locked={state === 'locked'}>
-                          {state === 'locked' ? <Icons.LockIcon aria-hidden /> : <Icons.CheckboxCircleIcon aria-hidden />}
-                          {text}
-                        </Perk>
-                      ))}
-                    </Perks>
-                    )}
-                  </LevelCard>
-                );
-              })}
-            </Levels>
-          </Block>
-        </Panel>
+        {!proOffer && (
+          <Panel id="vip-levels">
+            <Block>
+              <BlockTitle icon={<Icons.LeaguesIcon />}>Level matrix</BlockTitle>
+            </Block>
+            <Block>{levelCards}</Block>
+          </Panel>
+        )}
       </Page>
     </CabinetChrome>
   );
