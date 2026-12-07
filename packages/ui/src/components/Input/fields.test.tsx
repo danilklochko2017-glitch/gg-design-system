@@ -95,4 +95,26 @@ describe('PhoneInput', () => {
     fireEvent.change(field, { target: { value: '9876543210' } });
     expect(field.value).toBe('(98) 765 43210');
   });
+
+  it('Міжнародний номер (world): без коду й маски — «+» і до 15 цифр', () => {
+    const onValueChange = vi.fn();
+    render(
+      <PhoneInput
+        label="Телефон"
+        countries={[{ value: 'intl', label: 'International', country: 'world' }, { value: 'ua', label: 'Україна', country: 'ukraine', hint: '+380' }]}
+        defaultCountry="intl"
+        onValueChange={onValueChange}
+      />,
+      { wrapper: DSProvider },
+    );
+    const field = screen.getByLabelText('Телефон') as HTMLInputElement;
+    expect(screen.queryByText('+380')).not.toBeInTheDocument();
+    expect(field).toHaveAttribute('placeholder', '+XXX XXXXXXXXX');
+    expect(field).toHaveAttribute('autocomplete', 'tel');
+    fireEvent.change(field, { target: { value: '+1 (202) 555-0123' } });
+    expect(field.value).toBe('+12025550123');
+    expect(onValueChange).toHaveBeenLastCalledWith('+12025550123', '12025550123');
+    fireEvent.change(field, { target: { value: '+1234567890123456789' } });
+    expect(field.value).toBe('+123456789012345');
+  });
 });

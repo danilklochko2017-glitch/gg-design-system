@@ -44,10 +44,14 @@ type Contact = 'phone' | 'email';
 /** Виконані умови бонусу: підтверджені контакти й депозит. */
 type Confirmed = Partial<Record<Contact | 'deposit', boolean>>;
 
-/** Код країни й номер гравця за замовчуванням: Україна — основний флоу, Індія — телефон лише після депозиту. */
+/**
+ * Код країни й номер гравця за замовчуванням: Україна — основний флоу, Індія — телефон лише після депозиту;
+ * intl — міжнародний номер (глобус): заборонені країни (US, NL, RU) і невідома країна, код гравець вводить сам.
+ */
 const PHONES = {
   ua: { dial: '+380', number: '66 123 45 67' },
   in: { dial: '+91', number: '(98) 765 43210' },
+  intl: { dial: '', number: '+12025550123' },
 };
 
 /** Примітка під телефоном у країнах, де його підтверджують лише після першого депозиту. */
@@ -170,6 +174,16 @@ const isEmail = (value: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.trim(
 const CONFIRMED: Record<Contact, string> = { phone: 'Phone number confirmed', email: 'Email confirmed' };
 
 /** Пошта, номер чи сума бонусу в тексті вікна — акцентним (білим) кольором, як заголовок. */
+/** Подарунок у «Confirm» поля — за підтвердження є бонус (gift-graphic-icon 20 у Figma). */
+const ConfirmGift = styled.img`
+  width: ${({ theme }) => theme.size['20']};
+  height: ${({ theme }) => theme.size['20']};
+  object-fit: contain;
+`;
+
+/** Повна назва «Confirm» для скринрідера. */
+const CONFIRM_LABEL: Record<Contact, string> = { phone: 'Confirm phone number and get bonus', email: 'Confirm email and get bonus' };
+
 const Address = styled.strong`
   color: ${({ theme }) => theme.content.usual.accent};
 `;
@@ -241,7 +255,7 @@ function ConfirmPhoneModal({ to, onClose, onDone }: { to: string; onClose: () =>
  * Кнопка банера — наступна умова: «Confirm phone» → «Confirm email» → «Deposit» (каса). «Confirm» — і в кожному непідтвердженому полі.
  * Телефон — кодом із Viber чи SMS, пошта — посиланням у листі. Після підтвердження — тост, бейдж умови зелений, під полем — підказка про зміну.
  * Обидва підтверджено — контакти лишаються вгорі під банером, на банері «Deposit»; на звичне місце внизу — лише коли бонус отримано (і депозит).
- * Змінювати можна лише Display name і Social status (і пошту, поки її немає), решту полів заблоковано.
+ * Змінювати можна лише Display name (і пошту, поки її немає), решту полів заблоковано.
  * noEmail — після реєстрації телефоном пошти ще немає: поле порожнє, без «Confirm»; гравець вводить пошту й тисне «Save changes» —
  * поле блокується, з'являються «Confirm» і підказка про зміну. Кнопка банера до того — «Add email» (фокус на полі).
  * phoneAfterDeposit — країна зі списку (Індія), де телефон підтверджують лише після першого депозиту: до депозиту номер можна ввести
@@ -267,7 +281,7 @@ function BonusContactsPage({
   open?: Contact;
   noEmail?: boolean;
   /** Країна гравця (код з phoneCodes): прапор, код і маска номера. */
-  country?: 'ua' | 'in';
+  country?: keyof typeof PHONES;
   /** Окремий крок: номер уже введено в порожнє поле, але ще не збережено. */
   phoneDraft?: string;
   /** Країни, де телефон підтверджують лише після першого депозиту. */
@@ -300,7 +314,9 @@ function BonusContactsPage({
   const [popup, setPopup] = useState(allDone);
   // «Confirm» — лише біля збереженого контакту: номер ще треба ввести й зберегти, як і пошту.
   const action = (c: Contact): InputAction | undefined =>
-    confirmed[c] || (c === 'phone' && (phoneLocked || !phoneSaved)) ? undefined : { label: 'Confirm', opensDialog: true, onClick: () => setModal(c) };
+    confirmed[c] || (c === 'phone' && (phoneLocked || !phoneSaved))
+      ? undefined
+      : { label: 'Confirm', icon: <ConfirmGift src={BonusGiftIllustration} alt='' />, ariaLabel: CONFIRM_LABEL[c], opensDialog: true, onClick: () => setModal(c) };
   const phoneEntry = !phoneSaved;
   const order: (Contact | 'deposit')[] = phoneAfterDeposit ? ['email', 'deposit', 'phone'] : ['phone', 'email', 'deposit'];
   const next = order.find((c) => !confirmed[c]);
@@ -377,7 +393,7 @@ function BonusContactsPage({
       bonus={allDone ? undefined : <ContactBonusBanner confirmed={confirmed} button={button} phoneLast={phoneAfterDeposit} />}
     >
       {modal === 'email' && <ConfirmEmailModal to={email} onClose={() => setModal(undefined)} onDone={() => confirm('email')} />}
-      {modal === 'phone' && <ConfirmPhoneModal to={`${PHONES[country].dial} ${phone}`} onClose={() => setModal(undefined)} onDone={() => confirm('phone')} />}
+      {modal === 'phone' && <ConfirmPhoneModal to={`${PHONES[country].dial} ${phone}`.trim()} onClose={() => setModal(undefined)} onDone={() => confirm('phone')} />}
       <BonusSuccessModal open={popup} onClose={() => setPopup(false)} />
     </PersonalInformation>
   );
@@ -395,6 +411,7 @@ const SUCCESS = 'Умови виконано';
 const WITHDRAW = 'Каса · виведення (окремий екран)';
 const LATE_PHONE = 'Телефон лише після депозиту (окремий флоу)';
 const TWO_FA = '2FA після підтвердження (окремий екран)';
+const INTL_PHONE = 'Телефон · міжнародний номер (окремий екран)';
 const IDEAS = 'Ідеї · анімація банера';
 const HANDOFF = 'Передача в розробку';
 
@@ -611,7 +628,7 @@ export const steps: FlowStep[] = [
     note: `У меню біля «Personal information» — Badge/Custom bonus із сумою (тут 5.00 EUR), доки бонус не отримано. Угорі сторінки — банер з «i», умовами бейджами (Phone · Email · Deposit) і кнопкою наступної умови.
 Після реєстрації телефоном: телефон підтверджено (бейдж «Phone confirmed» зелений, під полем — підказка про зміну, «Confirm» немає), пошти ще немає — поле порожнє.
 Гравець вводить пошту й тисне «Save changes» — поле блокується, з'являються «Confirm» і підказка; на банері «Add email» (фокус на полі) стає «Confirm email».
-Змінювати можна лише Display name і Social status. Порожня чи неправильна пошта — помилка під полем.`,
+Змінювати можна лише Display name. Порожня чи неправильна пошта — помилка під полем.`,
     Component: () => <BonusContactsPage initial={{ phone: true }} noEmail />,
   },
   {
@@ -776,6 +793,22 @@ export const steps: FlowStep[] = [
     label: 'Умови виконано',
     note: 'Попап «Bonus received!» на «Personal information»: 5.00 EUR готовий до використання, умови — у My Bonuses, «Play» закриває. Банера й бонусу в меню немає, баланс 1 229 EUR (депозит 100 + бонус 5).',
     Component: () => <LatePhonePage initial={{ phone: true, email: true, deposit: true }} />,
+  },
+  {
+    id: 'intl-phone',
+    section: INTL_PHONE,
+    label: 'Міжнародний номер',
+    note: `Країна гравця заборонена для коду (US, NL, RU) чи невідома: у полі телефону замість прапора — глобус, коду й маски немає.
+Плейсхолдер «+XXX XXXXXXXXX»: гравець вводить «+», код країни й номер сам (до 15 цифр). Країну можна обрати й зі списку — тоді код і маска підставляються, як завжди.
+Реєстрація поштою — її підтверджено, номера ще немає.`,
+    Component: () => <BonusContactsPage initial={{ email: true }} noPhone country="intl" />,
+  },
+  {
+    id: 'intl-phone-filled',
+    section: INTL_PHONE,
+    label: 'Міжнародний номер введено',
+    note: 'Номер +1 202 555 0123 введено одним рядком: «+» і цифри без роздільників (формат країни невідомий). «Save changes» → поле блокується, у ньому «Confirm» → код на цей номер.',
+    Component: () => <BonusContactsPage initial={{ email: true }} noPhone phoneDraft="+12025550123" country="intl" />,
   },
   {
     id: 'two-fa',

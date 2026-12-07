@@ -21,7 +21,7 @@ export type InputStatus = FieldStatus;
 /** Кнопка дії в полі — як «Apply» у PromocodeInput: «Confirm» для телефону чи пошти. */
 export interface InputAction {
   label: string;
-  /** Іконка ліворуч у кнопці — наприклад, подарунок біля «Confirm», коли за підтвердження є бонус. */
+  /** Іконка праворуч від тексту кнопки (trailing-icon у Figma) — наприклад, подарунок у «Confirm», коли за підтвердження є бонус. */
   icon?: ReactNode;
   onClick?: () => void;
   /** Дія триває: спінер у кнопці. */
@@ -254,7 +254,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
         <Button
           variant="outline-orange"
           size="md"
-          leadingIcon={action.icon}
+          trailingIcon={action.icon}
           loading={action.loading}
           disabled={action.disabled}
           aria-label={action.ariaLabel}

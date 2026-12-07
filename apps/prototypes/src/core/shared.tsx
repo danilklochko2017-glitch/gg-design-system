@@ -87,6 +87,8 @@ export const phoneCodes: CountryOption[] = [
   { value: 'pl', label: 'Poland', country: 'poland', hint: '+48' },
   { value: 'gb', label: 'United Kingdom', country: 'greatbritain', hint: '+44' },
   { value: 'in', label: 'India', country: 'india', hint: '+91' },
+  // Міжнародний номер (глобус): без коду й маски — для заборонених (US, NL, RU) і невідомих країн.
+  { value: 'intl', label: 'International', country: 'world' },
 ];
 
 export type CabinetSection =

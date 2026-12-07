@@ -25,12 +25,6 @@ const countries = [
   { value: 'ua', label: 'Ukraine' },
   { value: 'pl', label: 'Poland' },
 ];
-const statuses = [
-  { value: 'employed', label: 'Employed' },
-  { value: 'self', label: 'Self-employed' },
-  { value: 'student', label: 'Student' },
-  { value: 'other', label: 'Other' },
-];
 
 /** Тестовий невірний старий пароль. */
 const WRONG_PASSWORD = 'Wrong123';
@@ -183,7 +177,7 @@ export function PersonalInformation({
   badges?: MenuBadges;
   contactActions?: { phone?: InputAction; email?: InputAction };
   bonus?: ReactNode;
-  /** Змінювати можна лише Display name і Social status, решту полів (і ID) заблоковано (флоу задачі GGPROD-14123). */
+  /** Змінювати можна лише Display name, решту полів заблоковано (флоу задачі GGPROD-14123). */
   restricted?: boolean;
   /** Пошти ще немає: поле порожнє й редаговане, без «Confirm» і підказки; «Save changes» її зберігає. */
   emailEntry?: { value: string; onChange: (value: string) => void; error?: string };
@@ -319,9 +313,6 @@ export function PersonalInformation({
             <Input label="City / Town" defaultValue="Kyiv" disabled={restricted} />
           </Fields>
           <Input label="Address" defaultValue="22 Khreshchatyk St" disabled={restricted} />
-        </Block>
-        <Block>
-          <Select label="Social status" options={statuses} defaultValue="employed" />
         </Block>
         {!bonus && <Block>{contacts}</Block>}
         <Block $gap="8">

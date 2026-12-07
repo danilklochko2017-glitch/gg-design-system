@@ -14,6 +14,9 @@ const countries: CountryOption[] = [
   { value: 'in', label: 'India', country: 'india', hint: '+91' },
 ];
 
+/** Міжнародний номер: глобус, без коду й маски — для країн, де код не підставляємо, і невідомої країни. */
+const withInternational: CountryOption[] = [{ value: 'intl', label: 'International', country: 'world' }, ...countries];
+
 type Args = FieldArgs & { showCountry: boolean; showAction: boolean; actionLabel: string };
 
 const meta = {
@@ -54,7 +57,13 @@ type Story = StoryObj<typeof meta>;
 
 export const Playground: Story = {};
 
-/** Figma: default, filled, disabled, disabled з дією, error, success, warning. */
+/** Країна невідома чи заборонена (US, NL, RU): глобус, гравець вводить «+», код і номер сам. */
+export const International: Story = {
+  name: 'International',
+  render: () => <PhoneInput label="Телефон" countries={withInternational} defaultCountry="intl" countryLabel="Країна" />,
+};
+
+/** Figma: default, filled, disabled, disabled з дією, error, success, warning; міжнародний — порожній і заповнений. */
 export const AllStates: Story = {
   name: 'Matrix',
   parameters: matrixParameters,
@@ -67,6 +76,8 @@ export const AllStates: Story = {
       <PhoneInput label="Phone" defaultValue="6712" countries={countries} defaultCountry="ua" status="error" message="Feedback message" />
       <PhoneInput label="Phone" defaultValue="671234567" countries={countries} defaultCountry="ua" status="success" message="Feedback message" />
       <PhoneInput label="Phone" defaultValue="671234567" countries={countries} defaultCountry="ua" status="warning" message="Feedback message" />
+      <PhoneInput label="Phone" countries={withInternational} defaultCountry="intl" />
+      <PhoneInput label="Phone" defaultValue="12025550123" countries={withInternational} defaultCountry="intl" />
     </div>
   ),
 };
