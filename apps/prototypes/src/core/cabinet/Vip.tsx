@@ -66,12 +66,11 @@ export interface VipBenefit {
 
 const ANNIVERSARY_INFO = <p>A bonus on the anniversary of your registration. We credit it automatically — no wagering, no code.</p>;
 /** Ліміт — не на виплати взагалі, а на одну транзакцію (Slack 05.12.2026: так це й озвучуємо гравцям). */
-const SINGLE_WITHDRAWAL_INFO = <p>The maximum amount of one withdrawal. It also depends on the payment system you use.</p>;
 const WITHDRAWALS_INFO = <p>Your withdrawals are processed first, usually within an hour. The usual time is up to 24 hours.</p>;
 
 /**
  * Типові переваги рівня — контент з Figma 6193:7810 (назви, іконки, формат значень), значення — з матриці рівнів.
- * singleWithdrawal — ліміт як «Max single withdrawal» (максимум однієї транзакції, залежить від платіжної системи) замість «Withdrawal Limit».
+ * singleWithdrawal — ліміт як «Max withdrawal» замість «Withdrawal Limit» — без «i»: що саме означає «max», пояснює менеджер (фідбек 08.12.2026).
  */
 export function levelBenefits(level: VipLevelId, singleWithdrawal = false): VipBenefit[] {
   const i = LEVELS.findIndex((l) => l.id === level);
@@ -82,7 +81,7 @@ export function levelBenefits(level: VipLevelId, singleWithdrawal = false): VipB
     { id: 'birthday', icon: <Icons.BonusIcon />, title: 'B-day presents', value: current.birthday, next: next?.birthday },
     { id: 'anniversary', icon: <Icons.SpecialIcon />, title: 'Anniversary bonus', value: current.anniversary, next: next?.anniversary, info: ANNIVERSARY_INFO },
     singleWithdrawal
-      ? { id: 'withdrawal-limit', icon: <Icons.CashboxDefaultIcon />, title: 'Max single withdrawal', value: current.withdrawalLimit, next: next?.withdrawalLimit, info: SINGLE_WITHDRAWAL_INFO }
+      ? { id: 'withdrawal-limit', icon: <Icons.CashboxDefaultIcon />, title: 'Max withdrawal', value: current.withdrawalLimit, next: next?.withdrawalLimit }
       : { id: 'withdrawal-limit', icon: <Icons.CashboxDefaultIcon />, title: 'Withdrawal Limit', value: current.withdrawalLimit, next: next?.withdrawalLimit },
     { id: 'withdrawals', icon: <Icons.DepositIcon />, title: 'Withdrawals', value: 'Priority Payout Processing', info: WITHDRAWALS_INFO },
   ];
@@ -611,7 +610,7 @@ const Sums = styled.div`
   gap: ${({ theme }) => theme.size['12']};
 `;
 
-/** Підкладка бази — як плитка «Bonuses received» у рядку профілю. */
+/** Підкладка бази — як плитка «Cashback received» у рядку профілю. */
 const BaseTile = styled.div`
   display: flex;
   flex-direction: column;
@@ -651,16 +650,11 @@ const SumValue = styled.span`
   white-space: nowrap;
 `;
 
-/** Стрілка «сьогодні → завтра» — шеврон без кола, по центру між сумами. */
+/** Стрілка «сьогодні → завтра» — «→», як у прикладі PRO-бонусу (фідбек 08.12.2026: шеврон читався як «>»). */
 const SumArrow = styled.span`
-  display: inline-flex;
   flex-shrink: 0;
+  font: ${({ theme }) => theme.typography.text['l-16-strong']};
   color: ${({ theme }) => theme.content.usual.muted};
-
-  & > svg {
-    width: ${({ theme }) => theme.size['20']};
-    height: ${({ theme }) => theme.size['20']};
-  }
 `;
 
 /** Відсоток дня в підписі: сьогодні — акцентний, завтра — зелений (ставка росте). */
@@ -1205,7 +1199,7 @@ function CashbackCard({ cashback, onClaim }: { cashback: VipCashback; onClaim: (
     <Card>
       {/* Усі суми одним рядком (коментар 24.11.2026): база тижня, сьогодні й завтра — картка не вища, ніж була, менеджер поруч не тягнеться. */}
       <Sums>
-        {/* Головна сума — база тижня на підкладці, як «Bonuses received» у профілі. */}
+        {/* Головна сума — база тижня на підкладці, як «Cashback received» у профілі. */}
         <BaseTile>
           {/* div, а не p: усередині — <dialog> модалки умов, а він не може бути нащадком <p>. */}
           <Caption as="div">
@@ -1223,6 +1217,7 @@ function CashbackCard({ cashback, onClaim }: { cashback: VipCashback; onClaim: (
             </CaptionInfoSlot>
           </Caption>
           <BaseValue>{num(cashback.base)} UAH</BaseValue>
+          <Caption>Net bets this week</Caption>
         </BaseTile>
         {/* Поруч: сьогодні → завтра — скільки дасть один день очікування. */}
         <DaySums>
@@ -1240,9 +1235,7 @@ function CashbackCard({ cashback, onClaim }: { cashback: VipCashback; onClaim: (
           </Stack>
           {!cashback.claimed && tomorrow !== undefined && (
             <>
-              <SumArrow aria-hidden>
-                <Icons.ChevronRightIcon />
-              </SumArrow>
+              <SumArrow aria-hidden>→</SumArrow>
               <Stack>
                 <Caption>
                   Tomorrow · <RatePct $up>{tomorrowRate}%</RatePct>
@@ -1270,7 +1263,7 @@ function CashbackCard({ cashback, onClaim }: { cashback: VipCashback; onClaim: (
                   {state === 'today' && <StepValue aria-hidden>{short(cashbackAmount({ ...cashback, day: i + 1 }))}</StepValue>}
                 </StepButton>
               </Tooltip>
-              <span aria-hidden>{DAYS[i]}</span>
+              <span aria-hidden>{state === 'today' ? 'Today' : DAYS[i]}</span>
             </Step>
           );
         })}
@@ -1557,7 +1550,7 @@ function ProBonus({ level }: { level: VipLevelId }) {
               100%<span>deposit bonus</span>
             </ProPercent>
             <ProExample>
-              Deposit {terms.minDeposit} <Icons.ArrowMiniRightIcon aria-hidden /> <strong>+{terms.minDeposit} bonus</strong>
+              Deposit {terms.minDeposit} <span aria-hidden>→</span> <strong>+{terms.minDeposit} bonus</strong>
             </ProExample>
           </ProHero>
           {/* Умови — бібліотечний List: рядки ListCell «іконка · назва · значення праворуч», між ними 1px. */}
@@ -1604,7 +1597,7 @@ export function VipPage({
 }: {
   /**
    * Концепт 07.12.2026 (Slack 05.12.2026): блок щотижневого PRO-бонусу (лише умови, без лічильників) і ліміт як
-   * «Max single withdrawal» — максимум однієї транзакції, залежить від платіжної системи.
+   * «Max withdrawal» — максимум виведення, без розшифровки (фідбек 08.12.2026).
    */
   proOffer?: boolean;
   /**
@@ -1627,7 +1620,7 @@ export function VipPage({
   const coin = useCoinImage();
 
   const benefits = benefitsProp ?? levelBenefits(level, proOffer);
-  const withdrawalLabel = proOffer ? 'Max single withdrawal' : 'Withdrawal limit';
+  const withdrawalLabel = proOffer ? 'Max withdrawal' : 'Withdrawal limit';
 
   // «See … benefits»: плавна прокрутка до картки наступного рівня по центру, фокус на неї (клавіатура й скрінрідер теж там),
   // а коли прокрутка скінчилась — один відблиск по картці (1.2 с). Під час прокрутки анімація смикалась.
@@ -1875,7 +1868,7 @@ export function VipPage({
             {/* Лише отримане гравцем (коментар стейкхолдера 24.11.2026): сума ставок поруч із бонусами виглядає як «програв більше, ніж отримав». */}
             <Stats>
               <div>
-                <dt>Bonuses received</dt>
+                <dt>Cashback received</dt>
                 <dd>{num(BONUSES_RECEIVED)} UAH</dd>
               </div>
               {!proOffer && (

@@ -74,7 +74,7 @@ export const flows: Flow[] = [
     group: 'Задачі',
     task: { key: 'GGPROD-10119', status: 'in-progress' },
     description: 'VIP club у кабінеті: переваги рівня, наступний рівень, динамічний кешбек (2–10% за день тижня, не на UA), VIP-менеджер і матриця рівнів.',
-    figma: figma('8a0Bjtsbu6tWIuzVFdtm4Y', '6178:4952'),
+    figma: figma('8a0Bjtsbu6tWIuzVFdtm4Y', '11066:1653'),
     steps: GGPROD10119.steps,
   },
   {
