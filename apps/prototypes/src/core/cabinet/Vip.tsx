@@ -1199,16 +1199,16 @@ function CashbackCard({ cashback, onClaim }: { cashback: VipCashback; onClaim: (
     <Card>
       {/* Усі суми одним рядком (коментар 24.11.2026): база тижня, сьогодні й завтра — картка не вища, ніж була, менеджер поруч не тягнеться. */}
       <Sums>
-        {/* Головна сума — база тижня на підкладці, як «Cashback received» у профілі. */}
+        {/* Головна сума — нетто-ставки тижня (база кешбеку) на підкладці, як «Cashback received» у профілі; підпис «Net bets» — фідбек 08.12.2026. */}
         <BaseTile>
           {/* div, а не p: усередині — <dialog> модалки умов, а він не може бути нащадком <p>. */}
           <Caption as="div">
-            Cashback base
+            Net bets
             <CaptionInfoSlot>
               {/* Desktop — підказка з формулою; mobile (вкладка без заголовка з «i») — повні умови кешбеку. */}
               <DesktopInline>
-                <InfoHint label="How the base is calculated" title="Cashback base">
-                  Bets − winnings − bonus transfers this week. Cashback = base × rate of the day.
+                <InfoHint label="How net bets are calculated" title="Net bets">
+                  Bets − winnings − bonus transfers this week. Cashback = net bets × rate of the day.
                 </InfoHint>
               </DesktopInline>
               <MobileInline>
@@ -1217,7 +1217,6 @@ function CashbackCard({ cashback, onClaim }: { cashback: VipCashback; onClaim: (
             </CaptionInfoSlot>
           </Caption>
           <BaseValue>{num(cashback.base)} UAH</BaseValue>
-          <Caption>Net bets this week</Caption>
         </BaseTile>
         {/* Поруч: сьогодні → завтра — скільки дасть один день очікування. */}
         <DaySums>
