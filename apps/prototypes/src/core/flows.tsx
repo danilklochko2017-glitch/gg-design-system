@@ -19,6 +19,7 @@ import * as GGPROD14123 from './tasks/GGPROD-14123';
 import * as GGPROD14346 from './tasks/GGPROD-14346';
 import * as GGPROD14448 from './tasks/GGPROD-14448';
 import * as GGPROD14899 from './tasks/GGPROD-14899';
+import * as GGPROD15016 from './tasks/GGPROD-15016';
 import * as GGPROD6778 from './tasks/GGPROD-6778';
 import type { FlowStep } from './flow';
 import type { CoreFlow } from './slugs';
@@ -58,6 +59,16 @@ export interface Flow {
 const figma = (file: string, node: string) => `https://www.figma.com/design/${file}/?node-id=${node.replace(':', '-')}`;
 
 export const flows: Flow[] = [
+  {
+    slug: 'ggprod-15016',
+    title: 'Модалка мотивації до першого депозиту за тригером',
+    group: 'Задачі',
+    task: { key: 'GGPROD-15016', status: 'in-progress' },
+    description: 'Верифікований без депозиту: модалка з вибором напрямку й бонусами за сумою депозиту → каса з обраним бонусом; перші 3 години — підвищений бонус із таймером, далі — звичайні умови; окремо (UA) — прехолд «Підтвердь картку».',
+    // Основа — приклад «Welcome bonus» (вкладки депозитів, картки сходинок, стрічка LIMITED OFFER).
+    figma: figma('VjfOHuiJXco5CZTkCHush1', '62:20702'),
+    steps: GGPROD15016.steps,
+  },
   {
     slug: 'ggprod-14899',
     title: 'Варіанти CTA для верифікації через Дію у формі реєстрації',

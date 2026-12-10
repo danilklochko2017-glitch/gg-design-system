@@ -384,7 +384,7 @@ function TransactionsStep() {
 /**
  * Депозит: оболонка каси бібліотечна, поля — віджет партнера (знімок заповненої форми: картка, 100 UAH, власник).
  * onPay — «ОПЛАТИТИ»; badges — бейджі меню кабінету; balance — баланс у шапці й меню; currency — валюта форми;
- * children — модалка поверх (результат оплати).
+ * bonus — банер обраного бонусу над віджетом (GGPROD-15016); children — модалка поверх (результат оплати).
  */
 export function DepositPage({
   onPay,
@@ -392,6 +392,7 @@ export function DepositPage({
   balance,
   currency = 'UAH',
   onTab,
+  bonus,
   children,
 }: {
   onPay: () => void;
@@ -400,10 +401,12 @@ export function DepositPage({
   currency?: keyof typeof partnerDeposit;
   /** Інша реакція на вкладки каси (флоу задачі). */
   onTab?: (tab: string) => void;
+  bonus?: ReactNode;
   children?: ReactNode;
 }) {
   return (
     <CashboxPage tab="deposit" badges={badges} balance={balance} onTab={onTab}>
+      {bonus}
       <Partner role="region" aria-label="Deposit form by payment partner">
         <PartnerForm>
           <img src={partnerDeposit[currency]} alt={`Deposit form: card, 100 ${currency}, card details filled in`} />
