@@ -1,23 +1,20 @@
 'use client';
 
-import { ActionGroup, BalancePreholdIllustration, BonusBanner, Button, CalloutMini, Icons, Modal, ScrollArea, Tabs, TimerBig, Tooltip, useToast } from '@gg/ui';
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { ActionGroup, BalancePreholdIllustration, Button, CalloutMini, Icons, Modal, ScrollArea, Tabs, TimerBig, Tooltip } from '@gg/ui';
+import { useEffect, useRef, useState } from 'react';
 import styled from 'styled-components';
-import { CabinetTitle } from '../cabinet/parts';
-import { VerifyForm } from '../cabinet/PaymentMethods';
 import { money, pendingHeader, type Funds } from '../cashbox/Balance';
-import { DepositPage, DepositSuccess } from '../cashbox/Cashbox';
-import { useFlow, useFlowData, type FlowStep } from '../flow';
+import { useFlow, type FlowStep } from '../flow';
 import { HomePage } from '../home/Home';
-import { CabinetChrome } from '../shared';
 
 // GGPROD-15016 (епік GGBET-6486 «Deposit Boosting»): верифікований гравець без депозиту — через X часу після верифікації
-// модалка-заклик до першого депозиту → каса зі збереженим вибором. Окремо (лише UA) — кошти на прехолді: замість основної модалки — «підтвердь картку».
-// Модалка — за прикладом Figma VjfOHuiJXco5CZTkCHush1 62:20702 («Welcome bonus»): заголовок «Get a welcome bonus on your first 7 deposits!» з «i»,
-// вкладки депозитів (1st / 2nd–5th / 6th / 7th), ряд карток сходинок (гра, «Deposit from 500 UAH», «100% + 75 FS») з прокруткою, зелена «Activate and deposit».
-// Від прикладу: вкладки депозитів — бібліотечні Tabs underline (Figma tab/underline 25151:1602, за вказівкою дизайнера), ряд — ScrollArea зі стрілками, «i» — одразу за заголовком (правило екранів), тексти без капсу;
-// напрямок ще не обрано — над вкладками перемикач Casino / Betting (Tabs segment); закрити — ✕.
-// Вкладки депозитів самі відповідають на «чи показувати продовження» з задачі. Перші 3 години (референс дизайнера) — підвищений бонус першого депозиту: у картці бейдж «Limited offer», новий бонус і закреслений звичайний; у кожній картці — таймер 3 годин; після 3 годин — звичайні значення промосторінки.
+// модалка-заклик до першого депозиту. Окремо (лише UA) — кошти на прехолді: замість основної модалки — «підтвердь картку».
+// Модалка — за прикладом Figma VjfOHuiJXco5CZTkCHush1 62:20702 («Welcome bonus»): заголовок «Get a welcome bonus on your first deposit!» з «i»,
+// ряд із чотирьох карток сходинок (кубок, «Deposit from 500 UAH», «100% + 75 FS») з прокруткою, зелена «Activate and deposit».
+// Кубки — Figma 75:14606 (діамантовий, золотий, срібний, бронзовий — від найбільшої сходинки до найменшої). Вкладок депозитів немає (11.12.2026):
+// модалка показує лише поточний депозит гравця — «first deposit», далі «second deposit» і т. д. (у прототипі — 1–3).
+// «i» — одразу за заголовком (правило екранів), у підказці — «How to play»; тексти без капсу; напрямок ще не обрано — перемикач Casino / Betting (Tabs segment); закрити — ✕.
+// Перші 3 години (референс дизайнера) — підвищений бонус першого депозиту: у картці бейдж «Limited offer», новий бонус і закреслений звичайний; у кожній картці — таймер 3 годин; після 3 годин — звичайні значення промосторінки.
 // Сходинки — з промосторінок ggbet.ua/casino-welcome-bonus і /betting-welcome-bonus (10.12.2026). Поки лише веб; iOS / Android — після апруву.
 
 type Direction = 'casino' | 'betting';
@@ -31,90 +28,87 @@ interface Tier {
   bonus: Record<Lang, string>;
   /** Підвищений бонус перших 3 годин («Limited offer»); звичайний bonus тоді — закреслений. */
   boost?: Record<Lang, string>;
-  /** Картинка картки — слот казино; без неї — картинка напрямку. */
-  img?: string;
+  /** Кубок сходинки (Figma 75:14606). */
+  img: string;
 }
 
-interface DepositGroup {
-  id: string;
-  label: Record<Lang, string>;
-  tiers: Tier[];
-}
+/** Номер депозиту, який показує модалка: у прототипі — приклади 1–3. */
+type Deposit = 1 | 2 | 3;
 
 interface DirectionInfo {
   label: Record<Lang, string>;
   title: Record<Lang, string>;
-  /** Картинка картки: гра фріспінів (казино) чи бонус на ставки. */
-  img: string;
-  deposits: number;
-  groups: DepositGroup[];
-  terms: Record<Lang, string>;
+  /** Скільки депозитів з бонусом (для «How to play»). */
+  total: number;
+  /** Сходинки за номером депозиту — по чотири, від найбільшої. */
+  deposits: Record<Deposit, Tier[]>;
 }
 
 const fs = (pct: number, n: number): Record<Lang, string> => ({ en: `${pct}% + ${n} FS`, uk: `${pct}% + ${n} ФС` });
 const pct = (p: number): Record<Lang, string> => ({ en: `${p}% bonus`, uk: `Бонус ${p}%` });
-/** Перші 3 години — +50 п. п. до відсотка першого депозиту (референс дизайнера: 150% → 200%, 140% → 190%, 125% → 175%, 110% → 160%). */
-/** Перші 3 години — +50 п. п. до відсотка (референс дизайнера: 150% → 200%, 140% → 190%, 125% → 175%, 110% → 160%); далі — звичайний bonus. */
-const slot = (n: number) => `/core/home/games/${String(n).padStart(2, '0')}.jpg`;
-const casino = (min: number, p: number, n: number, img: number): Tier => ({ min, bonus: fs(p, n), boost: fs(p + 50, n), img: slot(img) });
-const betting = (min: number, p: number): Tier => ({ min, bonus: pct(p), boost: pct(p + 50) });
-/** Підвищення на 3 години — лише в 1-му депозиті; у 2–7-му — звичайні бонуси без «LIMITED OFFER». */
-const group = (id: string, en: string, uk: string, tiers: Tier[]): DepositGroup => ({
-  id,
-  label: { en, uk },
-  tiers: id === '1st' ? tiers : tiers.map((t) => ({ ...t, boost: undefined })),
-});
+
+/** Кубки за місцем сходинки: діамантовий — найбільша, далі золотий, срібний, бронзовий. */
+const CUPS = ['diamond', 'gold', 'silver', 'bronze'].map((c) => `/core/bonus/cup-${c}.png`);
 
 /**
- * Казино: у кожній вкладці — кілька сходинок за сумою депозиту (Ольга, 11.12: «ідентично до першого депу»),
- * підвищення на 3 години — лише в 1-му. 1-й депозит — п'ять сходинок промосторінки; 2–5-й, 6-й, 7-й — по три,
- * верхня — картка промосторінки, дві нижчі — УМОВНО. У кожної сходинки свій слот.
+ * Чотири сходинки депозиту з кубками за порядком. Перші 3 години — +50 п. п. до відсотка лише в 1-му депозиті
+ * (референс дизайнера: 150% → 200%, 140% → 190%); у 2-му й далі — звичайні бонуси без «LIMITED OFFER».
  */
-const CASINO_GROUPS: DepositGroup[] = [
-  group('1st', '1st deposit', '1-й депозит', [
-    casino(5000, 150, 125, 1),
-    casino(1000, 140, 100, 2),
-    casino(500, 125, 75, 3),
-    casino(200, 110, 50, 4),
-    casino(100, 100, 25, 5),
-  ]),
-  group('2-5', '2nd–5th deposit', '2–5-й депозит', [casino(1000, 140, 100, 6), casino(500, 125, 75, 7), casino(200, 110, 50, 8)]),
-  group('6', '6th deposit', '6-й депозит', [casino(1000, 125, 75, 9), casino(500, 110, 50, 10), casino(200, 100, 25, 11)]),
-  group('7', '7th deposit', '7-й депозит', [casino(1000, 110, 50, 12), casino(500, 100, 25, 13), casino(200, 90, 15, 14)]),
-];
+const ladder = (boosted: boolean, tiers: [number, number, (p: number) => Record<Lang, string>][]): Tier[] =>
+  tiers.map(([min, p, label], i) => ({ min, bonus: label(p), boost: boosted ? label(p + 50) : undefined, img: CUPS[i]! }));
 
-/** Ставки: 1-й депозит — чотири сходинки промосторінки; 2–5-й — по три, УМОВНО (верхня — крок промосторінки). Підвищення 1-го депозиту +50 п. п. — УМОВНО, за аналогією з казино. */
-const BETTING_GROUPS: DepositGroup[] = [
-  group('1st', '1st deposit', '1-й депозит', [betting(7000, 200), betting(2000, 150), betting(500, 125), betting(200, 100)]),
-  group('2', '2nd deposit', '2-й депозит', [betting(2000, 150), betting(500, 125), betting(200, 100)]),
-  group('3', '3rd deposit', '3-й депозит', [betting(2000, 125), betting(500, 100), betting(200, 90)]),
-  group('4', '4th deposit', '4-й депозит', [betting(2000, 100), betting(500, 90), betting(200, 75)]),
-  group('5', '5th deposit', '5-й депозит', [betting(2000, 100), betting(500, 75), betting(200, 50)]),
-];
+const cas = (n: number) => (p: number) => fs(p, n);
+
+/**
+ * Казино: 1-й депозит — чотири верхні сходинки промосторінки (5 000 / 1 000 / 500 / 200).
+ * 2-й і 3-й — однакові (на промосторінці 2–5-й депозит — одна картка): верхня — картка промосторінки, решта — УМОВНО.
+ */
+const CASINO: Record<Deposit, Tier[]> = {
+  1: ladder(true, [
+    [5000, 150, cas(125)],
+    [1000, 140, cas(100)],
+    [500, 125, cas(75)],
+    [200, 110, cas(50)],
+  ]),
+  2: ladder(false, [
+    [2000, 140, cas(100)],
+    [1000, 125, cas(75)],
+    [500, 110, cas(50)],
+    [200, 100, cas(25)],
+  ]),
+  3: ladder(false, [
+    [2000, 140, cas(100)],
+    [1000, 125, cas(75)],
+    [500, 110, cas(50)],
+    [200, 100, cas(25)],
+  ]),
+};
+
+/** Ставки: 1-й депозит — чотири сходинки промосторінки; 2-й і 3-й — УМОВНО. Підвищення 1-го депозиту +50 п. п. — УМОВНО, за аналогією з казино. */
+const BETTING: Record<Deposit, Tier[]> = {
+  1: ladder(true, [
+    [7000, 200, pct],
+    [2000, 150, pct],
+    [500, 125, pct],
+    [200, 100, pct],
+  ]),
+  2: ladder(false, [
+    [7000, 150, pct],
+    [2000, 125, pct],
+    [500, 100, pct],
+    [200, 90, pct],
+  ]),
+  3: ladder(false, [
+    [7000, 125, pct],
+    [2000, 100, pct],
+    [500, 90, pct],
+    [200, 75, pct],
+  ]),
+};
 
 const DIRECTIONS: Record<Direction, DirectionInfo> = {
-  casino: {
-    label: { en: 'Casino', uk: 'Казино' },
-    title: { en: 'Casino welcome bonus', uk: 'Вітальний бонус казино' },
-    img: '/core/bonus/gates-of-olympus.png',
-    deposits: 7,
-    groups: CASINO_GROUPS,
-    terms: {
-      en: 'Free spins in Gates of Olympus 1000. Wager x35. Max bonus 20 000 UAH.',
-      uk: 'Фріспіни в Gates of Olympus 1000. Вейджер x35. Макс. бонус 20 000 UAH.',
-    },
-  },
-  betting: {
-    label: { en: 'Betting', uk: 'Ставки' },
-    title: { en: 'Betting welcome bonus', uk: 'Вітальний бонус на ставки' },
-    img: '/core/auth/bonus-betting.png',
-    deposits: 5,
-    groups: BETTING_GROUPS,
-    terms: {
-      en: 'Paid as freebets, odds from 1.7. No wager. Max bonus 60 000 UAH.',
-      uk: 'Фрібетами, коефіцієнт від 1.7. Без вейджера. Макс. бонус 60 000 UAH.',
-    },
-  },
+  casino: { label: { en: 'Casino', uk: 'Казино' }, title: { en: 'Casino welcome bonus', uk: 'Вітальний бонус казино' }, total: 7, deposits: CASINO },
+  betting: { label: { en: 'Betting', uk: 'Ставки' }, title: { en: 'Betting welcome bonus', uk: 'Вітальний бонус на ставки' }, total: 5, deposits: BETTING },
 };
 
 const ORDER: Direction[] = ['casino', 'betting'];
@@ -123,13 +117,24 @@ const NBSP = String.fromCharCode(0xa0);
 /** Сума без копійок у форматі шапки: «1 000 UAH». */
 const uah = (n: number) => `${n.toLocaleString('en-US').replace(/,/g, NBSP)}${NBSP}UAH`;
 
+/** Порядковий номер депозиту в заголовку: «first deposit» → «second deposit» → … */
+const ORDINAL: Record<Lang, Record<Deposit, string>> = {
+  en: { 1: 'first', 2: 'second', 3: 'third' },
+  uk: { 1: 'перший', 2: 'другий', 3: 'третій' },
+};
+
 const COPY = {
   en: {
-    title: (n: number) => `Get a welcome bonus on your first ${n} deposits!`,
-    text: 'You’ve been with us for a while — now is the perfect time for your first deposit.',
-    terms: 'Bonus terms',
+    title: (n: Deposit) => `Get a welcome bonus on your ${ORDINAL.en[n]} deposit!`,
+    text: (n: Deposit) => `You’ve been with us for a while — now is the perfect time for your ${ORDINAL.en[n]} deposit.`,
+    terms: 'Welcome bonus',
+    howTo: 'How to play:',
+    steps: (total: number) => [
+      ['Sign up.', 'Create an account to get the welcome bonus.'],
+      ['Activate and deposit.', 'Turn on the bonus and make a deposit. The reward amount will match your deposit amount.'],
+      ['Get your bonus.', `Get up to ${total} deposit bonuses and track them in “My bonuses” in your casino bonuses.`],
+    ],
     directions: 'Bonus direction',
-    deposits: 'Deposits',
     from: 'Deposit from',
     timer: 'Best conditions for',
     units: { days: 'Days', hours: 'Hrs', minutes: 'Min', seconds: 'Sec' },
@@ -143,11 +148,16 @@ const COPY = {
     next: 'Next bonuses',
   },
   uk: {
-    title: (n: number) => `Отримай вітальний бонус на перші ${n} депозитів!`,
-    text: 'Ти вже давно з нами — зараз ідеальний час на твій перший депозит.',
-    terms: 'Умови бонусу',
+    title: (n: Deposit) => `Отримай вітальний бонус на ${ORDINAL.uk[n]} депозит!`,
+    text: (n: Deposit) => `Ти вже давно з нами — зараз ідеальний час на твій ${ORDINAL.uk[n]} депозит.`,
+    terms: 'Вітальний бонус',
+    howTo: 'Як грати:',
+    steps: (total: number) => [
+      ['Зареєструйтесь.', 'Створіть обліковий запис, щоб отримати вітальний бонус.'],
+      ['Активуйте та внесіть депозит.', 'Увімкніть бонус і зробіть депозит. Сума винагороди відповідатиме сумі вашого депозиту.'],
+      ['Отримайте свій бонус.', `Отримайте до ${total} бонусів на депозит і відстежуйте їх у розділі «Мої бонуси» у ваших бонусах казино.`],
+    ],
     directions: 'Напрямок бонусу',
-    deposits: 'Депозити',
     from: 'Депозит від',
     timer: 'Найкращі умови ще',
     units: { days: 'Днів', hours: 'Год', minutes: 'Хв', seconds: 'Сек' },
@@ -162,18 +172,11 @@ const COPY = {
   },
 } as const;
 
-/** Вибір, що переходить у касу: напрямок. */
-interface Choice {
-  direction: Direction;
-}
-
-const DEFAULT_CHOICE: Choice = { direction: 'casino' };
-
-/** Вміст модалки: розділи через 24, як у прикладі (заголовок → вкладки 24 → картки 24 → кнопка). */
+/** Вміст модалки: текст (і підказка) → перемикач → картки, усе через 16 — як між картками. */
 const Content = styled.div`
   display: flex;
   flex-direction: column;
-  gap: ${({ theme }) => theme.size['24']};
+  gap: ${({ theme }) => theme.size['16']};
 `;
 
 const Stack = styled.div`
@@ -195,9 +198,11 @@ const Lead = styled.p`
   color: ${({ theme }) => theme.content.usual.regular};
 `;
 
-/** Вміст вкладки депозиту — 24 під вкладками, як у прикладі. */
-const Panel = styled.div`
-  padding-top: ${({ theme }) => theme.size['24']};
+/** Перемикач Casino / Betting і ряд карток — 16 між ними, як між картками. */
+const Offers = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: ${({ theme }) => theme.size['16']};
 `;
 
 const Row = styled.div`
@@ -296,60 +301,23 @@ const CardText = styled.div`
   }
 `;
 
-const TabRow = styled.div`
+/** «How to play» у підказці «i»: підпис і нумерований список, початок кроку — strong. */
+const HowTo = styled.div`
   display: flex;
+  flex-direction: column;
   gap: ${({ theme }) => theme.size['8']};
-`;
 
-const TabTile = styled.button`
-  flex: 1 1 0;
-  min-width: 0;
-  height: calc(${({ theme }) => theme.size['40']} + ${({ theme }) => theme.size['8']});
-  padding: ${({ theme }) => theme.size['8']};
-  border: 1px solid ${({ theme }) => theme.border.usual['raised-2']};
-  border-radius: ${({ theme }) => theme.rounded.xs};
-  background: linear-gradient(to bottom, transparent, ${({ theme }) => theme.border.usual['w-sunken']});
-  color: ${({ theme }) => theme.content.usual.accent};
-  font: ${({ theme }) => theme.typography.text['s-12-strong']};
-  text-align: center;
-  cursor: pointer;
-
-  &[data-on] {
-    border-color: ${({ theme }) => theme.border.usual.brand};
-    background: linear-gradient(to bottom, ${({ theme }) => theme.bg.action['o-active']}, transparent);
+  p {
+    margin: 0;
   }
 
-  &:hover:not([data-on]) {
-    border-color: ${({ theme }) => theme.border.usual['w-raised-2']};
+  ol {
+    display: flex;
+    flex-direction: column;
+    gap: ${({ theme }) => theme.size['8']};
+    margin: 0;
+    padding-left: ${({ theme }) => theme.size['16']};
   }
-
-  &:focus-visible {
-    outline: 2px solid ${({ theme }) => theme.border.usual.accent};
-    outline-offset: 2px;
-  }
-`;
-
-/** Слово «deposit» у вкладці — лише з md: на mobile чотири-п'ять вкладок не вміщують повну назву. */
-const Wide = styled.span`
-  display: none;
-
-  ${({ theme }) => theme.media.md} {
-    display: inline;
-  }
-`;
-
-function DepositLabel({ text }: { text: string }) {
-  const [n, ...rest] = text.split(' ');
-  return (
-    <>
-      {n}
-      <Wide> {rest.join(' ')}</Wide>
-    </>
-  );
-}
-
-const InfoText = styled.p`
-  margin: 0;
 `;
 
 /** Головна під модалкою: гравець без депозиту, баланс 0; на прехолді — іконка й розбивка в шапці. */
@@ -358,115 +326,52 @@ function Home({ pending = 0 }: { pending?: number }) {
   return <HomePage balance={money(pending)} headerProps={pending > 0 ? pendingHeader(funds, true) : {}} />;
 }
 
+/** Картка сходинки: кубок, «Deposit from», бонус; з підвищенням — стрічка «LIMITED OFFER», таймер (якщо є endsAt) і закреслений звичайний бонус. */
+function BonusCard({ tier: t, lang, boost, endsAt }: { tier: Tier; lang: Lang; boost: boolean; endsAt?: number }) {
+  const c = COPY[lang];
+  const up = boost && t.boost;
+  return (
+    <TierCard data-boost={up ? '' : undefined}>
+      {up && <Ribbon>{c.limited}</Ribbon>}
+      {up && endsAt !== undefined && (
+        <CardHead>
+          <TimerBig endsAt={endsAt} units={['hours', 'minutes', 'seconds']} labels={c.units} />
+        </CardHead>
+      )}
+      <img src={t.img} alt="" />
+      <CardText>
+        <p>
+          {c.from} <b>{uah(t.min)}</b>
+        </p>
+        <strong>{up ? t.boost![lang] : t.bonus[lang]}</strong>
+        {up && <s aria-label={`${c.old}: ${t.bonus[lang]}`}>{t.bonus[lang]}</s>}
+      </CardText>
+    </TierCard>
+  );
+}
+
 /**
- * Ряд карток сходинок депозиту — горизонтальна прокрутка зі стрілками, як слайдер у прикладі.
- * boost — підвищення ще діє (A, B); endsAt — кінець 3 годин: таймер у кожній картці (лише A, TimerBig сірий, «Год / Хв / Сек»).
+ * Ряд із чотирьох карток сходинок депозиту — горизонтальна прокрутка зі стрілками, як слайдер у прикладі.
+ * boost — підвищення ще діє; endsAt — кінець 3 годин: таймер у кожній картці (TimerBig сірий, «Год / Хв / Сек»).
  */
-function Tiers({ direction, tiers, lang, boost, endsAt }: { direction: Direction; tiers: Tier[]; lang: Lang; boost: boolean; endsAt?: number }) {
-  const d = DIRECTIONS[direction];
+function Tiers({ tiers, lang, boost, endsAt }: { tiers: Tier[]; lang: Lang; boost: boolean; endsAt?: number }) {
   const c = COPY[lang];
   return (
     <ScrollArea direction="horizontal" fade="s" arrows prevLabel={c.prev} nextLabel={c.next}>
       <Row>
-        {tiers.map((t) => {
-          const up = boost && t.boost;
-          return (
-            <TierCard key={t.min} data-boost={up ? '' : undefined}>
-              {up && <Ribbon>{c.limited}</Ribbon>}
-              {up && (
-                <CardHead>
-                  {endsAt !== undefined && <TimerBig endsAt={endsAt} units={['hours', 'minutes', 'seconds']} labels={c.units} />}
-                </CardHead>
-              )}
-              <img src={t.img ?? d.img} alt="" />
-              <CardText>
-                <p>
-                  {c.from} <b>{uah(t.min)}</b>
-                </p>
-                <strong>{up ? t.boost![lang] : t.bonus[lang]}</strong>
-                {up && <s aria-label={`${c.old}: ${t.bonus[lang]}`}>{t.bonus[lang]}</s>}
-              </CardText>
-            </TierCard>
-          );
-        })}
+        {tiers.map((t) => (
+          <BonusCard key={t.min} tier={t} lang={lang} boost={boost} endsAt={endsAt} />
+        ))}
       </Row>
     </ScrollArea>
   );
 }
 
 /**
- * Вкладки депозитів — копія Figma 62:20708 («Proposed Amounts»): рівні плитки 48 заввишки через 8, рамка 1, заокруглення 2, текст S-12 strong.
- * Обрана — помаранчева рамка й градієнт o-active → прозорий; решта — сіра рамка й ледь світліший низ. Бібліотечні Tabs такого вигляду не мають —
- * за вимогою дизайнера (рядок в INVENTORY при перенесенні). Ролі tablist / tab / tabpanel, стрілки ← → і Home / End, як у Tabs.
- */
-function DepositTabs({
-  lang,
-  label,
-  groups,
-  value,
-  onChange,
-  children,
-}: {
-  lang: Lang;
-  label: string;
-  groups: DepositGroup[];
-  value: string;
-  onChange: (id: string) => void;
-  children: (g: DepositGroup) => ReactNode;
-}) {
-  const refs = useRef<(HTMLButtonElement | null)[]>([]);
-  const active = groups.find((g) => g.id === value) ?? groups[0]!;
-  const move = (i: number) => {
-    const g = groups[(i + groups.length) % groups.length]!;
-    onChange(g.id);
-    refs.current[(i + groups.length) % groups.length]?.focus();
-  };
-  const idOf = (g: DepositGroup) => `deposit-${lang}-${g.id}`;
-  return (
-    <div>
-      <TabRow role="tablist" aria-label={label}>
-        {groups.map((g, i) => {
-          const on = g.id === active.id;
-          return (
-            <TabTile
-              key={g.id}
-              ref={(el) => {
-                refs.current[i] = el;
-              }}
-              type="button"
-              role="tab"
-              id={`${idOf(g)}-tab`}
-              aria-selected={on}
-              aria-controls={`${idOf(g)}-panel`}
-              tabIndex={on ? 0 : -1}
-              data-on={on ? '' : undefined}
-              onClick={() => onChange(g.id)}
-              onKeyDown={(e) => {
-                if (e.key === 'ArrowRight') move(i + 1);
-                else if (e.key === 'ArrowLeft') move(i - 1);
-                else if (e.key === 'Home') move(0);
-                else if (e.key === 'End') move(groups.length - 1);
-                else return;
-                e.preventDefault();
-              }}
-            >
-              <DepositLabel text={g.label[lang]} />
-            </TabTile>
-          );
-        })}
-      </TabRow>
-      <div role="tabpanel" id={`${idOf(active)}-panel`} aria-labelledby={`${idOf(active)}-tab`}>
-        {children(active)}
-      </div>
-    </div>
-  );
-}
-
-/**
- * «i» з умовами бонусу. Модалка при відкритті ставить фокус на першу кнопку — це «i», і підказка відкривалась би одразу.
+ * «i» з «How to play» вітального бонусу. Модалка при відкритті ставить фокус на першу кнопку — це «i», і підказка відкривалась би одразу.
  * Тому підказка керована й відкривається лише після першої дії гравця (рух миші, дотик, клавіша): наведення чи Tab.
  */
-function TermsInfo({ lang, terms }: { lang: Lang; terms: string }) {
+function TermsInfo({ lang, total }: { lang: Lang; total: number }) {
   const c = COPY[lang];
   const [open, setOpen] = useState(false);
   const armed = useRef(false);
@@ -485,7 +390,18 @@ function TermsInfo({ lang, terms }: { lang: Lang; terms: string }) {
       onOpenChange={(next) => setOpen(next && armed.current)}
       closeLabel={c.close}
       title={c.terms}
-      content={<InfoText>{terms}</InfoText>}
+      content={
+        <HowTo>
+          <p>{c.howTo}</p>
+          <ol>
+            {c.steps(total).map(([lead, text]) => (
+              <li key={lead}>
+                <strong>{lead}</strong> {text}
+              </li>
+            ))}
+          </ol>
+        </HowTo>
+      }
       side="bottom"
       align="start"
     >
@@ -496,13 +412,11 @@ function TermsInfo({ lang, terms }: { lang: Lang; terms: string }) {
 
 /**
  * Модалка мотивації за прикладом. fixed — напрямок уже обрано раніше: без перемикача Casino / Betting.
- * Вкладки — депозити напрямку (перший обрано), під ними — сходинки вкладки. Зелена «Activate and deposit» → каса з обраним напрямком; ✕ — закрити.
+ * deposit — поточний депозит гравця: заголовок «first / second / third deposit» і чотири сходинки цього депозиту. Зелена «Activate and deposit» (каса — поза задачею, у прототипі закриває модалку); ✕ — закрити.
  */
-function MotivationModal({ variant, fixed, lang = 'en' }: { variant: Variant; fixed?: Direction; lang?: Lang }) {
+function MotivationModal({ variant, fixed, lang = 'en', deposit = 1 }: { variant: Variant; fixed?: Direction; lang?: Lang; deposit?: Deposit }) {
   const { go } = useFlow();
-  const [, setChoice] = useFlowData<Choice>('choice', DEFAULT_CHOICE);
   const [direction, setDirection] = useState<Direction>(fixed ?? 'casino');
-  const [deposit, setDeposit] = useState('1st');
   // Кінець 3 годин від показу (у прототипі — від відкриття кроку, мінус кілька хвилин, щоб було видно відлік); один на всі картки.
   const [endsAt] = useState(() => Date.now() + (2 * 60 + 59) * 60 * 1000 + 36 * 1000);
   const boost = variant !== 'expired';
@@ -516,8 +430,8 @@ function MotivationModal({ variant, fixed, lang = 'en' }: { variant: Variant; fi
       size="lg"
       title={
         <TitleRow>
-          {c.title(d.deposits)}
-          <TermsInfo lang={lang} terms={d.terms[lang]} />
+          {c.title(deposit)}
+          <TermsInfo lang={lang} total={d.total} />
         </TitleRow>
       }
       closeLabel={c.close}
@@ -528,98 +442,46 @@ function MotivationModal({ variant, fixed, lang = 'en' }: { variant: Variant; fi
           primary={{
             label: c.activate,
             finance: true,
-            onClick: () => {
-              setChoice({ direction });
-              go(lang === 'uk' ? 'uk-deposit' : 'deposit');
-            },
+            // Каса — поза задачею: у прототипі кнопка закриває модалку.
+            onClick: () => go(lang === 'uk' ? 'uk-closed' : 'closed'),
           }}
         />
       }
     >
       <Content>
         <Stack>
-          <Lead>{c.text}</Lead>
+          <Lead>{c.text(deposit)}</Lead>
           {variant === 'expired' && <CalloutMini variant="info">{c.expired}</CalloutMini>}
         </Stack>
-        {!fixed && (
-          <Tabs
-            variant="segment"
-            aria-label={c.directions}
-            value={direction}
-            onChange={(v) => {
-              setDirection(v as Direction);
-              setDeposit('1st');
-            }}
-            items={ORDER.map((id) => ({ value: id, label: DIRECTIONS[id].label[lang] }))}
-          />
-        )}
-        <DepositTabs
-          lang={lang}
-          label={c.deposits}
-          groups={d.groups}
-          value={deposit}
-          onChange={setDeposit}
-        >
-          {(g) => (
-            <Panel>
-              <Tiers direction={direction} tiers={g.tiers} lang={lang} boost={boost} endsAt={variant === 'offer' ? endsAt : undefined} />
-            </Panel>
+        <Offers>
+          {!fixed && (
+            <Tabs
+              variant="segment"
+              aria-label={c.directions}
+              value={direction}
+              onChange={(v) => setDirection(v as Direction)}
+              items={ORDER.map((id) => ({ value: id, label: DIRECTIONS[id].label[lang] }))}
+            />
           )}
-        </DepositTabs>
+          <Tiers tiers={d.deposits[deposit]} lang={lang} boost={boost} endsAt={variant === 'offer' ? endsAt : undefined} />
+        </Offers>
       </Content>
     </Modal>
   );
 }
 
-const motivationStep = (variant: Variant, fixed?: Direction, lang: Lang = 'en') =>
+const motivationStep = (variant: Variant, fixed?: Direction, lang: Lang = 'en', deposit: Deposit = 1) =>
   function MotivationStep() {
     return (
       <>
         <Home />
-        <MotivationModal variant={variant} fixed={fixed} lang={lang} />
+        <MotivationModal variant={variant} fixed={fixed} lang={lang} deposit={deposit} />
       </>
     );
   };
 
 /** Закрили модалку — головна без неї. */
 const closedStep = () => <Home />;
-
-/** Каса: банер обраного бонусу над віджетом партнера; «ОПЛАТИТИ» → успіх, «Back to the game» — знову головна. */
-function DepositStep() {
-  const { go, step } = useFlow();
-  const [choice] = useFlowData<Choice>('choice', DEFAULT_CHOICE);
-  const [paid, setPaid] = useState(false);
-  const d = DIRECTIONS[choice.direction];
-  const uk = step.startsWith('uk-');
-  const lang: Lang = uk ? 'uk' : 'en';
-  const top = d.groups[0]!.tiers[0]!;
-  if (paid) {
-    return (
-      <DepositPage onPay={() => {}} balance={money(100)}>
-        <DepositSuccess
-          added={money(100)}
-          details="Visa · #2301661-5521"
-          playLabel="Back to the game"
-          onPlay={() => go(uk ? 'uk-closed' : 'closed')}
-          onHistory={() => go(uk ? 'uk-closed' : 'closed')}
-        />
-      </DepositPage>
-    );
-  }
-  return (
-    <DepositPage
-      onPay={() => setPaid(true)}
-      balance={money(0)}
-      bonus={
-        <BonusBanner
-          title={d.title[lang]}
-          description={uk ? `До ${top.bonus.uk} — депозит від ${uah(top.min)}.` : `Up to ${top.bonus.en} with a deposit from ${uah(top.min)}.`}
-          pattern
-        />
-      }
-    />
-  );
-}
 
 // ——— Прехолд (лише UA) ———
 
@@ -640,8 +502,34 @@ const HOLD = {
   },
 };
 
-/** Тестово: депозит 1 000 UAH з непідтвердженої картки, напрямок — казино, сходинка «від 1 000 UAH». */
+/** Тестово: перший депозит 1 000 UAH з непідтвердженої картки, напрямок — казино, сходинка «від 1 000 UAH» (золотий кубок). */
 const HOLD_SUM = 1000;
+const HOLD_TIER = CASINO[1].find((t) => t.min <= HOLD_SUM)!;
+
+/** Вміст модалки прехолду: горизонтальна картка бонусу обраного депозиту на всю ширину (текст — у підзаголовку). */
+const HoldBody = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: ${({ theme }) => theme.size['16']};
+
+  /* Картка горизонтальна й щільна: відступи 12, кубок 48 ліворуч, текст ліворуч вирівняний. */
+  ${TierCard} {
+    width: auto;
+    flex-direction: row;
+    gap: ${({ theme }) => theme.size['12']};
+    padding: ${({ theme }) => theme.size['12']};
+    text-align: left;
+
+    img {
+      width: calc(${({ theme }) => theme.size['40']} + ${({ theme }) => theme.size['8']});
+      height: calc(${({ theme }) => theme.size['40']} + ${({ theme }) => theme.size['8']});
+    }
+  }
+
+  ${CardText} {
+    align-items: flex-start;
+  }
+`;
 
 /** Ілюстрація прехолду в слоті large-image. */
 const Art = styled.div`
@@ -659,14 +547,14 @@ const Art = styled.div`
   }
 `;
 
-/** Модалка прехолду: без вибору напрямку — картка бонусу, який прийде (як картка сходинки); одна дія — Primary «Confirm card», ✕ — закрити. */
+/** Модалка прехолду: без вибору напрямку; текст — у підзаголовку, у вмісті — картка бонусу, який прийде (картка сходинки з кубком, без підвищення); одна дія — Primary «Confirm card», ✕ — закрити. */
 function HoldModal({ lang = 'en' }: { lang?: Lang }) {
-  const { go } = useFlow();
+  const [open, setOpen] = useState(true);
   const h = HOLD[lang];
   return (
     <Modal
-      open
-      onClose={() => go(lang === 'uk' ? 'uk-hold-closed' : 'hold-closed')}
+      open={open}
+      onClose={() => setOpen(false)}
       media={
         <Art>
           <img src={BalancePreholdIllustration} alt="" />
@@ -678,8 +566,12 @@ function HoldModal({ lang = 'en' }: { lang?: Lang }) {
       subtitle={h.text(HOLD_SUM)}
       closeLabel={h.close}
       backLabel={h.back}
-      actions={<ActionGroup divider={false} primary={{ label: h.confirm, onClick: () => go(lang === 'uk' ? 'uk-verify' : 'verify') }} />}
-    />
+      actions={<ActionGroup divider={false} primary={{ label: h.confirm, onClick: () => setOpen(false) }} />}
+    >
+      <HoldBody>
+        <BonusCard tier={HOLD_TIER} lang={lang} boost={false} />
+      </HoldBody>
+    </Modal>
   );
 }
 
@@ -693,45 +585,39 @@ const holdStep = (lang: Lang) =>
     );
   };
 
-/** Підтвердження картки — сторінка «Verify payment method» з розділу платіжних методів; після надсилання — тост і головна. */
-function VerifyStep() {
-  const { go, step } = useFlow();
-  const toast = useToast();
-  const uk = step.startsWith('uk-');
-  return (
-    <CabinetChrome current="payment-methods" badges={{ 'payment-methods': 'Verify info' }}>
-      <CabinetTitle title="Verify payment method" onBack={() => go(uk ? 'uk-hold' : 'hold')} />
-      <VerifyForm
-        onSubmit={() => {
-          toast.show({ variant: 'success', title: 'Document sent. Your deposit and bonus will be credited after the check.' });
-          go(uk ? 'uk-hold-closed' : 'hold-closed');
-        }}
-      />
-    </CabinetChrome>
-  );
-}
-
-const holdClosedStep = () => <Home pending={HOLD_SUM} />;
-
 const EN = 'Модалка · EN';
 const UK = 'Модалка · UA';
 const HOLD_SECTION = 'Прехолд · лише UA';
 
-/** Кроки в порядку шляху гравця: пропозиція 3 годин, після 3 годин, каса; потім UA-тексти; окремо — прехолд. */
+/** Кроки в порядку шляху гравця: пропозиція 3 годин (депозити 1–3), після 3 годин; потім UA-тексти; окремо — прехолд. */
 export const steps: FlowStep[] = [
   {
     id: 'a-choose',
     section: EN,
-    label: 'напрямок не обрано',
-    note: 'Верифікований, без депозиту, минуло X часу від верифікації. За прикладом Figma 62:20702: вкладки депозитів (казино — 1st / 2nd–5th / 6th / 7th, ставки — 1st…5th), картки сходинок «Deposit from → бонус». Над ними — перемикач Casino / Betting. У кожній вкладці — кілька сходинок за сумою (у 2–7-й — по три, умовно), у казино — різні слоти. Перші 3 години: картки 1-го депозиту — «LIMITED OFFER», підвищений бонус (+50 п. п.) і закреслений звичайний. У кожній картці — таймер 3 годин. «Activate and deposit» → каса.',
+    label: '1-й депозит · напрямок не обрано',
+    note: 'Верифікований, без депозиту, минуло X часу від верифікації. За прикладом Figma 62:20702: заголовок «…on your first deposit!» з «i» (How to play), чотири картки сходинок з кубками (Figma 75:14606) «Deposit from → бонус». Над ними — перемикач Casino / Betting. Перші 3 години: «LIMITED OFFER», підвищений бонус (+50 п. п.) і закреслений звичайний, у кожній картці — таймер 3 годин. «Activate and deposit» і ✕ закривають модалку.',
     Component: motivationStep('offer'),
   },
-  { id: 'a-casino', section: EN, label: 'уже обрав казино', note: 'Напрямок обрано раніше — без перемикача.', Component: motivationStep('offer', 'casino') },
+  {
+    id: 'second',
+    section: EN,
+    label: '2-й депозит',
+    note: 'Після першого депозиту — «…on your second deposit!», чотири сходинки 2-го депозиту без підвищення. Значення нижчих сходинок — умовні.',
+    Component: motivationStep('offer', undefined, 'en', 2),
+  },
+  {
+    id: 'third',
+    section: EN,
+    label: '3-й депозит',
+    note: '«…on your third deposit!» — далі так само до 7-го (казино) / 5-го (ставки). Значення — умовні.',
+    Component: motivationStep('offer', undefined, 'en', 3),
+  },
+  { id: 'a-casino', section: EN, label: '1-й депозит · уже обрав казино', note: 'Напрямок обрано раніше — без перемикача.', Component: motivationStep('offer', 'casino') },
   {
     id: 'a-betting',
     section: EN,
-    label: 'уже обрав ставки',
-    note: 'Без перемикача. Сходинки 2–5-го депозитів ставок — умовні (на промосторінці 5 вкладок і 4 картки).',
+    label: '1-й депозит · уже обрав ставки',
+    note: 'Без перемикача. Підвищення ставок — умовне, за аналогією з казино.',
     Component: motivationStep('offer', 'betting'),
   },
   {
@@ -741,35 +627,19 @@ export const steps: FlowStep[] = [
     note: 'Минули 3 год: без таймера, підказка, що пропозиція перших годин завершилась. Сходинки — звичайні значення промосторінки (без підвищення й бейджа).',
     Component: motivationStep('expired'),
   },
-  {
-    id: 'deposit',
-    section: EN,
-    label: 'Каса з обраним бонусом',
-    note: 'Банер обраного бонусу над віджетом партнера (віджет — знімок, сума в ньому 100 UAH). «ОПЛАТИТИ» → успіх.',
-    Component: DepositStep,
-  },
   { id: 'closed', section: EN, label: 'Закрили модалку', note: '✕ — головна без модалки.', Component: closedStep },
-  { id: 'uk-a-choose', section: UK, label: 'напрямок не обрано', note: 'Тексти модалки українською (чернетка).', Component: motivationStep('offer', undefined, 'uk') },
-  { id: 'uk-a-casino', section: UK, label: 'уже обрав казино', Component: motivationStep('offer', 'casino', 'uk') },
+  { id: 'uk-a-choose', section: UK, label: '1-й депозит · напрямок не обрано', note: 'Тексти модалки українською (чернетка).', Component: motivationStep('offer', undefined, 'uk') },
+  { id: 'uk-second', section: UK, label: '2-й депозит', Component: motivationStep('offer', undefined, 'uk', 2) },
+  { id: 'uk-third', section: UK, label: '3-й депозит', Component: motivationStep('offer', undefined, 'uk', 3) },
+  { id: 'uk-a-casino', section: UK, label: '1-й депозит · уже обрав казино', Component: motivationStep('offer', 'casino', 'uk') },
   { id: 'uk-expired', section: UK, label: 'Після 3 годин · умови змінились', note: 'Звичайні значення промосторінки.', Component: motivationStep('expired', undefined, 'uk') },
-  { id: 'uk-deposit', section: UK, label: 'Каса з обраним бонусом', Component: DepositStep },
   { id: 'uk-closed', section: UK, label: 'Закрили модалку', Component: closedStep },
   {
     id: 'hold',
     section: HOLD_SECTION,
     label: 'Кошти на прехолді · EN',
-    note: 'Депозит 1 000 UAH ініційовано, картку не підтверджено — замість основної модалки, без вибору напрямку. Бонус — казино, сходинка від 1 000 UAH; чи знатимемо його за сумою депозиту — питання до розробників.',
+    note: 'Перший депозит 1 000 UAH ініційовано, картку не підтверджено — замість основної модалки, без вибору напрямку. У вмісті — текст і картка бонусу з кубком: казино, сходинка від 1 000 UAH; чи знатимемо його за сумою депозиту — питання до розробників.',
     Component: holdStep('en'),
   },
   { id: 'uk-hold', section: HOLD_SECTION, label: 'Кошти на прехолді · UA', note: 'Текст приблизний, остаточний узгоджується окремо.', Component: holdStep('uk') },
-  {
-    id: 'verify',
-    section: HOLD_SECTION,
-    label: 'Підтвердження картки',
-    note: 'Сторінка «Verify payment method» з розділу платіжних методів. Надіслати документ → тост і головна.',
-    Component: VerifyStep,
-  },
-  { id: 'uk-verify', section: HOLD_SECTION, label: 'Підтвердження картки · з UA', Component: VerifyStep },
-  { id: 'hold-closed', section: HOLD_SECTION, label: 'Закрили модалку прехолду', note: 'Головна, кошти й далі на прехолді (іконка в шапці).', Component: holdClosedStep },
-  { id: 'uk-hold-closed', section: HOLD_SECTION, label: 'Закрили модалку прехолду · UA', Component: holdClosedStep },
 ];
