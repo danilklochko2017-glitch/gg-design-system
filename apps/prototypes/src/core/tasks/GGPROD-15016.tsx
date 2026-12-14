@@ -14,7 +14,7 @@ import { HomePage } from '../home/Home';
 // Кубки — Figma 75:14606 (діамантовий, золотий, срібний, бронзовий — від найбільшої сходинки до найменшої). Вкладок депозитів немає (11.12.2026):
 // модалка показує лише поточний депозит гравця — «first deposit», далі «second deposit» і т. д. (у прототипі — 1–3).
 // «i» — одразу за заголовком (правило екранів), у підказці — «How to play»; тексти без капсу; напрямок ще не обрано — перемикач Casino / Betting (Tabs segment); закрити — ✕.
-// Перші 3 години (референс дизайнера) — підвищений бонус першого депозиту: у картці бейдж «Limited offer», новий бонус і закреслений звичайний; у кожній картці — таймер 3 годин; після 3 годин — звичайні значення промосторінки.
+// Перші 3 години (референс дизайнера) — підвищений бонус першого депозиту: у картці бейдж «Limited offer», новий бонус і закреслений звичайний; над картками — один таймер 3 годин; після 3 годин — звичайні значення промосторінки.
 // Сходинки — з промосторінок ggbet.ua/casino-welcome-bonus і /betting-welcome-bonus (10.12.2026). Поки лише веб; iOS / Android — після апруву.
 
 type Direction = 'casino' | 'betting';
@@ -126,7 +126,9 @@ const ORDINAL: Record<Lang, Record<Deposit, string>> = {
 const COPY = {
   en: {
     title: (n: Deposit) => `Get a welcome bonus on your ${ORDINAL.en[n]} deposit!`,
-    text: (n: Deposit) => `You’ve been with us for a while — now is the perfect time for your ${ORDINAL.en[n]} deposit.`,
+    // Коментар Олі (14.12): пояснити, що обирається і від чого залежить бонус.
+    pick: 'Pick a direction.',
+    text: 'Your bonus depends on your deposit amount: the more you deposit, the more you get.',
     terms: 'Welcome bonus',
     howTo: 'How to play:',
     steps: (total: number) => [
@@ -136,12 +138,14 @@ const COPY = {
     ],
     directions: 'Bonus direction',
     from: 'Deposit from',
-    timer: 'Best conditions for',
+    timer: 'Boosted bonus ends in',
+    after: 'After that, the bonus drops to the standard one.',
     units: { days: 'Days', hours: 'Hrs', minutes: 'Min', seconds: 'Sec' },
     limited: 'Limited offer',
-    old: 'Regular bonus',
+    // Коментар Олі (14.12): підписати, що закреслене — бонус після таймера; без тривалості — вона може бути різною.
+    old: 'Standard:',
     expired: 'Your first-hours offer has ended. Here are the current conditions.',
-    activate: 'Activate and deposit',
+    activate: (d: Direction) => (d === 'casino' ? 'Activate casino bonus' : 'Activate betting bonus'),
     close: 'Close',
     back: 'Back',
     prev: 'Previous bonuses',
@@ -149,7 +153,8 @@ const COPY = {
   },
   uk: {
     title: (n: Deposit) => `Отримай вітальний бонус на ${ORDINAL.uk[n]} депозит!`,
-    text: (n: Deposit) => `Ти вже давно з нами — зараз ідеальний час на твій ${ORDINAL.uk[n]} депозит.`,
+    pick: 'Обери напрямок.',
+    text: 'Бонус залежить від суми депозиту: що більший депозит, то більший бонус.',
     terms: 'Вітальний бонус',
     howTo: 'Як грати:',
     steps: (total: number) => [
@@ -159,12 +164,13 @@ const COPY = {
     ],
     directions: 'Напрямок бонусу',
     from: 'Депозит від',
-    timer: 'Найкращі умови ще',
+    timer: 'Покращений бонус діє ще',
+    after: 'Потім бонус зменшиться до стандартного.',
     units: { days: 'Днів', hours: 'Год', minutes: 'Хв', seconds: 'Сек' },
     limited: 'Обмежена пропозиція',
-    old: 'Звичайний бонус',
+    old: 'Стандартний:',
     expired: 'Пропозиція перших годин завершилась. Ось актуальні умови.',
-    activate: 'Активувати та депозит',
+    activate: (d: Direction) => (d === 'casino' ? 'Активувати бонус казино' : 'Активувати бонус на ставки'),
     close: 'Закрити',
     back: 'Назад',
     prev: 'Попередні бонуси',
@@ -213,7 +219,7 @@ const Row = styled.div`
 /**
  * Картка сходинки за прикладом: картинка 90, «Deposit from» S-12 з сумою strong, бонус L-16 strong.
  * * З підвищенням (референс дизайнера) — стрічка «Limited offer» на верхньому краї, таймер, а звичайний бонус закреслений під новим.
- * Ширина 232 (не 200, як у прикладі): таймер з шістьма комірками бібліотеки ширший; у модалці lg уміщаються три картки.
+ * Ширина 200, як у прикладі (таймер тепер один над рядом).
  */
 const TierCard = styled.div`
   position: relative;
@@ -222,7 +228,7 @@ const TierCard = styled.div`
   flex-direction: column;
   align-items: center;
   gap: ${({ theme }) => theme.size['16']};
-  width: calc(${({ theme }) => theme.size['40']} * 5 + ${({ theme }) => theme.size['32']});
+  width: calc(${({ theme }) => theme.size['40']} * 5);
   padding: ${({ theme }) => theme.size['16']};
 
   /* Під стрічкою «LIMITED OFFER» — 32 згори (стрічка 18 + 14). */
@@ -277,12 +283,31 @@ const Ribbon = styled.span`
   white-space: nowrap;
 `;
 
-/** Верх картки: бейдж і під ним таймер, 8 між ними. Групи картки (верх, картинка, текст) — через 16. */
-const CardHead = styled.div`
+/**
+ * Спільний таймер 3 годин над рядом карток (коментар Олі, 14.12: один таймер замість чотирьох):
+ * підкладка raised-2 (як картки), ліворуч — «Boosted bonus ends in» і пояснення, що закреслене — стандартний бонус після 3 годин; праворуч — TimerBig brand, щоб відлік був помітним.
+ */
+const TimerRow = styled.div`
   display: flex;
-  flex-direction: column;
+  flex-wrap: wrap;
   align-items: center;
-  gap: ${({ theme }) => theme.size['8']};
+  justify-content: space-between;
+  gap: ${({ theme }) => theme.size['12']};
+  padding: ${({ theme }) => theme.size['12']} ${({ theme }) => theme.size['16']};
+  border-radius: ${({ theme }) => theme.rounded.s};
+  background: ${({ theme }) => theme.bg.surface['raised-2']};
+
+  p {
+    margin: 0;
+    font: ${({ theme }) => theme.typography.text['m-14-strong']};
+    color: ${({ theme }) => theme.content.usual.accent};
+  }
+
+  /* Лише пояснення під підписом — не чіпати комірки таймера. */
+  > div:first-child > span {
+    font: ${({ theme }) => theme.typography.text['s-12-base']};
+    color: ${({ theme }) => theme.content.usual.regular};
+  }
 `;
 
 /** Текст картки: «Deposit from» → 4 → бонус → закреслений звичайний впритул під ним. */
@@ -295,7 +320,7 @@ const CardText = styled.div`
     margin-bottom: ${({ theme }) => theme.size['4']};
   }
 
-  s {
+  small {
     font: ${({ theme }) => theme.typography.text['s-12-base']};
     color: ${({ theme }) => theme.content.usual.regular};
   }
@@ -326,25 +351,24 @@ function Home({ pending = 0 }: { pending?: number }) {
   return <HomePage balance={money(pending)} headerProps={pending > 0 ? pendingHeader(funds, true) : {}} />;
 }
 
-/** Картка сходинки: кубок, «Deposit from», бонус; з підвищенням — стрічка «LIMITED OFFER», таймер (якщо є endsAt) і закреслений звичайний бонус. */
-function BonusCard({ tier: t, lang, boost, endsAt }: { tier: Tier; lang: Lang; boost: boolean; endsAt?: number }) {
+/** Картка сходинки: кубок, «Deposit from», бонус; з підвищенням — стрічка «LIMITED OFFER» і закреслений звичайний бонус (таймер — один над рядом). */
+function BonusCard({ tier: t, lang, boost }: { tier: Tier; lang: Lang; boost: boolean }) {
   const c = COPY[lang];
   const up = boost && t.boost;
   return (
     <TierCard data-boost={up ? '' : undefined}>
       {up && <Ribbon>{c.limited}</Ribbon>}
-      {up && endsAt !== undefined && (
-        <CardHead>
-          <TimerBig endsAt={endsAt} units={['hours', 'minutes', 'seconds']} labels={c.units} />
-        </CardHead>
-      )}
       <img src={t.img} alt="" />
       <CardText>
         <p>
           {c.from} <b>{uah(t.min)}</b>
         </p>
         <strong>{up ? t.boost![lang] : t.bonus[lang]}</strong>
-        {up && <s aria-label={`${c.old}: ${t.bonus[lang]}`}>{t.bonus[lang]}</s>}
+        {up && (
+          <small>
+            {c.old} <s>{t.bonus[lang]}</s>
+          </small>
+        )}
       </CardText>
     </TierCard>
   );
@@ -352,15 +376,15 @@ function BonusCard({ tier: t, lang, boost, endsAt }: { tier: Tier; lang: Lang; b
 
 /**
  * Ряд із чотирьох карток сходинок депозиту — горизонтальна прокрутка зі стрілками, як слайдер у прикладі.
- * boost — підвищення ще діє; endsAt — кінець 3 годин: таймер у кожній картці (TimerBig сірий, «Год / Хв / Сек»).
+ * boost — підвищення ще діє: стрічка й закреслений звичайний бонус.
  */
-function Tiers({ tiers, lang, boost, endsAt }: { tiers: Tier[]; lang: Lang; boost: boolean; endsAt?: number }) {
+function Tiers({ tiers, lang, boost }: { tiers: Tier[]; lang: Lang; boost: boolean }) {
   const c = COPY[lang];
   return (
     <ScrollArea direction="horizontal" fade="s" arrows prevLabel={c.prev} nextLabel={c.next}>
       <Row>
         {tiers.map((t) => (
-          <BonusCard key={t.min} tier={t} lang={lang} boost={boost} endsAt={endsAt} />
+          <BonusCard key={t.min} tier={t} lang={lang} boost={boost} />
         ))}
       </Row>
     </ScrollArea>
@@ -440,7 +464,7 @@ function MotivationModal({ variant, fixed, lang = 'en', deposit = 1 }: { variant
         <ActionGroup
           align="vertical-centred"
           primary={{
-            label: c.activate,
+            label: c.activate(direction),
             finance: true,
             // Каса — поза задачею: у прототипі кнопка закриває модалку.
             onClick: () => go(lang === 'uk' ? 'uk-closed' : 'closed'),
@@ -450,7 +474,7 @@ function MotivationModal({ variant, fixed, lang = 'en', deposit = 1 }: { variant
     >
       <Content>
         <Stack>
-          <Lead>{c.text(deposit)}</Lead>
+          <Lead>{fixed ? c.text : `${c.pick} ${c.text}`}</Lead>
           {variant === 'expired' && <CalloutMini variant="info">{c.expired}</CalloutMini>}
         </Stack>
         <Offers>
@@ -463,7 +487,16 @@ function MotivationModal({ variant, fixed, lang = 'en', deposit = 1 }: { variant
               items={ORDER.map((id) => ({ value: id, label: DIRECTIONS[id].label[lang] }))}
             />
           )}
-          <Tiers tiers={d.deposits[deposit]} lang={lang} boost={boost} endsAt={variant === 'offer' ? endsAt : undefined} />
+          {boost && d.deposits[deposit].some((t) => t.boost) && (
+            <TimerRow>
+              <div>
+                <p>{c.timer}</p>
+                <span>{c.after}</span>
+              </div>
+              <TimerBig endsAt={endsAt} units={['hours', 'minutes', 'seconds']} labels={c.units} color="brand" />
+            </TimerRow>
+          )}
+          <Tiers tiers={d.deposits[deposit]} lang={lang} boost={boost} />
         </Offers>
       </Content>
     </Modal>
@@ -595,7 +628,7 @@ export const steps: FlowStep[] = [
     id: 'a-choose',
     section: EN,
     label: '1-й депозит · напрямок не обрано',
-    note: 'Верифікований, без депозиту, минуло X часу від верифікації. За прикладом Figma 62:20702: заголовок «…on your first deposit!» з «i» (How to play), чотири картки сходинок з кубками (Figma 75:14606) «Deposit from → бонус». Над ними — перемикач Casino / Betting. Перші 3 години: «LIMITED OFFER», підвищений бонус (+50 п. п.) і закреслений звичайний, у кожній картці — таймер 3 годин. «Activate and deposit» і ✕ закривають модалку.',
+    note: 'Верифікований, без депозиту, минуло X часу від верифікації. За прикладом Figma 62:20702: заголовок «…on your first deposit!» з «i» (How to play), чотири картки сходинок з кубками (Figma 75:14606) «Deposit from → бонус». Над ними — перемикач Casino / Betting. Перші 3 години: «LIMITED OFFER», підвищений бонус (+50 п. п.) і закреслений звичайний, над картками — один таймер 3 годин з поясненням, що закреслене — стандартний бонус після них. Кнопка — «Activate casino / betting bonus» за напрямком; вона й ✕ закривають модалку.',
     Component: motivationStep('offer'),
   },
   {
