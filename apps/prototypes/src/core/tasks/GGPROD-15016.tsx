@@ -1,6 +1,19 @@
 'use client';
 
-import { ActionGroup, BalancePreholdIllustration, Button, CalloutMini, Icons, Modal, ScrollArea, Tabs, TimerBig, Tooltip } from '@gg/ui';
+import {
+  ActionGroup,
+  BalancePreholdIllustration,
+  Badge,
+  Button,
+  CalloutMini,
+  Icons,
+  Modal,
+  ScrollArea,
+  Tabs,
+  TimerBig,
+  TimerSmall,
+  Tooltip,
+} from '@gg/ui';
 import { useEffect, useRef, useState } from 'react';
 import styled from 'styled-components';
 import { money, pendingHeader, type Funds } from '../cashbox/Balance';
@@ -54,8 +67,11 @@ const CUPS = ['diamond', 'gold', 'silver', 'bronze'].map((c) => `/core/bonus/cup
  * Чотири сходинки депозиту з кубками за порядком. Перші 3 години — +50 п. п. до відсотка лише в 1-му депозиті
  * (референс дизайнера: 150% → 200%, 140% → 190%); у 2-му й далі — звичайні бонуси без «LIMITED OFFER».
  */
+/** Підвищення перших 3 годин, п. п. до відсотка. */
+const BOOST_PP = 50;
+
 const ladder = (boosted: boolean, tiers: [number, number, (p: number) => Record<Lang, string>][]): Tier[] =>
-  tiers.map(([min, p, label], i) => ({ min, bonus: label(p), boost: boosted ? label(p + 50) : undefined, img: CUPS[i]! }));
+  tiers.map(([min, p, label], i) => ({ min, bonus: label(p), boost: boosted ? label(p + BOOST_PP) : undefined, img: CUPS[i]! }));
 
 const cas = (n: number) => (p: number) => fs(p, n);
 
@@ -516,6 +532,202 @@ const motivationStep = (variant: Variant, fixed?: Direction, lang: Lang = 'en', 
 /** Закрили модалку — головна без неї. */
 const closedStep = () => <Home />;
 
+// ——— Варіант B: інші рішення для тих самих 4 коментарів Олі (14.12) ———
+// Модалка та сама (кубки, поточний депозит, «i» з How to play, перемикач, ряд карток зі стрічкою), змінено лише відповіді на коментарі:
+// 1. «Що тут обирається» — той самий текст «Pick a direction. Your bonus depends…», але одразу над перемикачем (пояснення там, де дія).
+// 2. Спільний таймер — не окремий блок, а пігулка в рядку підпису над картками: «Boosted bonus ends in ⏱ 02h 59m 12s»;
+//    що потім бонус стандартний — видно з розділення в картці.
+// 3. Персоналізована кнопка — про результат, коротко: «Get casino bonus» / «Get betting bonus».
+// 4. Що закреслене — розділення в картці (варіант Олі): «Your bonus now» на brand-subtle з бейджем «+50%», нижче дрібно «After the timer: ~~150%~~».
+
+const COPY_B = {
+  en: {
+    stripStart: 'Boosted bonus ends in',
+    boosted: 'Your bonus now',
+    standard: 'After the timer:',
+    get: (d: Direction) => (d === 'casino' ? 'Get casino bonus' : 'Get betting bonus'),
+  },
+  uk: {
+    stripStart: 'Покращений бонус діє ще',
+    boosted: 'Твій бонус зараз',
+    standard: 'Після таймера:',
+    get: (d: Direction) => (d === 'casino' ? 'Отримати бонус казино' : 'Отримати бонус на ставки'),
+  },
+} as const;
+
+/** Підпис і елемент під ним — 8. */
+const Field = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: ${({ theme }) => theme.size['8']};
+`;
+
+/** Підпис над картками ліворуч і таймер праворуч — один рядок; на вузькому — переноситься. */
+const Head = styled.div`
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: ${({ theme }) => theme.size['8']};
+`;
+
+/** Таймер праворуч від підпису: «Boosted bonus ends in» і пігулка; що потім — показує розділення Standard у картці. */
+const Strip = styled.div`
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: ${({ theme }) => theme.size['8']};
+  font: ${({ theme }) => theme.typography.text['s-12-base']};
+  color: ${({ theme }) => theme.content.usual.regular};
+`;
+
+/** Розділення в картці: «Boosted» і новий бонус, роздільник, «Standard» і звичайний. */
+const Split = styled.div`
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: ${({ theme }) => theme.size['8']};
+
+  /* «Твій бонус зараз»: brand-subtle — виграш виділено, бейдж «+50%» показує, скільки гравець отримує понад стандарт. */
+  > div {
+    align-self: stretch;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: ${({ theme }) => theme.size['4']};
+    padding: ${({ theme }) => theme.size['8']};
+    border-radius: ${({ theme }) => theme.rounded.s};
+    background: ${({ theme }) => theme.bg.marker.feedback['brand-subtle']};
+  }
+
+  > div > span {
+    display: inline-flex;
+    align-items: center;
+    gap: ${({ theme }) => theme.size['4']};
+    font: ${({ theme }) => theme.typography.text['s-12-strong']};
+    color: ${({ theme }) => theme.content.usual.brand};
+  }
+
+  strong {
+    font: ${({ theme }) => theme.typography.text['l-16-strong']};
+    color: ${({ theme }) => theme.content.usual.accent};
+  }
+
+  /* Стандарт — дрібно й приглушено, закреслений: це те, що гравець втратить після таймера. */
+  > small {
+    font: ${({ theme }) => theme.typography.text['s-12-base']};
+    color: ${({ theme }) => theme.content.usual.regular};
+  }
+`;
+
+/** Картка варіанта B: як BonusCard, але з підвищенням — розділення «Boosted / Standard» замість закресленого. */
+function BonusCardB({ tier: t, lang, boost }: { tier: Tier; lang: Lang; boost: boolean }) {
+  const c = COPY[lang];
+  const b = COPY_B[lang];
+  const up = boost && t.boost;
+  return (
+    <TierCard data-boost={up ? '' : undefined}>
+      {up && <Ribbon>{c.limited}</Ribbon>}
+      <img src={t.img} alt="" />
+      <CardText>
+        <p>
+          {c.from} <b>{uah(t.min)}</b>
+        </p>
+        {!up && <strong>{t.bonus[lang]}</strong>}
+      </CardText>
+      {up && (
+        <Split>
+          <div>
+            <span>
+              {b.boosted}
+              <Badge variant="brand">+{BOOST_PP}%</Badge>
+            </span>
+            <strong>{t.boost![lang]}</strong>
+          </div>
+          <small>
+            {b.standard} <s>{t.bonus[lang]}</s>
+          </small>
+        </Split>
+      )}
+    </TierCard>
+  );
+}
+
+/** Варіант B модалки: ті самі частини, інші відповіді на коментарі — підписи біля елементів, смуга з таймером у реченні, «Get … bonus», розділення в картці. */
+function MotivationModalB({ variant, fixed, lang = 'en', deposit = 1 }: { variant: Variant; fixed?: Direction; lang?: Lang; deposit?: Deposit }) {
+  const { go } = useFlow();
+  const [direction, setDirection] = useState<Direction>(fixed ?? 'casino');
+  const [endsAt] = useState(() => Date.now() + (2 * 60 + 59) * 60 * 1000 + 36 * 1000);
+  const boost = variant !== 'expired';
+  const d = DIRECTIONS[direction];
+  const tiers = d.deposits[deposit];
+  const c = COPY[lang];
+  const b = COPY_B[lang];
+  const close = () => go(lang === 'uk' ? 'uk-b-closed' : 'b-closed');
+
+  return (
+    <Modal
+      open
+      onClose={close}
+      size="lg"
+      title={
+        <TitleRow>
+          {c.title(deposit)}
+          <TermsInfo lang={lang} total={d.total} />
+        </TitleRow>
+      }
+      closeLabel={c.close}
+      backLabel={c.back}
+      actions={<ActionGroup align="vertical-centred" primary={{ label: b.get(direction), finance: true, onClick: close }} />}
+    >
+      <Content>
+        {variant === 'expired' && <CalloutMini variant="info">{c.expired}</CalloutMini>}
+        {!fixed && (
+          <Field>
+            <Lead>{`${c.pick} ${c.text}`}</Lead>
+            <Tabs
+              variant="segment"
+              aria-label={c.directions}
+              value={direction}
+              onChange={(v) => setDirection(v as Direction)}
+              items={ORDER.map((id) => ({ value: id, label: DIRECTIONS[id].label[lang] }))}
+            />
+          </Field>
+        )}
+        <Field>
+          <Head>
+            {fixed && <Lead>{c.text}</Lead>}
+            {boost && tiers.some((t) => t.boost) && (
+              <Strip>
+                <span>{b.stripStart}</span>
+                <TimerSmall endsAt={endsAt} units={['hours', 'minutes', 'seconds']} />
+              </Strip>
+            )}
+          </Head>
+          <ScrollArea direction="horizontal" fade="s" arrows prevLabel={c.prev} nextLabel={c.next}>
+            <Row>
+              {tiers.map((t) => (
+                <BonusCardB key={t.min} tier={t} lang={lang} boost={boost} />
+              ))}
+            </Row>
+          </ScrollArea>
+        </Field>
+      </Content>
+    </Modal>
+  );
+}
+
+const motivationStepB = (variant: Variant, fixed?: Direction, lang: Lang = 'en', deposit: Deposit = 1) =>
+  function MotivationStepB() {
+    return (
+      <>
+        <Home />
+        <MotivationModalB variant={variant} fixed={fixed} lang={lang} deposit={deposit} />
+      </>
+    );
+  };
+
 // ——— Прехолд (лише UA) ———
 
 const HOLD = {
@@ -621,6 +833,8 @@ const holdStep = (lang: Lang) =>
 const EN = 'Модалка · EN';
 const UK = 'Модалка · UA';
 const HOLD_SECTION = 'Прехолд · лише UA';
+const VARIANT_B = 'Варіант B · інші рішення правок · EN';
+const VARIANT_B_UK = 'Варіант B · інші рішення правок · UA';
 
 /** Кроки в порядку шляху гравця: пропозиція 3 годин (депозити 1–3), після 3 годин; потім UA-тексти; окремо — прехолд. */
 export const steps: FlowStep[] = [
@@ -667,6 +881,20 @@ export const steps: FlowStep[] = [
   { id: 'uk-a-casino', section: UK, label: '1-й депозит · уже обрав казино', Component: motivationStep('offer', 'casino', 'uk') },
   { id: 'uk-expired', section: UK, label: 'Після 3 годин · умови змінились', note: 'Звичайні значення промосторінки.', Component: motivationStep('expired', undefined, 'uk') },
   { id: 'uk-closed', section: UK, label: 'Закрили модалку', Component: closedStep },
+  {
+    id: 'b-choose',
+    section: VARIANT_B,
+    label: '1-й депозит · напрямок не обрано',
+    note: 'Ті самі 4 коментарі Олі — інші рішення: 1) текст «Pick a direction. Your bonus depends…» — одразу над перемикачем; 2) таймер — пігулка в рядку підпису над картками «Boosted bonus ends in ⏱ 02h 59m 12s»; 3) кнопка — «Get casino / betting bonus»; 4) у картці виділений блок «Your bonus now» з бейджем «+50%», нижче дрібно «After the timer: ~~звичайний~~».',
+    Component: motivationStepB('offer'),
+  },
+  { id: 'b-second', section: VARIANT_B, label: '2-й депозит', note: 'Без підвищення — без смуги, у картці один бонус.', Component: motivationStepB('offer', undefined, 'en', 2) },
+  { id: 'b-casino', section: VARIANT_B, label: '1-й депозит · уже обрав казино', note: 'Без перемикача.', Component: motivationStepB('offer', 'casino') },
+  { id: 'b-expired', section: VARIANT_B, label: 'Після 3 годин · умови змінились', Component: motivationStepB('expired') },
+  { id: 'b-closed', section: VARIANT_B, label: 'Закрили модалку', Component: closedStep },
+  { id: 'uk-b-choose', section: VARIANT_B_UK, label: '1-й депозит · напрямок не обрано', Component: motivationStepB('offer', undefined, 'uk') },
+  { id: 'uk-b-second', section: VARIANT_B_UK, label: '2-й депозит', Component: motivationStepB('offer', undefined, 'uk', 2) },
+  { id: 'uk-b-closed', section: VARIANT_B_UK, label: 'Закрили модалку', Component: closedStep },
   {
     id: 'hold',
     section: HOLD_SECTION,
