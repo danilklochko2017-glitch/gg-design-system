@@ -3,7 +3,6 @@
 import {
   ActionGroup,
   BalancePreholdIllustration,
-  Badge,
   Button,
   CalloutMini,
   Icons,
@@ -336,6 +335,11 @@ const CardText = styled.div`
     margin-bottom: ${({ theme }) => theme.size['4']};
   }
 
+  /* Без бонусу під підписом (варіант B з підвищенням) — без відступу, щоб над блоком було рівно 16, як під ним. */
+  p:last-child {
+    margin-bottom: 0;
+  }
+
   small {
     font: ${({ theme }) => theme.typography.text['s-12-base']};
     color: ${({ theme }) => theme.content.usual.regular};
@@ -538,16 +542,18 @@ const closedStep = () => <Home />;
 // 2. Спільний таймер — не окремий блок, а пігулка в рядку підпису над картками: «Boosted bonus ends in ⏱ 02h 59m 12s»;
 //    що потім бонус стандартний — видно з розділення в картці.
 // 3. Персоналізована кнопка — про результат, коротко: «Get casino bonus» / «Get betting bonus».
-// 4. Що закреслене — розділення в картці (варіант Олі): «Your bonus now» на brand-subtle з бейджем «+50%», нижче дрібно «After the timer: ~~150%~~».
+// 4. Що закреслене — розділення в картці (варіант Олі): «Your bonus now» на brand-subtle, нижче дрібно «After the timer: 150%…».
 
 const COPY_B = {
   en: {
+    subtitle: (n: Deposit) => `You’ve been with us for a while — now is the perfect time for your ${ORDINAL.en[n]} deposit.`,
     stripStart: 'Boosted bonus ends in',
     boosted: 'Your bonus now',
     standard: 'After the timer:',
     get: (d: Direction) => (d === 'casino' ? 'Get casino bonus' : 'Get betting bonus'),
   },
   uk: {
+    subtitle: (n: Deposit) => `Ти вже давно з нами — зараз ідеальний час на твій ${ORDINAL.uk[n]} депозит.`,
     stripStart: 'Покращений бонус діє ще',
     boosted: 'Твій бонус зараз',
     standard: 'Після таймера:',
@@ -587,9 +593,9 @@ const Split = styled.div`
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: ${({ theme }) => theme.size['8']};
+  gap: ${({ theme }) => theme.size['16']};
 
-  /* «Твій бонус зараз»: brand-subtle — виграш виділено, бейдж «+50%» показує, скільки гравець отримує понад стандарт. */
+  /* «Твій бонус зараз»: brand-subtle — виграш виділено. */
   > div {
     align-self: stretch;
     display: flex;
@@ -614,7 +620,7 @@ const Split = styled.div`
     color: ${({ theme }) => theme.content.usual.accent};
   }
 
-  /* Стандарт — дрібно й приглушено, закреслений: це те, що гравець втратить після таймера. */
+  /* Стандарт — дрібно й приглушено: бонус після таймера. */
   > small {
     font: ${({ theme }) => theme.typography.text['s-12-base']};
     color: ${({ theme }) => theme.content.usual.regular};
@@ -641,12 +647,11 @@ function BonusCardB({ tier: t, lang, boost }: { tier: Tier; lang: Lang; boost: b
           <div>
             <span>
               {b.boosted}
-              <Badge variant="brand">+{BOOST_PP}%</Badge>
             </span>
             <strong>{t.boost![lang]}</strong>
           </div>
           <small>
-            {b.standard} <s>{t.bonus[lang]}</s>
+            {b.standard} {t.bonus[lang]}
           </small>
         </Split>
       )}
@@ -677,6 +682,7 @@ function MotivationModalB({ variant, fixed, lang = 'en', deposit = 1 }: { varian
           <TermsInfo lang={lang} total={d.total} />
         </TitleRow>
       }
+      subtitle={b.subtitle(deposit)}
       closeLabel={c.close}
       backLabel={c.back}
       actions={<ActionGroup align="vertical-centred" primary={{ label: b.get(direction), finance: true, onClick: close }} />}
@@ -885,7 +891,7 @@ export const steps: FlowStep[] = [
     id: 'b-choose',
     section: VARIANT_B,
     label: '1-й депозит · напрямок не обрано',
-    note: 'Ті самі 4 коментарі Олі — інші рішення: 1) текст «Pick a direction. Your bonus depends…» — одразу над перемикачем; 2) таймер — пігулка в рядку підпису над картками «Boosted bonus ends in ⏱ 02h 59m 12s»; 3) кнопка — «Get casino / betting bonus»; 4) у картці виділений блок «Your bonus now» з бейджем «+50%», нижче дрібно «After the timer: ~~звичайний~~».',
+    note: 'Ті самі 4 коментарі Олі — інші рішення: 1) текст «Pick a direction. Your bonus depends…» — одразу над перемикачем; 2) таймер — пігулка в рядку підпису над картками «Boosted bonus ends in ⏱ 02h 59m 12s»; 3) кнопка — «Get casino / betting bonus»; 4) у картці виділений блок «Your bonus now», нижче дрібно «After the timer: <звичайний>».',
     Component: motivationStepB('offer'),
   },
   { id: 'b-second', section: VARIANT_B, label: '2-й депозит', note: 'Без підвищення — без смуги, у картці один бонус.', Component: motivationStepB('offer', undefined, 'en', 2) },
