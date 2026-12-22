@@ -75,6 +75,8 @@ export interface LimitsVariant {
   locked?: boolean;
   /** false — в огляді без «Change limits» (одразу після першого встановлення). */
   changeable?: boolean;
+  /** Модалка сталої висоти: місце під помилки й попередження зарезервоване завжди. */
+  fixedHeight?: boolean;
   /** Префікс ключів даних флоу: кілька сценаріїв в одному флоу не змішують ліміти. */
   prefix?: string;
   /** Ліміти, з якими відкривається сценарій. */
@@ -192,6 +194,22 @@ const TIME_TOOLTIP = (
   </>
 );
 
+/** Найдовше повідомлення поля — під нього у fixedHeight завжди є місце (на вузькій колонці воно займає два рядки). */
+const longestMessage = (k: Key) => (k === 'income' ? INCOME_WARNING : k in TIME ? `Value must be between ${TIME.month.min} and ${TIME.month.max} hours.` : SPEND_WARNING_2026);
+
+/** Повідомлення поверх невидимого найдовшого: висота під полем однакова з повідомленням і без нього. */
+const Reserved = styled.span`
+  display: grid;
+
+  & > * {
+    grid-area: 1 / 1;
+  }
+
+  & > :first-child {
+    visibility: hidden;
+  }
+`;
+
 /** Форма лімітів: час (дні / тижні / місяці, години) і витрати від середнього місячного доходу. */
 function LimitsForm({ flat }: { flat?: boolean }) {
   const { variant, draft, setDraft, saved } = useLimits();
@@ -205,6 +223,16 @@ function LimitsForm({ flat }: { flat?: boolean }) {
     const st = status[k];
     const editable = variant.locked === false || open.has(k) || Boolean(st);
     const max = maxOf(draft, k);
+    // fixedHeight: висота модалки не змінюється, коли з'являється помилка чи попередження.
+    const caption = (text?: string) =>
+      flat && variant.fixedHeight ? (
+        <Reserved>
+          <span aria-hidden>{longestMessage(k)}</span>
+          <span>{text}</span>
+        </Reserved>
+      ) : (
+        text
+      );
     const setMax = () => max !== null && setDraft(k === 'income' ? withSpend({ ...draft, income: String(max) }) : { ...draft, [k]: String(max) });
     return (
       <Input
@@ -236,7 +264,8 @@ function LimitsForm({ flat }: { flat?: boolean }) {
             <Button variant="tertiary" size="md" icon={<EditIcon />} aria-label={`Edit ${label.toLowerCase()}`} onClick={() => setOpen((prev) => new Set(prev).add(k))} />
           )
         }
-        {...(st ? { status: st.status, message: st.message } : {})}
+        helpText={caption()}
+        {...(st ? { status: st.status, message: caption(st.message) } : {})}
       />
     );
   };
