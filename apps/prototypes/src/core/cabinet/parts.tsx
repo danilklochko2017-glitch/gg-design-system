@@ -69,7 +69,7 @@ const InfoText = styled.div`
 `;
 
 /** Ширина від md — desktop (як у Tooltip @gg/ui); до гідрації — desktop. */
-function useDesktopWidth() {
+export function useDesktopWidth() {
   const theme = useTheme();
   const [desktop, setDesktop] = useState(true);
   useEffect(() => {

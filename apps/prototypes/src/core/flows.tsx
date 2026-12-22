@@ -20,6 +20,7 @@ import * as GGPROD14346 from './tasks/GGPROD-14346';
 import * as GGPROD14448 from './tasks/GGPROD-14448';
 import * as GGPROD14899 from './tasks/GGPROD-14899';
 import * as GGPROD15016 from './tasks/GGPROD-15016';
+import * as GGPROD15192 from './tasks/GGPROD-15192';
 import * as GGPROD6778 from './tasks/GGPROD-6778';
 import type { FlowStep } from './flow';
 import type { CoreFlow } from './slugs';
@@ -59,6 +60,15 @@ export interface Flow {
 const figma = (file: string, node: string) => `https://www.figma.com/design/${file}/?node-id=${node.replace(':', '-')}`;
 
 export const flows: Flow[] = [
+  {
+    slug: 'ggprod-15192',
+    title: 'Модалки мотивації до 2-го депозиту (і наступних) з бонусами',
+    group: 'Задачі',
+    task: { key: 'GGPROD-15192', status: 'review' },
+    description: 'Баланс близький до нуля → баланс 0: модалка з подарунком, вибором Casino / Betting і чотирма бонусами 2-го, 3-го чи 4-го депозиту (сходинки з GGPROD-15016, без кубків); закрили — на головній лишається стікі віджет із таймером; варіант B — бонуси квитками.',
+    figma: figma('GvQ08De0lVnQxF4o7bYPnp', '10739:11589'),
+    steps: GGPROD15192.steps,
+  },
   {
     slug: 'ggprod-15016',
     title: 'Модалка мотивації до першого депозиту за тригером',

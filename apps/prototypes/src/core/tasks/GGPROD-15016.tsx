@@ -29,12 +29,12 @@ import { HomePage } from '../home/Home';
 // Перші 3 години (референс дизайнера) — підвищений бонус першого депозиту: у картці бейдж «Limited offer», новий бонус і закреслений звичайний; над картками — один таймер 3 годин; після 3 годин — звичайні значення промосторінки.
 // Сходинки — з промосторінок ggbet.ua/casino-welcome-bonus і /betting-welcome-bonus (10.12.2026). Поки лише веб; iOS / Android — після апруву.
 
-type Direction = 'casino' | 'betting';
+export type Direction = 'casino' | 'betting';
 type Lang = 'en' | 'uk';
 /** offer — перші 3 години: підвищення з таймером у картках; expired — 3 год минули, звичайні значення. */
 type Variant = 'offer' | 'expired';
 
-interface Tier {
+export interface Tier {
   /** Мінімальний депозит, UAH. */
   min: number;
   bonus: Record<Lang, string>;
@@ -44,8 +44,8 @@ interface Tier {
   img: string;
 }
 
-/** Номер депозиту, який показує модалка: у прототипі — приклади 1–3. */
-type Deposit = 1 | 2 | 3;
+/** Номер депозиту, який показує модалка: у цьому флоу — приклади 1–3, 4-й — у GGPROD-15192. */
+export type Deposit = 1 | 2 | 3 | 4;
 
 interface DirectionInfo {
   label: Record<Lang, string>;
@@ -76,7 +76,7 @@ const cas = (n: number) => (p: number) => fs(p, n);
 
 /**
  * Казино: 1-й депозит — чотири верхні сходинки промосторінки (5 000 / 1 000 / 500 / 200).
- * 2-й і 3-й — однакові (на промосторінці 2–5-й депозит — одна картка): верхня — картка промосторінки, решта — УМОВНО.
+ * 2-й, 3-й і 4-й — однакові (на промосторінці 2–5-й депозит — одна картка): верхня — картка промосторінки, решта — УМОВНО.
  */
 const CASINO: Record<Deposit, Tier[]> = {
   1: ladder(true, [
@@ -97,9 +97,15 @@ const CASINO: Record<Deposit, Tier[]> = {
     [500, 110, cas(50)],
     [200, 100, cas(25)],
   ]),
+  4: ladder(false, [
+    [2000, 140, cas(100)],
+    [1000, 125, cas(75)],
+    [500, 110, cas(50)],
+    [200, 100, cas(25)],
+  ]),
 };
 
-/** Ставки: 1-й депозит — чотири сходинки промосторінки; 2-й і 3-й — УМОВНО. Підвищення 1-го депозиту +50 п. п. — УМОВНО, за аналогією з казино. */
+/** Ставки: 1-й депозит — чотири сходинки промосторінки; 2-й і 3-й — УМОВНО, 4-й — поки копія 3-го (справжні умови довші, чекаємо сторінку Confluence). Підвищення 1-го депозиту +50 п. п. — УМОВНО, за аналогією з казино. */
 const BETTING: Record<Deposit, Tier[]> = {
   1: ladder(true, [
     [7000, 200, pct],
@@ -119,23 +125,29 @@ const BETTING: Record<Deposit, Tier[]> = {
     [500, 90, pct],
     [200, 75, pct],
   ]),
+  4: ladder(false, [
+    [7000, 125, pct],
+    [2000, 100, pct],
+    [500, 90, pct],
+    [200, 75, pct],
+  ]),
 };
 
-const DIRECTIONS: Record<Direction, DirectionInfo> = {
+export const DIRECTIONS: Record<Direction, DirectionInfo> = {
   casino: { label: { en: 'Casino', uk: 'Казино' }, title: { en: 'Casino welcome bonus', uk: 'Вітальний бонус казино' }, total: 7, deposits: CASINO },
   betting: { label: { en: 'Betting', uk: 'Ставки' }, title: { en: 'Betting welcome bonus', uk: 'Вітальний бонус на ставки' }, total: 5, deposits: BETTING },
 };
 
-const ORDER: Direction[] = ['casino', 'betting'];
+export const ORDER: Direction[] = ['casino', 'betting'];
 
 const NBSP = String.fromCharCode(0xa0);
 /** Сума без копійок у форматі шапки: «1 000 UAH». */
-const uah = (n: number) => `${n.toLocaleString('en-US').replace(/,/g, NBSP)}${NBSP}UAH`;
+export const uah = (n: number) => `${n.toLocaleString('en-US').replace(/,/g, NBSP)}${NBSP}UAH`;
 
 /** Порядковий номер депозиту в заголовку: «first deposit» → «second deposit» → … */
-const ORDINAL: Record<Lang, Record<Deposit, string>> = {
-  en: { 1: 'first', 2: 'second', 3: 'third' },
-  uk: { 1: 'перший', 2: 'другий', 3: 'третій' },
+export const ORDINAL: Record<Lang, Record<Deposit, string>> = {
+  en: { 1: 'first', 2: 'second', 3: 'third', 4: 'fourth' },
+  uk: { 1: 'перший', 2: 'другий', 3: 'третій', 4: 'четвертий' },
 };
 
 const COPY = {
@@ -220,7 +232,7 @@ const Lead = styled.p`
 `;
 
 /** Перемикач Casino / Betting і ряд карток — 16 між ними, як між картками. */
-const Offers = styled.div`
+export const Offers = styled.div`
   display: flex;
   flex-direction: column;
   gap: ${({ theme }) => theme.size['16']};
@@ -249,6 +261,11 @@ const TierCard = styled.div`
   /* Під стрічкою «LIMITED OFFER» — 32 згори (стрічка 18 + 14). */
   &[data-boost] {
     padding-top: ${({ theme }) => theme.size['32']};
+  }
+
+  /* Без кубка (GGPROD-15192) — лише текст, картка нижча: 12 згори й знизу. */
+  &[data-plain] {
+    padding-block: ${({ theme }) => theme.size['12']};
   }
   border-radius: ${({ theme }) => theme.rounded.s};
   background: ${({ theme }) => theme.bg.surface['raised-2']};
@@ -372,13 +389,13 @@ function Home({ pending = 0 }: { pending?: number }) {
 }
 
 /** Картка сходинки: кубок, «Deposit from», бонус; з підвищенням — стрічка «LIMITED OFFER» і закреслений звичайний бонус (таймер — один над рядом). */
-function BonusCard({ tier: t, lang, boost }: { tier: Tier; lang: Lang; boost: boolean }) {
+function BonusCard({ tier: t, lang, boost, cup = true }: { tier: Tier; lang: Lang; boost: boolean; cup?: boolean }) {
   const c = COPY[lang];
   const up = boost && t.boost;
   return (
-    <TierCard data-boost={up ? '' : undefined}>
+    <TierCard data-boost={up ? '' : undefined} data-plain={cup ? undefined : ''}>
       {up && <Ribbon>{c.limited}</Ribbon>}
-      <img src={t.img} alt="" />
+      {cup && <img src={t.img} alt="" />}
       <CardText>
         <p>
           {c.from} <b>{uah(t.min)}</b>
@@ -396,15 +413,15 @@ function BonusCard({ tier: t, lang, boost }: { tier: Tier; lang: Lang; boost: bo
 
 /**
  * Ряд із чотирьох карток сходинок депозиту — горизонтальна прокрутка зі стрілками, як слайдер у прикладі.
- * boost — підвищення ще діє: стрічка й закреслений звичайний бонус.
+ * boost — підвищення ще діє: стрічка й закреслений звичайний бонус; cups — кубки в картках (GGPROD-15192 — без них).
  */
-function Tiers({ tiers, lang, boost }: { tiers: Tier[]; lang: Lang; boost: boolean }) {
+export function Tiers({ tiers, lang, boost, cups = true }: { tiers: Tier[]; lang: Lang; boost: boolean; cups?: boolean }) {
   const c = COPY[lang];
   return (
     <ScrollArea direction="horizontal" fade="s" arrows prevLabel={c.prev} nextLabel={c.next}>
       <Row>
         {tiers.map((t) => (
-          <BonusCard key={t.min} tier={t} lang={lang} boost={boost} />
+          <BonusCard key={t.min} tier={t} lang={lang} boost={boost} cup={cups} />
         ))}
       </Row>
     </ScrollArea>
