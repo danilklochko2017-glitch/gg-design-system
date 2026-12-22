@@ -17,6 +17,7 @@ import { HomePage } from '../home/Home';
 const S1 = 'Сценарій 1 · модалка нового гравця';
 const S2 = 'Сценарій 2 · кабінет, перше встановлення';
 const S3 = 'Сценарій 3 · редагування встановлених лімітів';
+const S4 = 'Сценарій 4 · модалка сталої висоти';
 
 /** Перше встановлення: дохід 4 000 000 → максимуми 600 000 / 1 000 000 / 1 600 000. */
 const FIRST: Values = { day: '6', week: '21', month: '100', income: '4000000', sDay: '600000', sWeek: '1000000', sMonth: '1600000' };
@@ -26,6 +27,8 @@ const SAVED: Values = { day: '6', week: '21', month: '100', income: '2000000', s
 const V1: LimitsVariant = { spend2026: true, prefix: 's1-', defaults: FIRST, steps: { form: 's1-form', confirm: 's1-confirm', overview: 's1-done', exit: 's1-exit' } };
 const V2: LimitsVariant = { spend2026: true, changeable: false, prefix: 's2-', defaults: FIRST, steps: { form: 's2-form', confirm: 's2-confirm', overview: 's2-overview' } };
 const V3: LimitsVariant = { spend2026: true, locked: false, prefix: 's3-', defaults: SAVED, steps: { form: 's3-form', confirm: 's3-confirm', overview: 's3-overview' } };
+/** Як сценарій 1, але висота модалки однакова з помилками й без них. */
+const V4: LimitsVariant = { ...V1, fixedHeight: true, prefix: 's4-', steps: { form: 's4-form', confirm: 's4-confirm', overview: 's4-done', exit: 's4-exit' } };
 
 /** Екран розділу з правилами сценарію. */
 const step = (variant: LimitsVariant, Screen: ComponentType): ComponentType =>
@@ -82,4 +85,14 @@ export const steps: FlowStep[] = [
     Component: step(V3, () => <Page mode="edit" />),
   },
   { id: 's3-confirm', section: S3, label: 'Підтвердження', note: 'Підвищення діє з 1-го числа наступного місяця. Apply limits — зберегти й огляд; Reset changes — до встановлених лімітів.', Component: step(V3, () => <Page mode="confirm" />) },
+  {
+    id: 's4-form',
+    section: S4,
+    label: 'Форма лімітів · стала висота',
+    note: `Правила — як у сценарії 1. Під кожним полем зарезервоване місце під повідомлення: вікно однакової висоти з помилками, попередженнями й без них. ${RANGE_2}`,
+    Component: step(V4, () => <NewPlayerModal />),
+  },
+  { id: 's4-exit', section: S4, label: 'Вихід із модалки', note: 'Як у сценарії 1: «Set limits» — застосувати введене, ✕ — назад до форми.', Component: step(V4, () => <NewPlayerModal exit />) },
+  { id: 's4-confirm', section: S4, label: 'Підтвердження', note: 'Як у сценарії 1: Reset changes — до форми, Apply limits — зберегти.', Component: step(V4, NewPlayerConfirm) },
+  { id: 's4-done', section: S4, label: 'Ліміти встановлено', note: 'Гравець лишається на головній, тост «Limits successfully set».', Component: () => <HomePage /> },
 ];
