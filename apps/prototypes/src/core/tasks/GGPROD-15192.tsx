@@ -7,29 +7,25 @@ import { useDesktopWidth } from '../cabinet/parts';
 import { money } from '../cashbox/Balance';
 import { useFlow, useFlowData, type FlowStep } from '../flow';
 import { HomePage } from '../home/Home';
-import { DIRECTIONS, Offers, ORDER, ORDINAL, Tiers, uah, type Deposit, type Direction, type Tier } from './GGPROD-15016';
+import { DIRECTIONS, Offers, ORDER, ORDINAL, uah, type Deposit, type Direction, type Tier } from './GGPROD-15016';
 
 // GGPROD-15192 (епік GGBET-6486 «Deposit Boosting»): між 1-м і 2-м депозитом гравець бачить модалки «Баланс близький до нуля» і «Баланс = 0» —
 // тут їхні версії одразу з бонусом наступного депозиту; так само далі, у прототипі — 2–4-й. Ескіз — Figma GvQ08De0lVnQxF4o7bYPnp 10739:11589 (desktop); mobile — за модалкою
-// 1-го депозиту 10534:25399, без таймера. Вміст (перемикач Casino / Betting і бонуси сходинок) — крок second з GGPROD-15016, без кубків. Варіант B — перший вигляд: дві плашки, картки й кнопка «Exit without bonus».
-// Основний — за коментарями Олі (22.12.2026): бонуси квитками, замість плашок — дорожка депозитів, одна кнопка, нові тексти (звичайним регістром).
-// Варіант C — за її ж проханням показати депозит у зоні картинки: дорожка дугою навколо подарунка, під перемикачем лишаються самі квитки.
-// Відмінності від ескізу (узгоджено 22.12.2026): баланс згадано в підзаголовку, номер депозиту — у заголовку й на стрічці плашок
-// («for your second / third / fourth deposit» — рішення дизайнера). Плашки — картинки з Figma, стрічка набрана тим самим Klapt Cyrillic Bold. Головна кнопка помаранчева, як у модалці 1-го депозиту.
+// 1-го депозиту 10534:25399, без таймера. Вміст (перемикач Casino / Betting і бонуси сходинок) — крок second з GGPROD-15016, без кубків.
+// За коментарями Олі (22.12.2026): бонуси квитками, депозити — дорожкою дугою навколо подарунка, одна кнопка, нові тексти (звичайним регістром).
+// Відмінності від ескізу (узгоджено): баланс згадано в підзаголовку, номер депозиту — у заголовку й на дузі. Головна кнопка помаранчева, як у модалці 1-го депозиту.
+// Інші варіанти (смуга депозитів над квитками; плашки й картки) прибрано 23.12.2026 — вони в історії git, коміт 3f8aedf.
 // Закрита модалка лишає на головній стікі віджет із таймером (10534:25787); клік по ньому знову відкриває ту саму модалку.
 
 type CaseId = 'low' | 'zero';
 
-/** Вигляд модалки: tickets — квитки й дорожка депозитів (основний); cards — плашки й картки, як у GGPROD-15016 (варіант B); arc — квитки, а дорожка дугою навколо подарунка (варіант C). */
-type BonusView = 'cards' | 'tickets' | 'arc';
-
 /** Депозити, до яких мотивує модалка: 1-й — окрема задача. */
 type NextDeposit = Exclude<Deposit, 1>;
 
-const CASES: Record<CaseId, { balance: number; lead: string; hook: string }> = {
+const CASES: Record<CaseId, { balance: number; hook: string }> = {
   // Поріг «близько до нуля» — тестове значення.
-  low: { balance: 14, lead: 'Your balance is running low.', hook: 'Your balance is running low!' },
-  zero: { balance: 0, lead: 'Your balance is 0.', hook: 'Your balance is 0!' },
+  low: { balance: 14, hook: 'Your balance is running low!' },
+  zero: { balance: 0, hook: 'Your balance is 0!' },
 };
 
 /** Іконки напрямків — як у виборі бонусу 1-го депозиту (Figma 10534:25437). */
@@ -50,7 +46,7 @@ interface Place {
 
 /** Ширяння предмета — значення з живого коду модалки 1-го депозиту (Figma 10534:25225, Floaters.jsx). */
 interface Float {
-  /** Амплітуда, px: додатна — вгору, від'ємна — вниз (кубик і м'яч на desktop стоять одразу під плашками). */
+  /** Амплітуда, px: додатна — вгору, від'ємна — вниз. */
   a: number;
   /** Нахил, °; знак — у який бік предмет дрейфує (на 40% амплітуди). */
   r: number;
@@ -61,48 +57,27 @@ interface Float {
 }
 
 interface ArtItem {
-  /** Файл; плашка — ще й напрямок: стрічка залежить від депозиту. */
   src: string;
-  /** Немає — на цій ширині картинки немає. */
-  desktop?: Place;
-  /** Desktop без плашок: предмети стоять на їхніх місцях, ближче до подарунка. */
-  open?: Place;
+  desktop: Place;
+  /** Немає — на mobile предмета немає. */
   mobile?: Place;
-  /** Варіант C: місця навколо дуги; немає — предмет у ньому не показуємо. */
-  arc?: { desktop?: Place; mobile?: Place };
-  blend?: 'screen' | 'hard-light';
-  /** Кільця навколо подарунка — ледь помітні. */
-  ring?: boolean;
-  /** Плашка «7 casino / 5 betting welcome bonuses». */
-  badge?: Direction;
 }
 
-/** Порядок — як шари у Figma: світіння, кільця, подарунок, дрібні предмети, плашки. */
+/** Порядок — як шари у Figma: подарунок, дрібні предмети навколо дуги. */
 const ART: ArtItem[] = [
-  { src: 'glow-1.svg', blend: 'screen', desktop: { x: 0, y: -17, w: 358, h: 360 }, mobile: { x: 0, y: 1, w: 296, h: 297 } },
-  { src: 'glow-2.svg', blend: 'screen', desktop: { x: 0, y: -150, w: 619, h: 621 }, mobile: { x: 0, y: -109, w: 511, h: 513 } },
-  { src: 'glow-3.svg', blend: 'hard-light', desktop: { x: 0, y: -17, w: 358, h: 360 }, mobile: { x: 0, y: 1, w: 296, h: 297 } },
-  { src: 'ring-1.svg', ring: true, desktop: { x: 0, y: 23, w: 276, h: 276 }, mobile: { x: 0, y: 30, w: 227, h: 227 } },
-  { src: 'ring-2.svg', ring: true, desktop: { x: -9, y: 55, w: 235, h: 235 }, mobile: { x: -7, y: 57, w: 194, h: 194 } },
-  { src: 'gift.webp', arc: { desktop: { x: 0, y: 92, w: 165, h: 176 }, mobile: { x: 0, y: 88, w: 132, h: 142 } }, desktop: { x: -1, y: 38, w: 246, h: 262 }, mobile: { x: -7, y: 37, w: 203, h: 216 } },
-  { src: 'football.webp', arc: { desktop: { x: 262, y: 34, w: 66, h: 66, float: { a: 10, r: 6, dur: 5, delay: -2.5 } } }, open: { x: 182, y: 18, w: 78, h: 78, float: { a: 10, r: 6, dur: 5, delay: -2.5 } }, desktop: { x: 144, y: 9, w: 78, h: 78, float: { a: 10, r: 6, dur: 5, delay: -2.5 } } },
-  { src: 'chip.webp', arc: { desktop: { x: -262, y: 36, w: 62, h: 66, float: { a: 8, r: -6, dur: 4.5, delay: 0 } }, mobile: { x: -152, y: 28, w: 44, h: 47, rotate: 8, float: { a: 6, r: -6, dur: 4.5, delay: 0 } } }, open: { x: -186, y: 26, w: 73, h: 78, float: { a: 8, r: -6, dur: 4.5, delay: 0 } }, desktop: { x: -170, y: 41, w: 73, h: 78, float: { a: 8, r: -6, dur: 4.5, delay: 0 } }, mobile: { x: -112, y: 13, w: 55, h: 58, rotate: 8, float: { a: 6, r: -6, dur: 4.5, delay: 0 } } },
+  { src: 'gift.webp', desktop: { x: 0, y: 92, w: 165, h: 176 }, mobile: { x: 0, y: 88, w: 132, h: 142 } },
+  { src: 'football.webp', desktop: { x: 262, y: 34, w: 66, h: 66, float: { a: 10, r: 6, dur: 5, delay: -2.5 } } },
   {
-    src: 'badge-betting',
-    badge: 'betting',
-    desktop: { x: 251, y: 90, w: 180, h: 103 },
-    mobile: { x: 80, y: 265, w: 144, h: 82 },
+    src: 'chip.webp',
+    desktop: { x: -262, y: 36, w: 62, h: 66, float: { a: 8, r: -6, dur: 4.5, delay: 0 } },
+    mobile: { x: -152, y: 28, w: 44, h: 47, rotate: 8, float: { a: 6, r: -6, dur: 4.5, delay: 0 } },
   },
+  { src: 'dice.webp', desktop: { x: -306, y: 156, w: 94, h: 96, float: { a: 10, r: -3, dur: 5.5, delay: -4 } } },
   {
-    src: 'badge-casino',
-    badge: 'casino',
-    desktop: { x: -251, y: 90, w: 180, h: 103 },
-    mobile: { x: -79, y: 265, w: 144, h: 82 },
+    src: 'basketball.webp',
+    desktop: { x: 306, y: 154, w: 96, h: 96, float: { a: 10, r: 3, dur: 5, delay: -1.5 } },
+    mobile: { x: 152, y: 64, w: 42, h: 42, float: { a: 6, r: 3, dur: 5, delay: -1.5 } },
   },
-  { src: 'dice.webp', arc: { desktop: { x: -306, y: 156, w: 94, h: 96, float: { a: 10, r: -3, dur: 5.5, delay: -4 } } }, open: { x: -216, y: 142, w: 120, h: 122, float: { a: 10, r: -3, dur: 5.5, delay: -4 } }, desktop: { x: -231, y: 211, w: 120, h: 122, float: { a: -10, r: -3, dur: 5.5, delay: -4 } }, mobile: { x: -142, y: 112, w: 98, h: 99, float: { a: 10, r: -3, dur: 5.5, delay: -4 } } },
-  { src: 'basketball.webp', arc: { desktop: { x: 306, y: 154, w: 96, h: 96, float: { a: 10, r: 3, dur: 5, delay: -1.5 } }, mobile: { x: 152, y: 64, w: 42, h: 42, float: { a: 6, r: 3, dur: 5, delay: -1.5 } } }, open: { x: 222, y: 130, w: 129, h: 129, float: { a: 10, r: 3, dur: 5, delay: -1.5 } }, desktop: { x: 228, y: 186, w: 129, h: 129, float: { a: -10, r: 3, dur: 5, delay: -1.5 } }, mobile: { x: 148, y: 142, w: 112, h: 111, float: { a: 10, r: 3, dur: 5, delay: -1.5 } } },
-  { src: 'can.webp', open: { x: 312, y: 74, w: 59, h: 54, float: { a: 6, r: 8, dur: 4, delay: -3 } }, desktop: { x: 343, y: 79, w: 59, h: 54, float: { a: 6, r: 8, dur: 4, delay: -3 } } },
-  { src: 'clover.webp', open: { x: -314, y: 70, w: 59, h: 87, float: { a: 6, r: -8, dur: 4.5, delay: -1 } }, desktop: { x: -345, y: 124, w: 59, h: 87, float: { a: 6, r: -8, dur: 4.5, delay: -1 } } },
 ];
 
 /** Розмір з Figma, складений з токена: n / 2 × size/2. */
@@ -142,16 +117,11 @@ const place = (p?: Place) =>
         display: none;
       `;
 
-/** Висота сцени, px з Figma; у варіанті C — за дугою. */
-const SCENE_HEIGHT: Record<BonusView, { desktop: number; mobile: number }> = {
-  cards: { desktop: 336, mobile: 352 },
-  tickets: { desktop: 304, mobile: 256 },
-  arc: { desktop: 296, mobile: 252 },
-};
+/** Висота сцени, px, — за дугою. */
+const SCENE_HEIGHT = { desktop: 296, mobile: 252 };
 
 /**
- * Світіння варіанта C: один градієнт замість трьох розмитих файлів — ті обрізані по межі розмиття, і за меншим подарунком
- * було видно рівні краї. Спад — крива Гауса, що доходить до нуля всередині сцени.
+ * Світіння за подарунком: один градієнт замість трьох розмитих файлів з Figma — ті обрізані по межі розмиття, і було видно рівні краї. Спад — крива Гауса, що доходить до нуля всередині сцени.
  */
 const GLOW_STOPS = 16;
 const glow = (x: number, y: number, cy: number) => css`
@@ -167,48 +137,31 @@ const glow = (x: number, y: number, cy: number) => css`
 `;
 
 /**
- * Сцена над заголовком: предмети стоять від середини, зайве обрізає слот модалки. Ізольована — світіння змішується лише з фоном сцени.
+ * Сцена над заголовком: предмети стоять від середини, зайве обрізає слот модалки.
  * mediaHug додає 24 згори під ✕, а в макеті сцена починається від краю вікна — підтягуємо її на ці 24.
  */
-const Scene = styled.div<{ $view: BonusView }>`
+const Scene = styled.div`
   position: relative;
   isolation: isolate;
-  height: ${({ $view }) => unit(SCENE_HEIGHT[$view].mobile)};
+  height: ${unit(SCENE_HEIGHT.mobile)};
   margin-top: calc(${({ theme }) => theme.size['24']} * -1);
-  /* Низ сцени розчиняється під заголовком, як у Figma: без шва від обрізаного світіння. З плашками внизу (mobile) — лише 4, щоб їх не затемнити. */
-  mask-image: linear-gradient(to top, transparent, black ${({ $view, theme }) => theme.size[$view === 'cards' ? '4' : '32']});
 
-  /* Низький екран телефона: без плашок (те саме сказано в підзаголовку), щоб картки бонусів лишались видимими. */
-  @media (max-height: 740px) {
-    height: ${({ $view }) => unit($view === 'arc' ? SCENE_HEIGHT.arc.mobile : 256)};
-    mask-image: linear-gradient(to top, transparent, black ${({ theme }) => theme.size['32']});
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    /* Донизу світіння сходить нанівець ще в сцені — інакше під заголовком видно зріз. Проміжні точки згладжують початок і кінець спаду. */
+    mask-image: linear-gradient(to top, transparent, rgb(0 0 0 / 10%) 12%, rgb(0 0 0 / 50%) 30%, rgb(0 0 0 / 90%) 48%, black 60%);
+    ${glow(190, 140, 140)}
   }
 
   ${({ theme }) => theme.media.md} {
-    height: ${({ $view }) => unit(SCENE_HEIGHT[$view].desktop)};
-    mask-image: linear-gradient(to top, transparent, black ${({ theme }) => theme.size['32']});
+    height: ${unit(SCENE_HEIGHT.desktop)};
+
+    &::before {
+      ${glow(270, 165, 152)}
+    }
   }
-
-  ${({ $view, theme }) =>
-    $view === 'arc' &&
-    css`
-      &&& {
-        mask-image: none;
-      }
-
-      &::before {
-        content: '';
-        position: absolute;
-        inset: 0;
-        /* Донизу світіння сходить нанівець ще в сцені — інакше під заголовком видно зріз. Проміжні точки згладжують початок і кінець спаду. */
-        mask-image: linear-gradient(to top, transparent, rgb(0 0 0 / 10%) 12%, rgb(0 0 0 / 50%) 30%, rgb(0 0 0 / 90%) 48%, black 60%);
-        ${glow(190, 140, 140)}
-
-        ${theme.media.md} {
-          ${glow(270, 165, 152)}
-        }
-      }
-    `}
 `;
 
 const spin = keyframes`
@@ -216,7 +169,7 @@ const spin = keyframes`
 `;
 
 /**
- * Промені за подарунком у варіанті C: дві сітки з різним кроком накладаються, тож промені виходять нерівні, як від справжнього світла.
+ * Промені за подарунком: дві сітки з різним кроком накладаються, тож промені виходять нерівні, як від справжнього світла.
  * Маска стоїть на місці й гасить їх з усіх боків до країв сцени, обертаються лише самі промені.
  */
 const Rays = styled.div`
@@ -256,43 +209,27 @@ const Rays = styled.div`
   }
 `;
 
-/** Місце предмета у вигляді модалки. */
-const placeFor = (item: ArtItem, view: BonusView, width: 'desktop' | 'mobile') => {
-  if (view === 'arc') return item.arc?.[width];
-  return width === 'desktop' && view === 'tickets' ? (item.open ?? item.desktop) : item[width];
-};
-
-const Item = styled.img<{ $item: ArtItem; $view: BonusView }>`
+const Item = styled.img<{ $item: ArtItem }>`
   && {
     position: absolute;
     max-width: none;
     object-fit: contain;
-    ${({ $item, $view }) => place(placeFor($item, $view, 'mobile'))}
-    ${({ $item }) => $item.blend && `mix-blend-mode: ${$item.blend};`}
-    ${({ $item }) => $item.ring && 'opacity: 0.1;'}
-    ${({ $item, theme }) => $item.badge && `border-radius: ${theme.rounded.l};`}
-
-    @media (max-height: 740px) {
-      ${({ $item }) => $item.badge && 'display: none;'}
-    }
+    ${({ $item }) => place($item.mobile)}
 
     ${({ theme }) => theme.media.md} {
-      ${({ $item, $view }) => place(placeFor($item, $view, 'desktop'))}
+      ${({ $item }) => place($item.desktop)}
     }
   }
 `;
 
-/** Головне в підзаголовку — білим, як в ескізі. */
-const Accent = styled.strong`
-  font: ${({ theme }) => theme.typography.text['m-14-strong']};
-  color: ${({ theme }) => theme.content.usual.accent};
-`;
+/** Модалка дає під квитками 12 — доводимо до 16, як з боків. */
+const TicketArea = styled.div`
+  margin-bottom: ${({ theme }) => theme.size['4']};
 
-/** Плашка напрямку для депозиту: файл і опис того, що на ній написано. */
-const badge = (d: Direction, deposit: NextDeposit) => ({
-  src: `badge-${d}-${ORDINAL.en[deposit]}.webp`,
-  alt: `${DIRECTIONS[d].total} ${d} welcome bonuses for your ${ORDINAL.en[deposit]} deposit`,
-});
+  ${({ theme }) => theme.media.md} {
+    margin-top: ${({ theme }) => theme.size['8']};
+  }
+`;
 
 /** Ряд квитків: на desktop усі чотири порівну в ширину модалки, на mobile — прокрутка. */
 const TicketRow = styled.ul`
@@ -310,8 +247,8 @@ const TicketRow = styled.ul`
 `;
 
 /**
- * Квиток сходинки: відсоток і мітка бонусу, під лінією відриву — сума депозиту. Світіння згори біле й ледь
- * помітне, на всіх однакове. Картка не натискається, тому без обводки й hover — щоб не здавалась вибраною.
+ * Квиток сходинки: відсоток і мітка бонусу, під лінією відриву — сума депозиту. Згори — помаранчеве
+ * світло й тонка світла грань, на всіх однакові. Картка не натискається, тому без обводки й hover — щоб не здавалась вибраною.
  */
 const Ticket = styled.li`
   --stub: ${({ theme }) => theme.size['32']};
@@ -322,8 +259,14 @@ const Ticket = styled.li`
   width: calc(${({ theme }) => theme.size['40']} * 4);
   border-radius: ${({ theme }) => theme.rounded.m};
   background:
-    radial-gradient(circle at top, color-mix(in srgb, ${({ theme }) => theme.content.usual.accent} 10%, transparent), transparent 75%),
+    radial-gradient(
+      ellipse 90% 75% at 50% 0%,
+      color-mix(in srgb, ${({ theme }) => theme.content.usual.brand} 36%, transparent),
+      color-mix(in srgb, ${({ theme }) => theme.content.usual.brand} 12%, transparent) 50%,
+      transparent
+    ),
     ${({ theme }) => theme.bg.surface['raised-2']};
+  box-shadow: inset 0 1px color-mix(in srgb, ${({ theme }) => theme.content.usual.brand} 60%, transparent);
   /* Вирізи з боків на лінії відриву. */
   mask:
     radial-gradient(circle at 0 calc(100% - var(--stub)), transparent var(--notch), black calc(var(--notch) + 0.5px)) left / 51% 100% no-repeat,
@@ -391,142 +334,36 @@ const TicketStub = styled.p`
 /** «140% + 100 FS» → відсоток і мітка «+ 100 FS»; у ставок — «bonus». */
 function Tickets({ tiers }: { tiers: Tier[] }) {
   return (
-    <ScrollArea direction="horizontal" fade="s" arrows prevLabel="Previous" nextLabel="Next">
-      <TicketRow>
-        {tiers.map((tier) => {
-          const [percent, ...extra] = tier.bonus.en.split(' ');
-          return (
-            <Ticket key={tier.min}>
-              <TicketBonus>
-                <strong>{percent}</strong> <span>{extra.join(' ')}</span>
-              </TicketBonus>
-              <TicketStub>
-                Deposit from <b>{uah(tier.min)}</b>
-              </TicketStub>
-            </Ticket>
-          );
-        })}
-      </TicketRow>
-    </ScrollArea>
+    <TicketArea>
+      <ScrollArea direction="horizontal" fade="s" arrows prevLabel="Previous" nextLabel="Next">
+        <TicketRow>
+          {tiers.map((tier) => {
+            const [percent, ...extra] = tier.bonus.en.split(' ');
+            return (
+              <Ticket key={tier.min}>
+                <TicketBonus>
+                  <strong>{percent}</strong> <span>{extra.join(' ')}</span>
+                </TicketBonus>
+                <TicketStub>
+                  Deposit from <b>{uah(tier.min)}</b>
+                </TicketStub>
+              </Ticket>
+            );
+          })}
+        </TicketRow>
+      </ScrollArea>
+    </TicketArea>
   );
 }
 
 /** Короткий порядковий номер: 1st, 2nd, 3rd, 4th… */
 const nth = (n: number) => `${n}${['th', 'st', 'nd', 'rd'][n] ?? 'th'}`;
 
-/** Дорожка й квитки — один блок: квитки належать поточному депозиту. */
-const Track = styled.div`
-  display: flex;
-  flex-direction: column;
-  gap: ${({ theme }) => theme.size['12']};
-  /* Модалка дає знизу 12 — доводимо до 16, як з боків. */
-  margin-bottom: ${({ theme }) => theme.size['4']};
+type StepState = 'done' | 'current' | 'next';
 
-  ${({ theme }) => theme.media.md} {
-    gap: ${({ theme }) => theme.size['16']};
-    margin-top: ${({ theme }) => theme.size['8']};
-  }
-`;
+const STEP_LABEL: Record<StepState, string> = { done: 'done', current: 'bonus available now', next: 'bonus ahead' };
 
-const TrackText = styled.p`
-  display: flex;
-  justify-content: space-between;
-  gap: ${({ theme }) => theme.size['8']};
-  margin: 0;
-  font: ${({ theme }) => theme.typography.text['m-14-base']};
-  color: ${({ theme }) => theme.content.usual.regular};
-
-  strong {
-    font: ${({ theme }) => theme.typography.text['m-14-strong']};
-    color: ${({ theme }) => theme.content.usual.accent};
-  }
-`;
-
-/** Смуга від краю до краю, як квитки під нею: крайні сегменти обрізані рівно, між сегментами — скошені проміжки. */
-const TrackBar = styled.ol`
-  display: flex;
-  gap: ${({ theme }) => theme.size['4']};
-  height: ${({ theme }) => theme.size['32']};
-  margin: 0;
-  padding: 0;
-  overflow: hidden;
-  border-radius: ${({ theme }) => theme.rounded.m};
-  list-style: none;
-`;
-
-type SegmentState = 'done' | 'current' | 'next';
-
-const SEGMENT_LABEL: Record<SegmentState, string> = { done: 'done', current: 'bonus available now', next: 'bonus ahead' };
-
-/** Сегмент депозиту: зроблений — напівпрозорий зелений із зеленою галочкою, поточний — широкий помаранчевий з подарунком, наступні — сірі з номером. */
-const Segment = styled.li<{ $state: SegmentState }>`
-  position: relative;
-  isolation: isolate;
-  flex: ${({ $state }) => ($state === 'current' ? '1 0 auto' : '1 1 0')};
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: ${({ theme }) => theme.size['4']};
-  font: ${({ $state, theme }) => theme.typography.text[$state === 'current' ? 'm-14-strong' : 's-12-base']};
-  color: ${({ $state, theme }) => ($state === 'done' ? theme.content.marker.feedback.success : theme.content.usual[$state === 'current' ? 'on-light' : 'regular'])};
-  white-space: nowrap;
-  padding-inline: ${({ $state, theme }) => ($state === 'current' ? theme.size['12'] : 0)};
-
-  /* Скіс — лише в тла, текст рівний. */
-  &::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    transform: skewX(-16deg);
-    background: ${({ $state, theme }) =>
-      $state === 'current'
-        ? theme.content.usual.brand
-        : $state === 'done'
-          ? theme.bg.marker.feedback['success-subtle']
-          : theme.bg.surface['raised-2']};
-  }
-
-  &:first-child::before {
-    left: calc(${({ theme }) => theme.size['16']} * -1);
-  }
-
-  &:last-child::before {
-    right: calc(${({ theme }) => theme.size['16']} * -1);
-  }
-
-  svg {
-    width: ${({ theme }) => theme.size['16']};
-    height: ${({ theme }) => theme.size['16']};
-  }
-`;
-
-/** Дорожка депозитів напрямку: у казино бонус на 7 депозитів, у ставок — на 5. Під нею — квитки поточного. */
-function DepositTrack({ total, deposit, children }: { total: number; deposit: NextDeposit; children: ReactNode }) {
-  return (
-    <Track>
-      <TrackText>
-        <strong>Bonus on each of {total} deposits</strong>
-        <span>{total - deposit} more ahead</span>
-      </TrackText>
-      <TrackBar aria-label="Deposits with a bonus">
-        {Array.from({ length: total }, (_, i) => i + 1).map((n) => {
-          const state: SegmentState = n < deposit ? 'done' : n === deposit ? 'current' : 'next';
-          return (
-            <Segment key={n} $state={state} aria-label={`${nth(n)} deposit — ${SEGMENT_LABEL[state]}`} aria-current={state === 'current' ? 'step' : undefined}>
-              {state === 'done' && <Icons.CheckIcon />}
-              {state === 'current' && <Icons.BonusIcon />}
-              {state === 'current' ? `${nth(n)} deposit` : state === 'next' && nth(n)}
-            </Segment>
-          );
-        })}
-      </TrackBar>
-      {children}
-    </Track>
-  );
-}
-
-/** Дуга варіанта C, px: центр і радіуси еліпса від середини сцени, розмір ступенів. На mobile — рівне півколо: вища за ширину дуга виглядає кривою. */
+/** Дуга, px: центр і радіуси еліпса від середини сцени, розмір ступенів. На mobile — рівне півколо: вища за ширину дуга виглядає кривою. */
 const ARC = {
   desktop: { cy: 244, rx: 232, ry: 192, node: 40, current: 72 },
   mobile: { cy: 198, rx: 142, ry: 142, node: 34, current: 68 },
@@ -620,7 +457,7 @@ const ArcList = styled.ol`
  */
 const ArcStep = styled.li.attrs<{ $x: number; $y: number; $shown: number }>(({ $x, $y, $shown }) => ({
   style: { '--x': $x, '--y': $y, '--shown': $shown } as CSSProperties,
-}))<{ $state: SegmentState; $size: number; $order: number; $delay: number | null }>`
+}))<{ $state: StepState; $size: number; $order: number; $delay: number | null }>`
   position: absolute;
   z-index: ${({ $order }) => $order};
   top: calc(${({ theme }) => theme.size['2']} / 2 * var(--y));
@@ -756,7 +593,7 @@ function DepositArc({ direction, deposit, intro }: { direction: Direction; depos
       </ArcLine>
       <ArcList aria-label="Deposits with a bonus">
         {Array.from({ length: Math.ceil(total) }, (_, i) => i + 1).map((n) => {
-          const state: SegmentState = n < deposit ? 'done' : n === deposit ? 'current' : 'next';
+          const state: StepState = n < deposit ? 'done' : n === deposit ? 'current' : 'next';
           const { x, y } = point(n);
           return (
             <ArcStep
@@ -768,7 +605,7 @@ function DepositArc({ direction, deposit, intro }: { direction: Direction; depos
               $order={state === 'current' ? DIRECTIONS.casino.total : DIRECTIONS.casino.total - n}
               $size={state === 'current' ? current : node}
               $delay={intro ? 0.1 + n * 0.07 : null}
-              aria-label={`${nth(n)} deposit — ${SEGMENT_LABEL[state]}`}
+              aria-label={`${nth(n)} deposit — ${STEP_LABEL[state]}`}
               aria-current={state === 'current' ? 'step' : undefined}
             >
               {state === 'done' && <Icons.CheckIcon />}
@@ -889,7 +726,7 @@ function BonusWidget({ endsAt, onClick }: { endsAt: number; onClick: () => void 
 /** Головна після закриття: баланс той самий, що під модалкою, і віджет. Крок відкрили напряму — як після «Баланс близький до нуля». */
 function ClosedStep() {
   const { go } = useFlow();
-  const [from] = useFlowData(CLOSED_FROM, 'tickets-2');
+  const [from] = useFlowData(CLOSED_FROM, 'arc-2');
   const [saved] = useFlowData<number | null>(WIDGET_END, null);
   const [fallback] = useState(() => Date.now() + WIDGET_TIME);
   return (
@@ -901,14 +738,12 @@ function ClosedStep() {
 }
 
 /** Модалка мотивації до наступного депозиту: подарунок, баланс у підзаголовку, вибір напрямку, дорожка депозитів і чотири сходинки. Каса — поза задачею: усі дії закривають модалку. */
-function BonusModal({ id, deposit, view }: { id: CaseId; deposit: NextDeposit; view: BonusView }) {
+function BonusModal({ id, deposit }: { id: CaseId; deposit: NextDeposit }) {
   const { go, step, setData } = useFlow();
   const desktop = useDesktopWidth();
   const [direction, setDirection] = useState<Direction>('casino');
   const [switched, setSwitched] = useState(false);
-  const { deposits, total } = DIRECTIONS[direction];
-  const tiers = deposits[deposit];
-  const plates = view === 'cards';
+  const tiers = DIRECTIONS[direction].deposits[deposit];
   // Віджет пам'ятає, яку модалку закрили; відлік іде від першого закриття.
   const [endsAt] = useFlowData<number | null>(WIDGET_END, null);
   const close = () => {
@@ -924,37 +759,26 @@ function BonusModal({ id, deposit, view }: { id: CaseId; deposit: NextDeposit; v
       size="lg"
       media={
         <ArcRoot>
-          <Scene $view={view}>
-            {view === 'arc' && <Rays />}
-            {ART.filter((item) => (view === 'arc' ? item.arc : plates || !item.badge)).map((item) => {
-              const { src, alt } = item.badge ? badge(item.badge, deposit) : { src: item.src, alt: '' };
-              return <Item key={item.src} $item={item} $view={view} src={`/core/bonus/deposit/${src}`} alt={alt} />;
-            })}
+          <Scene>
+            <Rays />
+            {ART.map((item) => (
+              <Item key={item.src} $item={item} src={`/core/bonus/deposit/${item.src}`} alt="" />
+            ))}
           </Scene>
-          {view === 'arc' && <DepositArc direction={direction} deposit={deposit} intro={!switched} />}
+          <DepositArc direction={direction} deposit={deposit} intro={!switched} />
         </ArcRoot>
       }
       mediaSize="large"
       mediaHug
-      title={plates ? `Activate your ${ORDINAL.en[deposit]} deposit bonus` : `Activate your ${nth(deposit)} deposit bonus!`}
-      subtitle={
-        plates ? (
-          <>
-            {CASES[id].lead} Enjoy bonuses on your <Accent>first {DIRECTIONS.casino.total} deposits with Casino</Accent> or your{' '}
-            <Accent>first {DIRECTIONS.betting.total} deposits with Betting.</Accent>
-          </>
-        ) : (
-          `${CASES[id].hook} Make your ${ORDINAL.en[deposit]} deposit and claim one of our bonuses.`
-        )
-      }
+      title={`Activate your ${nth(deposit)} deposit bonus!`}
+      subtitle={`${CASES[id].hook} Make your ${ORDINAL.en[deposit]} deposit and claim one of our bonuses.`}
       closeLabel="Close"
       backLabel="Back"
       actions={
-        // Основний — одна кнопка з напрямком (вийти — ✕). Варіант B — як в ескізі: на desktop кнопки порівну в рядку, на mobile — стовпчиком.
+        // Одна кнопка з напрямком; вийти — ✕.
         <ActionGroup
           align={desktop ? 'horizontal-centred' : 'vertical-centred'}
-          primary={{ label: plates ? 'Activate & Deposit' : `Activate ${direction} bonuses & deposit`, onClick: close }}
-          secondary={plates ? { label: 'Exit without bonus', onClick: close } : undefined}
+          primary={{ label: `Activate ${direction} bonuses & deposit`, onClick: close }}
         />
       }
     >
@@ -969,28 +793,18 @@ function BonusModal({ id, deposit, view }: { id: CaseId; deposit: NextDeposit; v
           }}
           items={ORDER.map((value) => ({ value, label: DIRECTIONS[value].label.en, icon: DIRECTION_ICON[value] }))}
         />
-        {plates ? (
-          <Tiers tiers={tiers} lang="en" boost={false} cups={false} />
-        ) : view === 'arc' ? (
-          <Track>
-            <Tickets tiers={tiers} />
-          </Track>
-        ) : (
-          <DepositTrack total={total} deposit={deposit}>
-            <Tickets tiers={tiers} />
-          </DepositTrack>
-        )}
+        <Tickets tiers={tiers} />
       </Offers>
     </Modal>
   );
 }
 
-const modalStep = (id: CaseId, deposit: NextDeposit, view: BonusView) =>
+const modalStep = (id: CaseId, deposit: NextDeposit) =>
   function ModalStep() {
     return (
       <>
         <HomePage balance={money(CASES[id].balance)} />
-        <BonusModal id={id} deposit={deposit} view={view} />
+        <BonusModal id={id} deposit={deposit} />
       </>
     );
   };
@@ -1001,37 +815,18 @@ const NOTES: Record<NextDeposit, string> = {
   4: 'Третій депозит уже був. Суми умовні: ставки — поки копія 3-го депозиту. За задачею, справжні тексти бонусів 4-го депозиту довші — картки перевірити з ними.',
 };
 
-/** Два кроки депозиту: баланс близький до нуля → баланс 0. Адреси квитків (tickets-2…) не міняємо: на них посилання й коментарі з рев'ю. */
+/** Два кроки депозиту: баланс близький до нуля → баланс 0. Адреси arc-2… не міняємо: на них уже дано посилання для рев'ю. */
 const depositSteps = (deposit: NextDeposit): FlowStep[] => {
   const section = `${deposit}-й депозит`;
   return [
     {
-      id: `tickets-${deposit}`,
+      id: `arc-${deposit}`,
       section,
       label: 'Баланс близький до нуля',
-      note: `${NOTES[deposit]} Баланс тестовий — 14.00 UAH, поріг — за чинним тригером. Дорожка й кнопка міняються з напрямком: у казино 7 депозитів з бонусом, у ставок 5. Кнопка й ✕ закривають модалку: каси в задачі ще немає.`,
-      Component: modalStep('low', deposit, 'tickets'),
+      note: `${NOTES[deposit]} Баланс тестовий — 14.00 UAH, поріг — за чинним тригером. Дуга й кнопка міняються з напрямком: у казино 7 депозитів з бонусом, у ставок 5. Кнопка й ✕ закривають модалку: каси в задачі ще немає.`,
+      Component: modalStep('low', deposit),
     },
-    { id: `tickets-${deposit}-zero`, section, label: 'Баланс 0', note: 'Та сама модалка, коли баланс дійшов до нуля: інший початок підзаголовка.', Component: modalStep('zero', deposit, 'tickets') },
-  ];
-};
-
-/** Варіант B: перший вигляд модалки — плашки з кількістю бонусів, картки сходинок, дві кнопки. */
-const cardSteps = (deposit: NextDeposit): FlowStep[] => {
-  const suffix = deposit === 2 ? '' : `-${deposit}`;
-  const section = 'Варіант B · плашки й картки';
-  return [
-    { id: `low${suffix}`, section, label: `${deposit}-й депозит · баланс близький до нуля`, note: `${NOTES[deposit]} Кнопки й ✕ закривають модалку.`, Component: modalStep('low', deposit, 'cards') },
-    { id: `zero${suffix}`, section, label: `${deposit}-й депозит · баланс 0`, note: 'Та сама модалка з іншим початком підзаголовка.', Component: modalStep('zero', deposit, 'cards') },
-  ];
-};
-
-/** Варіант C: як основний, але дорожка депозитів — дугою навколо подарунка. */
-const arcSteps = (deposit: NextDeposit): FlowStep[] => {
-  const section = 'Варіант C · дорожка навколо подарунка';
-  return [
-    { id: `arc-${deposit}`, section, label: `${deposit}-й депозит · баланс близький до нуля`, note: `${NOTES[deposit]} Номер депозиту — у зоні картинки: казино — 7 ступенів, ставки — 5; при зміні вкладки 6-й і 7-й ховаються за 5-м. Кнопка й ✕ закривають модалку.`, Component: modalStep('low', deposit, 'arc') },
-    { id: `arc-${deposit}-zero`, section, label: `${deposit}-й депозит · баланс 0`, note: 'Та сама модалка з іншим початком підзаголовка.', Component: modalStep('zero', deposit, 'arc') },
+    { id: `arc-${deposit}-zero`, section, label: 'Баланс 0', note: 'Та сама модалка, коли баланс дійшов до нуля: інший початок підзаголовка.', Component: modalStep('zero', deposit) },
   ];
 };
 
@@ -1040,10 +835,4 @@ export const steps: FlowStep[] = [
   ...depositSteps(3),
   ...depositSteps(4),
   { id: 'closed', section: 'Після модалки', label: 'Головна з віджетом', note: '✕ або головна кнопка — головна зі стікі віджетом; клік по ньому знову відкриває модалку, яку закрили. Час 32:02 — з макета, відлік іде від першого закриття; вийшов — віджет зникає.', Component: ClosedStep },
-  ...cardSteps(2),
-  ...cardSteps(3),
-  ...cardSteps(4),
-  ...arcSteps(2),
-  ...arcSteps(3),
-  ...arcSteps(4),
 ];
