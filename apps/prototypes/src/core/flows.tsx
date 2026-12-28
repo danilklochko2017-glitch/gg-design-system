@@ -21,6 +21,7 @@ import * as GGPROD14448 from './tasks/GGPROD-14448';
 import * as GGPROD14899 from './tasks/GGPROD-14899';
 import * as GGPROD15016 from './tasks/GGPROD-15016';
 import * as GGPROD15192 from './tasks/GGPROD-15192';
+import * as GGPROD15256 from './tasks/GGPROD-15256';
 import * as GGPROD6778 from './tasks/GGPROD-6778';
 import type { FlowStep } from './flow';
 import type { CoreFlow } from './slugs';
@@ -60,6 +61,15 @@ export interface Flow {
 const figma = (file: string, node: string) => `https://www.figma.com/design/${file}/?node-id=${node.replace(':', '-')}`;
 
 export const flows: Flow[] = [
+  {
+    slug: 'ggprod-15256',
+    title: 'Стікі віджет Welcome bonus: розмір і поведінка',
+    group: 'Задачі',
+    task: { key: 'GGPROD-15256', status: 'in-progress' },
+    description: 'Менший віджет із таймером на головній, у ставках і казино: на скролі вниз згортається в язичок біля краю, угору — повертається; не перекриває купон, підказку BetBuilder, Back to top, Cookie Banner і Tab Bar.',
+    figma: figma('GvQ08De0lVnQxF4o7bYPnp', '10802:48969'),
+    steps: GGPROD15256.steps,
+  },
   {
     slug: 'ggprod-15192',
     title: 'Модалки мотивації до 2-го депозиту (і наступних) з бонусами',
