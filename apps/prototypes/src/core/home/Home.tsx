@@ -30,7 +30,7 @@ import {
   type MarketCellProps,
   type HomeLayoutDecor,
 } from '@gg/ui';
-import { useState, type ComponentProps, type ReactNode } from 'react';
+import { createContext, useContext, useState, type ComponentProps, type ReactNode } from 'react';
 import styled from 'styled-components';
 import { useFlow, type FlowStep } from '../flow';
 import { LOGO_HREF, mobileTabBar, navItems } from '../shared';
@@ -147,19 +147,36 @@ const Meta = styled.span`
 
 type Market = Omit<MarketCellProps, 'size' | 'edge' | 'align'>;
 
+/** Вибір у купоні. */
+export interface Pick {
+  id: string;
+  title: string;
+  market: string;
+  event?: string;
+  odds: string;
+}
+
+/** Купон флоу задачі (GGPROD-15256): вибір з карток іде в нього. Без нього — як на головній розділу: колір і тост. */
+export const BetslipContext = createContext<{ has: (id: string) => boolean; toggle: (pick: Pick) => void } | null>(null);
+
 /** Коефіцієнти з вибором: натиснутий — у купоні (фіолетовий) і тост. */
 function useMarkets() {
   const toast = useToast();
+  const betslip = useContext(BetslipContext);
   const [picked, setPicked] = useState<Record<string, boolean>>({});
-  return (id: string, cells: [string, string][]): Market[] =>
+  return (id: string, cells: [string, string][], market: string, event: string): Market[] =>
     cells.map(([label, odds], i) => {
       const key = `${id}-${i}`;
       return {
         label,
         odds,
         trend: i === 0 ? 'up' : undefined,
-        state: picked[key] ? 'selected' : 'default',
+        state: (betslip ? betslip.has(key) : picked[key]) ? 'selected' : 'default',
         onClick: () => {
+          if (betslip) {
+            betslip.toggle({ id: key, title: label, market, event, odds });
+            return;
+          }
           setPicked((p) => ({ ...p, [key]: !p[key] }));
           if (!picked[key]) toast.show({ variant: 'success', title: `Added to betslip: ${label} @ ${odds}` });
         },
@@ -168,7 +185,7 @@ function useMarkets() {
 }
 
 /** Подія з ринками «1x2» і «Handicap», як у продукті. */
-function useEvent() {
+export function useEvent() {
   const markets = useMarkets();
   const [favorites, setFavorites] = useState<Record<string, boolean>>({});
   return (id: string, e: { league: string; home: EventTeam; away: EventTeam; time: string; date: string; odds: [string, string, string]; handicap: [string, string] }): EventCardProps => ({
@@ -187,13 +204,18 @@ function useEvent() {
     marketGroups: [
       {
         title: '1x2',
-        markets: markets(id, [
-          [e.home.name, e.odds[0]],
-          ['Draw', e.odds[1]],
-          [e.away.name, e.odds[2]],
-        ]),
+        markets: markets(
+          id,
+          [
+            [e.home.name, e.odds[0]],
+            ['Draw', e.odds[1]],
+            [e.away.name, e.odds[2]],
+          ],
+          '1x2',
+          `${e.home.name} vs ${e.away.name}`,
+        ),
       },
-      { title: 'Handicap', markets: markets(`${id}-h`, [[e.handicap[0], e.handicap[1]]]) },
+      { title: 'Handicap', markets: markets(`${id}-h`, [[e.handicap[0], e.handicap[1]]], 'Handicap', `${e.home.name} vs ${e.away.name}`) },
     ],
     favorite: favorites[id],
     onFavoriteChange: (f) => setFavorites((p) => ({ ...p, [id]: f })),
@@ -201,7 +223,7 @@ function useEvent() {
   });
 }
 
-function Game({ i }: { i: number }) {
+export function Game({ i }: { i: number }) {
   const [favorite, setFavorite] = useState(false);
   return (
     <Slot $w="game">
@@ -222,7 +244,7 @@ function Game({ i }: { i: number }) {
   );
 }
 
-const MATCHES = [
+export const MATCHES = [
   { league: 'England. Premier League', home: team('chelsea', 'Chelsea'), away: team('mancity', 'Manchester City'), time: '17:00', date: 'Today', odds: ['1.41', '5', '8.2'], handicap: ['-1.5', '2.15'] },
   { league: 'France. Ligue 1', home: team('psg', 'Paris Saint-Germain'), away: team('brugge', 'Club Brugge'), time: '20:45', date: 'Tomorrow', odds: ['1.27', '5.97', '11.24'], handicap: ['-1.5', '1.64'] },
   { league: 'England. Premier League', home: team('newcastle', 'Newcastle'), away: team('wolves', 'Wolverhampton'), time: '19:30', date: '08.03.2026', odds: ['1.95', '3.40', '3.85'], handicap: ['-1.5', '3.1'] },
@@ -256,7 +278,11 @@ const BETBUILDER: ExpressSelection[] = [
 
 function RecommendedExpresses() {
   const toast = useToast();
-  const add = () => toast.show({ variant: 'success', title: 'Express added to betslip' });
+  const betslip = useContext(BetslipContext);
+  const add = (id: number, title: string, market: string, odds: string) => () => {
+    if (betslip) betslip.toggle({ id: `express-${id}`, title, market, odds });
+    else toast.show({ variant: 'success', title: 'Express added to betslip' });
+  };
   return (
     <ContentBox title="Recommended expresses" icon={<BonusIcon />} pagination>
       {[0, 1, 2, 3, 4].map((i) => (
@@ -272,7 +298,7 @@ function RecommendedExpresses() {
               total="2.84"
               addLabel={null}
               addAriaLabel="Add to betslip, odds 2.84"
-              onAdd={add}
+              onAdd={add(i, 'PSG vs Club Brugge', 'BetBuilder', '2.84')}
             />
           ) : (
             <ExpressCard
@@ -284,7 +310,7 @@ function RecommendedExpresses() {
               total="4.64"
               addLabel={null}
               addAriaLabel="Add to betslip, odds 4.64"
-              onAdd={add}
+              onAdd={add(i, 'Football', 'Express, 3 selections', '4.64')}
             />
           )}
         </Slot>

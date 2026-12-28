@@ -473,13 +473,30 @@ function TermsInfo({ lang, total }: { lang: Lang; total: number }) {
 
 /**
  * Модалка мотивації за прикладом. fixed — напрямок уже обрано раніше: без перемикача Casino / Betting.
+ * onClose — що зробити після закриття (GGPROD-15256: лишитись на екрані з віджетом); endsAt — спільний з віджетом кінець відліку.
  * deposit — поточний депозит гравця: заголовок «first / second / third deposit» і чотири сходинки цього депозиту. Зелена «Activate and deposit» (каса — поза задачею, у прототипі закриває модалку); ✕ — закрити.
  */
-function MotivationModal({ variant, fixed, lang = 'en', deposit = 1 }: { variant: Variant; fixed?: Direction; lang?: Lang; deposit?: Deposit }) {
+export function MotivationModal({
+  variant,
+  fixed,
+  lang = 'en',
+  deposit = 1,
+  onClose,
+  endsAt: sharedEnd,
+}: {
+  variant: Variant;
+  fixed?: Direction;
+  lang?: Lang;
+  deposit?: Deposit;
+  onClose?: () => void;
+  endsAt?: number;
+}) {
   const { go } = useFlow();
+  const close = onClose ?? (() => go(lang === 'uk' ? 'uk-closed' : 'closed'));
   const [direction, setDirection] = useState<Direction>(fixed ?? 'casino');
   // Кінець 3 годин від показу (у прототипі — від відкриття кроку, мінус кілька хвилин, щоб було видно відлік); один на всі картки.
-  const [endsAt] = useState(() => Date.now() + (2 * 60 + 59) * 60 * 1000 + 36 * 1000);
+  const [ownEnd] = useState(() => Date.now() + (2 * 60 + 59) * 60 * 1000 + 36 * 1000);
+  const endsAt = sharedEnd ?? ownEnd;
   const boost = variant !== 'expired';
   const d = DIRECTIONS[direction];
   const c = COPY[lang];
@@ -487,7 +504,7 @@ function MotivationModal({ variant, fixed, lang = 'en', deposit = 1 }: { variant
   return (
     <Modal
       open
-      onClose={() => go(lang === 'uk' ? 'uk-closed' : 'closed')}
+      onClose={close}
       size="lg"
       title={
         <TitleRow>
@@ -504,7 +521,7 @@ function MotivationModal({ variant, fixed, lang = 'en', deposit = 1 }: { variant
             label: c.activate(direction),
             finance: true,
             // Каса — поза задачею: у прототипі кнопка закриває модалку.
-            onClick: () => go(lang === 'uk' ? 'uk-closed' : 'closed'),
+            onClick: close,
           }}
         />
       }
