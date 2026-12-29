@@ -145,6 +145,157 @@ export function InlineAlert({ variant = 'info', icon, title, description, onClos
   );
 }
 
+// ——— GlobalAlert ———
+
+export type GlobalAlertDevice = 'mobile' | 'desktop';
+
+export interface GlobalAlertProps extends CommonProps, Omit<HTMLAttributes<HTMLDivElement>, 'title'> {
+  /** Figma: device. desktop — плашка іконки й кнопка дії, mobile — тонша смуга, дія текстом. */
+  device?: GlobalAlertDevice;
+  /** Figma: title. Довгий текст переноситься; у ньому може бути посилання. */
+  title: ReactNode;
+  /** Figma: `👀 action-button` (desktop) чи link (mobile) — текст єдиної дії. */
+  actionLabel?: string;
+  onAction?: () => void;
+  /** Figma: `👀 close-button`. Кнопка закриття з'являється, коли передано обробник. */
+  onClose?: () => void;
+  /** Назва кнопки закриття для скринрідера. */
+  closeLabel?: string;
+}
+
+const GlobalRoot = styled.div<{ $variant: AlertVariant; $device: GlobalAlertDevice }>`
+  display: flex;
+  align-items: center;
+  gap: ${({ theme, $device }) => theme.size[$device === 'desktop' ? '16' : '8']};
+  padding: ${({ theme }) => `${theme.size['4']} ${theme.size['16']}`};
+  background: ${({ theme, $variant }) => tones[$variant](theme).bg};
+`;
+
+const GlobalLeading = styled.div<{ $variant: AlertVariant; $device: GlobalAlertDevice }>`
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: ${({ theme, $device }) => theme.size[$device === 'desktop' ? '12' : '8']};
+  min-width: 0;
+
+  /* mobile: іконка 20 без плашки. */
+  & > [data-icon] {
+    display: inline-flex;
+    flex-shrink: 0;
+    color: ${({ theme, $variant }) => tones[$variant](theme).fg};
+
+    svg {
+      width: ${({ theme }) => theme.size['20']};
+      height: ${({ theme }) => theme.size['20']};
+    }
+  }
+`;
+
+/** Посилання в тексті — біле з підкресленням: брендовий колір на кольоровому тлі не дає AA. */
+const GlobalTitle = styled.p<{ $device: GlobalAlertDevice }>`
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  color: ${({ theme }) => theme.content.usual.accent};
+  font: ${({ theme, $device }) => theme.typography.text[$device === 'desktop' ? 'm-14-strong' : 's-12-base']};
+
+  a {
+    border-radius: ${({ theme }) => theme.rounded.xs};
+    color: inherit;
+    text-decoration: underline;
+  }
+
+  a:focus-visible {
+    outline: ${({ theme }) => theme.size['2']} solid ${({ theme }) => theme.border.usual.accent};
+    outline-offset: ${({ theme }) => theme.size['2']};
+  }
+`;
+
+const GlobalTrailing = styled.div<{ $device: GlobalAlertDevice }>`
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: ${({ theme, $device }) => theme.size[$device === 'desktop' ? '8' : '16']};
+`;
+
+/** Дія й закриття на mobile: текст чи іконка 20 без тла, зона натискання на 8 більша з усіх боків. */
+const GlobalMini = styled.button`
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-height: ${({ theme }) => theme.size['20']};
+  padding: 0;
+  border: none;
+  border-radius: ${({ theme }) => theme.rounded.xs};
+  background: none;
+  color: ${({ theme }) => theme.content.usual.accent};
+  font: ${({ theme }) => theme.typography.text['s-12-strong']};
+  cursor: pointer;
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset: calc(${({ theme }) => theme.size['8']} * -1);
+  }
+
+  svg {
+    width: ${({ theme }) => theme.size['20']};
+    height: ${({ theme }) => theme.size['20']};
+  }
+
+  &:focus-visible {
+    outline: ${({ theme }) => theme.size['2']} solid ${({ theme }) => theme.border.usual.accent};
+    outline-offset: ${({ theme }) => theme.size['2']};
+  }
+`;
+
+/**
+ * Смуга на всю ширину сторінки з однією дією. Figma: «🧩 Components» → alert/global-inline (24573:51145).
+ * Тло напівпрозоре, як у Figma: поверх контенту ставте її на непрозору підкладку.
+ */
+export function GlobalAlert({ variant = 'info', icon, device = 'desktop', title, actionLabel, onAction, onClose, closeLabel = 'Закрити', ...rest }: GlobalAlertProps) {
+  const desktop = device === 'desktop';
+  const glyph = icon ?? defaultIcons[variant];
+  return (
+    <GlobalRoot $variant={variant} $device={device} role={roleOf(variant)} {...rest}>
+      <GlobalLeading $variant={variant} $device={device}>
+        {desktop ? (
+          <IconBox $variant={variant} aria-hidden>
+            {glyph}
+          </IconBox>
+        ) : (
+          <span data-icon aria-hidden>
+            {glyph}
+          </span>
+        )}
+        <GlobalTitle $device={device}>{title}</GlobalTitle>
+      </GlobalLeading>
+      {(actionLabel || onClose) && (
+        <GlobalTrailing $device={device}>
+          {actionLabel &&
+            (desktop ? (
+              <Button variant="secondary" size="md" onClick={onAction}>
+                {actionLabel}
+              </Button>
+            ) : (
+              <GlobalMini type="button" onClick={onAction}>
+                {actionLabel}
+              </GlobalMini>
+            ))}
+          {onClose &&
+            (desktop ? (
+              <Button variant="tertiary" size="md" icon={<CloseIcon />} aria-label={closeLabel} onClick={onClose} />
+            ) : (
+              <GlobalMini type="button" aria-label={closeLabel} onClick={onClose}>
+                <CloseIcon />
+              </GlobalMini>
+            ))}
+        </GlobalTrailing>
+      )}
+    </GlobalRoot>
+  );
+}
+
 // ——— Callout ———
 
 export interface CalloutProps extends CommonProps, Omit<HTMLAttributes<HTMLDivElement>, 'title'> {

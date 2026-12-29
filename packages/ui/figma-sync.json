@@ -5145,6 +5145,100 @@
       "syncedAt": "2026-10-23",
       "figmaVersion": "2413523960215843759"
     },
+    "24573:51145": {
+      "name": "alert/global-inline",
+      "type": "COMPONENT_SET",
+      "properties": {
+        "device": {
+          "type": "VARIANT",
+          "default": "mobile",
+          "options": [
+            "mobile",
+            "desktop"
+          ]
+        },
+        "link": {
+          "type": "TEXT",
+          "default": "Link"
+        },
+        "title": {
+          "type": "TEXT",
+          "default": "Global-inline alert label"
+        },
+        "type": {
+          "type": "VARIANT",
+          "default": "info",
+          "options": [
+            "info",
+            "warning",
+            "error",
+            "success",
+            "brand",
+            "neutral"
+          ]
+        },
+        "👀 action-button": {
+          "type": "BOOLEAN",
+          "default": true
+        },
+        "👀 close-button": {
+          "type": "BOOLEAN",
+          "default": true
+        }
+      },
+      "variants": {
+        "device=desktop, type=warning": {
+          "hash": "c333699235f2",
+          "size": "678×40"
+        },
+        "device=desktop, type=info": {
+          "hash": "19b29d500c72",
+          "size": "678×40"
+        },
+        "device=desktop, type=error": {
+          "hash": "975fb9fb31db",
+          "size": "678×40"
+        },
+        "device=desktop, type=success": {
+          "hash": "10a9815ec079",
+          "size": "678×40"
+        },
+        "device=desktop, type=brand": {
+          "hash": "7a385fffbebe",
+          "size": "678×40"
+        },
+        "device=desktop, type=neutral": {
+          "hash": "43c9e1ab5a48",
+          "size": "678×40"
+        },
+        "device=mobile, type=info": {
+          "hash": "1a32e59e9c43",
+          "size": "678×28"
+        },
+        "device=mobile, type=warning": {
+          "hash": "7e87bbcb7fef",
+          "size": "678×28"
+        },
+        "device=mobile, type=error": {
+          "hash": "a4e405af8bed",
+          "size": "678×28"
+        },
+        "device=mobile, type=success": {
+          "hash": "e08d7795a78a",
+          "size": "678×28"
+        },
+        "device=mobile, type=brand": {
+          "hash": "36815637aeee",
+          "size": "678×28"
+        },
+        "device=mobile, type=neutral": {
+          "hash": "a907473ac7f1",
+          "size": "678×28"
+        }
+      },
+      "syncedAt": "2026-12-29",
+      "figmaVersion": "2438421177479217269"
+    },
     "24588:1229": {
       "name": "categorizer/all-button",
       "type": "COMPONENT_SET",
