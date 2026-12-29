@@ -16,8 +16,8 @@ import { DEVICE, IPhone16 } from './Phone';
 
 const { ChevronLeftIcon, ChevronRightIcon, CloseIcon, ExternalLinkIcon, InfoIcon, MenuIcon, MessageIcon, RetryIcon } = Icons;
 
-// Студія прототипів: ліворуч — задачі й розділи з кроками, згори — флоу, крок, ширина (Desktop / Mobile — симуляція iPhone 16) і режим задачі
-// (Кроки / Дошка), посередині — екран у кадрі потрібної ширини, нічим не перекритий, знизу — нотатка кроку.
+// Студія прототипів: ліворуч — задачі й розділи з кроками, згори — флоу, крок, ширина (Desktop / Mobile — симуляція iPhone 16), режим задачі
+// (Кроки / Дошка) й панель керування (кроки, опис, коментарі, Jira / Figma), посередині — екран у кадрі потрібної ширини, нічим не перекритий, знизу — нотатка кроку.
 // Дошка задачі — усі кроки й платформи поруч мініатюрами, як сторінка Figma; клік відкриває крок.
 // Оформлення студії — як в індексі (src/app/core/chrome.tsx): темний shadcn/ui, Geist, пігулки, акцент GGBET. Екран у кадрі — продукт на @gg/ui.
 
@@ -280,7 +280,7 @@ const Main = styled.main`
   min-height: 0;
 `;
 
-/** Сцена: кадр чи дошка на всю площу, поверх неї знизу по центру — док з описом кроку й панеллю керування, як у Figma. */
+/** Сцена: кадр чи дошка на всю площу, поверх неї знизу по центру — лише опис кроку (його можна сховати). */
 const Stage = styled.div`
   position: relative;
   display: grid;
@@ -288,26 +288,7 @@ const Stage = styled.div`
   min-height: 0;
 `;
 
-/** Док над прототипом: опис кроку, під ним — панель. Порожні місця доку пропускають кліки до прототипу. */
-const Dock = styled.div`
-  position: absolute;
-  left: 50%;
-  bottom: 16px;
-  z-index: 5;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 16px;
-  width: min(880px, calc(100% - 32px));
-  transform: translateX(-50%);
-  pointer-events: none;
-
-  & > * {
-    pointer-events: auto;
-  }
-`;
-
-/** Верхня смуга робочої області: назва кроку ліворуч, перемикачі й дії праворуч. */
+/** Верхня смуга робочої області: назва кроку ліворуч, перемикачі й панель керування праворуч — щоб нічого не лежало на прототипі. */
 export const Toolbar = styled.header`
   display: flex;
   flex-wrap: wrap;
@@ -373,8 +354,7 @@ const Canvas = styled.div<{ $mobile: boolean }>`
   justify-content: center;
   min-height: 0;
   overflow: auto;
-  /* Знизу — місце під плаваючу панель керування, щоб телефон не ховався під нею. */
-  padding: ${({ $mobile }) => ($mobile ? '24px 24px 80px' : 0)};
+  padding: ${({ $mobile }) => ($mobile ? '24px' : 0)};
   background: ${ui.background};
 
   & > iframe {
@@ -405,14 +385,19 @@ const DesktopFrame = styled.iframe<{ $width?: number; $scale: number; $height: n
     `}
 `;
 
-/** Нотатка кроку — картка внизу; ✕ праворуч ховає її (для всіх флоу, як і кнопка «i» в панелі). */
+/** Нотатка кроку — картка над прототипом унизу; ✕ праворуч ховає її (для всіх флоу, як і кнопка «i» в панелі). */
 const NoteBar = styled.div`
+  position: absolute;
+  bottom: 16px;
+  left: 50%;
+  z-index: 5;
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
   gap: 16px;
-  width: 100%;
+  width: min(880px, calc(100% - 32px));
   padding: 12px 8px 12px 20px;
+  transform: translateX(-50%);
   border-radius: 16px;
   background: ${ui.card};
   box-shadow:
@@ -953,6 +938,56 @@ export function Studio({ slug, initialStep }: { slug: string; initialStep?: stri
               )}
             </>
           )}
+          <Toolbox role="toolbar" aria-label="Керування прототипом">
+            {mode === 'steps' && (
+              <>
+                <ToolButton type="button" aria-label="Попередній крок" title="Попередній крок" disabled={index === 0} onClick={prev}>
+                  <ChevronLeftIcon aria-hidden />
+                </ToolButton>
+                <ToolButton type="button" aria-label="Наступний крок" title="Наступний крок" disabled={index === flow.steps.length - 1} onClick={next}>
+                  <ChevronRightIcon aria-hidden />
+                </ToolButton>
+                <ToolButton type="button" aria-label="Почати флоу спочатку" title="Почати флоу спочатку" onClick={() => send({ source: 'gg-proto', type: 'restart' })}>
+                  <RetryIcon aria-hidden />
+                </ToolButton>
+                <ToolDivider aria-hidden />
+                <ToolButton type="button" $on={notesShown} aria-label="Опис кроку" title="Опис та інформація стосовно цієї сторінки" aria-pressed={notesShown} onClick={toggleNotes}>
+                  <InfoIcon aria-hidden />
+                </ToolButton>
+                <ToolButton
+                  type="button"
+                  $on={commenting}
+                  title="Коментарі: клік на екрані — точка, протяжка — зона. Escape — вийти"
+                  aria-label={`Коментарі${comments.openTotal ? `: ${comments.openTotal}` : ''}${comments.freshTotal ? `, нових ${comments.freshTotal}` : ''}`}
+                  aria-pressed={commenting}
+                  onClick={() => toggleComments(!commenting)}
+                >
+                  <MessageIcon aria-hidden />
+                  {comments.openTotal > 0 && (
+                    <ToolBadge $fresh={comments.freshTotal > 0} aria-hidden>
+                      {comments.openTotal}
+                    </ToolBadge>
+                  )}
+                </ToolButton>
+              </>
+            )}
+            {(flow.task || flow.figma) && (
+              <ToolPocket>
+                {flow.task && (
+                  <ToolLink href={jiraUrl(flow.task.key)} target="_blank" rel="noreferrer">
+                    Jira
+                    <ExternalLinkIcon aria-hidden />
+                  </ToolLink>
+                )}
+                {flow.figma && (
+                  <ToolLink href={flow.figma} target="_blank" rel="noreferrer">
+                    Figma
+                    <ExternalLinkIcon aria-hidden />
+                  </ToolLink>
+                )}
+              </ToolPocket>
+            )}
+          </Toolbox>
         </Toolbar>
 
         <Stage>
@@ -975,64 +1010,12 @@ export function Studio({ slug, initialStep }: { slug: string; initialStep?: stri
               )}
             </Canvas>
           )}
-          <Dock>
-            {mode === 'steps' && notesShown && step.note && (
-              <NoteBar>
-                <p>{step.note}</p>
-                <IconButton icon={<CloseIcon />} label="Сховати опис кроків" onClick={toggleNotes} />
-              </NoteBar>
-            )}
-            <Toolbox role="toolbar" aria-label="Керування прототипом">
-              {mode === 'steps' && (
-                <>
-                  <ToolButton type="button" aria-label="Попередній крок" title="Попередній крок" disabled={index === 0} onClick={prev}>
-                    <ChevronLeftIcon aria-hidden />
-                  </ToolButton>
-                  <ToolButton type="button" aria-label="Наступний крок" title="Наступний крок" disabled={index === flow.steps.length - 1} onClick={next}>
-                    <ChevronRightIcon aria-hidden />
-                  </ToolButton>
-                  <ToolButton type="button" aria-label="Почати флоу спочатку" title="Почати флоу спочатку" onClick={() => send({ source: 'gg-proto', type: 'restart' })}>
-                    <RetryIcon aria-hidden />
-                  </ToolButton>
-                  <ToolDivider aria-hidden />
-                  <ToolButton type="button" $on={notesShown} aria-label="Опис кроку" title="Опис та інформація стосовно цієї сторінки" aria-pressed={notesShown} onClick={toggleNotes}>
-                    <InfoIcon aria-hidden />
-                  </ToolButton>
-                  <ToolButton
-                    type="button"
-                    $on={commenting}
-                    title="Коментарі: клік на екрані — точка, протяжка — зона. Escape — вийти"
-                    aria-label={`Коментарі${comments.openTotal ? `: ${comments.openTotal}` : ''}${comments.freshTotal ? `, нових ${comments.freshTotal}` : ''}`}
-                    aria-pressed={commenting}
-                    onClick={() => toggleComments(!commenting)}
-                  >
-                    <MessageIcon aria-hidden />
-                    {comments.openTotal > 0 && (
-                    <ToolBadge $fresh={comments.freshTotal > 0} aria-hidden>
-                      {comments.openTotal}
-                    </ToolBadge>
-                  )}
-                  </ToolButton>
-                </>
-              )}
-              {(flow.task || flow.figma) && (
-                <ToolPocket>
-                  {flow.task && (
-                    <ToolLink href={jiraUrl(flow.task.key)} target="_blank" rel="noreferrer">
-                      Jira
-                      <ExternalLinkIcon aria-hidden />
-                    </ToolLink>
-                  )}
-                  {flow.figma && (
-                    <ToolLink href={flow.figma} target="_blank" rel="noreferrer">
-                      Figma
-                      <ExternalLinkIcon aria-hidden />
-                    </ToolLink>
-                  )}
-                </ToolPocket>
-              )}
-            </Toolbox>
-          </Dock>
+          {mode === 'steps' && notesShown && step.note && (
+            <NoteBar>
+              <p>{step.note}</p>
+              <IconButton icon={<CloseIcon />} label="Сховати опис кроків" onClick={toggleNotes} />
+            </NoteBar>
+          )}
         </Stage>
 
       </Main>

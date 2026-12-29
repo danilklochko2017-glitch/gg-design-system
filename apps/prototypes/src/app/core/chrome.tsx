@@ -192,28 +192,23 @@ export function IconButton({ icon, label, ...rest }: { icon: ReactNode; label: s
 }
 
 /*
- * Панель інструментів як у Figma — плаває над прототипом, тож має виділятися: світліший блок з контуром і глибокою тінню,
- * кнопки-квадрати 40 із радіусом 10, іконки 22 світлі; увімкнений інструмент — заливка бренду; групи розділені рискою,
- * права група — у власній темнішій «кишені».
+ * Панель інструментів — у верхній смузі поруч із перемикачами, тієї ж висоти (40): кнопки 32, іконки 18 світлі;
+ * увімкнений інструмент — заливка бренду; групи розділені рискою, права група — у власній темнішій «кишені».
  */
 export const Toolbox = styled.div`
   display: inline-flex;
   align-items: center;
-  gap: 4px;
-  padding: 6px;
-  border-radius: 16px;
+  flex: none;
+  gap: 2px;
+  padding: 4px;
+  border-radius: 18px;
   background: ${ui.muted};
-  box-shadow:
-    inset 0 0 0 1px ${ui.borderStrong},
-    inset 0 1px 0 rgba(255, 255, 255, 0.08),
-    0 12px 32px rgba(0, 0, 0, 0.6),
-    0 2px 6px rgba(0, 0, 0, 0.4);
 `;
 
 export const ToolDivider = styled.span`
   width: 1px;
-  height: 24px;
-  margin: 0 6px;
+  height: 20px;
+  margin: 0 4px;
   background: ${ui.borderStrong};
 `;
 
@@ -221,10 +216,8 @@ export const ToolDivider = styled.span`
 export const ToolPocket = styled.div`
   display: inline-flex;
   align-items: center;
-  gap: 2px;
-  margin-left: 6px;
-  padding: 3px;
-  border-radius: 12px;
+  margin-left: 4px;
+  border-radius: 14px;
   background: ${ui.card};
 `;
 
@@ -233,19 +226,19 @@ export const ToolButton = styled.button<{ $on?: boolean }>`
   display: inline-grid;
   flex: none;
   place-items: center;
-  min-width: 40px;
-  height: 40px;
-  padding: 0 8px;
+  min-width: 32px;
+  height: 32px;
+  padding: 0 6px;
   border: 0;
-  border-radius: 10px;
+  border-radius: 14px;
   background: ${({ theme, $on }) => ($on ? theme.bg.action.brand : 'transparent')};
   color: ${ui.foreground};
   cursor: pointer;
   transition: background 0.15s, color 0.15s;
 
   svg {
-    width: 22px;
-    height: 22px;
+    width: 18px;
+    height: 18px;
   }
 
   &:hover:not(:disabled) {
@@ -265,9 +258,9 @@ export const ToolLink = styled.a`
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  height: 34px;
+  height: 32px;
   padding: 0 12px;
-  border-radius: 9px;
+  border-radius: 14px;
   color: ${ui.foreground};
   font: 500 14px / 1 ${geist};
   text-decoration: none;

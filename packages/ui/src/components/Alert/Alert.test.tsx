@@ -1,6 +1,6 @@
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { DSProvider } from '../../provider';
-import { CalloutMini, InlineAlert, Toast } from './Alert';
+import { CalloutMini, GlobalAlert, InlineAlert, Toast } from './Alert';
 
 describe('InlineAlert', () => {
   it('помилку скринрідер зачитує одразу (role="alert"), інформацію — ввічливо', () => {
@@ -17,6 +17,24 @@ describe('InlineAlert', () => {
     rerender(<InlineAlert title="Т" onClose={onClose} />);
     fireEvent.click(screen.getByRole('button', { name: 'Закрити' }));
     expect(onClose).toHaveBeenCalledOnce();
+  });
+});
+
+describe('GlobalAlert', () => {
+  it.each(['mobile', 'desktop'] as const)('%s: дія й закриття — кнопки з назвами', (device) => {
+    const onAction = vi.fn();
+    const onClose = vi.fn();
+    render(<GlobalAlert device={device} title="Cookies" actionLabel="OK" onAction={onAction} onClose={onClose} />, { wrapper: DSProvider });
+    fireEvent.click(screen.getByRole('button', { name: 'OK' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Закрити' }));
+    expect(onAction).toHaveBeenCalledOnce();
+    expect(onClose).toHaveBeenCalledOnce();
+  });
+
+  it('без дії й закриття кнопок немає; помилка — role="alert"', () => {
+    render(<GlobalAlert variant="error" title="Помилка" />, { wrapper: DSProvider });
+    expect(screen.queryByRole('button')).not.toBeInTheDocument();
+    expect(screen.getByRole('alert')).toHaveTextContent('Помилка');
   });
 });
 

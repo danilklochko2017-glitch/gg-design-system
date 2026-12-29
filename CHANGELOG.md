@@ -9,6 +9,7 @@
 
 | Дата | Версія | Тип | Що змінилось | Зачіпає | Jira | Хто |
 | --- | --- | --- | --- | --- | --- | --- |
+| 29.12.2026 | 0.47.0 | MINOR | Новий компонент GlobalAlert (alert/global-inline): смуга на всю ширину сторінки — `device` mobile / desktop, шість типів, одна дія, закриття. Історії Playground, Cookies, Matrix; USAGE: Alert/Inline global. | Alert/Inline global | GGPROD-15256 | @danilklochko2017-glitch |
 | 07.12.2026 | 0.46.0 | MINOR | PhoneInput: міжнародний номер — країна з прапором `world` (глобус) у `countries`: без коду країни й маски, гравець сам вводить «+», код і номер (до 15 цифр, E.164), підказка «+XXX XXXXXXXXX», `autoComplete="tel"`. Для країн, де код не підставляємо (US, NL, RU), і невідомої країни. Історія International, рядок у Matrix; USAGE: Input/Phone. | Input/Phone | GGPROD-14123 | @danilklochko2017-glitch |
 | 04.12.2026 | 0.45.2 | PATCH | Нові ілюстрації балансу з макетів задачі (файл «Депозит / Каса / S2P»): `BalancePreholdIllustration` — картка з годинником (кошти на прехолді), `BalanceZeroIllustration` — порожній гаманець (баланс 0), `BalanceLowIllustration` — гаманець з монетою (коштів мало); PNG 600×600, local у маніфесті — `illustrations:sync` їх не видаляє. | Illustrations | GGPROD-14346 | @danilklochko2017-glitch |
 | 03.12.2026 | 0.45.1 | PATCH | Input: іконка дії в полі (`action.icon`, подарунок у «Confirm») — праворуч від тексту кнопки, як trailing-icon у Figma (inputs/promocode), а не ліворуч. USAGE: Input. | Input, Input/Phone | GGPROD-14123 | @danilklochko2017-glitch |
