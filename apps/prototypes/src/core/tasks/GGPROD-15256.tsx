@@ -32,15 +32,17 @@ const WIDGET = {
   S: { box: 56, tall: 74, digit: 12 / 18 },
   L: { box: 64, tall: 84, digit: 14 / 18 },
 };
-/** Язичок біля краю, до 1440 і від 1440. */
+/** Язичок біля краю, до 1440 і від 1440. З-за краю видно лише `shown` — три чверті; із запасом PEEK_HIT зона натискання на mobile — 44 × 64. */
 const PEEK = {
-  S: { w: 48, h: 56 },
-  L: { w: 56, h: 64 },
+  S: { w: 48, h: 56, shown: 36 },
+  L: { w: 56, h: 64, shown: 42 },
 };
 /** Зона натискання язичка більша за нього: +8 ліворуч і згори (знизу вже Tab Bar чи Back to top). */
 const PEEK_HIT = 8;
 /** У цих розмірах задано місце подарунка й сяйва в язичку; далі масштабується. */
 const PEEK_ART = { w: 40, h: 48 };
+/** Частина язичка, захована за край. */
+const tucked = (size: keyof typeof PEEK) => PEEK[size].w - PEEK[size].shown;
 
 /** Нижні елементи, px: місце згорнутого купона, підказки BetBuilder, кнопки Back to top. */
 const PILL = 40;
@@ -159,7 +161,7 @@ const WidgetRoot = styled.button.attrs<{ $bottom: number }>(({ $bottom }) => ({
 }))<{ $right: Edge; $size: keyof typeof WIDGET; $peek: boolean; $hidden: boolean }>`
   --ease: ${({ $peek }) => ($peek ? EASE_HIDE : EASE_SHOW)};
   position: fixed;
-  right: ${({ $peek, $right }) => ($peek ? ($right === 'column' ? columnEdge : 0) : edges[$right])};
+  right: ${({ $peek, $right, $size }) => ($peek ? css`calc(${$right === 'column' ? columnEdge : '0px'} - ${unit(tucked($size))})` : edges[$right])};
   bottom: calc(${({ theme }) => theme.size['2']} / 2 * var(--bottom));
   z-index: 80;
   box-sizing: border-box;
@@ -174,6 +176,8 @@ const WidgetRoot = styled.button.attrs<{ $bottom: number }>(({ $bottom }) => ({
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
   touch-action: manipulation;
+  /* У язичка обрізаємо заховану частину: вона не має лягати на колонку купона. */
+  clip-path: inset(${unit(-100)} ${({ $peek, $size }) => unit($peek ? tucked($size) : -100)} ${unit(-100)} ${unit(-100)});
 
   /* Рамка язичка — без правого боку: ним він прилягає до краю екрана чи колонки. */
   &::after {
@@ -205,6 +209,7 @@ const WidgetRoot = styled.button.attrs<{ $bottom: number }>(({ $bottom }) => ({
       height var(--ease),
       right var(--ease),
       border-radius var(--ease),
+      clip-path var(--ease),
       bottom 200ms ease-out,
       opacity ${({ $hidden }) => ($hidden ? '150ms' : '200ms')} linear,
       visibility 0s ${({ $hidden }) => ($hidden ? '150ms' : '0s')};
@@ -1064,10 +1069,10 @@ const list: FlowStep[] = [
     id: 'home',
     section: HOME,
     label: 'Без купона',
-    note: 'Гортай сторінку: після 80 px униз віджет стає язичком біля краю (48 × 56, від 1440 — 56 × 64), після 8 px угору — повертається; угорі сторінки завжди повний. Від 1440 він 64 px і стоїть поза сіткою; згортається так само. Клік відкриває модалку, відлік у ній той самий. «Add to coupon» і коефіцієнти додають у купон.',
+    note: 'Гортай сторінку: після 80 px униз віджет ховається за край: видно 36 px язичка заввишки 56, від 1440 — 42 px заввишки 64. Після 8 px угору — повертається; угорі сторінки завжди повний. Від 1440 він 64 px і стоїть поза сіткою; згортається так само. Клік відкриває модалку, відлік у ній той самий. «Add to coupon» і коефіцієнти додають у купон.',
     Component: scene({ page: 'home' }),
   },
-  { id: 'home-peek', section: HOME, label: 'Згорнутий віджет', note: 'Сторінку відкрито прокрученою вниз: від віджета лишився язичок з подарунком біля правого краю. Прокрути трохи вгору — віджет повернеться. Клік по язичку одразу відкриває модалку.', Component: scene({ page: 'home', scrolled: 0.6 }) },
+  { id: 'home-peek', section: HOME, label: 'Згорнутий віджет', note: 'Сторінку відкрито прокрученою вниз: від віджета лишився язичок, що визирає з-за правого краю на три чверті. Прокрути трохи вгору — віджет повернеться. Клік по язичку одразу відкриває модалку.', Component: scene({ page: 'home', scrolled: 0.6 }) },
   { id: 'home-peek-coupon', section: HOME, label: 'Згорнутий віджет і купон', note: 'Mobile: язичок у ряду з купоном. Tablet і desktop: над купоном.', Component: scene({ page: 'home', picks: 1, scrolled: 0.6 }) },
   { id: 'home-coupon', section: HOME, label: 'Згорнутий купон', note: 'Mobile: купон по центру, віджет праворуч у тому самому ряду. Tablet і desktop: віджет над купоном, проміжок 16. Клік по купону відкриває його — віджет зникає.', Component: scene({ page: 'home', picks: 1 }) },
   { id: 'home-cookies', section: HOME, label: 'Cookie Banner', note: 'Mobile: банер — bottom sheet із затемненням над Tab Bar, сам Tab Bar працює. Віджет сховано, закрили банер — він з’являється. Від 768 банер — картка ліворуч. Тексти банера тимчасові, дизайн у GGPROD-13511.', Component: scene({ page: 'home', cookies: true }) },
