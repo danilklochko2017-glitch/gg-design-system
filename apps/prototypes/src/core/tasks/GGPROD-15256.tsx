@@ -10,7 +10,7 @@ import { LOGO_HREF, mobileTabBar, navItems } from '../shared';
 import { WelcomeModal } from './GGPROD-15256-modal';
 
 // GGPROD-15256: стікі віджет Welcome bonus — менший і не заважає сторінці. Макети — Figma GvQ08De0lVnQxF4o7bYPnp, сторінка Web:
-// розміри 10800:9140, Mobile 10802:48969, Tablet і Desktop 10802:61586, правила 10804:47231.
+// розміри 10800:9140 (у прототипі віджет більший: 60 замість 56 і 76 замість 64), Mobile 10802:48969, Tablet і Desktop 10802:61586, правила 10804:47231.
 // Вигляд віджета (картинки, кільце, цифри) — з GGPROD-15192. Модалка за кліком — GGPROD-15256-modal.tsx.
 // Купона й Cookie Banner у бібліотеці немає: тут — спрощені блоки на токенах, лише щоб показати місце віджета (вигляд банера — GGPROD-13511).
 
@@ -28,14 +28,14 @@ const HIDE_AFTER = 80;
 const SHOW_AFTER = 8;
 
 const WIDGET = {
-  /** Подарунок виступає над колом: повна висота 74 і 84. */
-  S: { box: 56, tall: 74, digit: 12 / 18 },
-  L: { box: 64, tall: 84, digit: 14 / 18 },
+  /** Подарунок виступає над колом: повна висота 79 і 100. */
+  S: { box: 60, tall: 79, digit: 13 / 18 },
+  L: { box: 76, tall: 100, digit: 17 / 18 },
 };
-/** Язичок біля краю, до 1440 і від 1440. З-за краю видно лише `shown` — три чверті; із запасом PEEK_HIT зона натискання на mobile — 44 × 64. */
+/** Язичок біля краю, до 1440 і від 1440. З-за краю видно лише `shown` — три чверті; із запасом PEEK_HIT зона натискання на mobile — 47 × 68. */
 const PEEK = {
-  S: { w: 48, h: 56, shown: 36 },
-  L: { w: 56, h: 64, shown: 42 },
+  S: { w: 52, h: 60, shown: 39 },
+  L: { w: 66, h: 76, shown: 50 },
 };
 /** Зона натискання язичка більша за нього: +8 ліворуч і згори (знизу вже Tab Bar чи Back to top). */
 const PEEK_HIT = 8;
@@ -310,7 +310,7 @@ const Time = styled.span<{ $size: keyof typeof WIDGET; $peek: boolean }>`
   }
 `;
 
-/** Знак таймера зі спрайта «0123456789:» (Klapt Cyrillic, комірка 12 × 14 для кегля 18) — зменшений до кегля 12 або 14. */
+/** Знак таймера зі спрайта «0123456789:» (Klapt Cyrillic, комірка 12 × 14 для кегля 18) — зменшений до кегля 13 або 17. */
 const Digit = styled.span<{ $index: number; $k: number }>`
   width: ${({ $k }) => unit(12 * $k)};
   height: ${({ $k }) => unit(14 * $k)};
@@ -998,12 +998,12 @@ const Betting = styled.div<{ $pinned: boolean }>`
   gap: ${({ theme }) => theme.size['24']};
 `;
 
-/** Стрічка подій. Із закріпленим купоном — запас 104 знизу, щоб останній рядок вийшов з-під віджета. */
+/** Стрічка подій. Із закріпленим купоном — запас 120 знизу, щоб останній рядок вийшов з-під віджета. */
 const Events = styled.div<{ $pinned: boolean }>`
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: ${({ theme }) => theme.size['8']};
-  padding-bottom: ${({ $pinned }) => $pinned && unit(104)};
+  padding-bottom: ${({ $pinned }) => $pinned && unit(120)};
 `;
 
 const Aside = styled.aside`
@@ -1091,7 +1091,7 @@ const list: FlowStep[] = [
     id: 'home',
     section: HOME,
     label: 'Без купона',
-    note: 'Гортай сторінку: після 80 px униз віджет ховається за край: видно 36 px язичка заввишки 56, від 1440 — 42 px заввишки 64. Після 8 px угору — повертається; угорі сторінки завжди повний. Від 1440 він 64 px і стоїть поза сіткою; згортається так само. Клік відкриває модалку, відлік у ній той самий. «Add to coupon» і коефіцієнти додають у купон.',
+    note: 'Гортай сторінку: після 80 px униз віджет ховається за край: видно 39 px язичка заввишки 60, від 1440 — 50 px заввишки 76. Після 8 px угору — повертається; угорі сторінки завжди повний. Від 1440 він 76 px і стоїть біля краю, поруч із сіткою; згортається так само. Клік відкриває модалку, відлік у ній той самий. «Add to coupon» і коефіцієнти додають у купон.',
     Component: scene({ page: 'home' }),
   },
   { id: 'home-peek', section: HOME, label: 'Згорнутий віджет', note: 'Сторінку відкрито прокрученою вниз: від віджета лишився язичок, що визирає з-за правого краю на три чверті. Прокрути трохи вгору — віджет повернеться. Клік по язичку одразу відкриває модалку.', Component: scene({ page: 'home', scrolled: 0.6 }) },
@@ -1100,7 +1100,7 @@ const list: FlowStep[] = [
   { id: 'home-cookies', section: HOME, label: 'Cookie Banner', note: 'Mobile: банер — bottom sheet із затемненням над Tab Bar, сам Tab Bar працює. Віджет сховано, закрили банер — він з’являється. Від 768 банер — картка ліворуч. Тексти банера тимчасові, дизайн у GGPROD-13511.', Component: scene({ page: 'home', cookies: true }) },
   { id: 'home-cookies-coupon', section: HOME, label: 'Cookie Banner і купон', note: 'Mobile: під банером сховано і віджет, і купон; закрий банер — вони з’являться. Від 768 банер ліворуч і нічого не закриває.', Component: scene({ page: 'home', cookies: true, picks: 1 }) },
   { id: 'home-chat', section: HOME, label: 'Чат увімкнено', note: 'FAB чату ліворуч унизу — з віджетом не перетинається.', Component: scene({ page: 'home', chat: true }) },
-  { id: 'betting', section: BETS, label: 'Без купона', note: 'Натисни коефіцієнт — з’явиться купон. Від 1440 купон — закріплена колонка, віджет 64 px стоїть ліворуч від неї й на скролі згортається впритул до неї; стрілка в заголовку купона згортає колонку.', Component: scene({ page: 'betting' }) },
+  { id: 'betting', section: BETS, label: 'Без купона', note: 'Натисни коефіцієнт — з’явиться купон. Від 1440 купон — закріплена колонка, віджет 76 px стоїть ліворуч від неї й на скролі згортається впритул до неї; стрілка в заголовку купона згортає колонку.', Component: scene({ page: 'betting' }) },
   { id: 'betting-coupon', section: BETS, label: 'Згорнутий купон', note: 'Купон унизу, віджет поруч або над ним. Клік розгортає купон: на mobile — шторкою, від 1440 — закріпленою колонкою; стрілка в його заголовку згортає назад.', Component: scene({ page: 'betting', picks: 1 }) },
   { id: 'betting-builder', section: BETS, label: 'Підказка BetBuilder', note: 'Підказка підіймає купон і віджет: на mobile на 24 px. Додай ще одну подію — підказка зникне, усе опуститься.', Component: scene({ page: 'betting', picks: 1, betBuilder: true }) },
   { id: 'betting-half', section: BETS, label: 'Купон відкрито наполовину', note: 'Віджет сховано. Смужка згори розгортає купон повністю, стрілка — згортає, і віджет повертається.', Component: scene({ page: 'betting', picks: 2, coupon: 'half' }) },
@@ -1109,7 +1109,7 @@ const list: FlowStep[] = [
   { id: 'betting-top-builder', section: BETS, label: 'Те саме з підказкою BetBuilder', Component: scene({ page: 'betting', picks: 1, betBuilder: true, scrolled: 3.3 }) },
   { id: 'casino', section: CASINO_SECTION, label: 'Згори сторінки', note: 'Back to top з’являється після трьох екранів прокрутки: на mobile віджет підіймається над нею.', Component: scene({ page: 'casino' }) },
   { id: 'casino-top', section: CASINO_SECTION, label: 'Back to top', note: 'Сторінку відкрито прокрученою. На desktop Back to top по центру, віджет праворуч.', Component: scene({ page: 'casino', scrolled: 3.3 }) },
-  { id: 'tablet', section: TABLET_SECTION, label: '768 · Згорнутий купон', width: 768, note: 'Віджет 56 px над купоном, проміжок 16. На скролі вниз згортається в язичок, як на mobile.', Component: scene({ page: 'betting', picks: 1 }) },
+  { id: 'tablet', section: TABLET_SECTION, label: '768 · Згорнутий купон', width: 768, note: 'Віджет 60 px над купоном, проміжок 16. На скролі вниз згортається в язичок, як на mobile.', Component: scene({ page: 'betting', picks: 1 }) },
   { id: 'desktop-1280', section: TABLET_SECTION, label: '1280 · Згорнутий купон', width: 1280, note: 'До 1440 купон лежить поверх сторінки. На скролі віджет згортається; наведення мишею або фокус з клавіатури повертає його.', Component: scene({ page: 'betting', picks: 1 }) },
   { id: 'small', section: LIMITS, label: '320 × 568: банер і купон', note: 'Найменший екран: банер стоїть на Tab Bar, віджет і купон сховано. Закрий банер, і вони з’являться.', Component: smallScreen('home-cookies-coupon', '320 × 568: банер і купон') },
   { id: 'small-freebet', section: LIMITS, label: '320 × 568: купон із фрибетом', note: 'Кнопка купона ширша, проміжок менший за 8 px — віджет стає над нею.', Component: smallScreen('home-freebet', '320 × 568: купон із фрибетом') },
