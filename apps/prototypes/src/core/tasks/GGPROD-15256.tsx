@@ -1,6 +1,6 @@
 'use client';
 
-import { ActionGroup, Button, ChatFab, ContentBox, EventCard, Footer, Header, HomeLayout, Icons, Input, ScrollToTopFab, useCountdown, useToast } from '@gg/ui';
+import { Button, ChatFab, ContentBox, EventCard, Footer, GlobalAlert, Header, HomeLayout, Icons, Input, ScrollToTopFab, useCountdown, useToast } from '@gg/ui';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from 'react';
 import styled, { css, keyframes } from 'styled-components';
 import { useFlowData, type FlowStep } from '../flow';
@@ -12,7 +12,7 @@ import { WelcomeModal } from './GGPROD-15256-modal';
 // GGPROD-15256: стікі віджет Welcome bonus — менший і не заважає сторінці. Макети — Figma GvQ08De0lVnQxF4o7bYPnp, сторінка Web:
 // розміри 10800:9140, Mobile 10802:48969, Tablet і Desktop 10802:61586, правила 10804:47231.
 // Вигляд віджета (картинки, кільце, цифри) — з GGPROD-15192. Модалка за кліком — GGPROD-15256-modal.tsx.
-// Купона й Cookie Banner у бібліотеці немає: тут — спрощені блоки на токенах, лише щоб показати місце віджета (вигляд банера — GGPROD-13511).
+// Купона в бібліотеці немає: тут — спрощений блок на токенах, лише щоб показати місце віджета. Cookie Banner — GlobalAlert.
 
 /** Розмір з Figma, складений з токена: n / 2 × size/2. */
 const unit = (n: number) => css`calc(${({ theme }) => theme.size['2']} * ${n / 2})`;
@@ -689,51 +689,16 @@ function CouponBody({ picks, onRemove, onPlace, head }: { picks: Pick[]; onRemov
   );
 }
 
-// ——— Cookie Banner (заглушка), Back to top, чат ———
+// ——— Cookie Banner, Back to top, чат ———
 
-/**
- * Cookie Banner: на mobile — bottom sheet бібліотеки (шапка, вміст, Action group) із затемненням, стоїть на Tab Bar; від 768 — картка ліворуч.
- * Сам Modal тут не підходить: він блокує всю сторінку, а за GGPROD-13511 Tab Bar лишається доступним. Тому ті самі частини, затемнення — до Tab Bar.
- */
+/** Cookie Banner: смуга GlobalAlert на всю ширину внизу екрана, на mobile — на Tab Bar. Підкладка непрозора: тло смуги просвічує. */
 const Cookies = styled.section`
   position: fixed;
   right: 0;
   left: 0;
   ${aboveBottom}
-  z-index: 106;
-  overflow: hidden;
-  border-radius: ${({ theme }) => `${theme.rounded.xl} ${theme.rounded.xl} 0 0`};
-  background: ${({ theme }) => theme.bg.surface['sunken-2']};
-  box-shadow: ${({ theme }) => theme.shadow.floating};
-
-  header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: ${({ theme }) => theme.size['8']};
-    padding: ${({ theme }) => `${theme.size['12']} ${theme.size['16']}`};
-    border-bottom: 1px solid ${({ theme }) => theme.border.usual['w-base']};
-  }
-
-  h2 {
-    margin: 0;
-    color: ${({ theme }) => theme.content.usual.accent};
-    font: ${({ theme }) => theme.typography.headline.h3};
-  }
-
-  p {
-    margin: 0;
-    padding: ${({ theme }) => `${theme.size['12']} ${theme.size['16']}`};
-    color: ${({ theme }) => theme.content.usual.regular};
-    font: ${({ theme }) => theme.typography.text['m-14-base']};
-  }
-
-  ${({ theme }) => theme.media.md} {
-    right: auto;
-    left: ${({ theme }) => theme.size['16']};
-    width: calc(${({ theme }) => theme.size['40']} * 9);
-    border-radius: ${({ theme }) => theme.rounded.xl};
-  }
+  z-index: 95;
+  background: ${({ theme }) => theme.bg.surface.base};
 `;
 
 /** Back to top: mobile — праворуч лише іконка, від 768 — по центру з підписом. */
@@ -789,7 +754,7 @@ interface SceneProps {
 
 function Scene({ page, picks: initialPicks = 0, coupon: initialCoupon = 'mini', betBuilder = false, freebet = false, cookies: initialCookies = false, chat = false, scrolled = 0, seconds, hideAfter = HIDE_AFTER }: SceneProps) {
   const toast = useToast();
-  const { width, height, tabBar: floor } = useViewport();
+  const { width, height, tabBar } = useViewport();
   const mobile = width < TABLET;
   const wide = width >= WIDE;
 
@@ -798,6 +763,9 @@ function Scene({ page, picks: initialPicks = 0, coupon: initialCoupon = 'mini', 
   // Колонка купона у ставках від 1440: згорнута — той самий рядок унизу, що й на інших сторінках.
   const [column, setColumn] = useState(initialPicks === 0 || initialCoupon !== 'mini');
   const [cookies, setCookies] = useState(initialCookies);
+  const [cookiesRef, cookiesSize] = useElementSize<HTMLElement>(cookies);
+  // Низ, від якого стоять купон, віджет і кнопки: Tab Bar і смуга cookies над ним.
+  const floor = tabBar + cookiesSize.height;
   const [modal, setModal] = useState(false);
   const [chatOpen, setChatOpen] = useState(false);
 
@@ -820,9 +788,7 @@ function Scene({ page, picks: initialPicks = 0, coupon: initialCoupon = 'mini', 
   // У ставках на широкому екрані відкритий чи порожній купон — закріплена колонка, а не плаваюче вікно.
   const pinned = page === 'betting' && wide && (column || picks.length === 0);
   const floating = picks.length > 0 && !pinned;
-  // Банер на mobile — шторка із затемненням: віджет, купон і плаваючі кнопки повертаються, коли його закриють.
-  const covered = mobile && cookies;
-  const mini = floating && coupon === 'mini' && !covered;
+  const mini = floating && coupon === 'mini';
   const open = floating && coupon !== 'mini';
   const hint = mini && betBuilder && picks.length === 1;
 
@@ -843,7 +809,7 @@ function Scene({ page, picks: initialPicks = 0, coupon: initialCoupon = 'mini', 
   const size = wide ? 'L' : 'S';
   const box = WIDGET[size];
 
-  let bottom = floor + hintHeight + (floor ? 8 : 16);
+  let bottom = floor + hintHeight + (tabBar ? 8 : 16);
   if (mobile) {
     // Широка кнопка купона (фрибет на 320): проміжок менший за 8 — віджет стає над нею.
     const gap = (width - pill.width) / 2 - (8 + box.box);
@@ -854,7 +820,7 @@ function Scene({ page, picks: initialPicks = 0, coupon: initialCoupon = 'mini', 
   }
 
   const tooTall = mobile && bottom + box.tall > height * MAX_STACK;
-  const hidden = open || modal || covered || tooTall;
+  const hidden = open || modal || tooTall;
   const right: Edge = pinned ? 'column' : mobile || wide ? '8' : '16';
 
   const collapse = () => {
@@ -875,17 +841,6 @@ function Scene({ page, picks: initialPicks = 0, coupon: initialCoupon = 'mini', 
   const collapseButton = picks.length > 0 && <Button variant="tertiary" size="md" icon={<Icons.ChevronBottomIcon />} aria-label="Collapse betslip" onClick={collapse} />;
   const body = <CouponBody picks={picks} onRemove={betslip.toggle} onPlace={place} head={collapseButton} />;
 
-  // Під банером-шторкою сторінка не гортається.
-  useEffect(() => {
-    if (!covered) return;
-    const root = document.documentElement;
-    const previous = root.style.overflowY;
-    root.style.overflowY = 'hidden';
-    return () => {
-      root.style.overflowY = previous;
-    };
-  }, [covered]);
-
   // Escape згортає купон.
   useEffect(() => {
     if (!open) return;
@@ -902,12 +857,12 @@ function Scene({ page, picks: initialPicks = 0, coupon: initialCoupon = 'mini', 
 
       <StickyWidget key={pinned ? 'column' : 'edge'} endsAt={endsAt} size={size} right={right} bottom={bottom} peek={peek} hidden={hidden} hover={!mobile} onClick={() => setModal(true)} />
 
-      {toTop && !open && !covered && (
+      {toTop && !open && (
         <ToTop style={bottomVar(floor + hintHeight + TO_TOP.bottom)}>
           <ScrollToTopFab label={mobile ? '' : 'Back to top'} aria-label="Back to top" />
         </ToTop>
       )}
-      {chat && !open && !covered && (
+      {chat && !open && (
         <Chat style={bottomVar(floor + 16)}>
           <ChatFab open={chatOpen} openLabel="Open support chat" closeLabel="Close chat" onClick={() => setChatOpen((v) => !v)} />
         </Chat>
@@ -936,15 +891,21 @@ function Scene({ page, picks: initialPicks = 0, coupon: initialCoupon = 'mini', 
           Add 1 more market from BetBuilder
         </Hint>
       )}
-      {covered && <SheetScrim style={bottomVar(floor)} />}
       {cookies && (
-        <Cookies style={bottomVar(floor + (mobile ? 0 : 16))} aria-label="Cookies">
-          <header>
-            <h2>We use cookies</h2>
-            <Button variant="secondary" size="md" icon={<Icons.CloseIcon />} aria-label="Close" onClick={() => setCookies(false)} />
-          </header>
-          <p>They keep the site working and help us improve it.</p>
-          <ActionGroup align="horizontal-centred" primary={{ label: 'Accept all', onClick: () => setCookies(false) }} secondary={{ label: 'Settings', onClick: () => setCookies(false) }} />
+        <Cookies ref={cookiesRef} style={bottomVar(tabBar)} aria-label="Cookies">
+          <GlobalAlert
+            device={mobile ? 'mobile' : 'desktop'}
+            title={
+              <>
+                Cookies help us deliver our services. By using our services, you agree to our use of cookies.{' '}
+                <a href="#cookies" onClick={(e) => e.preventDefault()}>
+                  Learn more
+                </a>
+              </>
+            }
+            actionLabel="OK"
+            onAction={() => setCookies(false)}
+          />
         </Cookies>
       )}
       {open && (
@@ -1102,8 +1063,8 @@ const list: FlowStep[] = [
   { id: 'home-peek', section: HOME, label: 'Згорнутий віджет', note: 'Сторінку відкрито прокрученою вниз: від віджета лишився язичок, що визирає з-за правого краю на три чверті. Прокрути трохи вгору — віджет повернеться. Клік по язичку одразу відкриває модалку.', Component: scene({ page: 'home', scrolled: 0.6 }) },
   { id: 'home-peek-coupon', section: HOME, label: 'Згорнутий віджет і купон', note: 'Mobile: язичок у ряду з купоном. Tablet і desktop: над купоном.', Component: scene({ page: 'home', picks: 1, scrolled: 0.6 }) },
   { id: 'home-coupon', section: HOME, label: 'Згорнутий купон', note: 'Mobile: купон по центру, віджет праворуч у тому самому ряду. Tablet і desktop: віджет над купоном, проміжок 16. Клік по купону відкриває його — віджет зникає.', Component: scene({ page: 'home', picks: 1 }) },
-  { id: 'home-cookies', section: HOME, label: 'Cookie Banner', note: 'Mobile: банер — bottom sheet із затемненням над Tab Bar, сам Tab Bar працює. Віджет сховано, закрили банер — він з’являється. Від 768 банер — картка ліворуч. Тексти банера тимчасові, дизайн у GGPROD-13511.', Component: scene({ page: 'home', cookies: true }) },
-  { id: 'home-cookies-coupon', section: HOME, label: 'Cookie Banner і купон', note: 'Mobile: під банером сховано і віджет, і купон; закрий банер — вони з’являться. Від 768 банер ліворуч і нічого не закриває.', Component: scene({ page: 'home', cookies: true, picks: 1 }) },
+  { id: 'home-cookies', section: HOME, label: 'Cookie Banner', note: 'Смуга Alert/Inline global на всю ширину внизу екрана, на mobile — над Tab Bar. Віджет стоїть над нею; «OK» закриває смугу — віджет опускається.', Component: scene({ page: 'home', cookies: true }) },
+  { id: 'home-cookies-coupon', section: HOME, label: 'Cookie Banner і купон', note: 'Смуга внизу, купон і віджет — над нею. Закрий смугу «OK» — вони опустяться.', Component: scene({ page: 'home', cookies: true, picks: 1 }) },
   { id: 'home-chat', section: HOME, label: 'Чат увімкнено', note: 'FAB чату ліворуч унизу — з віджетом не перетинається.', Component: scene({ page: 'home', chat: true }) },
   { id: 'betting', section: BETS, label: 'Без купона', note: 'Натисни коефіцієнт — з’явиться купон. Від 1440 купон — закріплена колонка, віджет 76 px стоїть ліворуч від неї й на скролі згортається впритул до неї; стрілка в заголовку купона згортає колонку.', Component: scene({ page: 'betting' }) },
   { id: 'betting-coupon', section: BETS, label: 'Згорнутий купон', note: 'Купон унизу, віджет поруч або над ним. Клік розгортає купон: на mobile — шторкою, від 1440 — закріпленою колонкою; стрілка в його заголовку згортає назад.', Component: scene({ page: 'betting', picks: 1 }) },
@@ -1116,7 +1077,7 @@ const list: FlowStep[] = [
   { id: 'casino-top', section: CASINO_SECTION, label: 'Back to top', note: 'Сторінку відкрито прокрученою. На desktop Back to top по центру, віджет праворуч.', Component: scene({ page: 'casino', scrolled: 3.3 }) },
   { id: 'tablet', section: TABLET_SECTION, label: '768 · Згорнутий купон', width: 768, note: 'Віджет 60 px над купоном, проміжок 16. На скролі вниз згортається в язичок, як на mobile.', Component: scene({ page: 'betting', picks: 1 }) },
   { id: 'desktop-1280', section: TABLET_SECTION, label: '1280 · Згорнутий купон', width: 1280, note: 'До 1440 купон лежить поверх сторінки. На скролі віджет згортається; наведення мишею або фокус з клавіатури повертає його.', Component: scene({ page: 'betting', picks: 1 }) },
-  { id: 'small', section: LIMITS, label: '320 × 568: банер і купон', note: 'Найменший екран: банер стоїть на Tab Bar, віджет і купон сховано. Закрий банер, і вони з’являться.', Component: smallScreen('home-cookies-coupon', '320 × 568: банер і купон') },
+  { id: 'small', section: LIMITS, label: '320 × 568: банер і купон', note: 'Найменший екран: текст банера переноситься, купон і віджет стоять над ним.', Component: smallScreen('home-cookies-coupon', '320 × 568: банер і купон') },
   { id: 'small-freebet', section: LIMITS, label: '320 × 568: купон із фрибетом', note: 'Кнопка купона ширша, проміжок менший за 8 px — віджет стає над нею.', Component: smallScreen('home-freebet', '320 × 568: купон із фрибетом') },
   { id: 'home-freebet', section: LIMITS, label: 'Купон із фрибетом', note: 'На звичайній ширині місця вистачає — віджет у тому самому ряду.', Component: scene({ page: 'home', picks: 1, freebet: true }) },
   { id: 'expiring', section: LIMITS, label: 'Час виходить', note: 'Таймер на 10 секунд: дійшов до 00:00 — віджет зникає.', Component: scene({ page: 'home', seconds: 10 }) },
