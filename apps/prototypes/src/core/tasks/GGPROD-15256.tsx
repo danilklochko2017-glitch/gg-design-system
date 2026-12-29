@@ -41,8 +41,11 @@ const PEEK = {
 const PEEK_HIT = 8;
 /** У цих розмірах задано місце подарунка й сяйва в язичку; далі масштабується. */
 const PEEK_ART = { w: 40, h: 48 };
-/** Частина язичка, захована за край. */
-const tucked = (size: keyof typeof PEEK) => PEEK[size].w - PEEK[size].shown;
+/**
+ * Частина віджета, захована за край у язичку, — рівно півколо. Кути лишаються круглими весь час, а рівний правий бік дає край:
+ * форма не перебудовується на очах, віджет просто заїжджає за край.
+ */
+const tucked = (size: keyof typeof PEEK) => PEEK[size].h / 2;
 
 /** Нижні елементи, px: місце згорнутого купона, підказки BetBuilder, кнопки Back to top. */
 const PILL = 40;
@@ -151,6 +154,8 @@ const edges = {
   '16': css`${({ theme }) => theme.size['16']}`,
   column: css`calc(50% - ${({ theme }) => theme.size['40']} * 9 + ${({ theme }) => theme.size['16']})`,
 };
+/** Від повного віджета до краю, за який він ховається, px (у колонки +1 — нахлист columnEdge). */
+const EDGE_GAP: Record<Edge, number> = { '8': 8, '16': 16, column: 17 };
 
 /** Купон розгорнули в колонку чи згорнули — віджет не їде через неї, а проявляється на новому місці. */
 const appear = keyframes`from { opacity: 0; }`;
@@ -158,44 +163,50 @@ const appear = keyframes`from { opacity: 0; }`;
 /** Відступ знизу — змінна в style: він рахується зі стану сторінки. */
 const WidgetRoot = styled.button.attrs<{ $bottom: number }>(({ $bottom }) => ({
   style: { '--bottom': $bottom } as CSSProperties,
-}))<{ $right: Edge; $size: keyof typeof WIDGET; $peek: boolean; $hidden: boolean }>`
+}))<{ $right: Edge; $size: keyof typeof WIDGET; $peek: boolean; $held: boolean; $hidden: boolean }>`
   --ease: ${({ $peek }) => ($peek ? EASE_HIDE : EASE_SHOW)};
   position: fixed;
   right: ${({ $peek, $right, $size }) => ($peek ? css`calc(${$right === 'column' ? columnEdge : '0px'} - ${unit(tucked($size))})` : edges[$right])};
   bottom: calc(${({ theme }) => theme.size['2']} / 2 * var(--bottom));
   z-index: 80;
   box-sizing: border-box;
-  width: ${({ $size, $peek }) => unit($peek ? PEEK[$size].w : WIDGET[$size].box)};
+  width: ${({ $size, $peek }) => unit($peek ? PEEK[$size].shown + tucked($size) : WIDGET[$size].box)};
   height: ${({ $size, $peek }) => unit($peek ? PEEK[$size].h : WIDGET[$size].box)};
   padding: 0;
   border: none;
-  border-radius: ${({ $size, $peek }) => ($peek ? css`${unit(PEEK[$size].h / 2)} 0 0 ${unit(PEEK[$size].h / 2)}` : unit(WIDGET[$size].box / 2))};
+  border-radius: ${({ $size }) => unit(WIDGET[$size].box / 2)};
   background: ${({ theme }) => theme.bg.action['raised-3']};
   opacity: ${({ $hidden }) => ($hidden ? 0 : 1)};
   visibility: ${({ $hidden }) => ($hidden ? 'hidden' : 'visible')};
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
   touch-action: manipulation;
-  /* У язичка обрізаємо заховану частину: вона не має лягати на колонку купона. */
-  clip-path: inset(${unit(-100)} ${({ $peek, $size }) => unit($peek ? tucked($size) : -100)} ${unit(-100)} ${unit(-100)});
+  /* Обрізаємо завжди по краю екрана чи колонки. Обрізка й right змінюються разом, тож межа стоїть на місці й посеред анімації. */
+  clip-path: inset(${unit(-100)} ${({ $peek, $size, $right }) => unit($peek ? tucked($size) : -EDGE_GAP[$right])} ${unit(-100)} ${unit(-100)});
 
-  /* Рамка язичка — без правого боку: ним він прилягає до краю екрана чи колонки. */
+  /* Рамка язичка; праворуч її не видно — вона за краєм. */
   &::after {
     content: '';
     position: absolute;
     inset: 0;
     border: 1px solid ${({ theme }) => theme.border.usual['w-raised-1']};
-    border-right: none;
     border-radius: inherit;
     opacity: ${({ $peek }) => ($peek ? 1 : 0)};
     pointer-events: none;
+
+    @media (prefers-reduced-motion: no-preference) {
+      transition: opacity var(--ease);
+    }
   }
 
-  /* Зона натискання: у повного — разом з подарунком, у язичка — на 8 більша ліворуч і згори. */
+  /*
+   * Зона натискання: у повного — разом з подарунком, у язичка — на 8 більша ліворуч і згори.
+   * Повернутий наведенням тримає її аж до краю: інакше курсор біля краю опинявся поза віджетом, і той смикався туди-сюди.
+   */
   &::before {
     content: '';
     position: absolute;
-    inset: ${({ $size, $peek }) => ($peek ? css`${unit(-PEEK_HIT)} 0 0 ${unit(-PEEK_HIT)}` : css`${unit(WIDGET[$size].box - WIDGET[$size].tall)} 0 0`)};
+    inset: ${({ $size, $peek, $right, $held }) => ($peek ? css`${unit(-PEEK_HIT)} 0 0 ${unit(-PEEK_HIT)}` : css`${unit(WIDGET[$size].box - WIDGET[$size].tall)} ${$held ? unit(-EDGE_GAP[$right]) : '0'} 0 0`)};
   }
 
   &:focus-visible {
@@ -208,7 +219,6 @@ const WidgetRoot = styled.button.attrs<{ $bottom: number }>(({ $bottom }) => ({
       width var(--ease),
       height var(--ease),
       right var(--ease),
-      border-radius var(--ease),
       clip-path var(--ease),
       bottom 200ms ease-out,
       opacity ${({ $hidden }) => ($hidden ? '150ms' : '200ms')} linear,
@@ -346,6 +356,7 @@ function StickyWidget({
       $right={right}
       $bottom={bottom}
       $peek={small}
+      $held={held}
       $hidden={hidden}
       onClick={onClick}
       onFocus={(e) => e.currentTarget.matches(':focus-visible') && setHeld(true)}
