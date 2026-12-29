@@ -1,6 +1,6 @@
 'use client';
 
-import { ActionGroup, Icons, Modal, ScrollArea, Tabs, useCountdown } from '@gg/ui';
+import { ActionGroup, Icons, Modal, ScrollArea, Tabs } from '@gg/ui';
 import { useEffect, useId, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import styled, { css, keyframes } from 'styled-components';
 import { useDesktopWidth } from '../cabinet/parts';
@@ -16,7 +16,7 @@ import { DIRECTIONS, Offers, ORDER, ORDINAL, uah, type Deposit, type Direction }
 // Відмінності від ескізу (узгоджено): баланс згадано в підзаголовку, номер депозиту — у заголовку й на дузі. Головна кнопка помаранчева, як у модалці 1-го депозиту.
 // Інші варіанти (смуга депозитів над квитками; плашки й картки) прибрано 23.12.2026 — вони в історії git, коміт 3f8aedf.
 // За коментарями у Figma (28.12.2026): 2-й депозит — справжні умови; напрямок уже обрано — без перемикача й з іншою кнопкою. 3-й і 4-й лишаються прикладом анімації дуги, суми там умовні.
-// Закрита модалка лишає на головній стікі віджет із таймером (10534:25787); клік по ньому знову відкриває ту саму модалку.
+// За коментарями у Figma (29.12.2026): номери модалок (№6 і №7), нові тексти; стікі віджет на головній прибрано — він в історії git, коміт 0392b96.
 
 type CaseId = 'low' | 'zero';
 
@@ -26,8 +26,14 @@ type NextDeposit = Exclude<Deposit, 1>;
 const CASES: Record<CaseId, { balance: number; hook: string }> = {
   // Поріг «близько до нуля» — тестове значення.
   low: { balance: 14, hook: 'Your balance is running low!' },
-  zero: { balance: 0, hook: 'Your balance is 0!' },
+  zero: { balance: 0, hook: 'You have no real funds left!' },
 };
+
+/** Початок підзаголовка. 3-й і 4-й депозит — лише приклад анімації, текст там лишається попередній. */
+const hookOf = (id: CaseId, deposit: NextDeposit) => (id === 'zero' && deposit !== 2 ? 'Your balance is 0!' : CASES[id].hook);
+
+/** Номери модалок з коментаря Олі у Figma — у назвах кроків 2-го депозиту. */
+const MODAL_NUMBER: Record<CaseId, string> = { low: 'Модалка №6', zero: 'Модалка №7' };
 
 /** Бонус на квитку: «150% + 150 FS» — відсоток і мітка. */
 interface TicketTier {
@@ -655,117 +661,13 @@ function DepositArc({ direction, deposit, intro }: { direction: Direction; depos
   );
 }
 
-/** Дані флоу: крок, з якого закрили модалку, і час, коли віджет скінчиться. */
+/** Дані флоу: крок, з якого закрили модалку. */
 const CLOSED_FROM = 'closedFrom';
-const WIDGET_END = 'widgetEnd';
-/** 32:02 — значення з макета: скільки насправді діє пропозиція, у задачі не сказано. */
-const WIDGET_TIME = (32 * 60 + 2) * 1000;
 
-/** Стікі кнопка 89 × 89. Desktop — 14 / 28 від краю, mobile — 8 від краю і 8 над Tab bar (48). */
-const WidgetRoot = styled.button`
-  position: fixed;
-  right: ${({ theme }) => theme.size['8']};
-  bottom: ${unit(56)};
-  z-index: 90;
-  width: ${unit(89)};
-  height: ${unit(89)};
-  padding: 0;
-  border: none;
-  border-radius: 50%;
-  background: ${({ theme }) => theme.bg.action['raised-3']};
-  cursor: pointer;
-
-  &:focus-visible {
-    outline: ${({ theme }) => theme.size['2']} solid ${({ theme }) => theme.border.usual.accent};
-    outline-offset: ${({ theme }) => theme.size['2']};
-  }
-
-  @media (prefers-reduced-motion: no-preference) {
-    transition: transform 0.15s;
-
-    &:hover {
-      transform: scale(1.05);
-    }
-  }
-
-  ${({ theme }) => theme.media.md} {
-    right: ${({ theme }) => theme.size['14']};
-    bottom: ${({ theme }) => theme.size['28']};
-  }
-`;
-
-/** Шари віджета знизу вгору: кільце, світіння (файли разом з розмиттям), подарунок. */
-const WIDGET_ART: { src: string; x: number; y: number; w: number; h: number; blend?: 'screen' | 'hard-light' }[] = [
-  { src: 'ring.svg', x: 5.56, y: 5.56, w: 77.88, h: 77.88 },
-  { src: 'glow-1.svg', x: 6.12, y: -38.88, w: 86.98, h: 87.34, blend: 'screen' },
-  { src: 'glow-2.svg', x: -25.03, y: -71.03, w: 150.12, h: 150.72, blend: 'screen' },
-  { src: 'glow-3.svg', x: 6.12, y: -38.88, w: 86.98, h: 87.34, blend: 'hard-light' },
-  { src: 'gift.webp', x: 20, y: -28, w: 59.69, h: 63.57 },
-];
-
-const WidgetArt = styled.img<{ $art: (typeof WIDGET_ART)[number] }>`
-  && {
-    position: absolute;
-    top: ${({ $art }) => unit($art.y)};
-    left: ${({ $art }) => unit($art.x)};
-    width: ${({ $art }) => unit($art.w)};
-    height: ${({ $art }) => unit($art.h)};
-    max-width: none;
-    ${({ $art }) => $art.blend && `mix-blend-mode: ${$art.blend};`}
-    pointer-events: none;
-  }
-`;
-
-const WidgetTime = styled.span`
-  position: absolute;
-  top: ${unit(38)};
-  left: 0;
-  display: flex;
-  justify-content: center;
-  width: 100%;
-`;
-
-/** Знак таймера — комірка 12 × 14 зі спрайта «0123456789:»: Klapt Cyrillic Medium 18 з макета, самого шрифту в репозиторії немає. */
-const WidgetDigit = styled.span<{ $index: number }>`
-  width: ${({ theme }) => theme.size['12']};
-  height: ${({ theme }) => theme.size['14']};
-  ${({ $index }) => $index === 10 && css`margin: 0 calc(${({ theme }) => theme.size['4']} * -1);`}
-  background: url('/core/bonus/widget/digits.webp') no-repeat;
-  background-size: ${unit(132)} ${({ theme }) => theme.size['14']};
-  background-position-x: ${({ $index }) => unit($index * -12)};
-`;
-
-/** Віджет бонусу на головній: подарунок і час, що лишився. Час вийшов — віджет зникає. */
-function BonusWidget({ endsAt, onClick }: { endsAt: number; onClick: () => void }) {
-  const { hours, minutes, seconds, expired } = useCountdown(endsAt);
-  if (expired) return null;
-  const time = [hours * 60 + minutes, seconds].map((n) => String(n).padStart(2, '0')).join(':');
-  return (
-    <WidgetRoot type="button" aria-label={`Deposit bonus, ${time} left`} onClick={onClick}>
-      {WIDGET_ART.map((art) => (
-        <WidgetArt key={art.src} $art={art} src={`/core/bonus/widget/${art.src}`} alt="" />
-      ))}
-      <WidgetTime aria-hidden>
-        {[...time].map((char, i) => (
-          <WidgetDigit key={i} $index={char === ':' ? 10 : Number(char)} />
-        ))}
-      </WidgetTime>
-    </WidgetRoot>
-  );
-}
-
-/** Головна після закриття: баланс той самий, що під модалкою, і віджет. Крок відкрили напряму — як після «Баланс близький до нуля». */
+/** Головна після закриття: баланс той самий, що під модалкою. Крок відкрили напряму — як після «Баланс близький до нуля». */
 function ClosedStep() {
-  const { go } = useFlow();
   const [from] = useFlowData(CLOSED_FROM, 'arc-2');
-  const [saved] = useFlowData<number | null>(WIDGET_END, null);
-  const [fallback] = useState(() => Date.now() + WIDGET_TIME);
-  return (
-    <>
-      <HomePage balance={money(CASES[from.includes('zero') ? 'zero' : 'low'].balance)} />
-      <BonusWidget endsAt={saved ?? fallback} onClick={() => go(from)} />
-    </>
-  );
+  return <HomePage balance={money(CASES[from.includes('zero') ? 'zero' : 'low'].balance)} />;
 }
 
 /**
@@ -778,11 +680,8 @@ function BonusModal({ id, deposit, chosen }: { id: CaseId; deposit: NextDeposit;
   const [direction, setDirection] = useState<Direction>(chosen ?? 'casino');
   const [switched, setSwitched] = useState(false);
   const tiers = ticketsOf(direction, deposit);
-  // Віджет пам'ятає, яку модалку закрили; відлік іде від першого закриття.
-  const [endsAt] = useFlowData<number | null>(WIDGET_END, null);
   const close = () => {
     setData(CLOSED_FROM, step);
-    if (!endsAt) setData(WIDGET_END, Date.now() + WIDGET_TIME);
     go('closed');
   };
 
@@ -804,8 +703,8 @@ function BonusModal({ id, deposit, chosen }: { id: CaseId; deposit: NextDeposit;
       }
       mediaSize="large"
       mediaHug
-      title={`Activate your ${nth(deposit)} deposit bonus!`}
-      subtitle={`${CASES[id].hook} Make your ${ORDINAL.en[deposit]} deposit and claim one of our bonuses.`}
+      title={`${chosen ? 'Claim' : 'Activate'} your ${nth(deposit)} deposit bonus!`}
+      subtitle={`${hookOf(id, deposit)} Make your ${ORDINAL.en[deposit]} deposit and claim one of our bonuses.`}
       closeLabel="Close"
       backLabel="Back"
       actions={
@@ -854,15 +753,16 @@ const NOTES: Record<NextDeposit, string> = {
 /** Два кроки депозиту: баланс близький до нуля → баланс 0. Адреси arc-2… не міняємо: на них уже дано посилання для рев'ю. */
 const depositSteps = (deposit: NextDeposit): FlowStep[] => {
   const section = `${deposit}-й депозит`;
+  const label = (id: CaseId, text: string) => (deposit === 2 ? `${MODAL_NUMBER[id]} · ${text}` : text);
   return [
     {
       id: `arc-${deposit}`,
       section,
-      label: 'Баланс близький до нуля',
+      label: label('low', 'Баланс близький до нуля'),
       note: `${NOTES[deposit]} Баланс тестовий — 14.00 UAH, поріг — за чинним тригером. Дуга й кнопка міняються з напрямком: у казино 7 депозитів з бонусом, у ставок 5. Кнопка й ✕ закривають модалку: каси в задачі ще немає.`,
       Component: modalStep('low', deposit),
     },
-    { id: `arc-${deposit}-zero`, section, label: 'Баланс 0', note: 'Та сама модалка, коли баланс дійшов до нуля: інший початок підзаголовка.', Component: modalStep('zero', deposit) },
+    { id: `arc-${deposit}-zero`, section, label: label('zero', 'Баланс 0'), note: 'Та сама модалка, коли баланс дійшов до нуля: інший початок підзаголовка.', Component: modalStep('zero', deposit) },
   ];
 };
 
@@ -870,8 +770,8 @@ const depositSteps = (deposit: NextDeposit): FlowStep[] => {
 const CHOSEN_STEPS: FlowStep[] = ORDER.map((direction) => ({
   id: `arc-2-${direction}`,
   section: '2-й депозит, напрямок обрано',
-  label: `Обрано ${DIRECTIONS[direction].label.en}`,
-  note: 'Гравець уже активував бонус цього напрямку на сторінці акцій: перемикача немає, кнопка лише відкриває депозит. При балансі 0 — та сама модалка з іншим початком підзаголовка.',
+  label: `${MODAL_NUMBER.low} · Обрано ${DIRECTIONS[direction].label.en}`,
+  note: 'Гравець уже активував бонус цього напрямку на сторінці акцій: заголовок «Claim…», перемикача немає, кнопка лише відкриває депозит. При балансі 0 — та сама модалка з іншим початком підзаголовка.',
   Component: modalStep('low', 2, direction),
 }));
 
@@ -880,5 +780,5 @@ export const steps: FlowStep[] = [
   ...CHOSEN_STEPS,
   ...depositSteps(3),
   ...depositSteps(4),
-  { id: 'closed', section: 'Після модалки', label: 'Головна з віджетом', note: '✕ або головна кнопка — головна зі стікі віджетом; клік по ньому знову відкриває модалку, яку закрили. Час 32:02 — з макета, відлік іде від першого закриття; вийшов — віджет зникає.', Component: ClosedStep },
+  { id: 'closed', section: 'Після модалки', label: 'Головна', note: '✕ або головна кнопка — звичайна головна з тим самим балансом.', Component: ClosedStep },
 ];
