@@ -149,26 +149,39 @@ const columnEdge = css`calc(50% - ${({ theme }) => theme.size['40']} * 9 - 1px)`
 
 /** Відступ праворуч: 8 чи 16 від краю екрана; column — 16 ліворуч від колонки купона. */
 type Edge = '8' | '16' | 'column';
-const edges = {
-  '8': css`${({ theme }) => theme.size['8']}`,
-  '16': css`${({ theme }) => theme.size['16']}`,
-  column: css`calc(50% - ${({ theme }) => theme.size['40']} * 9 + ${({ theme }) => theme.size['16']})`,
-};
 /** Від повного віджета до краю, за який він ховається, px (у колонки +1 — нахлист columnEdge). */
 const EDGE_GAP: Record<Edge, number> = { '8': 8, '16': 16, column: 17 };
 
 /** Купон розгорнули в колонку чи згорнули — віджет не їде через неї, а проявляється на новому місці. */
 const appear = keyframes`from { opacity: 0; }`;
 
-/** Відступ знизу — змінна в style: він рахується зі стану сторінки. */
-const WidgetRoot = styled.button.attrs<{ $bottom: number }>(({ $bottom }) => ({
+/**
+ * Край, за який ховається віджет: точка на краю екрана чи колонки купона, праворуч від неї нічого не видно.
+ * Обрізка нерухома навмисно: якщо анімувати її разом із віджетом, браузер веде їх окремо, і посеред руху віджет зрізає не там.
+ * Відступ знизу — змінна в style: він рахується зі стану сторінки.
+ */
+const WidgetEdge = styled.div.attrs<{ $bottom: number }>(({ $bottom }) => ({
   style: { '--bottom': $bottom } as CSSProperties,
-}))<{ $right: Edge; $size: keyof typeof WIDGET; $peek: boolean; $held: boolean; $hidden: boolean }>`
-  --ease: ${({ $peek }) => ($peek ? EASE_HIDE : EASE_SHOW)};
+}))<{ $right: Edge }>`
   position: fixed;
-  right: ${({ $peek, $right, $size }) => ($peek ? css`calc(${$right === 'column' ? columnEdge : '0px'} - ${unit(tucked($size))})` : edges[$right])};
+  right: ${({ $right }) => ($right === 'column' ? columnEdge : 0)};
   bottom: calc(${({ theme }) => theme.size['2']} / 2 * var(--bottom));
   z-index: 80;
+  width: 0;
+  height: 0;
+  clip-path: inset(${unit(-200)} 0 ${unit(-200)} ${unit(-200)});
+
+  @media (prefers-reduced-motion: no-preference) {
+    transition: bottom 200ms ease-out;
+  }
+`;
+
+const WidgetRoot = styled.button<{ $right: Edge; $size: keyof typeof WIDGET; $peek: boolean; $held: boolean; $hidden: boolean }>`
+  --ease: ${({ $peek }) => ($peek ? EASE_HIDE : EASE_SHOW)};
+  position: absolute;
+  right: ${({ $peek, $right, $size }) => unit($peek ? -tucked($size) : EDGE_GAP[$right])};
+  bottom: 0;
+  isolation: isolate;
   box-sizing: border-box;
   width: ${({ $size, $peek }) => unit($peek ? PEEK[$size].shown + tucked($size) : WIDGET[$size].box)};
   height: ${({ $size, $peek }) => unit($peek ? PEEK[$size].h : WIDGET[$size].box)};
@@ -181,8 +194,6 @@ const WidgetRoot = styled.button.attrs<{ $bottom: number }>(({ $bottom }) => ({
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
   touch-action: manipulation;
-  /* Обрізаємо завжди по краю екрана чи колонки. Обрізка й right змінюються разом, тож межа стоїть на місці й посеред анімації. */
-  clip-path: inset(${unit(-100)} ${({ $peek, $size, $right }) => unit($peek ? tucked($size) : -EDGE_GAP[$right])} ${unit(-100)} ${unit(-100)});
 
   /* Рамка язичка; праворуч її не видно — вона за краєм. */
   &::after {
@@ -219,8 +230,6 @@ const WidgetRoot = styled.button.attrs<{ $bottom: number }>(({ $bottom }) => ({
       width var(--ease),
       height var(--ease),
       right var(--ease),
-      clip-path var(--ease),
-      bottom 200ms ease-out,
       opacity ${({ $hidden }) => ($hidden ? '150ms' : '200ms')} linear,
       visibility 0s ${({ $hidden }) => ($hidden ? '150ms' : '0s')};
     animation: ${appear} 200ms ease-out;
@@ -347,32 +356,33 @@ function StickyWidget({
   const left = total === 0 ? 'less than a minute' : total === 1 ? '1 minute' : `${total} minutes`;
   const small = peek && !held;
   return (
-    <WidgetRoot
-      type="button"
-      data-widget={small ? 'peek' : 'full'}
-      aria-label={`Welcome bonus, ${left} left`}
-      aria-haspopup="dialog"
-      $size={size}
-      $right={right}
-      $bottom={bottom}
-      $peek={small}
-      $held={held}
-      $hidden={hidden}
-      onClick={onClick}
-      onFocus={(e) => e.currentTarget.matches(':focus-visible') && setHeld(true)}
-      onBlur={() => setHeld(false)}
-      onPointerEnter={(e) => hover && e.pointerType === 'mouse' && setHeld(true)}
-      onPointerLeave={() => setHeld(false)}
-    >
-      {LAYERS.map((layer) => (
-        <Layer key={layer.src} $layer={layer} $size={size} $peek={small} src={`/core/bonus/widget/${layer.src}`} alt="" />
-      ))}
-      <Time $size={size} $peek={small} aria-hidden>
-        {[...time].map((char, i) => (
-          <Digit key={i} $index={char === ':' ? 10 : Number(char)} $k={WIDGET[size].digit} />
+    <WidgetEdge $right={right} $bottom={bottom}>
+      <WidgetRoot
+        type="button"
+        data-widget={small ? 'peek' : 'full'}
+        aria-label={`Welcome bonus, ${left} left`}
+        aria-haspopup="dialog"
+        $size={size}
+        $right={right}
+        $peek={small}
+        $held={held}
+        $hidden={hidden}
+        onClick={onClick}
+        onFocus={(e) => e.currentTarget.matches(':focus-visible') && setHeld(true)}
+        onBlur={() => setHeld(false)}
+        onPointerEnter={(e) => hover && e.pointerType === 'mouse' && setHeld(true)}
+        onPointerLeave={() => setHeld(false)}
+      >
+        {LAYERS.map((layer) => (
+          <Layer key={layer.src} $layer={layer} $size={size} $peek={small} src={`/core/bonus/widget/${layer.src}`} alt="" />
         ))}
-      </Time>
-    </WidgetRoot>
+        <Time $size={size} $peek={small} aria-hidden>
+          {[...time].map((char, i) => (
+            <Digit key={i} $index={char === ':' ? 10 : Number(char)} $k={WIDGET[size].digit} />
+          ))}
+        </Time>
+      </WidgetRoot>
+    </WidgetEdge>
   );
 }
 
