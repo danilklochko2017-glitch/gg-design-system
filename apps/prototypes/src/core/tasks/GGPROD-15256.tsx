@@ -10,7 +10,7 @@ import { LOGO_HREF, mobileTabBar, navItems } from '../shared';
 import { WelcomeModal } from './GGPROD-15256-modal';
 
 // GGPROD-15256: стікі віджет Welcome bonus — менший і не заважає сторінці. Макети — Figma GvQ08De0lVnQxF4o7bYPnp, сторінка Web:
-// розміри 10800:9140 (у прототипі віджет більший: 60 замість 56 і 76 замість 64), Mobile 10802:48969, Tablet і Desktop 10802:61586, правила 10804:47231.
+// розміри 10800:9140, Mobile 10802:48969, Tablet і Desktop 10802:61586, правила 10804:47231.
 // Вигляд віджета (картинки, кільце, цифри) — з GGPROD-15192. Модалка за кліком — GGPROD-15256-modal.tsx.
 // Купона й Cookie Banner у бібліотеці немає: тут — спрощені блоки на токенах, лише щоб показати місце віджета (вигляд банера — GGPROD-13511).
 
@@ -25,6 +25,8 @@ const TABLET = 768;
 
 /** Згорнути після 80 px униз, показати після 8 px угору — від останньої зміни напрямку. */
 const HIDE_AFTER = 80;
+/** Варіант для порівняння (крок home-late): віджет довше лишається повним. */
+const HIDE_AFTER_LATE = 450;
 const SHOW_AFTER = 8;
 
 const WIDGET = {
@@ -81,7 +83,7 @@ function useViewport() {
  * Згорнутий чи ні за прокруткою. Відстань рахуємо від останньої зміни напрямку, тож дрібні рухи віджет не смикають.
  * Угорі сторінки він завжди повний; пружний відскок iOS (вище верху й нижче низу) не враховуємо.
  */
-function useScrollPeek() {
+function useScrollPeek(hideAfter: number) {
   const [peek, setPeek] = useState(false);
   useEffect(() => {
     const position = () => Math.min(Math.max(window.scrollY, 0), Math.max(0, document.documentElement.scrollHeight - window.innerHeight));
@@ -97,12 +99,12 @@ function useScrollPeek() {
       }
       last = y;
       if (y === 0) setPeek(false);
-      else if (down && y - turn >= HIDE_AFTER) setPeek(true);
+      else if (down && y - turn >= hideAfter) setPeek(true);
       else if (!down && turn - y >= SHOW_AFTER) setPeek(false);
     };
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
-  }, []);
+  }, [hideAfter]);
   return peek;
 }
 
@@ -781,9 +783,11 @@ interface SceneProps {
   scrolled?: number;
   /** Свій час таймера, с. */
   seconds?: number;
+  /** Через скільки px прокрутки вниз згортати віджет. */
+  hideAfter?: number;
 }
 
-function Scene({ page, picks: initialPicks = 0, coupon: initialCoupon = 'mini', betBuilder = false, freebet = false, cookies: initialCookies = false, chat = false, scrolled = 0, seconds }: SceneProps) {
+function Scene({ page, picks: initialPicks = 0, coupon: initialCoupon = 'mini', betBuilder = false, freebet = false, cookies: initialCookies = false, chat = false, scrolled = 0, seconds, hideAfter = HIDE_AFTER }: SceneProps) {
   const toast = useToast();
   const { width, height, tabBar: floor } = useViewport();
   const mobile = width < TABLET;
@@ -822,7 +826,7 @@ function Scene({ page, picks: initialPicks = 0, coupon: initialCoupon = 'mini', 
   const open = floating && coupon !== 'mini';
   const hint = mini && betBuilder && picks.length === 1;
 
-  const peek = useScrollPeek();
+  const peek = useScrollPeek(hideAfter);
   const toTop = usePastScreens(3, page !== 'home');
   const [pillRef, pill] = useElementSize<HTMLButtonElement>(mini);
 
@@ -1094,6 +1098,7 @@ const list: FlowStep[] = [
     note: 'Гортай сторінку: після 80 px униз віджет ховається за край: видно 39 px язичка заввишки 60, від 1440 — 50 px заввишки 76. Після 8 px угору — повертається; угорі сторінки завжди повний. Від 1440 він 76 px і стоїть біля краю, поруч із сіткою; згортається так само. Клік відкриває модалку, відлік у ній той самий. «Add to coupon» і коефіцієнти додають у купон.',
     Component: scene({ page: 'home' }),
   },
+  { id: 'home-late', section: HOME, label: 'Варіант: згортається після 450 px', note: 'Для порівняння з кроком «Без купона», де поріг 80 px. Гортай униз: віджет лишається повним перші 450 px, потім ховається за край. Після 8 px угору — повертається; далі знову потрібно 450 px униз.', Component: scene({ page: 'home', hideAfter: HIDE_AFTER_LATE }) },
   { id: 'home-peek', section: HOME, label: 'Згорнутий віджет', note: 'Сторінку відкрито прокрученою вниз: від віджета лишився язичок, що визирає з-за правого краю на три чверті. Прокрути трохи вгору — віджет повернеться. Клік по язичку одразу відкриває модалку.', Component: scene({ page: 'home', scrolled: 0.6 }) },
   { id: 'home-peek-coupon', section: HOME, label: 'Згорнутий віджет і купон', note: 'Mobile: язичок у ряду з купоном. Tablet і desktop: над купоном.', Component: scene({ page: 'home', picks: 1, scrolled: 0.6 }) },
   { id: 'home-coupon', section: HOME, label: 'Згорнутий купон', note: 'Mobile: купон по центру, віджет праворуч у тому самому ряду. Tablet і desktop: віджет над купоном, проміжок 16. Клік по купону відкриває його — віджет зникає.', Component: scene({ page: 'home', picks: 1 }) },
