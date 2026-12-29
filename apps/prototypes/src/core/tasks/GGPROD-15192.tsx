@@ -7,7 +7,7 @@ import { useDesktopWidth } from '../cabinet/parts';
 import { money } from '../cashbox/Balance';
 import { useFlow, useFlowData, type FlowStep } from '../flow';
 import { HomePage } from '../home/Home';
-import { DIRECTIONS, Offers, ORDER, ORDINAL, uah, type Deposit, type Direction, type Tier } from './GGPROD-15016';
+import { DIRECTIONS, Offers, ORDER, ORDINAL, uah, type Deposit, type Direction } from './GGPROD-15016';
 
 // GGPROD-15192 (епік GGBET-6486 «Deposit Boosting»): між 1-м і 2-м депозитом гравець бачить модалки «Баланс близький до нуля» і «Баланс = 0» —
 // тут їхні версії одразу з бонусом наступного депозиту; так само далі, у прототипі — 2–4-й. Ескіз — Figma GvQ08De0lVnQxF4o7bYPnp 10739:11589 (desktop); mobile — за модалкою
@@ -15,6 +15,7 @@ import { DIRECTIONS, Offers, ORDER, ORDINAL, uah, type Deposit, type Direction, 
 // За коментарями Олі (22.12.2026): бонуси квитками, депозити — дорожкою дугою навколо подарунка, одна кнопка, нові тексти (звичайним регістром).
 // Відмінності від ескізу (узгоджено): баланс згадано в підзаголовку, номер депозиту — у заголовку й на дузі. Головна кнопка помаранчева, як у модалці 1-го депозиту.
 // Інші варіанти (смуга депозитів над квитками; плашки й картки) прибрано 23.12.2026 — вони в історії git, коміт 3f8aedf.
+// За коментарями у Figma (28.12.2026): 2-й депозит — справжні умови; напрямок уже обрано — без перемикача й з іншою кнопкою. 3-й і 4-й лишаються прикладом анімації дуги, суми там умовні.
 // Закрита модалка лишає на головній стікі віджет із таймером (10534:25787); клік по ньому знову відкриває ту саму модалку.
 
 type CaseId = 'low' | 'zero';
@@ -27,6 +28,34 @@ const CASES: Record<CaseId, { balance: number; hook: string }> = {
   low: { balance: 14, hook: 'Your balance is running low!' },
   zero: { balance: 0, hook: 'Your balance is 0!' },
 };
+
+/** Бонус на квитку: «150% + 150 FS» — відсоток і мітка. */
+interface TicketTier {
+  min: number;
+  bonus: string;
+}
+
+/**
+ * Справжні умови 2-го депозиту (Confluence «Casino Welcome Bonus GGBET.UA» і «GGBET.UA Betting Welcome Bonus», тексти від Олі 29.12.2026).
+ * Лише тут: GGPROD-15016 показує свої умовні суми. У казино межі строгі: рівно 3 000 — ще 140%.
+ */
+const SECOND: Record<Direction, TicketTier[]> = {
+  casino: [
+    { min: 3000, bonus: '150% + 150 FS' },
+    { min: 1000, bonus: '140% + 70 FS' },
+    { min: 500, bonus: '130% + 50 FS' },
+    { min: 200, bonus: '120% + 30 FS' },
+  ],
+  betting: [
+    { min: 10000, bonus: `150% + ${uah(7000)} free bet` },
+    { min: 2000, bonus: `140% + ${uah(1500)} free bet` },
+    { min: 500, bonus: `120% + ${uah(250)} free bet` },
+    { min: 200, bonus: `100% + ${uah(100)} free bet` },
+  ],
+};
+
+const ticketsOf = (direction: Direction, deposit: NextDeposit): TicketTier[] =>
+  deposit === 2 ? SECOND[direction] : DIRECTIONS[direction].deposits[deposit].map(({ min, bonus }) => ({ min, bonus: bonus.en }));
 
 /** Іконки напрямків — як у виборі бонусу 1-го депозиту (Figma 10534:25437). */
 const DIRECTION_ICON: Record<Direction, ReactNode> = {
@@ -250,13 +279,14 @@ const TicketRow = styled.ul`
  * Квиток сходинки: відсоток і мітка бонусу, під лінією відриву — сума депозиту. Згори — помаранчеве
  * світло й тонка світла грань, на всіх однакові. Картка не натискається, тому без обводки й hover — щоб не здавалась вибраною.
  */
-const Ticket = styled.li`
+const Ticket = styled.li<{ $wide: boolean }>`
   --stub: ${({ theme }) => theme.size['32']};
   --notch: calc(${({ theme }) => theme.size['2']} * 3);
   flex: none;
   display: flex;
   flex-direction: column;
-  width: calc(${({ theme }) => theme.size['40']} * 4);
+  /* Ширший — коли в мітці сума фрибету: у 160 вона не вміщається. */
+  width: ${({ $wide }) => unit($wide ? 224 : 160)};
   border-radius: ${({ theme }) => theme.rounded.m};
   background:
     radial-gradient(
@@ -331,16 +361,17 @@ const TicketStub = styled.p`
   }
 `;
 
-/** «140% + 100 FS» → відсоток і мітка «+ 100 FS»; у ставок — «bonus». */
-function Tickets({ tiers }: { tiers: Tier[] }) {
+/** «140% + 70 FS» → відсоток і мітка «+ 70 FS»; у ставок — сума фрибету, а в умовних 3-му й 4-му депозитах — «bonus». */
+function Tickets({ tiers }: { tiers: TicketTier[] }) {
+  const wide = tiers.some(({ bonus }) => bonus.includes('free bet'));
   return (
     <TicketArea>
       <ScrollArea direction="horizontal" fade="s" arrows prevLabel="Previous" nextLabel="Next">
         <TicketRow>
           {tiers.map((tier) => {
-            const [percent, ...extra] = tier.bonus.en.split(' ');
+            const [percent, ...extra] = tier.bonus.split(' ');
             return (
-              <Ticket key={tier.min}>
+              <Ticket key={tier.min} $wide={wide}>
                 <TicketBonus>
                   <strong>{percent}</strong> <span>{extra.join(' ')}</span>
                 </TicketBonus>
@@ -737,13 +768,16 @@ function ClosedStep() {
   );
 }
 
-/** Модалка мотивації до наступного депозиту: подарунок, баланс у підзаголовку, вибір напрямку, дорожка депозитів і чотири сходинки. Каса — поза задачею: усі дії закривають модалку. */
-function BonusModal({ id, deposit }: { id: CaseId; deposit: NextDeposit }) {
+/**
+ * Модалка мотивації до наступного депозиту: подарунок, баланс у підзаголовку, вибір напрямку, дорожка депозитів і чотири сходинки. Каса — поза задачею: усі дії закривають модалку.
+ * `chosen` — бонус напрямку вже активовано (на сторінці акцій): лише цей напрямок, без перемикача, а кнопка тільки веде на депозит.
+ */
+function BonusModal({ id, deposit, chosen }: { id: CaseId; deposit: NextDeposit; chosen?: Direction }) {
   const { go, step, setData } = useFlow();
   const desktop = useDesktopWidth();
-  const [direction, setDirection] = useState<Direction>('casino');
+  const [direction, setDirection] = useState<Direction>(chosen ?? 'casino');
   const [switched, setSwitched] = useState(false);
-  const tiers = DIRECTIONS[direction].deposits[deposit];
+  const tiers = ticketsOf(direction, deposit);
   // Віджет пам'ятає, яку модалку закрили; відлік іде від першого закриття.
   const [endsAt] = useFlowData<number | null>(WIDGET_END, null);
   const close = () => {
@@ -775,42 +809,44 @@ function BonusModal({ id, deposit }: { id: CaseId; deposit: NextDeposit }) {
       closeLabel="Close"
       backLabel="Back"
       actions={
-        // Одна кнопка з напрямком; вийти — ✕.
+        // Одна кнопка; вийти — ✕.
         <ActionGroup
           align={desktop ? 'horizontal-centred' : 'vertical-centred'}
-          primary={{ label: `Activate ${direction} bonuses & deposit`, onClick: close }}
+          primary={{ label: chosen ? 'Deposit & claim bonus' : `Activate ${direction} bonuses & deposit`, onClick: close }}
         />
       }
     >
       <Offers>
-        <Tabs
-          variant="segment"
-          aria-label="Bonus direction"
-          value={direction}
-          onChange={(v) => {
-            setDirection(v as Direction);
-            setSwitched(true);
-          }}
-          items={ORDER.map((value) => ({ value, label: DIRECTIONS[value].label.en, icon: DIRECTION_ICON[value] }))}
-        />
+        {!chosen && (
+          <Tabs
+            variant="segment"
+            aria-label="Bonus direction"
+            value={direction}
+            onChange={(v) => {
+              setDirection(v as Direction);
+              setSwitched(true);
+            }}
+            items={ORDER.map((value) => ({ value, label: DIRECTIONS[value].label.en, icon: DIRECTION_ICON[value] }))}
+          />
+        )}
         <Tickets tiers={tiers} />
       </Offers>
     </Modal>
   );
 }
 
-const modalStep = (id: CaseId, deposit: NextDeposit) =>
+const modalStep = (id: CaseId, deposit: NextDeposit, chosen?: Direction) =>
   function ModalStep() {
     return (
       <>
         <HomePage balance={money(CASES[id].balance)} />
-        <BonusModal id={id} deposit={deposit} />
+        <BonusModal id={id} deposit={deposit} chosen={chosen} />
       </>
     );
   };
 
 const NOTES: Record<NextDeposit, string> = {
-  2: 'Перший депозит уже був. Верхня сходинка казино — з промосторінки, решта сум — умовні.',
+  2: 'Перший депозит уже був, напрямок ще не обрано. Умови справжні.',
   3: 'Другий депозит уже був. Верхня сходинка казино — з промосторінки, решта сум — умовні.',
   4: 'Третій депозит уже був. Суми умовні: ставки — поки копія 3-го депозиту. За задачею, справжні тексти бонусів 4-го депозиту довші — картки перевірити з ними.',
 };
@@ -830,8 +866,18 @@ const depositSteps = (deposit: NextDeposit): FlowStep[] => {
   ];
 };
 
+/** Бонус напрямку вже активовано на сторінці акцій — модалка лише веде на депозит. */
+const CHOSEN_STEPS: FlowStep[] = ORDER.map((direction) => ({
+  id: `arc-2-${direction}`,
+  section: '2-й депозит, напрямок обрано',
+  label: `Обрано ${DIRECTIONS[direction].label.en}`,
+  note: 'Гравець уже активував бонус цього напрямку на сторінці акцій: перемикача немає, кнопка лише відкриває депозит. При балансі 0 — та сама модалка з іншим початком підзаголовка.',
+  Component: modalStep('low', 2, direction),
+}));
+
 export const steps: FlowStep[] = [
   ...depositSteps(2),
+  ...CHOSEN_STEPS,
   ...depositSteps(3),
   ...depositSteps(4),
   { id: 'closed', section: 'Після модалки', label: 'Головна з віджетом', note: '✕ або головна кнопка — головна зі стікі віджетом; клік по ньому знову відкриває модалку, яку закрили. Час 32:02 — з макета, відлік іде від першого закриття; вийшов — віджет зникає.', Component: ClosedStep },
