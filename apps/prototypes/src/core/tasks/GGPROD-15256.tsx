@@ -7,11 +7,11 @@ import { useFlowData, type FlowStep } from '../flow';
 import { homeFooter } from '../home/footer';
 import { BetslipContext, Game, HomePage, MATCHES, useEvent, type Pick } from '../home/Home';
 import { LOGO_HREF, mobileTabBar, navItems } from '../shared';
-import { MotivationModal } from './GGPROD-15016';
+import { WelcomeModal } from './GGPROD-15256-modal';
 
 // GGPROD-15256: стікі віджет Welcome bonus — менший і не заважає сторінці. Макети — Figma GvQ08De0lVnQxF4o7bYPnp, сторінка Web:
 // розміри 10800:9140, Mobile 10802:48969, Tablet і Desktop 10802:61586, правила 10804:47231.
-// Вигляд віджета (картинки, кільце, цифри) — з GGPROD-15192, модалка — з GGPROD-15016, без змін.
+// Вигляд віджета (картинки, кільце, цифри) — з GGPROD-15192. Модалка за кліком — GGPROD-15256-modal.tsx.
 // Купона й Cookie Banner у бібліотеці немає: тут — спрощені блоки на токенах, лише щоб показати місце віджета (вигляд банера — GGPROD-13511).
 
 /** Розмір з Figma, складений з токена: n / 2 × size/2. */
@@ -952,7 +952,8 @@ function Scene({ page, picks: initialPicks = 0, coupon: initialCoupon = 'mini', 
           </Sheet>
         </>
       )}
-      {modal && <MotivationModal variant="offer" endsAt={endsAt} onClose={() => setModal(false)} />}
+      {/* Завжди на сторінці: закритий <dialog> сам повертає фокус на віджет. */}
+      <WelcomeModal open={modal} endsAt={endsAt} onClose={() => setModal(false)} />
     </BetslipContext.Provider>
   );
 }
